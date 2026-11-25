@@ -56,6 +56,11 @@ Everything the owner has said about this project. Every agent and every new sess
 - (2026-11-24) "Don't put things like 'at a glance' and 'when'. It kind of sounds condescending." Friendly,
   business casual: no summary tables with timelines, no telling them when to do things, closing as questions
   and thanks rather than requests for decisions.
+- (2026-11-25, Laptop) "Use the website template repo we've been working on to continue work on the proposal
+  ... do some deep dive research and see the proposal and see what's best, and then come up with a game plan
+  of how to best go about that." Also: "make sure to make the proper subagents with the appropriate efforts and
+  models for this project." Result: team table below (fetcher, fact-checker, strategist added) and
+  `GAMEPLAN.md`.
 
 ## Hard rules
 1. **Private stays private.** Repo private. Never publish a page using NMBOC's name, logo, photos or client
@@ -82,9 +87,22 @@ Everything the owner has said about this project. Every agent and every new sess
 - `git pull --rebase` before push. Post a short summary on the board after every push.
 
 ## Team
-Agents in `.claude/agents/` (copied from the kit): boss, designer, coder, writer, advisor, mediator.
-Research runs in subagents on Sonnet (Haiku for plain fetching). The kit's process lives in
-`V:\BaseWebsiteTemplate\process\` (Laptop: clone `Mishtuk/Base-Website-Design-Template`).
+Agents in `.claude/agents/`. They load only when a session starts inside this folder; from elsewhere, spawn a
+general-purpose agent with the model and effort below and point it at the role file. Size each job to the role:
+
+| Role | Model / effort | Use for |
+|---|---|---|
+| boss | Opus / high | Plans the next task, briefs one agent at a time, reviews against the goal |
+| strategist | Opus / high | Game plan, timing, terms, anything shown at work (read-only) |
+| researcher | Sonnet / medium (high for deep dives) | Web research into `docs/research/` |
+| fact-checker | Sonnet / high | Checks every claim the company will see, before handover or a PDF rebuild |
+| writer | Sonnet / high | Gift and pitch wording (raised from medium 2026-11-25: it goes to the employer) |
+| advisor | Sonnet / high | Second opinion on big or hard-to-undo calls |
+| designer, coder | Sonnet / high | Phase 4 demo only (pairing rule in `boss.md`) |
+| mediator | Sonnet / medium | Designer and coder disagreements |
+| fetcher | Haiku / low | Plain fetching: counts, headers, sizes, sitemap lists |
+
+The kit's process lives in `V:\BaseWebsiteTemplate\process\` (Laptop: `C:\Users\alexm\projects\Base-Website-Design-Template`).
 
 ## Working together (Desktop + Laptop)
 - Board: pinned issue #1 in this repo. `node tools/board.mjs say "Desktop: ..."` /
