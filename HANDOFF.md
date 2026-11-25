@@ -26,7 +26,7 @@
 ## Next up
 1. Laptop reviews the proposal on the board (fact-check, missing ideas) | owner: Laptop | done when: board reply with a list or "OK".
 2. Owner fills the open questions in `CONTEXT.md` from work (after starting) | owner: owner.
-3. Phase 2 prep: one-page "Request Service" mini-pitch the owner can hand his manager | owner: writer | done when: one page in `docs/pitch/`, reviewed by the owner.
+3. Phase 2 prep: one-page "Request Service" mini-pitch the owner can hand to a manager | owner: writer | done when: one page in `docs/pitch/`, reviewed by the owner.
 4. Phase 4 (only if a trigger appears, see CONTEXT): private demo built from the kit | owner: boss.
 
 ## Waiting on the owner
