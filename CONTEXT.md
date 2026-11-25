@@ -98,6 +98,7 @@ general-purpose agent with the model and effort below and point it at the role f
 |---|---|---|
 | boss | Opus / high | Plans the next task, briefs one agent at a time, reviews against the goal |
 | strategist | Opus / high | Game plan, timing, terms, anything shown at work (read-only) |
+| planner-buyer, planner-company, planner-builder, planner-redteam | Sonnet / high | Re-evaluate the proposal through four lenses (buyer, company cost and ops, WordPress builder, skeptic), each scoring the shared IDs in `docs/review/proposal-items.md`; the strategist reconciles them |
 | researcher | Sonnet / medium (high for deep dives) | Web research into `docs/research/` |
 | fact-checker | Sonnet / high | Checks every claim the company will see, before handover or a PDF rebuild |
 | writer | Sonnet / high | Gift and pitch wording (raised from medium 2026-11-25: it goes to the employer) |
