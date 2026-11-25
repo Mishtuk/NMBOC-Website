@@ -17,6 +17,14 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   **Why:** day one is for learning the job; an unasked critique on day one risks reading as presumptuous,
   but a short, positive list after a few good weeks reads as goodwill.
 
+- **D7** (2026-11-25, Laptop strategist, **PROPOSED, waiting on the owner**): when does the gift note go out?
+  **Ruling:** earliest week 3, and only when the P2 triggers in `GAMEPLAN.md` hold (core work going well, the
+  owner knows who owns the site, not a crisis week). Default: first half of January 2027. Day one stays out.
+  D6's early exception (a manager raises the website or the owner's web skills first) stays. Sharpens D6; D4's
+  60-day wait still covers the full proposal, any demo and any talk of terms. **Why:** weeks 2-4 are the holiday
+  retail peak, when managers are busiest; January still reads as "fairly new" and leaves 2-3 weeks for a result
+  before the 60-day review.
+
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
 - Hard rules in `CONTEXT.md` are never traded away.

@@ -9,31 +9,32 @@
 - **Keep this file current.** Update "Now working on" and "Status" after every milestone.
 
 ## Current task
-- **Task:** Laptop: read `docs/pitch/website-ideas.md` (gift, 5 ideas) and its PDF, plus `PROPOSAL.md` v3; reply on the board with anything wrong or missing.
-- **Done when:** board reply, or "OK".
-- **Out of scope:** building a demo, contacting anyone, touching the kit repo.
+- **Task:** owner reads `GAMEPLAN.md` (2026-11-25), approves or changes proposed D7 (`DECISIONS.md`) and decides the terms.
+- **Done when:** owner answer recorded in DECISIONS.md / CONTEXT.md.
+- **Out of scope:** building a demo, contacting anyone, showing anything at work.
 
 ## Status
 - Stage: 0, proposal (before kit stage 1). No gates passed.
-- Gift doc for the company: `docs/pitch/website-ideas.md` v5 (humble, business-casual rewrite by the writer, 5/5 team vote in `docs/review/team-vote.md`); formal PDF `docs/pitch/NMBOC-Website-Ideas.pdf` built by `python tools/make-pdf.py [--date "December 2026"]`. Earlier: v4 after 3 review loops (`docs/review/gift-review-1..3.md`); last scores clarity 9, tone 8, persuasiveness 8, accuracy 8.
+- Gift doc for the company: `docs/pitch/website-ideas.md` **v6** (2026-11-25 Laptop: accuracy pass from the deep dive, `docs/review/writer-pass-2.md`; PDF still v5, rebuild after the jury). Before that v5 (humble, business-casual rewrite by the writer, 5/5 team vote in `docs/review/team-vote.md`); formal PDF `docs/pitch/NMBOC-Website-Ideas.pdf` built by `python tools/make-pdf.py [--date "December 2026"]`. Earlier: v4 after 3 review loops (`docs/review/gift-review-1..3.md`); last scores clarity 9, tone 8, persuasiveness 8, accuracy 8.
 - Research done (2026-11-24): `docs/research/site-audit.md`, `competitors.md` (12 sites), `presence-and-buyers.md`. PROPOSAL.md v1 written.
 - Known gaps: LinkedIn, Blue Book, Levelset blocked (403); phone-width screenshot looked clipped but headless Chrome on Windows can't render 390px reliably, so check on a real phone before claiming any mobile layout bug.
 - Preview: none. Live: none (and nothing goes public, see CONTEXT rule 1).
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
-- (nothing claimed; Desktop stopped at ~92% weekly usage, 2026-11-24)
+- (nothing claimed; Laptop finished the 2026-11-25 deep dive; fact-check of gift v6 in docs/review/factcheck-v6.md)
 
 ## Next up
-1. Laptop reviews the proposal on the board (fact-check, missing ideas) | owner: Laptop | done when: board reply with a list or "OK".
-2. Owner fills the open questions in `CONTEXT.md` from work (after starting) | owner: owner.
-3. Optional: a printable PDF/Word version of the gift once the owner approves the wording | owner: Desktop.
-4. If the manager says yes to idea 1: draft the Request Service form questions and wording (spec in `docs/research/site-requirements.md`) | owner: writer.
-5. Phase 4 (only if a trigger appears, see CONTEXT): private demo built from the kit | owner: boss.
+1. 5-juror vote on gift v6 (owner rule before a PDF rebuild), after `docs/review/factcheck-v6.md` says READY | owner: Desktop or Laptop | done when: `docs/review/jury-3.md` 5/5.
+2. Rebuild the PDF (`python tools/make-pdf.py`); the current PDF is STALE (v5) | owner: Desktop (Laptop has no Python).
+3. Owner learns the P1 list in `GAMEPLAN.md` at work (yes/no or names only) | owner: owner.
+4. Fetcher (Haiku) re-checks the live site the week before P2 | owner: either machine.
+5. Demo from the kit only on a GAMEPLAN trigger (Launch tier, one Request Service page + phone action bar) | owner: boss.
 
 ## Waiting on the owner
 - [ ] Answers to the open questions in `CONTEXT.md` (learned at work, after 2026-11-30).
-- [ ] Decide the terms before showing anything (favor toward raise / paid side work / bigger role).
+- [ ] Decide the terms before showing anything (GAMEPLAN recommends: a favor toward the raise; after a yes, the work goes on the clock).
+- [ ] Approve or change D7 (default handover first half of January).
 
 ## Later list
 - Private demo site (kit stage 1-3), Cloudflare Access preview only.

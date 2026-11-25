@@ -6,7 +6,8 @@ Public information only. Do not make this repository public.
 
 | File | What it is |
 |---|---|
-| `PROPOSAL.md` | Findings and ranked recommendations |
+| `PROPOSAL.md` | Findings and ranked recommendations (v4, with costs) |
+| `GAMEPLAN.md` | How and when to use it: phases by trigger, terms, risks |
 | `CONTEXT.md` | Goal, owner instructions, hard rules |
 | `HANDOFF.md` | Current state and next steps (always current) |
 | `DECISIONS.md` | Numbered rulings (Desktop even, Laptop odd) |
