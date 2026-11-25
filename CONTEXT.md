@@ -44,7 +44,11 @@ Everything the owner has said about this project. Every agent and every new sess
 - (2026-11-24) Focus: what the CURRENT site needs (fixes to the WordPress site they have), not a new site.
   Owner would like to give it as a goodwill "gift", possibly on day one, to show impact early. Owner also
   said the interview covered his web design and 3D skills, so the company already knows about them.
-  Deliverable added: a gift-ready one-pager (`docs/pitch/one-pager.md`) besides the full proposal.
+  Deliverable added: a gift-ready document (`docs/pitch/website-ideas.md`) besides the full proposal.
+- (2026-11-24) "I'd still like to be detailed in it so the owner and other people can understand it in
+  simplistic words, like what should be done and logically why." So the gift is detailed but plain-English:
+  for each item, what we see, what to do, why it matters to the business, and how big a job it is. No jargon
+  without a plain explanation.
 
 ## Hard rules
 1. **Private stays private.** Repo private. Never publish a page using NMBOC's name, logo, photos or client
