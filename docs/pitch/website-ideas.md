@@ -35,7 +35,7 @@ project. An existing client with a leak or a broken door could use a more direct
 - Next to the phone number in the top bar, add a tap-to-call "24/7 Emergency" label and a "Request Service"
   button, on every page.
 - "Request Service" opens a short form: brand, store number, store address, contact name and phone, type of
-  problem, how urgent it is, and an optional photo. It goes to service@ and the client gets an automatic
+  problem, how urgent it is, and an optional photo. It goes to whichever email address the service team chooses, and the client gets an automatic
   "we got it" reply.
 - For true emergencies, the page says "call now" first and the form second.
 - One line for clients who use online work-order systems like ServiceChannel (the platforms many national
@@ -110,7 +110,7 @@ in job ads; HR can confirm what applies to us.
   descriptions are the main thing it flags.
 - Most images have no text label ("alt text": a hidden description that Google and screen readers use).
   On the homepage 29 of 34 images have none, and the Gallery photos have none. One logo label also needs a quick
-  fix (the TJ Maxx logo is labelled as a different brand).
+  update (TJ Maxx).
 - A default WordPress page (`/sample-page/`) is still live and listed in the site map that Google reads.
 
 **What to do.**
@@ -171,11 +171,12 @@ competitors show some of this. Only commitments we can really keep should go on 
 - **Second phone number:** 888-242-6100 is on the Contact page with no label. If it's the fax, a "Fax" label
   stops people from calling it by mistake.
 - **LinkedIn:** a link in the footer. Most competitors have one, and business clients often check it.
-- **Industries page:** it lists eight industries with no text under them. One sentence each would help, and
-  "Ground-Up Commercial Construction" fits better under services.
+- **Industries page:** it lists eight industries with no text under them. One sentence each would help, (and
+  "Ground-Up Commercial Construction" might read better under services, but that's your call).
 - **Company facts online:** some outside business directories (like Blue Book and Levelset) list details that
   differ from the site, such as the founding year or an older address. Worth a quick check so they all match.
-- **Typo** on the About page: "operations successful project delivery".
+- **One wording slip** on the About page ("operations successful project delivery") is worth a quick
+  read-through.
 
 ## What would help
 
@@ -187,5 +188,6 @@ competitors show some of this. Only commitments we can really keep should go on 
 ## Where I'd start
 
 If only one thing gets tried, I'd suggest the **Request Service button**. It ties straight into the service
-work, it's quick to test, and it helps clients right away. I'm glad to draft the form and the wording, or to go
-deeper on any of the other ideas.
+work, it's quick to test, and it helps clients right away. Tell me which ideas fit and which don't, and I'll write each one up as a
+one-page task. Some may already be on someone's list, and you know the context better than I do. Thanks for
+reading.
