@@ -10,12 +10,10 @@ done inside the site we already have.
 Here's what I put together, with a bit of detail on each below:
 
 - A "Request Service" button and the 24/7 emergency number at the top of every page
-- Lighter pages so the site loads faster on phones
+- Faster and easier pages on phones
 - Careers in the main menu, with open jobs listed
-- Helping Google (and everyone) read the site
-- A few things to make the site easier to use on a phone
-- More of the details big clients look for
-- A handful of small touches
+- Showing up better on Google
+- The details big clients look for
 
 ## 1. "Request Service" and "24/7 Emergency" at the top of every page
 
@@ -29,8 +27,7 @@ broken door might like a more direct "I need service" path.
 - Next to the phone number in the top bar, add a tap-to-call "24/7 Emergency" label and a "Request Service"
   button, on every page.
 - "Request Service" opens a short form: brand, store number, store address, contact name and phone, type of
-  problem, how urgent it is, and an optional photo. It goes to whichever email address the service team
-  chooses, and the client gets an automatic "we got it" reply.
+  problem, how urgent it is, and an optional photo. It goes to whoever the service team picks, ideally someone with after-hours coverage, and the client gets an automatic "we got it" reply.
 - For true emergencies, the page says "call now" first and the form second.
 - One line for clients who use online work-order systems like ServiceChannel (a platform many national chains
   use to send jobs to contractors): "Already have a work order? Add its number here." That way nothing gets
@@ -38,7 +35,7 @@ broken door might like a more direct "I need service" path.
 
 **Making it work.** The service team would decide who watches these requests and how fast they're answered.
 It may be worth testing the form end to end once it's built. The site already has a form tool (Ninja Forms, an add-on that builds forms), so no
-new software should be needed. If it helps, I can share a rough list of form questions as a starting point for the service team to change.
+new software should be needed. If it helps, a rough list of form questions could be a starting point for the service team to change.
 
 **Why it might help.** When something breaks, the store calls whoever is easiest to reach. Of the 12 other
 company sites I looked at, one (Rycon) has separate "Service Request" and "Urgent Emergency" forms, so there is
@@ -47,7 +44,7 @@ the very first message.
 
 **How big a job.** Small to medium: one form, one page and a button.
 
-## 2. Lighter pages on phones
+## 2. Faster and easier on phones
 
 **What I noticed.** I ran Lighthouse, Google's free website test, on four pages. It scores speed from 0 to
 100, and 90 or above counts as good. The test imitates a phone on a slower mobile connection, so real-world
@@ -70,6 +67,8 @@ screen about 480 pixels wide. The test also suggested smaller image formats for 
 - Add an image-shrinking add-on (a WordPress plugin; ShortPixel and Imagify are common; both have free or low-cost plans) so every
   photo, including the Contact page's, is saved at a sensible size automatically.
 - Have the Gallery load photos as you scroll, and remove the photos that appear twice.
+- Turn pinch-to-zoom back on (one setting). On the pages I tested it's switched off, so visitors can't
+  enlarge small text, and accessibility guidelines recommend allowing it.
 
 **Why it might help.** Facility and construction managers may well look us up on a phone, in a store or on a
 job site. The Gallery shows our work, so it would be nice for it to open quickly.
@@ -89,56 +88,32 @@ resume. There's no list of open jobs. Our old job ads on job boards have expired
 - Add the small piece of behind-the-scenes code Google uses to show jobs in its free job search.
 
 **Why it might help.** Good technicians are hard to find, and many job-hunt on their phones. Showing pay and benefits up front could help. Google's
-job search is free. 10 of the 12 other sites I looked at link to a Careers page. New Jersey and Maryland have
+job search is free. Most of the 12 other sites I looked at link to a Careers page. New Jersey and Maryland have
 rules about including pay ranges in job ads; HR can confirm what applies to us.
 
 **How big a job.** Small to medium: one page plus a short template for each job.
 
-## 4. Help Google (and everyone) read the site
+## 4. Show up better on Google
 
-**What I noticed.**
-
-- When Google lists our pages, there's no short description written for it, so it picks text on its own.
-  Page titles read like "Home - NMBOC". Lighthouse scores our search basics 92 out of 100, and the missing
-  descriptions were the one thing it flagged.
-- Many images have no text label ("alt text": a hidden description that Google and screen readers use).
-  On the homepage 29 of 34 images have none, and the Gallery photos have none. One logo label also looks
-  like a copy-and-paste mix-up (TJ Maxx).
-- A default WordPress page (`/sample-page/`) is still live and listed in the site map that Google reads.
+**What I noticed.** When Google lists our pages, there's no short description written for it, so it picks
+text on its own, and page titles read like "Home - NMBOC". Lighthouse scores our search basics 92 out of 100,
+and the missing descriptions were the one thing it flagged. Most photos also have no text label ("alt text",
+a hidden description Google and screen readers use), including all of the Gallery photos.
 
 **One way to do it.**
 
 - Give every page a clear title and a one-sentence description. Example: *"Retail Build-Outs and National
   Facility Maintenance | NMBOC, Ivyland PA"*. This can be done in Yoast, the SEO tool already installed (SEO
   means showing up well in search results).
-- Label each logo with the brand name and each project photo with a short caption, like "Ross remodel,
-  Philadelphia, PA".
-- Delete the sample page.
+- Add the brand name to each logo and a short caption to project photos, like "Ross remodel, Philadelphia, PA".
 
-**Why it might help.** The title and description are what people read on Google before deciding to click.
-Captions could also turn the Gallery into a clear record of real jobs for real brands.
+**Why it might help.** The title and description are what people read on Google before deciding to click, so
+clear ones could bring in more of the right visitors. Captions would also let the Gallery show up in image
+searches as a record of real jobs for real brands.
 
 **How big a job.** Small: a few minutes per page, and the labels are quick but repetitive.
 
-## 5. Easier to use on a phone
-
-**What I noticed.**
-
-- On the pages I tested, the page settings turn off pinch-to-zoom, so visitors can't enlarge small text.
-  Accessibility guidelines recommend allowing zoom.
-- The homepage shifts a little while it loads, so a tap might land on the wrong thing.
-- Lighthouse's accessibility score was 74 to 88 out of 100 on phones. The main items were the zoom setting,
-  a logo link with no label, and heading order.
-
-**One way to do it.** Allow zoom (one setting), give images fixed sizes so the page doesn't jump, label
-the logo link, and tidy the heading order.
-
-**Why it might help.** It would make the site more comfortable for everyone, including older visitors and
-people with poor eyesight.
-
-**How big a job.** Small.
-
-## 6. More proof for big clients
+## 5. Details big clients look for
 
 **What I noticed.** Before a national chain or landlord adds a contractor, their facilities and purchasing
 teams usually look for a few things. I didn't see these on the pages I read, so they might be nice to add:
@@ -152,27 +127,17 @@ teams usually look for a few things. I didn't see these on the pages I read, so 
 **One way to do it.** A piece at a time:
 
 - a short "Service Area and Response" section,
-- a "Vendor Documents" page where clients can request our onboarding packet,
+- a "Vendor Documents" page where clients can request our onboarding packet through a short form (so things like the W-9 aren't posted publicly),
 - 3 to 6 short project stories (brand, location, what we did, how long it took, photos), with client
   permission,
-- a strip of real numbers on the homepage.
+- a strip of real numbers on the homepage,
+- a quick check that outside business listings (like Blue Book and Siteline) match the site, since some show
+  a different founding year or address and vendor reviewers sometimes cross-check them.
 
 **Why it might help.** The logo wall catches attention, and these details could help with vendor approval.
 Several other contractor sites share some of them. It may help to keep each claim on the site easy to back up.
 
 **How big a job.** Larger, because it needs real information and permissions from inside the company.
-
-## 7. Small touches
-
-- **Second phone number:** 888-242-6100 is on the Contact page with no label. Some business directories list it
-  as a fax number. If that's right, a "Fax" label would stop people calling it by mistake.
-- **LinkedIn:** a link in the footer. 10 of the 12 other sites I looked at have one, and business clients may
-  check it.
-- **Industries page:** it lists eight industries with no text under them. One sentence each might help.
-  "Ground-Up Commercial Construction" is first in the list and might fit better under services.
-- **Company facts online:** some outside business directories (like Siteline, Blue Book and GlobalSpec) list details that differ from the site, such as the founding year, the city, or an older street address. A quick check could help them all match.
-- **One wording slip** on the About page ("operations successful project delivery") might be worth a quick
-  read-through.
 
 ## A couple of questions I had
 
@@ -183,6 +148,5 @@ Several other contractor sites share some of them. It may help to keep each clai
 ## Thanks for taking a look
 
 If any of these sound useful, the Request Service button might be a nice place to start, since it ties right
-into the service work. I'm happy to talk through any of them whenever it works for you, and to help where it
-fits around my regular work. Some of this may already be on someone's list, and you know the bigger picture
+into the service work. I'm happy to talk through any of them whenever it works for you. Some of this may already be on someone's list, and you know the bigger picture
 better than I do.

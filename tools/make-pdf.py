@@ -41,18 +41,14 @@ I = lambda d: f'<svg viewBox="0 0 24 24" aria-hidden="true">{d}</svg>'
 CARDS = [
     ("Request Service and 24/7 at the top", "A quicker way for clients to reach the service team",
      I('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>')),
-    ("Lighter pages on phones", "Photos sized so pages load faster",
+    ("Faster and easier on phones", "Lighter photos, and pinch-to-zoom back on",
      I('<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>')),
     ("Careers in the main menu", "Open jobs where technicians can find them",
      I('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>')),
-    ("Easier for Google to read", "Page titles, descriptions and image labels",
+    ("Showing up better on Google", "Page titles, descriptions and photo captions",
      I('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>')),
-    ("Easier to use on a phone", "Zoom turned on and steadier loading",
-     I('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>')),
     ("Details big clients look for", "Service area, response and vendor paperwork",
      I('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>')),
-    ("A few small touches", "Tidy-ups and matching details",
-     I('<path d="m12 3 2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/>')),
 ]
 cards = "".join(f'<div class="card"><div class="ico">{svg}</div><div class="cb"><div class="ct"><span class="cn">{n}</span><span>{html.escape(t)}</span></div>'
                 f'<div class="cs">{html.escape(sub)}</div></div></div>'

@@ -99,7 +99,7 @@ Counts are what was seen on the page read, so they are floors.
 | Emergency / service-request path | 1 full (Rycon), 3 partial (CoolSys, Vixxo, Lessen) | No (email only) |
 | Client portal or login | 3 (Lessen, ABM, Plescia) | No |
 | Named WO integration (ServiceChannel etc.) | 1 (Lessen, 35+ integrations) | No |
-| Careers page link | 10 | Partial (section at bottom of /contact/, not in nav) |
+| Careers page link | 7 confirmed in per-site notes (A F Alber, Rycon, MYCON, Poettker, CoolSys, Lessen, ABM); 2 ambiguous (Plescia, Branch) | Partial (section at bottom of /contact/, not in nav) |
 | Careers with listed openings on-page | 1 (ABM) | No |
 | Case studies with detail | 6 full, 3 partial | No (Gallery only) |
 | Client testimonials | 5 | No |

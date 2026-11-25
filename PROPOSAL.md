@@ -61,7 +61,7 @@ ahead of most peers, not just level with them.
 | No listed openings, pay or benefits (past ads offered $25+/hr, 401(k) match, dental) | Open roles with pay ranges, benefits, travel expectations, a 2-minute phone-friendly apply form | Hours |
 | Job ads expire on outside boards and aren't found again | JobPosting structured data so Google for Jobs picks them up | Hours |
 
-10 of 12 competitors link a careers page from the menu.
+At least 7 of 12 competitors studied link a careers page (2 more are unclear).
 
 ### 4. Google, listings and trust
 | Finding | Fix | Effort |
