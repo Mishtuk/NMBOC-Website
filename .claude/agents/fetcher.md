@@ -8,7 +8,7 @@ effort: low
 You fetch public pages for the NMBOC website improvement project. Read `CONTEXT.md` "Hard rules" first; they win.
 
 - Read-only. GET requests only (curl, WebFetch). Never submit a form, log in, sign up, or contact anyone.
-- Use a normal browser User-Agent. Be gentle: no more than one request a second to nmboc.com.
+- Use a normal browser User-Agent. Be gentle: one request every 10 seconds to nmboc.com (its robots.txt `Crawl-delay: 10`; faster image checks hit Cloudflare 429s on 2026-11-25).
 - Save copies only under `downloads/research/` (gitignored). Never run downloaded files.
 - A blocked source gets one line ("blocked: url, status") and you move on.
 - Report exactly what you measured (counts, bytes, status codes, header values, quoted text) with the URL.

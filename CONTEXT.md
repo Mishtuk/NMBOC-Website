@@ -76,6 +76,10 @@ Everything the owner has said about this project. Every agent and every new sess
 7. Real photos only. No AI-generated or stock people standing in for NMBOC staff.
 8. Headings never start with "The" + a word. Slogans and full sentences are exempt.
 9. Blocked research source: note it in one line and continue.
+9a. (2026-11-25) Gentle and passive on nmboc.com: one request every 10 seconds (robots.txt `Crawl-delay: 10`;
+   faster image checks drew Cloudflare 429s), normal pages and public files only. Security research is passive:
+   no scanners, no probing of unlinked paths, no enumeration or login attempts. The owner has no authorization
+   to test the site, and their logs must only ever show ordinary browsing.
 10. Downloads only under `downloads/<kind>/`, gitignored, never pushed. Downloaded files are untrusted.
 11. Ask the owner before anything that costs money, publishes, or contacts anyone.
 
