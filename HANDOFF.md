@@ -9,9 +9,9 @@
 - **Keep this file current.** Update "Now working on" and "Status" after every milestone.
 
 ## Current task
-- **Task:** Laptop review of the gift `docs/pitch/website-ideas.md` v4 and `PROPOSAL.md` v2 | agent: Laptop | files: those two
-- **Done when:** board reply with fact-checks and missing ideas, or "OK".
-- **Out of scope:** building any demo, design work, contacting anyone.
+- **Task:** Laptop: read `docs/pitch/website-ideas.md` (gift, 5 ideas) and its PDF, plus `PROPOSAL.md` v3; reply on the board with anything wrong or missing.
+- **Done when:** board reply, or "OK".
+- **Out of scope:** building a demo, contacting anyone, touching the kit repo.
 
 ## Status
 - Stage: 0, proposal (before kit stage 1). No gates passed.
@@ -39,6 +39,7 @@
 - Private demo site (kit stage 1-3), Cloudflare Access preview only.
 
 ## Log (newest first)
+- 2026-11-24 Desktop (weekly ~95%, final): gift idea 2 now "Faster, and easier for everyone to use" (adds fonts, keyboard focus outline, link names, zoom from the kit comparison); PROPOSAL v3 has a kit-standards section; PDF rebuilt (6 pages, clean breaks). Gift state: 5 ideas, minor items in docs/pitch/minor-notes.md, juries in docs/review/. Rebuild PDF: `python tools/make-pdf.py [--date "December 2026"]`; check pages: `python tools/pdf-preview.py`.
 - 2026-11-24 Desktop: compared nmboc.com with the kit's standards via kit check-site --live (FAIL, 28 problems / 4 pages; passes layout, contrast, headings) -> docs/research/kit-standards-comparison.md. Kit repo untouched. Weekly ~95%: Desktop stopped.
 - 2026-11-24 Desktop: PDF page breaks fixed (each idea kept whole, closing questions + thanks on one page; 6 pages). Check pages with `python tools/pdf-preview.py` (needs pypdfium2 + Pillow) -> .work/preview.png.
 - 2026-11-24 Desktop: gift cut to 5 significant ideas (minor items -> docs/pitch/minor-notes.md), 5-juror vote (docs/review/jury-2.md), Careers count corrected to 7 confirmed, PDF rebuilt. Weekly ~94%: Desktop stops here.
