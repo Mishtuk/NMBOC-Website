@@ -39,6 +39,7 @@
 - Private demo site (kit stage 1-3), Cloudflare Access preview only.
 
 ## Log (newest first)
+- 2026-11-24 Desktop: PDF page breaks fixed (each idea kept whole, closing questions + thanks on one page; 6 pages). Check pages with `python tools/pdf-preview.py` (needs pypdfium2 + Pillow) -> .work/preview.png.
 - 2026-11-24 Desktop: gift cut to 5 significant ideas (minor items -> docs/pitch/minor-notes.md), 5-juror vote (docs/review/jury-2.md), Careers count corrected to 7 confirmed, PDF rebuilt. Weekly ~94%: Desktop stops here.
 - 2026-11-24 Desktop: PDF design refined (navy cover band, numbered idea badges, small uppercase labels, outline icon cards, lighter tables, ideas start on page 2, print colours kept).
 - 2026-11-24 Desktop: PDF gets an untitled visual overview (7 icon cards, inline SVG) under the intro; card lines live in tools/make-pdf.py CARDS.

@@ -65,6 +65,15 @@ def _idea(m, first=[True]):
 body = re.sub(r"<h2>(\d+)\. (.*?)</h2>", _idea, body)
 body = re.sub(r"<p><strong>([A-Z][^<]{2,30}?)\.</strong>\s*", lambda m: f'<p><span class="lbl">{m.group(1)}</span>', body)
 
+# Keep each section (heading + its content) on one page when it fits, so nothing splits mid-idea.
+_parts = re.split(r"(?=<h2)", body)
+_secs = [x for x in _parts if x.startswith("<h2")]
+_ideas = [x for x in _secs if 'class="idea' in x]
+_closing = [x for x in _secs if 'class="idea' not in x]  # questions + thanks stay together as one block
+body = ("".join(x for x in _parts if not x.startswith("<h2"))
+        + "".join(f'<section class="sec">{x}</section>' for x in _ideas)
+        + (f'<section class="sec closing">{"".join(_closing)}</section>' if _closing else ""))
+
 CSS = """
 @page { size: Letter; margin: 0.7in 0.75in 0.75in; }
 :root { --navy:#0d1f44; --navy2:#1c3366; --accent:#e8662c; --ink:#262d3b; --muted:#667085; --rule:#e3e7ee;
@@ -116,6 +125,10 @@ tr:last-child td { border-bottom: 0; }
       font-size: 7.5pt; font-weight: 700; display: grid; place-items: center; }
 .cs { padding-left: 20pt; }
 .cs { color: var(--muted); font-size: 8.8pt; line-height: 1.4; margin-top: 2pt; }
+.sec { break-inside: avoid; page-break-inside: avoid; }
+.sec:has(h2.first) { break-before: page; page-break-before: always; }
+h2.first { break-before: auto; page-break-before: auto; }
+li, tr { break-inside: avoid; }
 .footer { margin-top: 28pt; padding-top: 9pt; border-top: 1px solid var(--rule); color: var(--muted); font-size: 8pt; }
 """
 
