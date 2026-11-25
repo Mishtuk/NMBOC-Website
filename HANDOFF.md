@@ -21,7 +21,7 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
-- (nothing claimed)
+- [Desktop] research round 1 (2026-11-24): `docs/research/site-requirements.md` (page-by-page spec) + `docs/research/lighthouse.md` (real scores, phone screenshots) in Sonnet subagents; then PROPOSAL v2 and review loops until weekly usage ~95%.
 
 ## Next up
 1. Laptop reviews the proposal on the board (fact-check, missing ideas) | owner: Laptop | done when: board reply with a list or "OK".

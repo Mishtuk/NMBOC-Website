@@ -41,6 +41,10 @@ Everything the owner has said about this project. Every agent and every new sess
   agency, contract ends, they want something new), framed as built on the owner's own time.
 - (2026-11-24) Decide the terms before showing anything: a favor that counts toward the next raise, paid
   side work, or the start of a bigger role. Never let it become silent free work.
+- (2026-11-24) Focus: what the CURRENT site needs (fixes to the WordPress site they have), not a new site.
+  Owner would like to give it as a goodwill "gift", possibly on day one, to show impact early. Owner also
+  said the interview covered his web design and 3D skills, so the company already knows about them.
+  Deliverable added: a gift-ready one-pager (`docs/pitch/one-pager.md`) besides the full proposal.
 
 ## Hard rules
 1. **Private stays private.** Repo private. Never publish a page using NMBOC's name, logo, photos or client

@@ -10,6 +10,12 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
 - **D4** (2026-11-24, owner via Desktop): when can anything be shown at work? **Ruling:** not before the
   60-day review (around 2027-01-29), and only after the core coordinator job is solid. **Why:** goal is raise
   leverage; side projects shown too early look like lack of focus.
+- **D6** (2026-11-24, owner via Desktop): show anything on day one? **Ruling:** not on day one. Have the
+  one-pager ready from day one; hand it over in weeks 2-4 once the owner knows who runs the site, or earlier
+  only if a manager raises the website or the owner's web skills first. The full proposal comes later, on
+  request. Narrows D4 (60-day wait) because the interview already covered the owner's web skills.
+  **Why:** day one is for learning the job; an unasked critique on day one risks reading as presumptuous,
+  but a short, positive list after a few good weeks reads as goodwill.
 
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
