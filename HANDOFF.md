@@ -39,6 +39,7 @@
 - Private demo site (kit stage 1-3), Cloudflare Access preview only.
 
 ## Log (newest first)
+- 2026-11-24 Desktop: removed 'At a glance' table and 'When' timing (owner: condescending); friendly idea list, closing as questions + thanks; PDF rebuilt.
 - 2026-11-24 Desktop: owner said v4 sounded arrogant -> writer rewrite (humble, business casual), 5-reviewer vote to 5/5 APPROVE, PDF rebuilt.
 - 2026-11-24 Desktop: review loops 2 and 3 applied -> gift v4; final handoff at ~92% weekly.
 - 2026-11-24 Desktop: review loop 1 (`docs/review/gift-review-1.md`, 60 notes) applied -> gift v2 (84925e3).

@@ -53,6 +53,9 @@ Everything the owner has said about this project. Every agent and every new sess
   sounding, like it's just pointing out what we can do to make the website better. And make it business
   casual." Writer subagent rewrites and cross-references the research; a team of five subagents must all
   agree before the PDF is rebuilt.
+- (2026-11-24) "Don't put things like 'at a glance' and 'when'. It kind of sounds condescending." Friendly,
+  business casual: no summary tables with timelines, no telling them when to do things, closing as questions
+  and thanks rather than requests for decisions.
 
 ## Hard rules
 1. **Private stays private.** Repo private. Never publish a page using NMBOC's name, logo, photos or client

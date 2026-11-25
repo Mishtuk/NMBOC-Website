@@ -7,21 +7,15 @@ The site has a clear wall of the national brands we work for and a 13-month warr
 places where it might get even better. They are small additions and tune-ups, not a redesign, and most could be
 done inside the site we already have.
 
-For each idea: **what I noticed**, **one way to do it**, **why it might help**, and **how big a job it is**.
+Here's what I put together, with a bit of detail on each below:
 
-## At a glance
-
-| # | Idea | Why it might help | Size of job | When |
-|---|---|---|---|---|
-| 1 | "Request Service" and "24/7 Emergency" at the top of every page | Clients with a problem could reach the right people faster | Small to medium | Could be a good first step |
-| 2 | Lighter pages on phones | Some pages took a while to load in a phone test | Small to medium | Quick wins |
-| 3 | Careers in the main menu, with open jobs | Could help with hiring technicians | Small to medium | Next |
-| 4 | Help Google (and everyone) read the site | Clearer search results | Small | Quick win |
-| 5 | Easier to use on a phone | Zoom and steadier loading | Small | Quick win |
-| 6 | More proof for big clients | Could help with vendor approval at national chains | Larger, needs company info | Longer term |
-| 7 | Small touches | Fewer mixed-up details | Small | Quick win |
-
-The quick wins together are probably a few hours of work. Sizes and times are my own rough estimates, not quotes.
+- A "Request Service" button and the 24/7 emergency number at the top of every page
+- Lighter pages so the site loads faster on phones
+- Careers in the main menu, with open jobs listed
+- Helping Google (and everyone) read the site
+- A few things to make the site easier to use on a phone
+- More of the details big clients look for
+- A handful of small touches
 
 ## 1. "Request Service" and "24/7 Emergency" at the top of every page
 
@@ -180,15 +174,15 @@ Several other contractor sites share some of them. It may help to keep each clai
 - **One wording slip** on the About page ("operations successful project delivery") might be worth a quick
   read-through.
 
-## What would help
+## A couple of questions I had
 
-- Who looks after the website day to day (someone here or the agency), so ideas go to the right person.
-- A yes or no on the quick wins.
-- For the Request Service form: who should receive requests, and who checks them after hours.
-- Any budget limits. Most of this should need no new software; an image plugin is free or a few dollars a month.
+- Who looks after the website day to day? That way any ideas can go to the right person.
+- If the Request Service idea sounds useful, who would be the best person to receive those requests,
+  including after hours?
 
-## Where we could start
+## Thanks for taking a look
 
-If we try only one thing, the **Request Service button** could be a good pick. It ties straight into the service
-work and is quick to test. Tell me which ideas fit and which don't, and, when it fits around my regular work, I can write any you choose up as a one-page
-task. Some may already be on someone's list, and you know the context better than I do. Thanks for reading.
+If any of these sound useful, the Request Service button might be a nice place to start, since it ties right
+into the service work. I'm happy to talk through any of them whenever it works for you, and to help where it
+fits around my regular work. Some of this may already be on someone's list, and you know the bigger picture
+better than I do.
