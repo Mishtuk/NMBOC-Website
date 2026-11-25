@@ -21,7 +21,7 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
-- [Desktop] review loop 1 on `docs/pitch/website-ideas.md` (Sonnet reviewer -> `docs/review/gift-review-1.md`), then apply fixes; more loops until weekly usage ~95%.
+- [Desktop] review loop 2 on gift v2 (`docs/review/gift-review-2.md`), then apply fixes -> gift v3. Weekly usage ~91%; stop and hand off at ~95%.
 
 ## Next up
 1. Laptop reviews the proposal on the board (fact-check, missing ideas) | owner: Laptop | done when: board reply with a list or "OK".
@@ -37,6 +37,7 @@
 - Private demo site (kit stage 1-3), Cloudflare Access preview only.
 
 ## Log (newest first)
+- 2026-11-24 Desktop: review loop 1 (`docs/review/gift-review-1.md`, 60 notes) applied -> gift v2 (84925e3).
 - 2026-11-24 Desktop: round 1 research (site-requirements.md, lighthouse.md with real scores), gift doc `docs/pitch/website-ideas.md` (plain-English, owner asked), PROPOSAL v2, D6 (not day one; weeks 2-4).
 - 2026-11-24 Desktop: three research files + PROPOSAL.md v1 (8 themes, 4 phases, presenting playbook).
 - 2026-11-24 Desktop: repo created (private), board issue #1 pinned, kit agents + templates copied, CONTEXT/CLAUDE/README/HANDOFF written, three research subagents started.
