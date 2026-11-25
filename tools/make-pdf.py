@@ -19,6 +19,10 @@ ap.add_argument("--date", default="")
 date = ap.parse_args().date
 
 lines = SRC.read_text(encoding="utf-8").splitlines()
+title = lines[0].lstrip("# ").strip()
+byline = " ".join(l.strip().strip("*").strip() for l in lines
+                  if "Put together by Alex Mishtuk" in l or "I've only been here a few weeks" in l)
+byline = byline.replace("Put together by Alex Mishtuk ", "Put together ")  # name is already in the cover line
 # Drop the markdown title and the two-line italic byline; the cover block replaces them.
 body_md = "\n".join(l for l in lines[1:]
                     if "Put together by Alex Mishtuk" not in l and "I've only been here a few weeks" not in l)
@@ -58,13 +62,12 @@ tr:nth-child(even) td { background: var(--band); }
 """
 
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Website Improvement Ideas for nmboc.com</title><style>{CSS}</style></head><body>
+<title>{html.escape(title)}</title><style>{CSS}</style></head><body>
 <div class="cover">
-  <div class="kicker">Prepared for National Maintenance &amp; Build Out Company</div>
-  <h1>Website Improvement Ideas<br>for nmboc.com</h1>
-  <div class="meta">Prepared by Alex Mishtuk, Service Coordinator{(" &middot; " + html.escape(date)) if date else ""}</div>
-  <div class="note">Put together on my own time, using only the public website and free testing tools.
-  I've only been here a few weeks, so I'm sure there's context I'm missing. Tell me where I'm off.</div>
+  <div class="kicker">For the team at National Maintenance &amp; Build Out Company</div>
+  <h1>{html.escape(title)}</h1>
+  <div class="meta">From Alex Mishtuk, Service Coordinator{(" &middot; " + html.escape(date)) if date else ""}</div>
+  <div class="note">{html.escape(byline)}</div>
 </div>
 {body}
 <div class="footer">Figures from Google Lighthouse tests and a review of the public site and 12 competitor sites,

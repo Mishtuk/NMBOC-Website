@@ -15,7 +15,7 @@
 
 ## Status
 - Stage: 0, proposal (before kit stage 1). No gates passed.
-- Gift doc for the company: `docs/pitch/website-ideas.md` v4 after 3 review loops (`docs/review/gift-review-1..3.md`); last scores clarity 9, tone 8, persuasiveness 8, accuracy 8.
+- Gift doc for the company: `docs/pitch/website-ideas.md` v5 (humble, business-casual rewrite by the writer, 5/5 team vote in `docs/review/team-vote.md`); formal PDF `docs/pitch/NMBOC-Website-Ideas.pdf` built by `python tools/make-pdf.py [--date "December 2026"]`. Earlier: v4 after 3 review loops (`docs/review/gift-review-1..3.md`); last scores clarity 9, tone 8, persuasiveness 8, accuracy 8.
 - Research done (2026-11-24): `docs/research/site-audit.md`, `competitors.md` (12 sites), `presence-and-buyers.md`. PROPOSAL.md v1 written.
 - Known gaps: LinkedIn, Blue Book, Levelset blocked (403); phone-width screenshot looked clipped but headless Chrome on Windows can't render 390px reliably, so check on a real phone before claiming any mobile layout bug.
 - Preview: none. Live: none (and nothing goes public, see CONTEXT rule 1).
@@ -39,6 +39,7 @@
 - Private demo site (kit stage 1-3), Cloudflare Access preview only.
 
 ## Log (newest first)
+- 2026-11-24 Desktop: owner said v4 sounded arrogant -> writer rewrite (humble, business casual), 5-reviewer vote to 5/5 APPROVE, PDF rebuilt.
 - 2026-11-24 Desktop: review loops 2 and 3 applied -> gift v4; final handoff at ~92% weekly.
 - 2026-11-24 Desktop: review loop 1 (`docs/review/gift-review-1.md`, 60 notes) applied -> gift v2 (84925e3).
 - 2026-11-24 Desktop: round 1 research (site-requirements.md, lighthouse.md with real scores), gift doc `docs/pitch/website-ideas.md` (plain-English, owner asked), PROPOSAL v2, D6 (not day one; weeks 2-4).
