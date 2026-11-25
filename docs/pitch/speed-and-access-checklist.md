@@ -8,7 +8,7 @@ Setting names can differ between Divi versions.*
 
 - [ ] Replace `25th-Anniversary-Logo.png` (13,607 px wide, about 3 MB) with a copy about 1,000 px wide, saved
       as WebP or a compressed PNG (target under 100 KB).
-- [ ] Install an image optimizer and bulk-optimize the existing library (about 500 images). Free tiers will
+- [ ] Install an image optimizer and bulk-optimize the existing library (probably a few hundred images; count them in the Media Library first). Free tiers will
       not cover that in one go: ShortPixel free is 100 credits a month (about 5 months), Imagify free is 20 MB
       a month (about 3 months, 2 MB max per image). Either take one paid month (ShortPixel unlimited, $9.99;
       Imagify Growth about $3 a month) or use EWWW Image Optimizer (free, compresses on our own server with no
@@ -63,7 +63,7 @@ Setting names can differ between Divi versions.*
 - [ ] **Names for image links:** the header logo link and the image links on the homepage service cards
       need alt text on their images (for example "NMBOC home", "Ground-up commercial construction"). Set it
       per image: in the Media Library alt field or the Alt field of each Divi module. It is not one theme
-      setting. The logo and four service cards take about 15 minutes.
+      setting. The logo and the image-only card links take about 15 minutes.
 - [ ] Do not install the plugin "Divi Accessibility" (accessible-divi): it was closed in 2020 and is not
       maintained for WCAG 2.2.
 - [ ] **Tap targets:** the service card title links and footer email links are 24 px tall on phones; a little

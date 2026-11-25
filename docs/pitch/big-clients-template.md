@@ -24,8 +24,7 @@ email at service@nmboc.com, or by phone.
 
 **Heading:** Vendor documents
 
-**Text:** Setting us up as a vendor? Request our onboarding packet and we'll send it the same business day
-**[confirm]**. We're already set up on **[the client platforms we use: confirm]**.
+**Text:** Setting us up as a vendor? Request our onboarding packet and we'll send it **[how fast: confirm with the team]**. We're already set up on **[the client platforms we use: confirm]**.
 
 **What's in the packet:** **[confirm each]**
 - Certificate of insurance (COI), with your company added as certificate holder on request (a short email

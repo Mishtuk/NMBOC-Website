@@ -4,7 +4,7 @@
 HR or a manager; nothing here is a commitment. Pay must be a real range with a low and a high. New Jersey
 (10+ employees) and Maryland (all employers) already require the range plus a general description of benefits
 and other pay such as overtime; New York (4+ employees) does if any work is there; Delaware starts 2027-09-26
-for employers over 25. The rule follows where the work is, not where the office is. HR or a lawyer should
+for larger employers (sources differ on the exact size; HR can check). The rule follows where the work is, not where the office is. HR or a lawyer should
 confirm. Pennsylvania has no such law yet.*
 
 ## Careers page
@@ -45,7 +45,7 @@ No account and no resume required.
 | Resume | Optional upload, or "I'll send it later" |
 | How did you hear about us? | Optional, or drop it |
 
-About 8 fields without the last one: fewer questions get more people to finish (Indeed reports that forms with 20 screening
+About 10 boxes without the last one: fewer questions get more people to finish (Indeed reports that forms with 20 screening
 questions lose about 40% of candidates; vendor data). It doesn't ask for Social Security number, date of
 birth, health information or current or past pay (Philadelphia and Pittsburgh don't allow asking). Spam
 protection is the same invisible check as the service form.

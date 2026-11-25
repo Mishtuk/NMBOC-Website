@@ -37,9 +37,9 @@ broken door might like a more direct "I need service" path.
 **Making it work.** The service team would decide who watches these requests and how fast they're answered.
 A lot of service work probably already arrives through those client platforms, so this form would mostly
 cover the stores that don't use one. It may be worth testing it end to end once it's built. The site already
-has a form tool (Ninja Forms, an add-on that builds forms). It can do the form, the email to the service team
-and the "we got it" reply for free. Photo upload and sending emergencies to a different person need its paid
-add-on, about $60 the first year and about $100 a year after. The free version would skip the photo (people
+has a form tool (Ninja Forms, an add-on that builds forms). It can do the form and the email to the service team
+for free, and the "we got it" reply is usually set up as a second email. Photo upload and sending emergencies to a different person need its paid
+add-on, about $60 the first year and about $100 a year after, if the site's plan doesn't already include it. The free version would skip the photo (people
 could reply to the confirmation email with one) and use two simple forms, or one choice field, for emergency
 and routine. If it helps, a rough list of form questions could be a starting point for the service team to change.
 
@@ -78,15 +78,15 @@ on phones.
 
 - Resize the anniversary logo (about ten minutes).
 - Add an image-shrinking add-on (a WordPress plugin) so every photo, including the Contact page's, is saved at
-  a sensible size automatically. The free plans of the common ones (ShortPixel, Imagify) only cover a few
-  hundred images a month, so the first pass over our roughly 500 existing images could use one low-cost month
+  a sensible size automatically. The free plans of the common ones (ShortPixel, Imagify) only cover about
+  100 to 200 images a month, so the first pass over what is probably a few hundred existing images could use one low-cost month
   (about $10) or EWWW, which has a free option that runs on our own site.
 - Look into having the Gallery load photos as you scroll. The gallery add-on doesn't list a setting for it, so
   it may need a small custom step. It would also help to find why the page loads 184 images for 93 photos.
-- Load the fonts from our own site, in just the few styles the design uses. This takes a small font plugin.
+- Load the fonts from our own site, in just the few styles the design uses. This takes a small font plugin or a font upload in the theme.
 - Turn on pinch-to-zoom. The theme has no setting for it, so this is a small code snippet or a free plugin.
 - Add a visible outline for keyboard users. That one is a single site-wide change in the theme.
-- Give the image-only links a name (the logo and the four service-card images on the homepage). Each image
+- Give the image-only links a name (the logo and the image-only links on the homepage cards). Each image
   gets its own label, so this is quick but done one at a time.
 
 **Why it might help.** Facility and construction managers may well look us up on a phone, in a store or on a
@@ -111,7 +111,7 @@ resume. There's no list of open jobs. The job-board ads I could find have expire
 job search is free. 7 of the 12 other sites I looked at link to a Careers page. Shorter applications also tend
 to get finished more often: Indeed reports that forms with 20 screening questions lose about 40% of
 candidates (their own data). New Jersey, Maryland and New York require a pay range in job posts for jobs there,
-and Pennsylvania has no such rule; HR can confirm what applies to us.
+and I didn't find one for Pennsylvania; HR can confirm what applies to us.
 
 **How big a job.** Small to medium: one page plus a short template for each job, a few hours in all.
 
@@ -157,7 +157,7 @@ teams usually look for a few things. I didn't see these on the pages I read, so 
 - a strip of real numbers on the homepage,
 - a quick check that outside business listings (like Blue Book and Siteline) match the site, since some appear
   to show a different founding year or address and vendor reviewers sometimes cross-check them. The same goes
-  for our profile on the client work-order platforms (trades, coverage, licenses, insurance, hours).
+  for any profile we have on client work-order platforms (trades, coverage, licenses, insurance, hours).
 
 **Why it might help.** The logo wall catches attention, and these details could help with vendor approval.
 Several other contractor sites share some of them. It may help to keep each claim on the site easy to back up.

@@ -50,8 +50,8 @@ They also get the same message by email, with a copy of what they sent.
 ## Free or paid version
 
 The form tool the site already has (Ninja Forms) covers the questions, the email to the service team, spam
-protection and the "we got it" reply for free. Two things need its paid add-on, about $60 the first year and
-about $100 a year after: the photo upload (question 11) and sending emergencies to a different person than
+protection for free; the "we got it" reply is usually a second email action (check it when building). Two things need its paid add-on, about $60 the first year and
+about $100 a year after (if the site's plan doesn't already include it): the photo upload (question 11) and sending emergencies to a different person than
 routine requests. The free version drops the photo (photos come by reply email) and uses two simple forms,
 one for Emergency and one for Routine, each with its own recipient, or a single form with a choice field.
 Either way the form is mostly a backup for stores that don't use a client platform.
