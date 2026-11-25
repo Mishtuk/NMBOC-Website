@@ -35,6 +35,32 @@ for l in body_md.splitlines():
 body_md = "\n".join(fixed)
 body = markdown.markdown(body_md, extensions=["tables", "sane_lists"])
 
+# Visual overview: swap the first bullet list (the idea list under the intro) for icon cards.
+# ponytail: card lines are kept here, not in the markdown; update both if an idea is added or renamed.
+I = lambda d: f'<svg viewBox="0 0 24 24" aria-hidden="true">{d}</svg>'
+CARDS = [
+    ("Request Service and 24/7 at the top", "A quicker way for clients to reach the service team",
+     I('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>')),
+    ("Lighter pages on phones", "Photos sized so pages load faster",
+     I('<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>')),
+    ("Careers in the main menu", "Open jobs where technicians can find them",
+     I('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>')),
+    ("Easier for Google to read", "Page titles, descriptions and image labels",
+     I('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>')),
+    ("Easier to use on a phone", "Zoom turned on and steadier loading",
+     I('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>')),
+    ("Details big clients look for", "Service area, response and vendor paperwork",
+     I('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>')),
+    ("A few small touches", "Tidy-ups and matching details",
+     I('<path d="m12 3 2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/>')),
+]
+cards = "".join(f'<div class="card"><div class="ico">{svg}</div><div><div class="num">{n}</div>'
+                f'<div class="ct">{html.escape(t)}</div><div class="cs">{html.escape(sub)}</div></div></div>'
+                for n, (t, sub, svg) in enumerate(CARDS, 1))
+i = body.find("<ul>"); j = body.find("</ul>", i) + len("</ul>")
+if i != -1:
+    body = body[:i] + f'<div class="cards">{cards}</div>' + body[j:]
+
 CSS = """
 @page { size: Letter; margin: 0.75in 0.8in; }
 :root { --navy:#0b1a3a; --accent:#e8662c; --ink:#1d2433; --muted:#5b6475; --rule:#d9dde5; --band:#f3f5f9; }
@@ -58,6 +84,14 @@ table { width: 100%; border-collapse: collapse; margin: 8pt 0 10pt; font-size: 9
 th { background: var(--navy); color: #fff; text-align: left; padding: 5pt 6pt; font-weight: 600; }
 td { padding: 5pt 6pt; border-bottom: 1px solid var(--rule); vertical-align: top; }
 tr:nth-child(even) td { background: var(--band); }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; margin: 8pt 0 6pt; }
+.card { display: flex; gap: 9pt; align-items: flex-start; padding: 9pt 10pt; border: 1px solid var(--rule);
+        border-radius: 6pt; background: var(--band); break-inside: avoid; }
+.ico { flex: 0 0 26pt; height: 26pt; border-radius: 50%; background: var(--navy); display: grid; place-items: center; }
+.ico svg { width: 15pt; height: 15pt; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.num { color: var(--accent); font-weight: 700; font-size: 8pt; letter-spacing: .08em; }
+.ct { color: var(--navy); font-weight: 700; font-size: 10.5pt; line-height: 1.25; }
+.cs { color: var(--muted); font-size: 9pt; line-height: 1.35; margin-top: 2pt; }
 .footer { margin-top: 24pt; padding-top: 8pt; border-top: 1px solid var(--rule); color: var(--muted); font-size: 8.5pt; }
 """
 
