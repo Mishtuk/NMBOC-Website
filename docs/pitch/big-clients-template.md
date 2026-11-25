@@ -1,6 +1,6 @@
 # Details big clients look for: a starting point
 
-*Drafts for idea 5. Every **[bracket]** needs a real answer from inside the company; if we can't stand behind
+*Drafts for the former idea 5 (out of the note since v8; only if someone asks about vendor details). Every **[bracket]** needs a real answer from inside the company; if we can't stand behind
 a number, it stays off the site. Nothing here should be published as written.*
 
 ## Service Area and Response (a section on the Capabilities page, or its own page)

@@ -1,6 +1,6 @@
-# Idea 2 checklist: speed and accessibility (for whoever runs the site)
+# Idea 4 checklist: speed and accessibility (for whoever runs the site)
 
-*Technical steps behind idea 2, for the agency or whoever maintains the WordPress site. Based on public
+*Technical steps behind idea 4, for the agency or whoever maintains the WordPress site. Based on public
 tests on 2026-11-24 (Lighthouse and an accessibility checker). Try each on a staging copy first if one exists.
 Setting names can differ between Divi versions.*
 

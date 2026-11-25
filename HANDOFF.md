@@ -9,13 +9,13 @@
 - **Keep this file current.** Update "Now working on" and "Status" after every milestone.
 
 ## Current task
-- **Task:** owner reads `GAMEPLAN.md` (2026-11-25), approves or changes proposed D7 (`DECISIONS.md`) and decides the terms.
+- **Task:** owner reads `GAMEPLAN.md` and `docs/review/reevaluation.md`, then approves or changes proposed D7, D9, D11, D13 (`DECISIONS.md`).
 - **Done when:** owner answer recorded in DECISIONS.md / CONTEXT.md.
 - **Out of scope:** building a demo, contacting anyone, showing anything at work.
 
 ## Status
 - Stage: 0, proposal (before kit stage 1). No gates passed.
-- Gift doc for the company: `docs/pitch/website-ideas.md` **v7** (2026-11-25 Laptop: v6 accuracy pass from the deep dive, v7 header-phone fix + peer counts, `docs/review/writer-pass-2.md`; PDF still v5, rebuild after the jury). Before that v5 (humble, business-casual rewrite by the writer, 5/5 team vote in `docs/review/team-vote.md`); formal PDF `docs/pitch/NMBOC-Website-Ideas.pdf` built by `python tools/make-pdf.py [--date "December 2026"]`. Earlier: v4 after 3 review loops (`docs/review/gift-review-1..3.md`); last scores clarity 9, tone 8, persuasiveness 8, accuracy 8.
+- Gift doc for the company: `docs/pitch/website-ideas.md` **v8** (2026-11-25 Laptop: 4 ideas after the planner re-evaluation; v6 accuracy pass, v7 header-phone fix + peer counts, `docs/review/writer-pass-2.md`; PDF still v5, rebuild after the jury). Before that v5 (humble, business-casual rewrite by the writer, 5/5 team vote in `docs/review/team-vote.md`); formal PDF `docs/pitch/NMBOC-Website-Ideas.pdf` built by `python tools/make-pdf.py [--date "December 2026"]`. Earlier: v4 after 3 review loops (`docs/review/gift-review-1..3.md`); last scores clarity 9, tone 8, persuasiveness 8, accuracy 8.
 - Research done (2026-11-24): `docs/research/site-audit.md`, `competitors.md` (12 sites), `presence-and-buyers.md`. PROPOSAL.md v1 written.
 - Known gaps: LinkedIn, Blue Book, Levelset blocked (403); phone-width screenshot looked clipped but headless Chrome on Windows can't render 390px reliably, so check on a real phone before claiming any mobile layout bug.
 - Preview: none. Live: none (and nothing goes public, see CONTEXT rule 1).
@@ -25,8 +25,9 @@
 - (nothing claimed; Laptop finished the 2026-11-25 deep dive; fact-check of gift v6 in docs/review/factcheck-v6.md)
 
 ## Next up
-1. 5-juror vote on gift v6 (owner rule before a PDF rebuild), after `docs/review/factcheck-v6.md` says READY | owner: Desktop or Laptop | done when: `docs/review/jury-3.md` 5/5.
-2. Rebuild the PDF (`python tools/make-pdf.py`); the current PDF is STALE (v5) | owner: Desktop (Laptop has no Python).
+1. 5-juror vote on gift v8 (owner rule before a PDF rebuild), after `docs/review/factcheck-v8.md` says READY | owner: Desktop or Laptop | done when: `docs/review/jury-3.md` 5/5.
+2. Rebuild the PDF (`python tools/make-pdf.py`); the current PDF is STALE (v5 text; the note is now 4 ideas) | owner: Desktop (Laptop has no Python).
+2a. Bring `request-service-form.md`, `careers-template.md` and `site-requirements.md` in line with v6 (form = later step behind the gates) | owner: writer (Sonnet/high).
 3. Owner learns the P1 list in `GAMEPLAN.md` at work (yes/no or names only) | owner: owner.
 4. Fetcher (Haiku) re-checks the live site the week before P2 | owner: either machine.
 5. Demo from the kit only on a GAMEPLAN trigger (Launch tier, one Request Service page + phone action bar) | owner: boss.
@@ -40,6 +41,8 @@
 - Private demo site (kit stage 1-3), Cloudflare Access preview only.
 
 ## Log (newest first)
+- 2026-11-25 Laptop (record): the 2026-11-24 Desktop audit sent single GET requests to /wp-json/wp/v2/users, /xmlrpc.php, /readme.html and /wp-login.php (no login, no form submits, no edits). Allowed then, forbidden now by hard rule 9a; per proposed D13 nothing shown may mention them.
+- 2026-11-25 Laptop (round 3): four planner agents (buyer, company, builder, red team; Sonnet/high) scored every proposal item (`docs/review/proposal-items.md`, `planner-*.md`); strategist (Opus/high) reconciled them (`docs/review/reevaluation.md`). Result: PROPOSAL v6 = showable version (security, playbook, demo, private items moved to GAMEPLAN); lead is now the 24/7 number + Request Service button to a call-first page, the form is a later step behind four gates (who answers after hours, how requests arrive, email delivery test because DMARC is strict, privacy page); gift v8 = 4 ideas, 115 lines. Proposed D9 (terms: hourly, so web work is on the clock), D11 (demo only when NMBOC asks), D13 (what may be shown). Fact-check v8 in docs/review/factcheck-v8.md.
 - 2026-11-25 Laptop (round 2): whole-site crawl docs/research/site-crawl.md (12 pages; kit check-site FAIL 78 problems / 12 pages; header has NO phone, 11 of 12 pages no CTA button; 7 unsupported claims; no privacy page; 4 indexable empty archive pages; second 2.93 MB logo + 3.19 MB PNG), peer-scorecard.md (10 similar contractors measured the same way), security.md (passive: apex https->http redirect + no HSTS, lookalike domains unregistered, Yoast 28.9 update, DMARC already reject; www is on WP Engine's network so headers go at WP Engine). PROPOSAL v5, gift v7 (header-phone claim fixed, peer counts), GAMEPLAN security-in-person section. New hard rule 9a (10 s between requests, passive only) after the crawl drew Cloudflare 429s. Fact-check v5 in docs/review/factcheck-v5.md.
 - 2026-11-24 Desktop: owner said continue to 100% weekly. Added docs/pitch/request-service-form.md (plain-English starting point for the service team, from site-requirements §3). Then docs/pitch/careers-template.md (careers page, 2-minute apply form, Service Technician post, JobPosting note). Then docs/pitch/google-titles.md (7 pages, lengths checked). Then docs/pitch/logo-alt-text.md + docs/pitch/README.md (index: hand over the note first, the rest only on a yes). Then docs/pitch/big-clients-template.md. All 5 ideas now have a ready starting point ; idea 2 has docs/pitch/speed-and-access-checklist.md (technical steps + CSS for the site maintainer).
 - 2026-11-24 Desktop (weekly ~95%, final): gift idea 2 now "Faster, and easier for everyone to use" (adds fonts, keyboard focus outline, link names, zoom from the kit comparison); PROPOSAL v3 has a kit-standards section; PDF rebuilt (6 pages, clean breaks). Gift state: 5 ideas, minor items in docs/pitch/minor-notes.md, juries in docs/review/. Rebuild PDF: `python tools/make-pdf.py [--date "December 2026"]`; check pages: `python tools/pdf-preview.py`.

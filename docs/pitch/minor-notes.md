@@ -12,4 +12,4 @@ the gift). Mention them out loud only if someone asks for more detail. Evidence 
 - **Homepage layout shift** while loading (CLS 0.155 mobile, 0.301 desktop).
 - **Logo link has no accessible name**; some headings out of order.
 - **Security headers** and login protection: for whoever runs the hosting, in person only (see PROPOSAL.md).
-- **Fade-ins run under reduced motion**, **analytics load before consent** (focus rings, link names and fonts moved into gift idea 2 on 2026-11-24) (kit comparison, `docs/research/kit-standards-comparison.md`).
+- **Fade-ins run under reduced motion**, **analytics load before consent** (focus rings, link names and fonts moved into gift idea 2 on 2026-11-24, idea 4 since v8) (kit comparison, `docs/research/kit-standards-comparison.md`).

@@ -25,6 +25,27 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   retail peak, when managers are busiest; January still reads as "fairly new" and leaves 2-3 weeks for a result
   before the 60-day review.
 
+- **D9** (2026-11-25, Laptop strategist, **PROPOSED, waiting on the owner**): terms for web work at NMBOC.
+  **Ruling:** the gift note is the only unpaid piece, made before the start date from public information. From
+  2026-11-30 on, anything the company wants is done on the clock at a manager's direction, or by the agency; the owner
+  offers to coordinate rather than build. At the review, ask that the web help become a named part of the role and what
+  the next pay step takes. No paid side work before the review. Replaces the owner's 2026-11-24 options ("a favor that
+  counts toward the next raise, paid side work, or the start of a bigger role"). **Why:** work "suffered or permitted"
+  is work time (29 CFR 785.11 and 785.13), so for a non-exempt $20/hr employee an unpaid favor is a wage exposure for
+  the employer, not a gift. The pre-start point and the conclusion are judgment; HR confirms.
+
+- **D11** (2026-11-25, Laptop strategist, **PROPOSED, waiting on the owner**): when is a demo built or shown?
+  **Ruling:** only when someone at NMBOC asks for something new or asks to see a demo, and the handbook allows it.
+  Retires the triggers "unhappy with the agency", "contract ends" and "a Divi 5 move". CONTEXT keeps the owner's
+  2026-11-24 quote as history, with a pointer to this decision. **Why:** hard rule 2 (don't damage the owner's job):
+  a demo prepared for an agency break-up reads as a plan to replace them.
+
+- **D13** (2026-11-25, Laptop strategist, **PROPOSED, waiting on the owner**): what may be shown?
+  **Ruling:** `PROPOSAL.md` (v6) is the showable version. Private-only items (P7, G6, C4), security, the playbook and
+  the demo live only in `GAMEPLAN.md` and `docs/research/`. Nothing shown names the 2026-11-24 path checks, certificate
+  logs, `connect.nmboc.com` or detected plugins. **Why:** the document may be shown on request, and its research trail
+  must read as ordinary browsing (hard rules 2 and 9a).
+
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
 - Hard rules in `CONTEXT.md` are never traded away.
