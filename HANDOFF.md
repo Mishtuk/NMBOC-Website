@@ -39,6 +39,7 @@
 - Private demo site (kit stage 1-3), Cloudflare Access preview only.
 
 ## Log (newest first)
+- 2026-11-24 Desktop: PDF design refined (navy cover band, numbered idea badges, small uppercase labels, outline icon cards, lighter tables, ideas start on page 2, print colours kept).
 - 2026-11-24 Desktop: PDF gets an untitled visual overview (7 icon cards, inline SVG) under the intro; card lines live in tools/make-pdf.py CARDS.
 - 2026-11-24 Desktop: removed 'At a glance' table and 'When' timing (owner: condescending); friendly idea list, closing as questions + thanks; PDF rebuilt.
 - 2026-11-24 Desktop: owner said v4 sounded arrogant -> writer rewrite (humble, business casual), 5-reviewer vote to 5/5 APPROVE, PDF rebuilt.

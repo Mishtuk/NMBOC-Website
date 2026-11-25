@@ -61,38 +61,63 @@ i = body.find("<ul>"); j = body.find("</ul>", i) + len("</ul>")
 if i != -1:
     body = body[:i] + f'<div class="cards">{cards}</div>' + body[j:]
 
+# Typography touches: numbered idea headings, small labels for the "What I noticed." style lead-ins.
+import re
+def _idea(m, first=[True]):
+    cls = "idea first" if first[0] else "idea"; first[0] = False
+    return f'<h2 class="{cls}"><span class="n">{m.group(1)}</span><span>{m.group(2)}</span></h2>'
+body = re.sub(r"<h2>(\d+)\. (.*?)</h2>", _idea, body)
+body = re.sub(r"<p><strong>([A-Z][^<]{2,30}?)\.</strong>\s*", lambda m: f'<p><span class="lbl">{m.group(1)}</span>', body)
+
 CSS = """
-@page { size: Letter; margin: 0.75in 0.8in; }
-:root { --navy:#0b1a3a; --accent:#e8662c; --ink:#1d2433; --muted:#5b6475; --rule:#d9dde5; --band:#f3f5f9; }
-* { box-sizing: border-box; }
-body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.5pt; line-height: 1.5;
-       color: var(--ink); background: #fff; margin: 0; }
-.cover { border-bottom: 3px solid var(--accent); padding-bottom: 14pt; margin-bottom: 18pt; }
-.cover .kicker { color: var(--accent); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 9pt; }
-.cover h1 { color: var(--navy); font-size: 24pt; line-height: 1.15; margin: 4pt 0 8pt; }
-.cover .meta { color: var(--muted); font-size: 10pt; }
-.cover .note { margin-top: 10pt; padding: 8pt 10pt; background: var(--band); border-left: 3px solid var(--navy);
-               font-size: 9.5pt; color: var(--muted); }
-h2 { color: var(--navy); font-size: 14pt; margin: 20pt 0 6pt; padding-bottom: 3pt; border-bottom: 1px solid var(--rule);
-     break-after: avoid; page-break-after: avoid; }
+@page { size: Letter; margin: 0.7in 0.75in 0.75in; }
+:root { --navy:#0d1f44; --navy2:#1c3366; --accent:#e8662c; --ink:#262d3b; --muted:#667085; --rule:#e3e7ee;
+        --band:#f5f7fa; --tint:#fdf1ea; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Segoe UI Variable Text", "Segoe UI", Calibri, Arial, sans-serif; font-size: 10pt;
+       line-height: 1.6; color: var(--ink); background: #fff; margin: 0; }
+.cover { background: var(--navy); color: #fff; border-radius: 10pt; padding: 22pt 24pt 20pt; margin-bottom: 18pt;
+         position: relative; overflow: hidden; }
+.cover::after { content: ""; position: absolute; left: 24pt; right: 24pt; bottom: 0; height: 3pt; background: var(--accent); }
+.cover .kicker { color: #f6b08d; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: 7.5pt; }
+.cover h1 { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-weight: 600; font-size: 26pt;
+            line-height: 1.1; margin: 8pt 0 6pt; letter-spacing: -.01em; }
+.cover .meta { color: #c9d3e6; font-size: 9.5pt; }
+.cover .note { margin-top: 14pt; padding-top: 10pt; border-top: 1px solid rgba(255,255,255,.18);
+               font-size: 9pt; color: #dfe6f2; font-style: italic; }
+p { margin: 0 0 7pt; }
 p, li { orphans: 3; widows: 3; }
-ul { padding-left: 16pt; margin: 4pt 0 8pt; }
-li { margin: 2pt 0; }
-strong { color: var(--navy); }
-code { font-family: Consolas, monospace; font-size: 9pt; background: var(--band); padding: 0 3pt; border-radius: 2px; }
-table { width: 100%; border-collapse: collapse; margin: 8pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
-th { background: var(--navy); color: #fff; text-align: left; padding: 5pt 6pt; font-weight: 600; }
-td { padding: 5pt 6pt; border-bottom: 1px solid var(--rule); vertical-align: top; }
-tr:nth-child(even) td { background: var(--band); }
-.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; margin: 8pt 0 6pt; }
-.card { display: flex; gap: 9pt; align-items: flex-start; padding: 9pt 10pt; border: 1px solid var(--rule);
-        border-radius: 6pt; background: var(--band); break-inside: avoid; }
-.ico { flex: 0 0 26pt; height: 26pt; border-radius: 50%; background: var(--navy); display: grid; place-items: center; }
-.ico svg { width: 15pt; height: 15pt; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.num { color: var(--accent); font-weight: 700; font-size: 8pt; letter-spacing: .08em; }
-.ct { color: var(--navy); font-weight: 700; font-size: 10.5pt; line-height: 1.25; }
-.cs { color: var(--muted); font-size: 9pt; line-height: 1.35; margin-top: 2pt; }
-.footer { margin-top: 24pt; padding-top: 8pt; border-top: 1px solid var(--rule); color: var(--muted); font-size: 8.5pt; }
+ul { padding-left: 14pt; margin: 2pt 0 9pt; }
+li { margin: 2.5pt 0; }
+li::marker { color: var(--accent); }
+strong { color: var(--navy); font-weight: 600; }
+code { font-family: Consolas, monospace; font-size: 8.5pt; background: var(--band); padding: 0 3pt; border-radius: 3px; }
+h2 { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; color: var(--navy); font-size: 14.5pt;
+     font-weight: 600; margin: 26pt 0 10pt; padding-bottom: 7pt; border-bottom: 1px solid var(--rule);
+     break-after: avoid; page-break-after: avoid; letter-spacing: -.005em; }
+h2.idea { display: flex; align-items: center; gap: 10pt; }
+h2.idea .n { flex: 0 0 22pt; height: 22pt; border-radius: 50%; background: var(--accent); color: #fff;
+             font-size: 10.5pt; font-weight: 700; display: grid; place-items: center; }
+h2.first { break-before: page; page-break-before: always; margin-top: 0; }
+.lbl { display: block; color: var(--accent); font-weight: 700; font-size: 7.5pt; letter-spacing: .12em;
+       text-transform: uppercase; margin: 10pt 0 2pt; break-after: avoid; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 8pt 0 12pt; font-size: 9pt;
+        break-inside: avoid; border: 1px solid var(--rule); border-radius: 6pt; overflow: hidden; }
+th { background: var(--band); color: var(--navy); text-align: left; padding: 6pt 8pt; font-weight: 600;
+     font-size: 8pt; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid var(--rule); }
+td { padding: 6pt 8pt; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.intro { font-size: 10.5pt; color: var(--ink); }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt; margin: 10pt 0 6pt; }
+.card { display: flex; gap: 10pt; align-items: flex-start; padding: 11pt 12pt; border: 1px solid var(--rule);
+        border-radius: 8pt; background: #fff; break-inside: avoid; box-shadow: 0 1px 0 rgba(13,31,68,.04); }
+.ico { flex: 0 0 28pt; height: 28pt; border-radius: 8pt; background: var(--tint); display: grid; place-items: center; }
+.ico svg { width: 15pt; height: 15pt; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round;
+           stroke-linejoin: round; }
+.num { color: var(--muted); font-weight: 600; font-size: 7.5pt; letter-spacing: .1em; }
+.ct { color: var(--navy); font-weight: 600; font-size: 10.5pt; line-height: 1.3; }
+.cs { color: var(--muted); font-size: 8.8pt; line-height: 1.4; margin-top: 2pt; }
+.footer { margin-top: 28pt; padding-top: 9pt; border-top: 1px solid var(--rule); color: var(--muted); font-size: 8pt; }
 """
 
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
