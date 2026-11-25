@@ -18,14 +18,15 @@ Here's what I put together, with a bit of detail on each below:
 ## 1. "Request Service" and "24/7 Emergency" at the top of every page
 
 **What I noticed.** 24/7 emergency response is a big part of what we offer. I saw it on the Capabilities page
-but not on the homepage. The main number is already in the header, which is helpful. The homepage button is
+but not on the homepage. The main number is on the homepage buttons and at the bottom of each page, but not
+in the menu bar at the top, and most other pages don't have a call or request button. The homepage button is
 "Request a Consultation", which fits new clients planning a project. An existing client with a leak or a
 broken door might like a more direct "I need service" path.
 
 **One way to do it.**
 
-- Next to the phone number in the top bar, add a tap-to-call "24/7 Emergency" label and a "Request Service"
-  button, on every page.
+- In the menu bar at the top, add the main number as a tap-to-call "24/7 Emergency" link and a "Request
+  Service" button. The menu bar is one shared template in the theme, so one change should put them on every page.
 - "Request Service" opens a short form: brand, store number, store address, contact name and phone, type of
   problem, how urgent it is (or the priority shown on their work order), and a photo if possible. It goes to whoever the service team picks, ideally someone with after-hours coverage, and the client gets an automatic "we got it" reply.
 - For true emergencies, the page says "call now" first and the form second.
@@ -45,7 +46,8 @@ and routine. If it helps, a rough list of form questions could be a starting poi
 
 **Why it might help.** When something breaks, the store calls whoever is easiest to reach. Of the 12 other
 company sites I looked at, Rycon has separate "Service Request" and "Urgent Emergency" forms (a few others have
-a partial version), so there is a good example to learn from. A form could also give the service team the store number, address and a photo in
+a partial version), so there is a good example to learn from. I also looked at 10 smaller contractors doing
+similar work, and 4 of them already put a 24/7 line on their homepage. A form could also give the service team the store number, address and a photo in
 the very first message.
 
 **How big a job.** Small to medium: one form (a couple of hours to build), one page and a button.
@@ -108,7 +110,8 @@ resume. There's no list of open jobs. The job-board ads I could find have expire
 - Add the small piece of behind-the-scenes code Google uses to show jobs in its free job search.
 
 **Why it might help.** Good technicians are hard to find, and many job-hunt on their phones. Showing pay and benefits up front could help. Google's
-job search is free. 7 of the 12 other sites I looked at link to a Careers page. Shorter applications also tend
+job search is free. 7 of the 12 other sites I looked at link to a Careers page, and of 10 smaller contractors doing
+similar work, 9 link to it from their homepage (7 in the main menu). Shorter applications also tend
 to get finished more often: Indeed reports that forms with 20 screening questions lose about 40% of
 candidates (their own data). New Jersey, Maryland and New York require a pay range in job posts for jobs there,
 and I didn't find one for Pennsylvania; HR can confirm what applies to us.
@@ -119,7 +122,8 @@ and I didn't find one for Pennsylvania; HR can confirm what applies to us.
 
 **What I noticed.** When Google lists our pages, there's no short description written for it, so it picks
 text on its own, and page titles read like "Home - NMBOC". Lighthouse scores our search basics 92 out of 100,
-and the missing descriptions were the one thing it flagged. Most photos also have no text label ("alt text",
+and the missing descriptions were the one thing it flagged (7 of the 10 smaller contractors I looked at
+have them). Most photos also have no text label ("alt text",
 a hidden description Google and screen readers use), including all of the Gallery photos.
 
 **One way to do it.**

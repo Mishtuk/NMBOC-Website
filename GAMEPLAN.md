@@ -1,6 +1,6 @@
 # NMBOC game plan
 
-2026-11-25, Laptop. Built by the strategist (Opus, high effort) from the 2026-11-25 deep dive:
+2026-11-25, Laptop (updated the same day after the whole-site crawl, peer scorecard and security review: PROPOSAL v5). Built by the strategist (Opus, high effort) from the 2026-11-25 deep dive:
 `docs/research/wordpress-howto.md` (how each fix is done in Divi 4 + Ninja Forms + Yoast + WP Engine +
 Cloudflare, with costs), `docs/research/client-platforms.md` (which work-order systems the named clients use),
 `docs/research/hiring.md` (pay-range laws, Google job search, local pay data), `docs/review/laptop-factcheck.md`
@@ -88,6 +88,17 @@ said, the outcome (method: https://jvns.ca/blog/brag-documents/). At the review 
 contributions, core job first; ask what reaching the next pay step takes and whether the web help can become a
 named extra responsibility.
 
+## Security, in person (added 2026-11-25, `docs/research/security.md`)
+
+Never in the printed note, never in an email. Only once the owner knows who runs the hosting and IT, and only as
+a quiet "I noticed a couple of quick things, want me to send the list to whoever handles it?". Order:
+1. The two-minute fixes: the bare domain going through plain http first (plus HSTS), and the Yoast 28.9 update.
+2. Lookalike domains (nmboc.net, .org, .co are unregistered) and the Microsoft 365 checks, framed as invoice-fraud
+   protection, which matters to the office manager and accounting more than to marketing.
+3. `connect.nmboc.com`: a question for IT ("is this ours and up to date?"), never a claim.
+Say how it was found if asked: ordinary browsing and public records, no scanning. Email protection (DMARC) is
+already strong, which is worth saying as a compliment.
+
 ## Kit's role (Base-Website-Design-Template)
 
 A demo is built only on a trigger: the agency relationship ends, a Divi 5 move is planned, they ask for
@@ -118,4 +129,5 @@ Service"). Shown locally on the owner's laptop at phone width. About one session
 | Reads as criticism of the agency or of the owner of NMBOC's choice | Credit their work; additions only; security kept out of the note |
 | Policy or data breach | No work data in the repo; check the handbook before any demo; never log in to their systems |
 | Silent free work | After a yes, the work goes on the clock; outcomes go in the brag log |
+| Our own research shows up in their logs (crawl drew Cloudflare 429s on 2026-11-25) | CONTEXT rule 9a: one request every 10 s, passive only; no more crawls unless needed |
 | A wrong claim (platforms, "a person answers", pay laws, "one setting") | Fact-checker pass; owner confirms at work before saying it; HR confirms any law |

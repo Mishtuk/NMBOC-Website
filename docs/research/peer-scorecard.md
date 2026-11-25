@@ -1,5 +1,10 @@
 # Peer scorecard: nmboc.com against 10 comparable sites
 
+**Correction 2026-11-25 (fact-check v5, `docs/review/factcheck-v5.md`):** the read-from-page columns overcounted.
+True counts: 24/7 line on home 4 of 10 (Chain Store, RMS, T&J, RMM), Careers in the main menu 7 of 10 (9 of 10 link it
+from the homepage), zoom allowed 8 of 10 (Retail Fix It has a second viewport tag with user-scalable=no), and RMM
+says "100% guaranteed" (no warranty period). Use these numbers, not the table below where they differ.
+
 Date: 2026-11-25. Read-only, public pages only. Extends `competitors.md` (features seen) and `client-platforms.md` section 3 (smaller peers) with numbers measured the same way on every site.
 
 ## Method
