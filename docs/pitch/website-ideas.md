@@ -73,9 +73,9 @@ phones.
 - Resize the anniversary logo (a few minutes).
 - Add an image-shrinking add-on (a WordPress plugin; ShortPixel and Imagify are common; both have free or low-cost plans) so every
   photo, including the Contact page's, is saved at a sensible size automatically.
-- Have the Gallery load photos as you scroll, and remove the photos that appear twice.
+- Have the Gallery load photos as you scroll, and have each photo load only once (the page currently loads 184 images for 93 photos).
 - Load the fonts from our own site, in just the few styles the design uses.
-- Turn pinch-to-zoom back on (one setting).
+- Turn on pinch-to-zoom (one setting).
 - Add a visible outline for keyboard users and names for the image-only links. Both are site-wide settings
   in the theme, so one change covers every page.
 

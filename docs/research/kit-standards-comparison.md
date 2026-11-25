@@ -52,7 +52,5 @@ which are theme-wide (Divi) and so fixable once for every page.
 ## Relevance to the gift document
 
 The gift (`docs/pitch/website-ideas.md`) already covers speed, zoom, search descriptions and image labels.
-New items this comparison adds, for `minor-notes.md` or a later conversation, not the gift: keyboard focus
-rings, reduced-motion fades, third-party fonts, analytics before consent. Keyboard focus and reduced motion
-are accessibility basics the kit treats as must-pass; raise them only if the website owner asks about
-accessibility.
+Update 2026-11-24 (owner: "update the proposal accordingly"): focus outline, image-link names and fonts went
+into gift idea 2; reduced-motion fades and analytics-before-consent stay in `minor-notes.md`.
