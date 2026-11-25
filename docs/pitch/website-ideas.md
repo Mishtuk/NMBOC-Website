@@ -22,14 +22,14 @@ For each idea: **what I noticed**, **what to do**, **why it matters**, and **how
 | 6 | Proof that big clients look for | Helps with vendor approval at national chains | Larger, needs our info | Over the next few months |
 | 7 | Small touches | Fewer mixed-up details | Small | This week |
 
-The "this week" items together are about an hour or two of work.
+The "this week" items together are a few hours of work. Sizes and times are my own estimates, not quotes.
 
 ## 1. "Request Service" and "24/7 Emergency" at the top of every page
 
 **What I noticed.** 24/7 emergency response is one of the strongest things we offer, but the homepage
 doesn't mention it; it's on the Capabilities page. The main number is in the header, which is good. The
 homepage's main button, though, is "Request a Consultation", which is meant for new clients planning a
-project. There's no clear "I need service" path for an existing client with a leak or a broken door.
+project. An existing client with a leak or a broken door could use a more direct "I need service" path.
 
 **What to do.**
 - Next to the phone number in the top bar, add a tap-to-call "24/7 Emergency" label and a "Request Service"
@@ -38,7 +38,8 @@ project. There's no clear "I need service" path for an existing client with a le
   problem, how urgent it is, and an optional photo. It goes to service@ and the client gets an automatic
   "we got it" reply.
 - For true emergencies, the page says "call now" first and the form second.
-- One line for clients who use work-order systems like ServiceChannel: "Already have a work order? Add its
+- One line for clients who use online work-order systems like ServiceChannel (the platforms many national
+  chains use to send jobs to contractors): "Already have a work order? Add its
   number here," so nothing gets entered twice.
 
 **Making it work.** The service team decides who watches these requests and how fast they're answered, and
@@ -55,7 +56,9 @@ photo in the very first message.
 ## 2. Make pages load faster on phones
 
 **What I noticed.** I ran Lighthouse, Google's free website test, on four pages. It scores speed from 0 to
-100, and 90 or above counts as good.
+100, and 90 or above counts as good. The test imitates a phone on a slower mobile connection, so real-world
+times are often shorter; on a desktop computer the same pages show in 1.5 to 3 seconds. The slow pages are
+slow either way, just less so.
 
 | Page | Phone speed score | Time until the main picture or text shows |
 |---|---|---|
@@ -64,10 +67,8 @@ photo in the very first message.
 | Contact | 62 | about 18 seconds |
 | Capabilities | 69 | about 11 seconds |
 
-The test imitates a phone on a slower mobile connection, so real-world times are often shorter. On a desktop
-computer the same pages show in 1.5 to 3 seconds. The pattern is the same either way: photos are saved much
-bigger than they're shown. The Gallery page downloads about 51 MB, roughly 20 times the size of a typical web
-page, and on the Contact page, large photos make up most of its weight. One example: the 25th-anniversary
+The main cause: photos are saved much bigger than they're shown. The Gallery page downloads about 51 MB, roughly 20 times the size of a typical web
+page, and on the Contact page, large photos make up most of its size. One example: the 25th-anniversary
 logo file is over 13,000 pixels wide (about 3 MB) but shows on screen about 480 pixels wide.
 
 **What to do.**
@@ -108,9 +109,9 @@ in job ads; HR can confirm what applies to us.
   Titles read like "Home - NMBOC". Lighthouse scores our search basics 92 out of 100, and the missing
   descriptions are the main thing it flags.
 - Most images have no text label ("alt text": a hidden description that Google and screen readers use).
-  On the homepage 29 of 34 images have none, and the Gallery photos have none. The TJ Maxx logo is labelled
-  "Club Champion Logo".
-- A default WordPress page (`/sample-page/`) is still live and visible to Google.
+  On the homepage 29 of 34 images have none, and the Gallery photos have none. One logo label also needs a quick
+  fix (the TJ Maxx logo is labelled as a different brand).
+- A default WordPress page (`/sample-page/`) is still live and listed in the site map that Google reads.
 
 **What to do.**
 - Give every page a clear title and a one-sentence description. Example: *"Retail Build-Outs and National
@@ -146,7 +147,7 @@ poor eyesight.
 ## 6. Proof that big clients look for
 
 **What I noticed.** Before a national chain or landlord adds a contractor, their facilities and purchasing
-teams usually check a few things. These aren't on the site yet:
+teams usually check a few things. Like many company sites, ours shows few of these so far:
 - **Where we work:** which states, and how we cover national work.
 - **How fast we respond:** for example emergency response times.
 - **Paperwork:** insurance certificate (COI), W-9, licenses by state, safety record.
@@ -172,9 +173,16 @@ competitors show some of this. Only commitments we can really keep should go on 
 - **LinkedIn:** a link in the footer. Most competitors have one, and business clients often check it.
 - **Industries page:** it lists eight industries with no text under them. One sentence each would help, and
   "Ground-Up Commercial Construction" fits better under services.
-- **Company facts online:** a few business directories show a different founding year or an older address.
-  Worth a quick check so every listing matches the site.
+- **Company facts online:** some outside business directories (like Blue Book and Levelset) list details that
+  differ from the site, such as the founding year or an older address. Worth a quick check so they all match.
 - **Typo** on the About page: "operations successful project delivery".
+
+## What would help
+
+- Who looks after the website day to day (someone here or the agency), so ideas go to the right person.
+- A yes or no on the "this week" items.
+- For the Request Service form: who should receive requests, and who checks them after hours.
+- Any budget limits. Most of this needs no new software; an image plugin is free or a few dollars a month.
 
 ## Where I'd start
 
