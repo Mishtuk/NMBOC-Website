@@ -49,6 +49,10 @@ Everything the owner has said about this project. Every agent and every new sess
   simplistic words, like what should be done and logically why." So the gift is detailed but plain-English:
   for each item, what we see, what to do, why it matters to the business, and how big a job it is. No jargon
   without a plain explanation.
+- (2026-11-24) "Don't make it sound so arrogant. Say where things can be improved. Make it more humble
+  sounding, like it's just pointing out what we can do to make the website better. And make it business
+  casual." Writer subagent rewrites and cross-references the research; a team of five subagents must all
+  agree before the PDF is rebuilt.
 
 ## Hard rules
 1. **Private stays private.** Repo private. Never publish a page using NMBOC's name, logo, photos or client
