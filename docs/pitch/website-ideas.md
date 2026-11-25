@@ -10,7 +10,7 @@ done inside the site we already have.
 Here's what I put together, with a bit of detail on each below:
 
 - A "Request Service" button and the 24/7 emergency number at the top of every page
-- Faster and easier pages on phones
+- Faster pages, and a site that's easier for everyone to use
 - Careers in the main menu, with open jobs listed
 - Showing up better on Google
 - The details big clients look for
@@ -44,7 +44,7 @@ the very first message.
 
 **How big a job.** Small to medium: one form, one page and a button.
 
-## 2. Faster and easier on phones
+## 2. Faster, and easier for everyone to use
 
 **What I noticed.** I ran Lighthouse, Google's free website test, on four pages. It scores speed from 0 to
 100, and 90 or above counts as good. The test imitates a phone on a slower mobile connection, so real-world
@@ -59,7 +59,14 @@ times are often shorter. On a desktop computer the same pages showed in about 1.
 
 The main opportunity is photo size. Many photos are saved larger than they're shown. The Gallery page
 downloads about 51 MB. The 25th-anniversary logo file is over 13,000 pixels wide (about 3 MB) but shows on
-screen about 480 pixels wide. The test also suggested smaller image formats for the Contact page.
+screen about 480 pixels wide. The test also suggested smaller image formats for the Contact page. The site also loads 18 font styles
+from Google's servers on every page, which adds to the wait.
+
+I also ran a website checker I use for my own web work. The layout held up well at every screen size and the
+colors are easy to read. A few site-wide settings could make it easier for people who get around with a
+keyboard or a screen reader: there's no visible outline showing what's selected when you tab through a page,
+and a few image links have no name for a screen reader to announce. Pinch-to-zoom is also switched off on
+phones.
 
 **One way to do it.**
 
@@ -67,13 +74,16 @@ screen about 480 pixels wide. The test also suggested smaller image formats for 
 - Add an image-shrinking add-on (a WordPress plugin; ShortPixel and Imagify are common; both have free or low-cost plans) so every
   photo, including the Contact page's, is saved at a sensible size automatically.
 - Have the Gallery load photos as you scroll, and remove the photos that appear twice.
-- Turn pinch-to-zoom back on (one setting). On the pages I tested it's switched off, so visitors can't
-  enlarge small text, and accessibility guidelines recommend allowing it.
+- Load the fonts from our own site, in just the few styles the design uses.
+- Turn pinch-to-zoom back on (one setting).
+- Add a visible outline for keyboard users and names for the image-only links. Both are site-wide settings
+  in the theme, so one change covers every page.
 
 **Why it might help.** Facility and construction managers may well look us up on a phone, in a store or on a
-job site. The Gallery shows our work, so it would be nice for it to open quickly.
+job site. The Gallery shows our work, so it would be nice for it to open quickly. The keyboard, screen-reader and zoom
+changes help every visitor and line the site up with the accessibility guidelines (WCAG) many companies follow.
 
-**How big a job.** Small to medium. Nothing about the design changes; the pages just get lighter.
+**How big a job.** Small to medium. The look stays the same; the pages get lighter and a few theme settings change.
 
 ## 3. Careers in the main menu, with open jobs
 

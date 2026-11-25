@@ -1,6 +1,6 @@
 # nmboc.com improvement proposal
 
-Draft v2, 2026-11-24. Private working document by Alex Mishtuk, based on public information only.
+Draft v3, 2026-11-24. Private working document by Alex Mishtuk, based on public information only.
 Evidence: `docs/research/` (site-audit, lighthouse, competitors, presence-and-buyers, site-requirements).
 The plain-English version to hand to the company is `docs/pitch/website-ideas.md`; the page-by-page spec for
 any later build is `docs/research/site-requirements.md`.
@@ -110,6 +110,21 @@ saving everywhere is modern image formats (13 MB on the Gallery alone).
 ### 8. Small content fixes
 - Grammar slip on /about-nmboc/ ("operations successful project delivery").
 - Homepage repeats some content; the empty media-category sitemap can go.
+
+## Against the website kit's standards
+
+The kit's own checker (`tools/check-site.mjs --live`, run read-only on 4 pages, 2026-11-24) returned **FAIL, 28
+problems**, mostly a few theme-wide causes. Full table: `docs/research/kit-standards-comparison.md`.
+
+- **Passes:** no overflow 320-1600 px or at 200% text, contrast, one h1, lang, titles, canonical, JSON-LD, no
+  broken links or console errors, no flashing, real photos, one primary hero action.
+- **Fails:** no visible keyboard focus ring (all pages), fade-ins still run under reduced motion, image links with
+  no accessible name, no meta descriptions, 24 px tap targets on phones, `transition: all`, zoom blocked.
+- **Against kit rules (not in the checker):** oversized and eager images, Google Fonts from a third-party host
+  in 18 styles (kit: self-hosted woff2, at most 2 weights), analytics before consent, no security headers.
+
+Gift idea 2 now covers fonts, focus outline, link names and zoom. Reduced-motion fades and consent stay in
+`docs/pitch/minor-notes.md`.
 
 ## Plan in phases
 
