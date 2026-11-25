@@ -1,7 +1,9 @@
 # nmboc.com improvement proposal
 
-Draft v1, 2026-11-24. Private working document by Alex Mishtuk, based on public information only.
-Evidence: `docs/research/site-audit.md`, `docs/research/competitors.md`, `docs/research/presence-and-buyers.md`.
+Draft v2, 2026-11-24. Private working document by Alex Mishtuk, based on public information only.
+Evidence: `docs/research/` (site-audit, lighthouse, competitors, presence-and-buyers, site-requirements).
+The plain-English version to hand to the company is `docs/pitch/website-ideas.md`; the page-by-page spec for
+any later build is `docs/research/site-requirements.md`.
 
 ## Summary
 
@@ -16,7 +18,8 @@ impression:
 3. **Hiring is hidden.** Careers is a short section at the bottom of the Contact page, with no listed jobs.
 4. **Search basics are missing.** No meta descriptions, generic titles, almost no image alt text, a live
    `/sample-page/`, and company facts that conflict across directories.
-5. **Heavy pages.** A 3 MB logo image, about 6 MB on the homepage and over 24 MB on the gallery (estimates).
+5. **Slow on phones.** Lighthouse mobile performance 60-69/100; the Gallery is 51 MB and its main content
+   takes about 18 s to appear on Lighthouse's slow-phone test (Contact also about 18 s). A 3 MB logo image.
 
 Almost all of it can be fixed **inside the current WordPress site**. No rebuild needed. About a third are
 minutes-long fixes.
@@ -78,14 +81,24 @@ ahead of most peers, not just level with them.
 | Project photos 3-5x larger than shown | Image optimizer plugin (ShortPixel or Imagify) | Hours |
 | Gallery: 184 images (93 unique) all load at once, 24 MB+ | Lazy-load, remove duplicates | Hours |
 
-Real Lighthouse scores still need a run at pagespeed.web.dev (the API was rate-limited during research).
+Lighthouse 12, mobile (slow-4G profile) / desktop, 2026-11-24 (`docs/research/lighthouse.md`):
+
+| Page | Performance | Accessibility | SEO | Mobile LCP | Weight |
+|---|---|---|---|---|---|
+| Home | 69 / 79 | 74 / 85 | 92 | 6.8 s | 1.4 MB mobile, 6.9 MB desktop |
+| Gallery | 60 / 72 | 78 / 87 | 92 | 17.8 s | 51 MB |
+| Contact | 62 / 81 | 88 / 89 | 92 | 18.0 s | 3.1 MB |
+| Capabilities | 69 / 84 | 74 / 85 | 92 | 10.7 s | 1.6 MB |
+
+Homepage also shifts while loading (CLS 0.155 mobile, 0.301 desktop): give images fixed sizes. Biggest single
+saving everywhere is modern image formats (13 MB on the Gallery alone).
 
 ### 6. Accessibility
 | Finding | Fix | Effort |
 |---|---|---|
 | Pinch-zoom is blocked on phones (`user-scalable=0`); a WCAG failure | Remove the zoom block from the viewport tag | Minutes |
 | 29 of 34 homepage images and all 184 gallery images have no alt text; TJ Maxx logo labeled "Club Champion Logo" | Alt text: brand names for logos, short captions for photos | Hours |
-| No skip link; a paragraph inside an H2 on /why-nmboc/; skipped heading levels | Skip link; fix heading structure | Hours |
+| No skip link; a paragraph inside an H2 on /why-nmboc/; skipped heading levels; logo link has no accessible name | Skip link; fix heading structure; label the logo link | Hours |
 
 ### 7. Security (for whoever runs the hosting)
 | Finding | Fix | Effort |
@@ -117,7 +130,9 @@ request for something new. See `DECISIONS.md` D2.
 
 ## How and when to present it (owner's playbook)
 
-- **Not before the 60-day review** (around 2027-01-29). Core coordinator work comes first (D4).
+- **Not on day one.** Hand over `docs/pitch/website-ideas.md` in weeks 2-4, or sooner only if a manager
+  raises the website or the owner's web skills first (D6). Core coordinator work comes first.
+- **Leave security items out of the printed gift**; mention them in person to whoever runs the hosting.
 - **Start with one item tied to the job:** the Request Service button. Suggested wording:
   > "I noticed clients who need emergency service don't have a quick way to reach us from the homepage,
   > only the consultation button. Would it help to add a 'Request Service' button? I can write up what it
