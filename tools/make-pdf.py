@@ -54,8 +54,8 @@ CARDS = [
     ("A few small touches", "Tidy-ups and matching details",
      I('<path d="m12 3 2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/>')),
 ]
-cards = "".join(f'<div class="card"><div class="ico">{svg}</div><div><div class="num">{n}</div>'
-                f'<div class="ct">{html.escape(t)}</div><div class="cs">{html.escape(sub)}</div></div></div>'
+cards = "".join(f'<div class="card"><div class="ico">{svg}</div><div class="cb"><div class="ct"><span class="cn">{n}</span><span>{html.escape(t)}</span></div>'
+                f'<div class="cs">{html.escape(sub)}</div></div></div>'
                 for n, (t, sub, svg) in enumerate(CARDS, 1))
 i = body.find("<ul>"); j = body.find("</ul>", i) + len("</ul>")
 if i != -1:
@@ -114,8 +114,11 @@ tr:last-child td { border-bottom: 0; }
 .ico { flex: 0 0 28pt; height: 28pt; border-radius: 8pt; background: var(--tint); display: grid; place-items: center; }
 .ico svg { width: 15pt; height: 15pt; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round;
            stroke-linejoin: round; }
-.num { color: var(--muted); font-weight: 600; font-size: 7.5pt; letter-spacing: .1em; }
-.ct { color: var(--navy); font-weight: 600; font-size: 10.5pt; line-height: 1.3; }
+.cb { min-width: 0; padding-top: 1pt; }
+.ct { color: var(--navy); font-weight: 600; font-size: 10.5pt; line-height: 1.3; display: flex; align-items: flex-start; gap: 6pt; }
+.cn { flex: 0 0 14pt; height: 14pt; margin-top: 1pt; border-radius: 50%; background: var(--accent); color: #fff;
+      font-size: 7.5pt; font-weight: 700; display: grid; place-items: center; }
+.cs { padding-left: 20pt; }
 .cs { color: var(--muted); font-size: 8.8pt; line-height: 1.4; margin-top: 2pt; }
 .footer { margin-top: 28pt; padding-top: 9pt; border-top: 1px solid var(--rule); color: var(--muted); font-size: 8pt; }
 """
