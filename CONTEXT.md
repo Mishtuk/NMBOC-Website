@@ -108,6 +108,7 @@ general-purpose agent with the model and effort below and point it at the role f
 | job-researcher | Sonnet / high | The owner's Service Coordinator job: occupation, day-to-day, platforms, trades, clients (public sources) into `docs/job/research/` |
 | job-writer | Sonnet / high | Easy guides in `docs/job/` (start here, day-one cheat sheet, lifecycle, intake checklist, glossary, 30-60-90) |
 | job-teacher | Sonnet / high | Lessons, quizzes with answer keys, flashcards and practice call scenarios in `docs/job/practice/` |
+| job-field-researcher | Sonnet / medium | Property site visits and shadowing: visit types, documents, what to bring, photos, safety |
 | fact-checker | Sonnet / high | Checks every claim the company will see, before handover or a PDF rebuild |
 | writer | Sonnet / high | Gift and pitch wording (raised from medium 2026-11-25: it goes to the employer) |
 | advisor | Sonnet / high | Second opinion on big or hard-to-undo calls |

@@ -39,6 +39,7 @@ Everything here comes from public sources. "Typical" means general industry prac
 | [glossary.md](glossary.md) | A-Z terms with store examples |
 | [questions-to-ask.md](questions-to-ask.md) | Week-one questions and why each matters |
 | [first-90-days.md](first-90-days.md) | 30-60-90 plan aimed at the 60-day review |
+| [site-visits.md](site-visits.md) | Quick guide for shadowing at properties: what to bring, walk checklist, photos, safety |
 | [practice/README.md](practice/README.md) | How to use the practice material |
 | [practice/lessons.md](practice/lessons.md) | Short lessons with quizzes |
 | [practice/scenarios.md](practice/scenarios.md) | Practice call scenarios |
