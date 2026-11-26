@@ -40,6 +40,7 @@ Everything here comes from public sources. "Typical" means general industry prac
 | [questions-to-ask.md](questions-to-ask.md) | Week-one questions and why each matters |
 | [first-90-days.md](first-90-days.md) | 30-60-90 plan aimed at the 60-day review |
 | [site-visits.md](site-visits.md) | Quick guide for shadowing at properties: what to bring, walk checklist, photos, safety |
+| [work-order-examples.md](work-order-examples.md) | 150 typical work orders in 15 categories: real estate (landlord) work first, then store-side work by trade |
 | [practice/README.md](practice/README.md) | How to use the practice material |
 | [practice/lessons.md](practice/lessons.md) | Short lessons with quizzes |
 | [practice/scenarios.md](practice/scenarios.md) | Practice call scenarios |
