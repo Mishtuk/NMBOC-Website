@@ -61,11 +61,9 @@ Everything the owner has said about this project. Every agent and every new sess
   of how to best go about that." Also: "make sure to make the proper subagents with the appropriate efforts and
   models for this project." Result: team table below (fetcher, fact-checker, strategist added) and
   `GAMEPLAN.md`.
-- (2026-11-25, Laptop) "Do deep dive research on the occupation and what I could be seeing day to day, and then
-  compile the GitHub to help me easily understand the work and familiarize myself with the company so I'm not
-  clueless day one." Plus: "subagents for this, for research, writing, teaching ... for me to reference and look
-  at. I'll probably make another repo for AI to look at, to help me with." Result: `docs/job/` (self-contained,
-  movable to that repo) and the job-researcher, job-writer, job-teacher agents.
+- (2026-11-26, Laptop) "All of my references for my first day of work into the specific work repo. Not the
+  [NMBOC] website." The job onboarding guide and its agents live in the private repo `Mishtuk/work`; keep job
+  material out of this repo.
 
 ## Hard rules
 1. **Private stays private.** Repo private. Never publish a page using NMBOC's name, logo, photos or client
@@ -105,10 +103,6 @@ general-purpose agent with the model and effort below and point it at the role f
 | strategist | Opus / high | Game plan, timing, terms, anything shown at work (read-only) |
 | planner-buyer, planner-company, planner-builder, planner-redteam | Sonnet / high | Re-evaluate the proposal through four lenses (buyer, company cost and ops, WordPress builder, skeptic), each scoring the shared IDs in `docs/review/proposal-items.md`; the strategist reconciles them |
 | researcher | Sonnet / medium (high for deep dives) | Web research into `docs/research/` |
-| job-researcher | Sonnet / high | The owner's Service Coordinator job: occupation, day-to-day, platforms, trades, clients (public sources) into `docs/job/research/` |
-| job-writer | Sonnet / high | Easy guides in `docs/job/` (start here, day-one cheat sheet, lifecycle, intake checklist, glossary, 30-60-90) |
-| job-teacher | Sonnet / high | Lessons, quizzes with answer keys, flashcards and practice call scenarios in `docs/job/practice/` |
-| job-field-researcher | Sonnet / medium | Property site visits and shadowing: visit types, documents, what to bring, photos, safety |
 | fact-checker | Sonnet / high | Checks every claim the company will see, before handover or a PDF rebuild |
 | writer | Sonnet / high | Gift and pitch wording (raised from medium 2026-11-25: it goes to the employer) |
 | advisor | Sonnet / high | Second opinion on big or hard-to-undo calls |
