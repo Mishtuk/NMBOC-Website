@@ -9,9 +9,10 @@
 - **Keep this file current.** Update "Now working on" and "Status" after every milestone.
 
 ## Current task
-- **Task:** owner reads `GAMEPLAN.md` and `docs/review/reevaluation.md`, then approves or changes proposed D7, D9, D11, D13 (`DECISIONS.md`).
-- **Done when:** owner answer recorded in DECISIONS.md / CONTEXT.md.
-- **Out of scope:** building a demo, contacting anyone, showing anything at work.
+- **Task:** D15 concept revamp in `demo/` (kit Flagship tier, local only): new design, real nmboc.com photos, 3D walk-around tour through 7 build phases of 3 building types.
+- **Done when:** designer `DESIGN.md` + `COPY.md`, coder build, art-director review 1 + one revision, kit check-site exits 0, shots at 390/1280 light and dark, HANDOFF updated.
+- **Out of scope:** any public URL or preview deploy (hard rule 1), contacting anyone, client names or logos on the 3D buildings.
+- Still open for the owner: read `GAMEPLAN.md` + `docs/review/reevaluation.md`, approve or change D7, D9, D11, D13.
 
 ## Status
 - Stage: 0, proposal (before kit stage 1). No gates passed.
@@ -22,7 +23,8 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
-- (nothing claimed; Laptop finished the 2026-11-25 deep dive; fact-check of gift v6 in docs/review/factcheck-v6.md)
+- Laptop (2026-12-02): D15 concept site. tour-builder (Opus/medium) owns `demo/public/js/tour/`, `demo/public/data/tour.json`, `demo/public/css/tour.css`; photos downloading via `node tools/fetch-media.mjs` (10 s spacing) into `downloads/media/nmboc/`; then designer (Opus/high), coder (Sonnet/high), art-director (Opus/medium).
+- Run it: `cd demo`, `npm install`, `npm run vendor`, `npm run serve` -> http://127.0.0.1:4321/ (local only).
 
 ## Next up
 1. 5-juror vote on gift v8 (owner rule before a PDF rebuild), after `docs/review/factcheck-v8.md` says READY | owner: Desktop or Laptop | done when: `docs/review/jury-3.md` 5/5.
@@ -41,6 +43,7 @@
 - Private demo site (kit stage 1-3), Cloudflare Access preview only.
 
 ## Log (newest first)
+- 2026-12-02 Laptop: owner asked for a Flagship-level concept revamp with a 3D phase tour (D15). Added `demo/` scaffold (three r170 + sharp, local-only server), `tools/fetch-media.mjs`, agents tour-builder, art-director, photo-editor, security-reviewer; team table updated.
 - 2026-11-26 Laptop: owner asked to keep job material out of this repo. docs/job/, the job-* agents and docs/review/factcheck-job.md moved to the private repo Mishtuk/work (guide/, .claude/agents/, review/) and removed here. Older log lines below mention docs/job as history only.
 - 2026-11-25 Laptop: owner job onboarding guide in docs/job/ (self-contained, movable to the owner's planned AI-helper repo). New agents job-researcher, job-writer, job-teacher (Sonnet/high). Research (docs/job/research/: role and day-to-day from 10+ postings, ServiceChannel provider guide 2026, trades/issues/terms with a 79-term glossary, company and clients), 9 guides (README start-here, day-one cheat sheet, job overview, work-order lifecycle, call intake with a 911-first box, company, glossary, questions to ask, first 90 days), practice set (10 lessons, 16 scenarios, 87 flashcards). Fact-checked (docs/review/factcheck-job.md): safety fixes applied (911-first list, no breaker coaching, gas calls from outside, no promises before facts).
 - 2026-11-25 Laptop (record): the 2026-11-24 Desktop audit sent single GET requests to /wp-json/wp/v2/users, /xmlrpc.php, /readme.html and /wp-login.php (no login, no form submits, no edits). Allowed then, forbidden now by hard rule 9a; per proposed D13 nothing shown may mention them.

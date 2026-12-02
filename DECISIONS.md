@@ -46,6 +46,15 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   logs, `connect.nmboc.com` or detected plugins. **Why:** the document may be shown on request, and its research trail
   must read as ordinary browsing (hard rules 2 and 9a).
 
+- **D15** (2026-12-02, owner via Laptop): build the demo now? **Ruling:** yes. A full concept revamp of nmboc.com
+  is built now in `demo/` from the kit at the **Flagship** tier (owner: "treat this like a $5,000 project"), with a 3D
+  walk-around virtual tour through the phases of a store's build and procedural 3D buildings of the kinds NMBOC builds for
+  its clients, using nmboc.com's own published photos. It runs **locally only** (hard rule 1: no public URL, no
+  artifact, no preview deploy without a separate OK). 3D buildings are brand-neutral (no client names or logos on
+  them), and no copy criticises the current site or the agency (hard rule 2). Overrides the trigger in proposed D11 and
+  GAMEPLAN Phase 4 for *building*; *showing* it at work still follows D4/D7/D11 and the owner's call. **Why:** owner's
+  direct instruction; a ready demo keeps the option open without showing anything early.
+
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
 - Hard rules in `CONTEXT.md` are never traded away.

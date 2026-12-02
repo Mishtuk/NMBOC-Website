@@ -1,0 +1,14 @@
+{
+  "name": "nmboc-concept",
+  "private": true,
+  "type": "module",
+  "description": "Private local concept site for nmboc.com (D15). Never deploy publicly.",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "vendor": "node -e \"require('fs').copyFileSync('node_modules/three/build/three.module.min.js','public/js/vendor/three.module.min.js')\""
+  },
+  "devDependencies": {
+    "sharp": "0.33.5",
+    "three": "0.170.0"
+  }
+}

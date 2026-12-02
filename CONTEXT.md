@@ -64,6 +64,12 @@ Everything the owner has said about this project. Every agent and every new sess
 - (2026-11-26, Laptop) "All of my references for my first day of work into the specific work repo. Not the
   [NMBOC] website." The job onboarding guide and its agents live in the private repo `Mishtuk/work`; keep job
   material out of this repo.
+- (2026-12-02, Laptop) "New project in the NMBOC website: follow project parameters from the Website Template repo and make all
+  needed subagents with appropriate efforts. The goal is to make a website to show different features that would be good
+  for the website, such as a 3D environment walk-around for virtual tours that can go through the different phases of the
+  store's creation, use images from NMBOC.com and make 3D environments for the companies' buildings we are contracted
+  with, and overall do a revamp of the current website to our standards. Treat this like a $5,000 project but don't
+  overuse tokens." Result: D15, kit Flagship tier, concept site in `demo/` (local only, hard rule 1).
 
 ## Hard rules
 1. **Private stays private.** Repo private. Never publish a page using NMBOC's name, logo, photos or client
@@ -106,7 +112,12 @@ general-purpose agent with the model and effort below and point it at the role f
 | fact-checker | Sonnet / high | Checks every claim the company will see, before handover or a PDF rebuild |
 | writer | Sonnet / high | Gift and pitch wording (raised from medium 2026-11-25: it goes to the employer) |
 | advisor | Sonnet / high | Second opinion on big or hard-to-undo calls |
-| designer, coder | Sonnet / high | Phase 4 demo only (pairing rule in `boss.md`) |
+| designer | Opus / high | Concept site (D15): DESIGN.md + COPY.md before code (kit Flagship process) |
+| coder | Sonnet / high | Builds the concept site verbatim from DESIGN.md |
+| tour-builder | Opus / medium | The 3D walk-around tour: procedural buildings and build phases (Three.js, self-hosted) |
+| photo-editor | Sonnet / medium | Curates nmboc.com photos for the concept site: contact sheets, crops, WebP variants, alt text, media.json |
+| security-reviewer | Sonnet / high | One security and privacy pass on the concept site before done |
+| art-director | Opus / medium | Judges the 390/1280 screenshots against DESIGN.md (read-only), one revision list |
 | mediator | Sonnet / medium | Designer and coder disagreements |
 | fetcher | Haiku / low | Plain fetching: counts, headers, sizes, sitemap lists |
 

@@ -1,0 +1,24 @@
+// Local-only static server for the concept site: node tools/serve.mjs [port]  (binds 127.0.0.1, never public)
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..', 'public');
+const port = Number(process.argv[2] || 4321);
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png',
+  '.avif': 'image/avif', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.txt': 'text/plain' };
+http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (p.endsWith('/')) p += 'index.html';
+  let file = path.join(root, path.normalize(p));
+  if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
+  if (!fs.existsSync(file) && fs.existsSync(file + '.html')) file += '.html';
+  if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    res.writeHead(404, { 'content-type': types['.html'] });
+    const nf = path.join(root, '404.html');
+    res.end(fs.existsSync(nf) ? fs.readFileSync(nf) : 'Not found');
+    return;
+  }
+  res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
+  fs.createReadStream(file).pipe(res);
+}).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}/`));
