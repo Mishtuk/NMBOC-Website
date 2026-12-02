@@ -241,7 +241,7 @@ to talk?" sales@ + phone, "What happens next" (`.todo`). Closer: CTA band varian
 Head: `--band` full bleed (accent would be loud; band keeps calm), h1 left 2fr, one line right 1fr, 25th-anniversary logo
 (real file, `media.json` slug if provided, 8rem) as `.sig`. Body: statement sentence (`--step-2`), facts `dl` (3 columns),
 leadership roster (2 columns, name h3 + title label + line; no photos), Who we work for (brand names grid), Industries (ruled list),
-Where we work (regions line; no map until the full state list is known), Where to meet us (ruled dated rows), HQ strip photo
+Where we work (nationwide line + one US silhouette in a crop-mark frame: a single-tint outline of the country, no per-state shading or counts, one HQ pin at Ivyland PA; public-domain outline SVG, inline, self-hosted), Where to meet us (ruled dated rows), HQ strip photo
 (LinkedIn cover, 1128x191, shown full width at max 76rem, never upscaled past 1128px). Closer: visit line (address, phone, directions link).
 
 ### Careers `careers.html`: head *ledger* · composition *Visit 3 ledger and note*
@@ -269,6 +269,6 @@ requests (fonts, maps, analytics, CDNs); text over a photo without a solid panel
 
 ## 10. Owner questions (do not block the build)
 1. Is 888-340-6900 answered 24/7, or is there a separate emergency line? (Copy says "Call", not "24/7 line".)
-2. Which states does NMBOC cover beyond the PA/NJ/MD/DE crews named in job ads? (No map until known.)
+2. (Answered 2026-12-02: nationwide across the United States.)
 3. Which Linktree roles are still open, with pay ranges and current benefits? (Founding year answered: 2001.)
 4. Palette pick: Blueprint (default), Brass or Brick.
