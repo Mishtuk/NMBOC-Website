@@ -12,3 +12,13 @@ rebuilds the preview.
 
 **Waiting on the owner's pick.** Then the pick becomes the default `:root` block in DESIGN.md and demo CSS; the
 footer/features.html palette chooser keeps the others for comparison (DESIGN.md's Brass and Brick may be replaced).
+
+## Set 2 (owner asked for 5 more variations)
+`palettes-2.png` / `preview-2.html`, values in `pal2.mjs` (`node check.mjs ./pal2.mjs`: all pass, lowest 6.04;
+`node build.mjs ./pal2.mjs preview-2.html " (set 2)"` rebuilds).
+
+6. Cyanotype (blueprint-paper ink blue)
+7. Ivyland Teal (deep teal, cool stone greys)
+8. Limestone & Terracotta (warm limestone, muted clay accent)
+9. Work Olive (work-wear olive, canvas greys)
+10. Charcoal & Hi-Vis (charcoal buttons, safety yellow only on dark bands and phase numbers)

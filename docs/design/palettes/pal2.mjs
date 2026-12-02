@@ -1,0 +1,17 @@
+export const P = {
+ cyanotype: { name:'Cyanotype', note:'Blueprint-paper blue: ink-blue accent, pale blue-grey surfaces, deep blueprint band',
+  light:{bg:'#F3F6F9',surface:'#FFFFFF',bg2:'#E3EBF3',text:'#121A24',muted:'#4A5868',line:'#CFDAE5',accent:'#1B4F8A',accentInk:'#FFFFFF',band:'#0F2A47',bandText:'#EAF1F8',bandAccent:'#9CC3EA',bandAccentInk:'#0A1B2E'},
+  dark:{bg:'#0D1218',surface:'#151C24',bg2:'#1A2430',text:'#E6EDF4',muted:'#A3B1C1',line:'#2B3846',accent:'#9CC3EA',accentInk:'#0A1B2E',band:'#132236',bandText:'#E6EDF4',bandAccent:'#9CC3EA',bandAccentInk:'#0A1B2E'}},
+ teal: { name:'Ivyland Teal', note:'Deep teal on cool stone greys. Fresh but still corporate',
+  light:{bg:'#F3F5F5',surface:'#FFFFFF',bg2:'#E2EAEA',text:'#141A1A',muted:'#4C5859',line:'#CFDADA',accent:'#1D5E66',accentInk:'#FFFFFF',band:'#132628',bandText:'#ECF3F3',bandAccent:'#8FCBD1',bandAccentInk:'#082023'},
+  dark:{bg:'#0F1414',surface:'#171E1F',bg2:'#1B2627',text:'#E6EEEE',muted:'#A2B1B2',line:'#2B3839',accent:'#8FCBD1',accentInk:'#082023',band:'#18292B',bandText:'#E6EEEE',bandAccent:'#8FCBD1',bandAccentInk:'#082023'}},
+ terracotta: { name:'Limestone & Terracotta', note:'Warm limestone surfaces, muted clay-brick accent. Built-environment warmth',
+  light:{bg:'#F7F4EF',surface:'#FFFFFF',bg2:'#EEE7DC',text:'#1C1815',muted:'#59504A',line:'#DDD3C6',accent:'#8A3B26',accentInk:'#FFFFFF',band:'#2A1F1A',bandText:'#F5EFE9',bandAccent:'#E8A48C',bandAccentInk:'#2A0F06'},
+  dark:{bg:'#13100E',surface:'#1C1815',bg2:'#241E1A',text:'#EFE9E3',muted:'#B4A99F',line:'#3A322C',accent:'#E8A48C',accentInk:'#2A0F06',band:'#2A221D',bandText:'#EFE9E3',bandAccent:'#E8A48C',bandAccentInk:'#2A0F06'}},
+ olive: { name:'Work Olive', note:'Work-wear olive on light canvas greys. Rugged, field-crew feel',
+  light:{bg:'#F5F5F0',surface:'#FFFFFF',bg2:'#E7E8DD',text:'#18190F',muted:'#52543F',line:'#D6D8C8',accent:'#4A5A23',accentInk:'#FFFFFF',band:'#1D2114',bandText:'#F0F2E8',bandAccent:'#C4D48A',bandAccentInk:'#161C05'},
+  dark:{bg:'#11120D',surface:'#1A1C14',bg2:'#202318',text:'#ECEEE3',muted:'#ABAE98',line:'#343828',accent:'#C4D48A',accentInk:'#161C05',band:'#22261A',bandText:'#ECEEE3',bandAccent:'#C4D48A',bandAccentInk:'#161C05'}},
+ hivis: { name:'Charcoal & Hi-Vis', note:'Charcoal buttons; safety yellow only on dark bands and phase numbers. Jobsite signal, used sparingly',
+  light:{bg:'#F4F4F2',surface:'#FFFFFF',bg2:'#E8E8E4',text:'#161616',muted:'#50504C',line:'#D5D5D0',accent:'#232427',accentInk:'#FFFFFF',signal:'#6E5A00',band:'#1A1A1B',bandText:'#F1F1EE',bandAccent:'#F2CB3A',bandAccentInk:'#1A1500'},
+  dark:{bg:'#101010',surface:'#191919',bg2:'#1F1F1F',text:'#EEEEEA',muted:'#ABABA5',line:'#323232',accent:'#F2CB3A',accentInk:'#1A1500',signal:'#F2CB3A',band:'#222222',bandText:'#EEEEEA',bandAccent:'#F2CB3A',bandAccentInk:'#1A1500'}},
+};

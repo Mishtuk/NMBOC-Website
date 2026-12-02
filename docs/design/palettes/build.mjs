@@ -1,4 +1,4 @@
-import {P} from './pal.mjs';
+const PAL=process.argv[2]||'./pal.mjs';const {P}=await import(PAL);
 import fs from 'node:fs';
 const vars=s=>Object.entries(s).map(([k,v])=>`--${k}:${v}`).join(';');
 const mock=(s,mode)=>`<div class="mock" style="${vars(s)}">
@@ -32,6 +32,6 @@ a{color:var(--accent);text-decoration:underline;margin-left:8px;font-size:14px}
 .band{display:flex;gap:12px;align-items:center;background:var(--band);color:var(--bandText);padding:14px 18px}.band b{color:var(--bandAccent)}.band span{flex:1}
 .bbtn{background:var(--bandAccent);color:var(--bandAccentInk);flex:0!important}
 .sw2{display:flex;gap:6px;padding:10px 18px;font-size:11px;color:var(--muted);flex-wrap:wrap}.sw2 span{flex:1;min-width:70px}.sw2 i{display:block;height:18px;border:1px solid var(--line);border-radius:3px;margin-bottom:2px}
-</style><h1 style="font:700 30px system-ui;margin:0">NMBOC concept: palette options <small style="font-weight:400;font-size:16px;color:#444">light and dark, all text pairs pass WCAG AA (lowest 5.15:1)</small></h1>
+</style><h1 style="font:700 30px system-ui;margin:0">NMBOC concept: palette options${process.argv[4]||''} <small style="font-weight:400;font-size:16px;color:#444">light and dark, all text pairs pass WCAG AA (lowest 5.15:1)</small></h1>
 ${Object.entries(P).map(([k,p],i)=>`<h2>${i+1}. ${p.name}<small>${p.note}</small></h2><div class="row">${mock(p.light,'light')}${mock(p.dark,'dark')}</div>`).join('\n')}`;
-fs.writeFileSync('preview.html',html);
+fs.writeFileSync(process.argv[3]||'preview.html',html);
