@@ -257,10 +257,10 @@ to where it lives. No action bar change. Closer: next-step pair (Home / Virtual 
 h1 + one line + 3 actions (Request service, Home, Call). Mark at 6rem beside the h1.
 
 **Head tags:** per page title/description from COPY; canonical `https://example.com/<page>`; `<meta name="robots" content="noindex">`
-on every page (local concept); `theme-color` = `--bg`; JSON-LD `GeneralContractor` on Home with only footer facts and `sameAs` (the 4 social URLs); no foundingDate, no rating.
+on every page (local concept); `theme-color` = `--bg`; JSON-LD `GeneralContractor` on Home with only footer facts and `sameAs` (the 4 social URLs); `foundingDate` "2001", no rating.
 
 ## 9. Never do
-A bare founding year (2001 vs 1991 conflict: say "25 years"); star ratings or review counts; pay figures; headcount or revenue.
+Any founding year other than 2001 (owner confirmed); star ratings or review counts; pay figures; headcount or revenue.
 Stock or AI people; client logos or names on the 3D buildings; invented numbers, states, response times, pay or roles; criticism
 of the current site or agency in visible copy; headings that start with "The" + a word; icon-only controls (theme, menu,
 lightbox all have text); colour literals outside the token blocks; a second accent; gradients, shadows, glass blur, rounded pills;
@@ -270,5 +270,5 @@ requests (fonts, maps, analytics, CDNs); text over a photo without a solid panel
 ## 10. Owner questions (do not block the build)
 1. Is 888-340-6900 answered 24/7, or is there a separate emergency line? (Copy says "Call", not "24/7 line".)
 2. Which states does NMBOC cover beyond the PA/NJ/MD/DE crews named in job ads? (No map until known.)
-3. Which Linktree roles are still open, with pay ranges and current benefits? Founding year: 2001 or 1991?
+3. Which Linktree roles are still open, with pay ranges and current benefits? (Founding year answered: 2001.)
 4. Palette pick: Blueprint (default), Brass or Brick.

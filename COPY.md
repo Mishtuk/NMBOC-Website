@@ -4,7 +4,7 @@ Paste verbatim. US English. Sources: nmboc.com saved pages (`.work/html/`), `doc
 page. Unknowns are `<span class="todo">...</span>` (written here as `[todo: ...]`); never invent a fact, number, state,
 role, pay or phone. The only phone is **888-340-6900** (`tel:+18883406900`). Emails: sales@, service@, employment@nmboc.com.
 Online facts come from `docs/research/online-presence-2.md` ("Usable on the concept site") and the lead's rulings:
-**never a bare founding year** (site says 2001, LinkedIn says 1991: say "25 years", as nmboc.com does); **no star ratings**
+**founded 2001** (owner confirmed 2026-12-02; LinkedIn's 1991 is wrong): "25 years" and "since 2001" both fine; **no star ratings**
 anywhere; **no pay figures**; no headcount or revenue. Project-photo captions may grow from `docs/research/social-posts.md` later.
 
 ## Site-wide
