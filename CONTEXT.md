@@ -71,6 +71,8 @@ Everything the owner has said about this project. Every agent and every new sess
   with, and overall do a revamp of the current website to our standards. Treat this like a $5,000 project but don't
   overuse tokens." Result: D15, kit Flagship tier, concept site in `demo/` (local only, hard rule 1).
 
+- (2026-12-02, Laptop) Client names on the logo wall "Allied", "Pretium", "Wilder" and "Sierra" are the full names; use them as written.
+
 ## Hard rules
 1. **Private stays private.** Repo private. Never publish a page using NMBOC's name, logo, photos or client
    logos on a public URL. A demo runs locally or behind Cloudflare Access only, and only with the owner's OK.

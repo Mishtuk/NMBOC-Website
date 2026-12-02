@@ -48,7 +48,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
   Phases (numeral + name): 1 Site and demolition · 2 Structure and framing · 3 MEP rough-in · 4 Close-in and finishes · 5 Fixtures and storefront · 6 Opening day · 7 Ongoing care 24/7
 - h2 **Trusted by leading brands** · line: Some of the retail brands and landlords we work for.
   Names (text, alphabetical, from the current site's client wall): Advance Auto Parts · Allied · Burlington · CAVA · Chipotle · Club Champion · dd's DISCOUNTS · Federal Realty · Five Below · Hallmark · Harbor Freight · HomeGoods · HomeSense · Kimco Realty · Marshalls · Metro Commercial · Michaels · Paramount Realty · Petco · Pretium · Ross Dress for Less · Sierra · Starbucks · TJ Maxx · Ulta Beauty · Verizon · Wilder
-  (Coder note, not shown: "Allied", "Pretium", "Wilder", "Sierra" are read from logo file names; owner confirms full names.)
+  (Owner confirmed 2026-12-02: "Allied", "Pretium", "Wilder", "Sierra" are the full names as used.)
 - h2 **Build a career with us** · We welcome people starting or growing a career in construction and field operations. Applying takes about 2 minutes on a phone. → "See careers" · "Apply now" (careers.html#apply)
 - Closer band h2 **What do you need today?** · Something needs fixing → Request service · Planning a project → Request a bid · Looking for work → Apply · line: Or call 888-340-6900.
 
