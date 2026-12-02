@@ -1,0 +1,12 @@
+const L=h=>{h=h.replace('#','');const c=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const cr=(a,b)=>{const x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const S={
+ 'A light':{bg:'#F5F6F7',surface:'#FFFFFF',bg2:'#E8EDF2',text:'#16191D',muted:'#4E5761',accent:'#0063B4',accentInk:'#FFFFFF',line:'#D3D9DF',field:'#737D88',focus:'#0063B4',band:'#1A1F25',bandText:'#F1F3F5',bandAccent:'#6CB4EC',bandAccentInk:'#0A1620',error:'#B42318'},
+ 'A dark':{bg:'#111315',surface:'#1A1D20',bg2:'#1D2329',text:'#ECEEF0',muted:'#A8B0B9',accent:'#6CB4EC',accentInk:'#0A1620',line:'#30363D',field:'#7D8792',focus:'#8CC6F2',band:'#22282E',bandText:'#ECEEF0',bandAccent:'#6CB4EC',bandAccentInk:'#0A1620',error:'#FF9B8F'},
+ 'B light':{bg:'#F6F5F1',surface:'#FFFFFF',bg2:'#ECE8DE',text:'#1A1916',muted:'#55524A',accent:'#7A5B12',accentInk:'#FFFFFF',line:'#DAD5C9',field:'#7E786B',focus:'#7A5B12',band:'#1F1D19',bandText:'#F3F1EC',bandAccent:'#D9B45E',bandAccentInk:'#1A1405',error:'#B42318'},
+ 'B dark':{bg:'#121211',surface:'#1B1A18',bg2:'#22201C',text:'#EEECE7',muted:'#B0AA9E',accent:'#D9B45E',accentInk:'#1A1405',line:'#36332D',field:'#857F72',focus:'#E6C77F',band:'#26241F',bandText:'#EEECE7',bandAccent:'#D9B45E',bandAccentInk:'#1A1405',error:'#FF9B8F'},
+ 'C light':{bg:'#F5F4F2',surface:'#FFFFFF',bg2:'#ECE7E3',text:'#1B1918',muted:'#57514D',accent:'#A3421D',accentInk:'#FFFFFF',line:'#DBD4CE',field:'#80776F',focus:'#A3421D',band:'#211D1B',bandText:'#F4F1EE',bandAccent:'#EE9A74',bandAccentInk:'#1E0C04',error:'#A3121F'},
+ 'C dark':{bg:'#121110',surface:'#1C1A19',bg2:'#25201D',text:'#EFEBE8',muted:'#B3AAA3',accent:'#EE9A74',accentInk:'#1E0C04',line:'#3A3430',field:'#887E77',focus:'#F2B193',band:'#28231F',bandText:'#EFEBE8',bandAccent:'#EE9A74',bandAccentInk:'#1E0C04',error:'#FF9B8F'},
+};
+const pairs=[['text','bg',4.5],['text','surface',4.5],['text','bg2',4.5],['muted','bg',4.5],['muted','surface',4.5],['muted','bg2',4.5],['accent','bg',4.5],['accent','surface',4.5],['accent','bg2',4.5],['accentInk','accent',4.5],['focus','bg',3],['focus','surface',3],['field','surface',3],['field','bg',3],['bandText','band',4.5],['bandAccent','band',4.5],['bandAccentInk','bandAccent',4.5],['error','surface',4.5],['error','bg',4.5]];
+for(const [n,s] of Object.entries(S)){const out=pairs.map(([a,b,m])=>{const r=cr(s[a],s[b]);return `${a}/${b} ${r.toFixed(2)}${r<m?' FAIL':''}`});console.log(n+': '+out.join(' | '))}
