@@ -126,7 +126,7 @@ width/height set, `loading="lazy"` below the fold, first-screen photo `fetchprio
 - **Buttons:** `.btn` accent fill/accent-ink; `.btn-2` surface fill, 2px `--text` border, text colour; `.btn-call` = `.btn`
   with a phone glyph and the number as text. Hover: background mixes 12% toward `--text` (`color-mix`), 120ms.
   Pressed: translateY(1px). Disabled: 45% opacity, `cursor:not-allowed`. Links: accent, underline offset .2em.
-- **Header** (sticky, `--surface`, 1px `--line` bottom). Row 1 utility (`--bg2`, 48px): left `tel:` link "Call 888-340-6900"
+- **Header** (sticky, `--surface`, 1px `--line` bottom). Row 1 utility (`--bg2`, 48px): left `tel:` link "Call 24/7: 888-340-6900"
   + "24/7 emergency response" text (hidden <640); right "Apply for a job" link (≥640) and the **theme switch**: a
   visible label "Theme" + two-button segmented group "Light" / "Dark" (`role="radiogroup"`, `aria-checked`), selected
   = accent fill. Stores `nmboc-theme` in localStorage (try/catch). Row 2 (64px): mark + wordmark (home link) | nav:
@@ -268,7 +268,7 @@ fades on scroll; anything flashing; a `tel:` link to any number but 888-340-6900
 requests (fonts, maps, analytics, CDNs); text over a photo without a solid panel; horizontal page scroll from 320 to 1600.
 
 ## 10. Owner questions (do not block the build)
-1. Is 888-340-6900 answered 24/7, or is there a separate emergency line? (Copy says "Call", not "24/7 line".)
+1. (Answered 2026-12-02: 888-340-6900 is the 24/7 emergency response line; copy may say "Call 24/7".)
 2. (Answered 2026-12-02: nationwide across the United States.)
 3. Which Linktree roles are still open, with pay ranges and current benefits? (Founding year answered: 2001.)
 4. Palette pick: Blueprint (default), Brass or Brick.

@@ -2,7 +2,7 @@
 
 Paste verbatim. US English. Sources: nmboc.com saved pages (`.work/html/`), `docs/research/`. Facts appear once per
 page. Unknowns are `<span class="todo">...</span>` (written here as `[todo: ...]`); never invent a fact, number, state,
-role, pay or phone. The only phone is **888-340-6900** (`tel:+18883406900`). Emails: sales@, service@, employment@nmboc.com.
+role, pay or phone. The only phone is **888-340-6900** (`tel:+18883406900`); owner confirmed 2026-12-02 it is the 24/7 emergency response line, so "Call 24/7" is allowed. Emails: sales@, service@, employment@nmboc.com.
 Online facts come from `docs/research/online-presence-2.md` ("Usable on the concept site") and the lead's rulings:
 **founded 2001** (owner confirmed 2026-12-02; LinkedIn's 1991 is wrong): "25 years" and "since 2001" both fine; **no star ratings**
 anywhere; **no pay figures**; no headcount or revenue. Project-photo captions may grow from `docs/research/social-posts.md` later.
@@ -11,12 +11,12 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Name: NMBOC · Full name: National Maintenance & Build Out Company · Legal: National Maintenance & Build Out Company, LLC
 - Slogan: Built Right. Maintained Right. Delivered Right.
 - Skip link: Skip to content
-- Utility row: Call 888-340-6900 · 24/7 emergency response · Apply for a job · Theme: Light / Dark
+- Utility row: Call 24/7: 888-340-6900 · Emergency response · Apply for a job · Theme: Light / Dark
 - Wordmark: NMBOC + small line "National Maintenance & Build Out Company" (link label: "NMBOC, home")
 - Nav: Services (panel: **Retail build-outs**: Remodels and interior build-outs in open stores. **Commercial construction**:
   Ground-up builds and major expansions. **Facility maintenance**: Preventive programs and 24/7 emergency response.) ·
   Virtual tour · Projects · About · Careers · buttons: Request a bid · Request service · phone menu: Menu / Close menu
-- Phone action bar: Request service · Request a bid · Apply
+- Phone action bar: Call 24/7 (tel:+18883406900) · Request service · Request a bid · Apply
 - Footer: col 1 wordmark, "National Maintenance & Build Out Company, LLC", "1044 Pulinski Road, Ivyland, PA 18974",
   "Phone 888-340-6900", "Sales sales@nmboc.com", "Service service@nmboc.com", "Careers employment@nmboc.com".
   col 2 heading "Pages": Home, Retail build-outs, Commercial construction, Facility maintenance, Virtual tour, Projects, About,
@@ -50,7 +50,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
   Names (text, alphabetical, from the current site's client wall): Advance Auto Parts · Allied · Burlington · CAVA · Chipotle · Club Champion · dd's DISCOUNTS · Federal Realty · Five Below · Hallmark · Harbor Freight · HomeGoods · HomeSense · Kimco Realty · Marshalls · Metro Commercial · Michaels · Paramount Realty · Petco · Pretium · Ross Dress for Less · Sierra · Starbucks · TJ Maxx · Ulta Beauty · Verizon · Wilder
   (Owner confirmed 2026-12-02: "Allied", "Pretium", "Wilder", "Sierra" are the full names as used.)
 - h2 **Build a career with us** · We welcome people starting or growing a career in construction and field operations. Applying takes about 2 minutes on a phone. → "See careers" · "Apply now" (careers.html#apply)
-- Closer band h2 **What do you need today?** · Something needs fixing → Request service · Planning a project → Request a bid · Looking for work → Apply · line: Or call 888-340-6900.
+- Closer band h2 **What do you need today?** · Something needs fixing → Request service · Planning a project → Request a bid · Looking for work → Apply · line: Or call 888-340-6900, answered 24/7 for emergencies.
 
 ## Retail build-outs (`retail-build-outs.html`)
 - Title: Retail build-outs and remodels | NMBOC · Description: Tenant improvements, retail fit-outs and interior build-outs for national retail chains, phased to keep stores open.
@@ -74,7 +74,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 ## Facility maintenance (`facility-maintenance.html`)
 - Title: 24/7 facility maintenance for multi-site retail | NMBOC · Description: Preventive maintenance and 24/7 emergency response for national retail portfolios. Call 888-340-6900.
 - h1: Facility maintenance, 24/7 · Lede: Maintenance programs for national portfolios that keep every location open, compliant and performing.
-- Call block: Something broken right now? · button "Call 888-340-6900" · Or email service@nmboc.com
+- Call block: Something broken right now? We answer 24/7. · button "Call 24/7: 888-340-6900" · Or email service@nmboc.com
 - Jump list: When something breaks · Before it breaks · Work orders · Photos · What to expect
 - Spread left h2 **When something breaks** · 24/7 emergency response. Call first for water leaks, power, heating or cooling, security, or anything that keeps the store from opening. · h3 Have this ready: Brand and store number · Store address · What's wrong and when it started · Your work order number, if you have one · link "Request service"
 - Spread right h2 **Before it breaks** · Preventive maintenance planning keeps small problems small and every site on the same standard. · h3 What you get: A maintenance plan per location · Performance reporting you can share · Quality control on completed work
@@ -115,12 +115,12 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 ## Request service (`request-service.html`)
 - Title: Request service | NMBOC · Description: Emergency? Call 888-340-6900. For everything else, send a service request with your store, problem and work order number.
 - h1: Request service · Line: Emergency? Water, power, heating or cooling, security, or a store that can't open: call now.
-- Button: Call 888-340-6900 · under it: Not urgent? Use the form below or email service@nmboc.com.
+- Button: Call 24/7: 888-340-6900 · under it: Not urgent? Use the form below or email service@nmboc.com.
 - h2 **Have this ready** (ruled): Brand and store number · Store address · What's wrong and when it started · Whether the store is open or closed · Your work order number, if you have one
 - h2 **Send a service request**
   - Fieldset "Where": Brand or company (required) · Store or site number (required), hint "N/A is fine" · Street address (required) · City (required) · State (required, select of US states, first option "Choose a state") · ZIP code (required)
   - Fieldset "What": Type of problem (required, select): Heating or cooling · Electrical or lighting · Plumbing or water · Roof or leak · Doors, locks or storefront · Floors, ceilings or walls · Fire or life safety · Signs · Something else · How urgent is it? (required): **Emergency** Safety, flooding, no power, or the store can't open · **Urgent** Affects the store, but it can stay open · **Routine** Can be scheduled
-    Emergency reveal: Please call 888-340-6900 now as well. The phone is the fastest way to reach us in an emergency. [Call 888-340-6900]
+    Emergency reveal: Please call 888-340-6900 now as well. The line is answered 24/7 and is the fastest way to reach us in an emergency. [Call 888-340-6900]
     What's going on? (required), hint "A few sentences is plenty" · Photos (optional), hint "Up to 5 photos. On a phone this opens the camera."
   - Fieldset "Who": Your name (required) · Your role (optional), hint "For example store manager or facility manager" · Best phone number (required) · Email (required), hint "We send the confirmation here"
   - Fieldset "Work order": Work order or PO number (optional), hint "So nothing gets entered twice" · Work-order platform (optional) · Best time to visit or site access (optional), hint "For example after 9 PM, or an on-site contact"

@@ -74,6 +74,7 @@ Everything the owner has said about this project. Every agent and every new sess
 - (2026-12-02, Laptop) Client names on the logo wall "Allied", "Pretium", "Wilder" and "Sierra" are the full names; use them as written.
 - (2026-12-02, Laptop) NMBOC was founded in 2001 (as nmboc.com says; LinkedIn and listings showing 1991 are wrong).
 - (2026-12-02, Laptop) Coverage: NMBOC operates nationwide across the United States.
+- (2026-12-02, Laptop) 888-340-6900 is the 24/7 emergency response line.
 
 ## Hard rules
 1. **Private stays private.** Repo private. Never publish a page using NMBOC's name, logo, photos or client
