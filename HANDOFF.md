@@ -28,7 +28,8 @@
 
 ### D15 state at pause
 - Done: DESIGN.md + COPY.md (designer, Opus/high); 3D tour in `demo/public/js/tour/` (3 buildings x 7 phases, orbit/walk, hotspots, theming, WebGL fallback; shots in `.work/shots/tour/`); research `docs/research/online-presence-2.md`; all 147 nmboc.com images in `downloads/media/nmboc/` (90 MB, index.json); palette options in `docs/design/palettes/`.
-- Partial: coder has the foundation (fonts, partials, full `site.css`, theme JS) but no pages yet; exact to-do list in `docs/review/coder-pause-1.md`; Instagram/Facebook pass `docs/research/social-posts.md` (photos, if any, in `downloads/media/social/`; "Resume from" line inside).
+- Social: `docs/research/social-posts.md` (154 IG captions, ~24 project posts, FB About). **No social photos saved:** Chrome silently blocked the multiple downloads; owner must click Allow for downloads from instagram.com, then resume from https://www.instagram.com/nmboc_/p/DWW-oBeleDZ/ (Mar 26 2026).
+- Partial: coder has the foundation (fonts, partials, full `site.css`, theme JS) but no pages yet; exact to-do list in `docs/review/coder-pause-1.md`.
 - Waiting on owner: **palette pick** (docs/design/palettes/README.md; lead recommends Harbor Navy); designer's open questions (888-340-6900 24/7?, states served, open roles/pay/benefits, founding year 2001 vs 1991, full client names "Allied", "Pretium", "Wilder", "Sierra").
 
 ### D15 resume order
