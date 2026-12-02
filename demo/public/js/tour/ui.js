@@ -1,0 +1,107 @@
+// Builds the tour's HTML controls. Everything is a real radio or button with a visible or accessible label.
+let uid = 0;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const ICON = {
+  prev: '<path d="M15 5l-7 7 7 7"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  left: '<path d="M20 12a8 8 0 1 0-2.3 5.6"/><path d="M20 19v-5h-5" transform="translate(0 -1)"/>',
+  right: '<path d="M4 12a8 8 0 1 1 2.3 5.6"/><path d="M4 19v-5h5" transform="translate(0 -1)"/>',
+  pause: '<path d="M9 5v14M15 5v14"/>',
+  play: '<path d="M7 5l12 7-12 7z"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+};
+export const icon = (n) =>
+  `<svg class="tour-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+
+export function renderUI(root, data, { compact }) {
+  const id = `tour${++uid}`;
+  const t = data.ui;
+  const fallback = root.querySelector('[data-tour-fallback]');
+  if (fallback) fallback.remove();
+
+  const buildings = data.buildings
+    .map((b) => `<label class="tour-seg"><input type="radio" name="${id}-b" value="${esc(b.id)}"><span>${esc(b.name)}</span></label>`)
+    .join('');
+  const steps = data.phases
+    .map((p) => `<label class="tour-step"><input type="radio" name="${id}-p" value="${p.n}"><span class="tour-step-n" aria-hidden="true">${String(p.n).padStart(2, '0')}</span><span class="tour-step-t">${esc(p.short)}</span><span class="tour-vh">, ${esc(p.title)}</span></label>`)
+    .join('');
+
+  root.classList.add('tour');
+  root.toggleAttribute('data-compact', !!compact);
+  root.innerHTML = `
+  <fieldset class="tour-buildings"><legend class="tour-legend">${esc(t.building)}</legend><div class="tour-segs">${buildings}</div></fieldset>
+  <div class="tour-stage">
+    <canvas class="tour-canvas" tabindex="0" role="img" aria-label="" aria-describedby="${id}-keys"></canvas>
+    <div class="tour-hotspots"></div>
+    <div class="tour-card" id="${id}-card" role="group" aria-labelledby="${id}-card-t" tabindex="-1" hidden>
+      <p class="tour-card-t" id="${id}-card-t"></p><p class="tour-card-b"></p>
+      <button type="button" class="tour-btn tour-icon-btn tour-card-x" aria-label="${esc(t.close)}">${icon('close')}</button>
+    </div>
+    ${compact ? `<button type="button" class="tour-btn tour-pause" aria-pressed="false" hidden>${icon('pause')}<span>${esc(t.pause)}</span></button>` : `
+    <div class="tour-tools">
+      <fieldset class="tour-views"><legend class="tour-vh">${esc(t.view)}</legend>
+        <label class="tour-seg"><input type="radio" name="${id}-v" value="orbit" checked><span>${esc(t.orbit)}</span></label>
+        <label class="tour-seg"><input type="radio" name="${id}-v" value="walk"><span>${esc(t.walk)}</span></label>
+      </fieldset>
+      <button type="button" class="tour-btn tour-icon-btn" data-act="zoomin" aria-label="${esc(t.zoomIn)}">${icon('plus')}</button>
+      <button type="button" class="tour-btn tour-icon-btn" data-act="zoomout" aria-label="${esc(t.zoomOut)}">${icon('minus')}</button>
+      <button type="button" class="tour-btn" data-act="reset">${icon('reset')}<span>${esc(t.reset)}</span></button>
+    </div>
+    <div class="tour-pad" role="group" aria-label="${esc(t.padLabel)}" hidden>
+      <button type="button" class="tour-btn tour-icon-btn" data-move="tl" aria-label="${esc(t.turnLeft)}">${icon('left')}</button>
+      <button type="button" class="tour-btn tour-icon-btn" data-move="f" aria-label="${esc(t.forward)}">${icon('up')}</button>
+      <button type="button" class="tour-btn tour-icon-btn" data-move="tr" aria-label="${esc(t.turnRight)}">${icon('right')}</button>
+      <button type="button" class="tour-btn tour-icon-btn" data-move="b" aria-label="${esc(t.back)}">${icon('down')}</button>
+    </div>`}
+    <p class="tour-hint" id="${id}-keys"></p>
+    <p class="tour-toast" aria-hidden="true">${esc(t.wheelHint)}</p>
+  </div>
+  <p class="tour-nogl" hidden>${esc(t.noWebgl)}</p>
+  <div class="tour-phasebar">
+    <fieldset class="tour-steps"><legend class="tour-legend">${esc(t.phase)}</legend><div class="tour-rule">${steps}</div></fieldset>
+    <div class="tour-prevnext">
+      <button type="button" class="tour-btn" data-act="prev">${icon('prev')}<span>${esc(t.prev)}</span></button>
+      <button type="button" class="tour-btn" data-act="next"><span>${esc(t.next)}</span>${icon('next')}</button>
+    </div>
+  </div>
+  <div class="tour-info">
+    <p class="tour-kicker"></p>
+    <p class="tour-title"></p>
+    ${compact ? '' : '<p class="tour-desc"></p>'}
+  </div>
+  <p class="tour-vh" aria-live="polite" aria-atomic="true"></p>`;
+
+  const q = (s) => root.querySelector(s);
+  const stage = q('.tour-stage');
+  if (fallback) { fallback.classList.add('tour-fallback'); fallback.hidden = true; q('.tour-nogl').after(fallback); }
+  return {
+    root, stage, fallback,
+    canvas: q('.tour-canvas'),
+    hotspots: q('.tour-hotspots'),
+    card: q('.tour-card'),
+    cardTitle: q('.tour-card-t'),
+    cardBody: q('.tour-card-b'),
+    cardClose: q('.tour-card-x'),
+    pause: q('.tour-pause'),
+    tools: q('.tour-tools'),
+    pad: q('.tour-pad'),
+    hint: q('.tour-hint'),
+    toast: q('.tour-toast'),
+    nogl: q('.tour-nogl'),
+    kicker: q('.tour-kicker'),
+    title: q('.tour-title'),
+    desc: q('.tour-desc'),
+    live: q('[aria-live]'),
+    bRadios: [...root.querySelectorAll(`input[name="${id}-b"]`)],
+    pRadios: [...root.querySelectorAll(`input[name="${id}-p"]`)],
+    vRadios: [...root.querySelectorAll(`input[name="${id}-v"]`)],
+    prev: q('[data-act="prev"]'),
+    next: q('[data-act="next"]'),
+  };
+}

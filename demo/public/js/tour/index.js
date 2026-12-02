@@ -1,0 +1,230 @@
+// NMBOC concept site: 3D build-phase tour.
+//   const tour = await mountTour(el, { building:'A', phase:1, view:'orbit', compact:false, hash:true })
+// Words live in /data/tour.json; colours come from CSS custom properties (see theme.js).
+import { renderUI, icon } from './ui.js';
+import { readPalette, watchTheme } from './theme.js';
+import { Hotspots } from './hotspots.js';
+
+function webglOK() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
+  } catch { return false; }
+}
+
+function parseHash() {
+  const h = location.hash.replace(/^#/, '');
+  if (!/(^|&)(b|p|v)=/.test(h)) return {};
+  const q = new URLSearchParams(h);
+  return { building: q.get('b') || undefined, phase: q.get('p') ? Number(q.get('p')) : undefined, view: q.get('v') || undefined };
+}
+
+/**
+ * @param {HTMLElement} rootEl  container; may hold a [data-tour-fallback] element with <figure data-phase="N"> children
+ * @param {object} [opts]
+ *   data / dataUrl   tour content (default fetch '/data/tour.json')
+ *   building 'A'|'B'|'C', phase 1-7, view 'orbit'|'walk'   initial state (a #b=A&p=7&v=walk hash wins when hash !== false)
+ *   compact          teaser: building picker + phase stepper only, orbit only, slow auto-rotate with a pause button
+ *   autoRotate       override auto-rotate (default: compact)
+ *   hash             read and write the URL hash (default: !compact)
+ *   forceFallback    skip WebGL (testing)
+ *   onChange(state)  called after every change with { building, phase, view }
+ */
+export async function mountTour(rootEl, opts = {}) {
+  const data = opts.data || (await (await fetch(opts.dataUrl || '/data/tour.json')).json());
+  const compact = !!opts.compact;
+  const useHash = opts.hash ?? !compact;
+  const t = data.ui;
+  const ui = renderUI(rootEl, data, { compact });
+  const ids = data.buildings.map((b) => b.id);
+  const init = { ...opts, ...(useHash ? parseHash() : {}) };
+  const state = {
+    building: ids.includes(init.building) ? init.building : ids[0],
+    phase: Math.min(7, Math.max(1, Math.round(init.phase) || 1)),
+    view: !compact && init.view === 'walk' ? 'walk' : 'orbit',
+  };
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  const cleanups = [];
+  const on = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); cleanups.push(() => el.removeEventListener(ev, fn, o)); };
+
+  const hot = new Hotspots(ui, t);
+  let stage = null;
+
+  function fail() {
+    if (stage) { try { stage.setActive(false); } catch {} }
+    stage = null;
+    ui.stage.hidden = true;
+    ui.nogl.hidden = false;
+    if (ui.fallback) ui.fallback.hidden = false;
+    rootEl.setAttribute('data-tour-mode', 'fallback');
+    sync(false);
+  }
+
+  if (!opts.forceFallback && webglOK()) {
+    try {
+      const { Stage } = await import('./stage.js');
+      stage = new Stage(ui.canvas, {
+        reduced: rm.matches,
+        compact,
+        onFrame: (cam) => hot.update(cam, ui.canvas.clientWidth, ui.canvas.clientHeight),
+        onFail: fail,
+      });
+      stage.applyPalette(readPalette());
+      stage.setBuilding(state.building, state.phase);
+      stage.setPhase(state.phase, true);
+      if (state.view === 'walk') stage.setMode('walk', true);
+      stage.setAutoRotate(opts.autoRotate ?? compact);
+      rootEl.setAttribute('data-tour-mode', '3d');
+    } catch (err) {
+      console.warn('[tour] 3D view unavailable:', err);
+      stage = null;
+    }
+  }
+  if (!stage) fail();
+
+  // ---------- state -> UI ----------
+  function sync(announce = true) {
+    const b = data.buildings.find((x) => x.id === state.building);
+    const ph = data.phases[state.phase - 1];
+    ui.bRadios.forEach((r) => (r.checked = r.value === state.building));
+    ui.pRadios.forEach((r) => {
+      r.checked = Number(r.value) === state.phase;
+      r.closest('label').toggleAttribute('data-done', Number(r.value) < state.phase);
+    });
+    ui.vRadios.forEach((r) => (r.checked = r.value === state.view));
+    ui.prev.setAttribute('aria-disabled', String(state.phase === 1));
+    ui.next.setAttribute('aria-disabled', String(state.phase === 7));
+    const kicker = t.phaseOf.replace('{n}', state.phase).replace('{total}', data.phases.length);
+    ui.kicker.textContent = `${b.name} · ${kicker}`;
+    ui.title.textContent = ph.title;
+    const desc = b.phases[String(state.phase)] || '';
+    if (ui.desc) ui.desc.textContent = desc;
+    ui.canvas.setAttribute('aria-label', `${t.canvasLabel} ${b.name}, ${kicker}: ${ph.title}. ${desc}`);
+    if (announce) ui.live.textContent = `${b.name}. ${kicker}: ${ph.title}.`;
+    ui.hint.textContent = compact ? t.hintCompact : state.view === 'walk' ? t.hintWalk : t.hintOrbit;
+    if (ui.pad) ui.pad.hidden = state.view !== 'walk';
+    rootEl.setAttribute('data-view', state.view);
+    if (ui.fallback) {
+      for (const f of ui.fallback.querySelectorAll('figure[data-phase]')) {
+        const fb = f.getAttribute('data-building');
+        f.hidden = Number(f.dataset.phase) !== state.phase || (fb && fb !== state.building);
+      }
+    }
+    if (stage) {
+      const anchors = stage.cur.anchors;
+      hot.set((b.hotspots || [])
+        .filter((h) => h.phases.includes(state.phase) && anchors[h.anchor])
+        .map((h) => ({ ...h, anchor: anchors[h.anchor] })));
+      stage.dirty = true;
+      stage.kick();
+    }
+    if (useHash) history.replaceState(null, '', `#b=${state.building}&p=${state.phase}${state.view === 'walk' ? '&v=walk' : ''}`);
+    opts.onChange && opts.onChange({ ...state });
+  }
+
+  const api = {
+    setBuilding(id) {
+      if (!ids.includes(id) || id === state.building) return;
+      state.building = id;
+      if (stage) stage.setBuilding(id, state.phase);
+      sync();
+    },
+    setPhase(n) {
+      n = Math.min(7, Math.max(1, n));
+      if (n === state.phase) return;
+      state.phase = n;
+      if (stage) stage.setPhase(n);
+      sync();
+    },
+    setView(v) {
+      if (compact || !stage || v === state.view) return;
+      state.view = v === 'walk' ? 'walk' : 'orbit';
+      stage.setMode(state.view);
+      sync(false);
+      ui.live.textContent = state.view === 'walk' ? t.walkOn : t.orbitOn;
+    },
+    getState: () => ({ ...state }),
+    stats: () => (stage ? stage.stats() : null),
+    destroy() {
+      cleanups.forEach((f) => f());
+      if (stage) stage.dispose();
+      rootEl.innerHTML = '';
+    },
+  };
+
+  // ---------- events ----------
+  ui.bRadios.forEach((r) => on(r, 'change', () => r.checked && api.setBuilding(r.value)));
+  ui.pRadios.forEach((r) => on(r, 'change', () => r.checked && api.setPhase(Number(r.value))));
+  ui.vRadios.forEach((r) => on(r, 'change', () => r.checked && api.setView(r.value)));
+  on(ui.prev, 'click', () => api.setPhase(state.phase - 1));
+  on(ui.next, 'click', () => api.setPhase(state.phase + 1));
+
+  if (stage) {
+    if (ui.tools) {
+      on(ui.tools, 'click', (e) => {
+        const a = e.target.closest('[data-act]')?.dataset.act;
+        if (a === 'zoomin') stage.zoom(1);
+        else if (a === 'zoomout') stage.zoom(-1);
+        else if (a === 'reset') stage.resetView();
+        stage.kick();
+      });
+    }
+    if (ui.pad) {
+      for (const btn of ui.pad.querySelectorAll('[data-move]')) {
+        const m = btn.dataset.move;
+        const stop = () => stage.pad.delete(m);
+        on(btn, 'pointerdown', (e) => { e.preventDefault(); stage.pad.add(m); stage.kick(); });
+        ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach((ev) => on(btn, ev, stop));
+        on(btn, 'contextmenu', (e) => e.preventDefault());
+        on(btn, 'click', (e) => {
+          if (e.detail !== 0) return; // keyboard activation: one step
+          if (m === 'f') stage.moveBy(1.2, 0);
+          else if (m === 'b') stage.moveBy(-1.2, 0);
+          else stage.turn(m === 'tl' ? 0.3 : -0.3);
+          stage.kick();
+        });
+      }
+    }
+    // Page scroll wins over the canvas: plain wheel scrolls the page, Ctrl/Cmd + wheel (or pinch) zooms.
+    let toastT = 0;
+    on(ui.stage, 'wheel', (e) => {
+      if (e.target !== ui.canvas) return;
+      if (e.ctrlKey || e.metaKey) {
+        if (state.view === 'walk') { e.preventDefault(); stage.moveBy(e.deltaY < 0 ? 0.8 : -0.8, 0); stage.kick(); }
+        return;
+      }
+      e.stopPropagation();
+      ui.toast.classList.add('is-on');
+      clearTimeout(toastT);
+      toastT = setTimeout(() => ui.toast.classList.remove('is-on'), 1400);
+    }, { capture: true, passive: false });
+
+    if (ui.pause) {
+      const setPaused = (p) => {
+        stage.paused = p;
+        stage.setAutoRotate(stage.autoRotate);
+        ui.pause.setAttribute('aria-pressed', String(p));
+        ui.pause.innerHTML = `${icon(p ? 'play' : 'pause')}<span>${p ? t.play : t.pause}</span>`;
+        stage.kick();
+      };
+      const showPause = () => { ui.pause.hidden = !(stage.autoRotate && !rm.matches); };
+      on(ui.pause, 'click', () => setPaused(!stage.paused));
+      stage.controls.addEventListener('start', () => { if (stage.autoRotate && !stage.paused) setPaused(true); });
+      showPause();
+      on(rm, 'change', showPause);
+    }
+
+    on(rm, 'change', () => { stage.reduced = rm.matches; stage.controls.enableDamping = !rm.matches; stage.setAutoRotate(stage.autoRotate); });
+    cleanups.push(watchTheme((p) => stage && stage.applyPalette(p)));
+
+    let inView = false;
+    const io = new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; stage && stage.setActive(inView && !document.hidden); }, { rootMargin: '120px' });
+    io.observe(rootEl);
+    cleanups.push(() => io.disconnect());
+    on(document, 'visibilitychange', () => stage && stage.setActive(inView && !document.hidden));
+  }
+
+  sync(false);
+  rootEl.__tour = api;
+  return api;
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tour test bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/tour.css">
+<script type="importmap">
+{ "imports": { "three": "/js/vendor/three.module.min.js", "three/addons/": "/js/vendor/addons/" } }
+</script>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #ffffff; --text: #1d232b; --muted: #5a6470; --accent: #b4641f; --accent-ink: #ffffff;
+    --line: #d5dae0; --focus: #1f6feb;
+    --tour-sky: #eef1f4; --tour-ground: #d9dde2; --tour-wall: #f7f7f5; --tour-steel: #5b6673;
+    --tour-accent: #c8742c; --tour-glass: #9fb7c9; --tour-line: #2b3440;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #12161b; --surface: #1b2128; --text: #e8ecf0; --muted: #a3adb8; --accent: #e08a3c; --accent-ink: #12161b;
+    --line: #333c47; --focus: #7cb2ff;
+    --tour-sky: #161b21; --tour-ground: #232a32; --tour-wall: #c9ced4; --tour-steel: #6f7c8a;
+    --tour-accent: #e08a3c; --tour-glass: #4f6a80; --tour-line: #0b0e12;
+    color-scheme: dark;
+  }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  .theme { min-height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+  .theme:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .fb { display: grid; }
+  .fb figure { display: grid; place-items: center; aspect-ratio: 16 / 9; border: 2px dashed var(--line); border-radius: 18px; color: var(--muted); }
+  h2 { font-size: 1rem; margin: 48px 0 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Build-phase tour (test bench)</h1>
+    <button class="theme" type="button" aria-pressed="false">Dark theme</button>
+  </header>
+  <section id="tour" aria-label="Virtual tour">
+    <div data-tour-fallback class="fb">
+      <figure data-phase="1"><figcaption>Photo: site and demolition</figcaption></figure>
+      <figure data-phase="2"><figcaption>Photo: structure and framing</figcaption></figure>
+      <figure data-phase="3"><figcaption>Photo: MEP rough-in</figcaption></figure>
+      <figure data-phase="4"><figcaption>Photo: close-in and finishes</figcaption></figure>
+      <figure data-phase="5"><figcaption>Photo: fixtures and storefront</figcaption></figure>
+      <figure data-phase="6"><figcaption>Photo: opening day</figcaption></figure>
+      <figure data-phase="7"><figcaption>Photo: ongoing care</figcaption></figure>
+    </div>
+  </section>
+  <h2>Compact teaser</h2>
+  <section id="teaser" aria-label="Virtual tour teaser" style="max-width:640px"></section>
+</main>
+<script type="module">
+  import { mountTour } from '/js/tour/index.js';
+  const q = new URLSearchParams(location.search);
+  if (q.get('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+  const btn = document.querySelector('.theme');
+  const label = () => { const d = document.documentElement.dataset.theme === 'dark'; btn.setAttribute('aria-pressed', String(d)); };
+  label();
+  btn.addEventListener('click', () => {
+    const h = document.documentElement;
+    h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark';
+    label();
+  });
+  window.tour = await mountTour(document.getElementById('tour'), { forceFallback: q.has('nogl') });
+  if (!q.has('noteaser')) window.teaser = await mountTour(document.getElementById('teaser'), { compact: true, building: 'C', phase: 6 });
+  document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>
