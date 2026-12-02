@@ -1,0 +1,17 @@
+export const P = {
+ blueprint: { name:'Blueprint', note:"Designer's pick: NMBOC's own menu blue (reference)",
+  light:{bg:'#F5F6F7',surface:'#FFFFFF',bg2:'#E8EDF2',text:'#16191D',muted:'#4E5761',line:'#D3D9DF',accent:'#0063B4',accentInk:'#FFFFFF',band:'#1A1F25',bandText:'#F1F3F5',bandAccent:'#6CB4EC',bandAccentInk:'#0A1620'},
+  dark:{bg:'#111315',surface:'#1A1D20',bg2:'#1D2329',text:'#ECEEF0',muted:'#A8B0B9',line:'#30363D',accent:'#6CB4EC',accentInk:'#0A1620',band:'#22282E',bandText:'#ECEEF0',bandAccent:'#6CB4EC',bandAccentInk:'#0A1620'}},
+ navy: { name:'Harbor Navy', note:'Deep navy accent, cool greys. Most corporate, closest to the logo navy',
+  light:{bg:'#F4F5F7',surface:'#FFFFFF',bg2:'#E6EAF0',text:'#141821',muted:'#4F5866',line:'#D2D8E0',accent:'#1E3A64',accentInk:'#FFFFFF',band:'#16243A',bandText:'#EEF2F7',bandAccent:'#A9C2E4',bandAccentInk:'#0B1626'},
+  dark:{bg:'#0F1217',surface:'#181C23',bg2:'#1C2330',text:'#E9EDF2',muted:'#A6AFBC',line:'#2E3542',accent:'#A9C2E4',accentInk:'#0B1626',band:'#1B2433',bandText:'#E9EDF2',bandAccent:'#A9C2E4',bandAccentInk:'#0B1626'}},
+ slate: { name:'Slate & Steel', note:'Blue-grey steel accent on concrete greys. Quietest option',
+  light:{bg:'#F3F4F4',surface:'#FFFFFF',bg2:'#E5E8E9',text:'#181B1D',muted:'#51585D',line:'#D3D8DA',accent:'#35586E',accentInk:'#FFFFFF',band:'#1E2428',bandText:'#EEF1F2',bandAccent:'#A9C3D1',bandAccentInk:'#0F1A20'},
+  dark:{bg:'#101314',surface:'#191D1F',bg2:'#1E2427',text:'#E8ECEE',muted:'#A5AFB4',line:'#2F373B',accent:'#A9C3D1',accentInk:'#0F1A20',band:'#1F272B',bandText:'#E8ECEE',bandAccent:'#A9C3D1',bandAccentInk:'#0F1A20'}},
+ spruce: { name:'Spruce', note:'Deep plan-room green on warm greys. Calm, stands apart from competitors',
+  light:{bg:'#F4F5F3',surface:'#FFFFFF',bg2:'#E4E9E5',text:'#161A18',muted:'#4E5751',line:'#D1D8D3',accent:'#2B5A4A',accentInk:'#FFFFFF',band:'#18231F',bandText:'#EEF2EF',bandAccent:'#9CCBB7',bandAccentInk:'#0C1A14'},
+  dark:{bg:'#101312',surface:'#181D1B',bg2:'#1C2421',text:'#E8EDEA',muted:'#A4AFA9',line:'#2D3632',accent:'#9CCBB7',accentInk:'#0C1A14',band:'#1C2622',bandText:'#E8EDEA',bandAccent:'#9CCBB7',bandAccentInk:'#0C1A14'}},
+ graphite: { name:'Graphite & Signal', note:'Near-monochrome charcoal; one small safety-orange signal for numbers and rules only',
+  light:{bg:'#F4F4F3',surface:'#FFFFFF',bg2:'#E7E7E5',text:'#171717',muted:'#525250',line:'#D6D6D3',accent:'#2B2C2E',accentInk:'#FFFFFF',signal:'#B5400E',band:'#1C1C1D',bandText:'#F0F0EF',bandAccent:'#F0A276',bandAccentInk:'#1C0B02'},
+  dark:{bg:'#111111',surface:'#1A1A1A',bg2:'#202020',text:'#EDEDEC',muted:'#ABABA8',line:'#333333',accent:'#E6E6E4',accentInk:'#161616',signal:'#F0A276',band:'#232323',bandText:'#EDEDEC',bandAccent:'#F0A276',bandAccentInk:'#1C0B02'}},
+};

@@ -23,8 +23,22 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
-- Laptop (2026-12-02): D15 concept site. tour-builder (Opus/medium) owns `demo/public/js/tour/`, `demo/public/data/tour.json`, `demo/public/css/tour.css`; photos downloading via `node tools/fetch-media.mjs` (10 s spacing) into `downloads/media/nmboc/`; then designer (Opus/high), coder (Sonnet/high), art-director (Opus/medium).
-- Run it: `cd demo`, `npm install`, `npm run vendor`, `npm run serve` -> http://127.0.0.1:4321/ (local only).
+- **PAUSED 2026-12-02 (Laptop), owner will resume.** D15 concept site is claimed by Laptop; Desktop please don't edit `demo/`, `DESIGN.md`, `COPY.md`.
+- Run it: `cd demo`, `npm install`, `npm run vendor`, `npm run serve` -> http://127.0.0.1:4321/ (local only). Tour test page: `/tour-dev.html`.
+
+### D15 state at pause
+- Done: DESIGN.md + COPY.md (designer, Opus/high); 3D tour in `demo/public/js/tour/` (3 buildings x 7 phases, orbit/walk, hotspots, theming, WebGL fallback; shots in `.work/shots/tour/`); research `docs/research/online-presence-2.md`; all 147 nmboc.com images in `downloads/media/nmboc/` (90 MB, index.json); palette options in `docs/design/palettes/`.
+- Partial: coder has the foundation (fonts, partials, full `site.css`, theme JS) but no pages yet; exact to-do list in `docs/review/coder-pause-1.md`; Instagram/Facebook pass `docs/research/social-posts.md` (photos, if any, in `downloads/media/social/`; "Resume from" line inside).
+- Waiting on owner: **palette pick** (docs/design/palettes/README.md; lead recommends Harbor Navy); designer's open questions (888-340-6900 24/7?, states served, open roles/pay/benefits, founding year 2001 vs 1991, full client names "Allied", "Pretium", "Wilder", "Sierra").
+
+### D15 resume order
+1. Apply the palette pick to DESIGN.md + demo CSS (lead).
+2. photo-editor (Sonnet/medium, `.claude/agents/photo-editor.md`): contact sheets -> `demo/public/media/*.webp` + `demo/public/data/media.json`, include `downloads/media/social/`. **Then delete the originals in `downloads/media/` (owner: conserve disk space; web versions live in GitHub).**
+3. coder (Sonnet/high) finishes pages, wires photos and the tour, applies COPY.md's tour.json edits, check-site exits 0, `node --test` green.
+4. art-director (Opus/medium) -> `docs/review/art-direction-1.md`; coder applies one revision round.
+5. security-reviewer (Sonnet/high) -> `docs/review/security-concept.md`; fix fails.
+6. Final shots 390/1280 light/dark to the owner; HANDOFF + board.
+- Agents in `.claude/agents/` load only when a session starts in this folder; from elsewhere spawn general-purpose with the role file, model and effort from the CONTEXT team table.
 
 ## Next up
 1. 5-juror vote on gift v8 (owner rule before a PDF rebuild), after `docs/review/factcheck-v8.md` says READY | owner: Desktop or Laptop | done when: `docs/review/jury-3.md` 5/5.
