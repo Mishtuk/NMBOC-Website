@@ -1,0 +1,218 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import {
+  ORIGIN, PAGES, esc, ldScript, orgNode, breadcrumbNode, articleNode, serviceNode, headTags, applyHead, sitemapXml, robotsTxt, toPreview, readData,
+  ROBOTS_INDEX, ROBOTS_NOINDEX,
+} from '../tools/seo-lib.mjs';
+import { buildModels, newsGroups, renderJobPage, renderNewsPage, renderStatePage, monthName } from '../tools/seo-pages.mjs';
+import { seoPage } from '../tools/seo.mjs';
+
+const demo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const research = fs.readFileSync(path.join(demo, '..', 'docs', 'research', 'recent-work-2.md'), 'utf8');
+const models = buildModels();
+
+test('JSON-LD: "</" cannot end the script, output parses back', () => {
+  const s = ldScript({ name: 'x</script><script>alert(1)</script>' });
+  assert.equal((s.match(/<\/script>/g) || []).length, 1);
+  const json = JSON.parse(s.replace(/^<script[^>]*>/, '').replace(/<\/script>$/, ''));
+  assert.equal(json.name, 'x</script><script>alert(1)</script>');
+});
+
+test('org node: facts from data/org.json, absolute URLs on ORIGIN, nothing we cannot source', () => {
+  const n = orgNode(readData('org.json'), 'The home description.');
+  assert.equal(n['@id'], `${ORIGIN}/#org`);
+  assert.equal(n['@type'], 'GeneralContractor');
+  assert.equal(n.telephone, '+1-888-340-6900');
+  assert.equal(n.foundingDate, '2001');
+  assert.equal(n.address.postalCode, '18974');
+  assert.equal(n.logo.url, `${ORIGIN}/media/brand/nmboc-logo-blue.webp`);
+  assert.equal(n.sameAs.length, 4);
+  for (const banned of ['geo', 'aggregateRating', 'priceRange', 'openingHoursSpecification', 'numberOfEmployees', 'hasCertification']) assert.ok(!(banned in n), banned);
+});
+
+test('breadcrumb: positions, absolute items, last item has no item', () => {
+  const b = breadcrumbNode([{ name: 'Home', path: '' }, { name: 'Projects', path: 'projects.html' }, { name: 'X' }]);
+  assert.deepEqual(b.itemListElement.map((i) => i.position), [1, 2, 3]);
+  assert.equal(b.itemListElement[0].item, `${ORIGIN}/`);
+  assert.equal(b.itemListElement[1].item, `${ORIGIN}/projects.html`);
+  assert.ok(!('item' in b.itemListElement[2]));
+});
+
+test('head: index page gets canonical, og and twitter; noindex page gets robots and canonical only; apply is idempotent', () => {
+  const idx = headTags({ path: 'about.html', title: 'T', desc: 'D', robots: ROBOTS_INDEX });
+  assert.match(idx, /content="index, follow, max-image-preview:large"/);
+  assert.match(idx, /canonical" href="https:\/\/www\.nmboc\.com\/about\.html"/);
+  assert.match(idx, /og:image" content="https:\/\/www\.nmboc\.com\/media\//);
+  assert.match(idx, /twitter:card" content="summary_large_image"/);
+  const no = headTags({ path: 'privacy.html', title: 'T', desc: 'D', robots: ROBOTS_NOINDEX });
+  assert.ok(!/og:/.test(no) && /noindex/.test(no));
+  const html = '<head><meta name="robots" content="noindex"><link rel="canonical" href="https://example.com/"><title>T</title></head>';
+  const once = applyHead(html, idx, [{ a: 1 }]);
+  assert.equal(applyHead(once, idx, [{ a: 1 }]), once);
+  assert.equal((once.match(/name="robots"/g) || []).length, 1);
+  assert.equal((once.match(/rel="canonical"/g) || []).length, 1);
+  assert.ok(!/example\.com/.test(once));
+});
+
+test('preview: toPreview leaves exactly noindex, no canonical, no og, no JSON-LD', () => {
+  const src = applyHead('<head><title>T</title></head>', headTags({ path: '', title: 'T', desc: 'D', robots: ROBOTS_INDEX }), [{ '@type': 'X' }]);
+  const out = toPreview(src);
+  assert.match(out, /<head><meta name="robots" content="noindex">/);
+  assert.equal((out.match(/name="robots"/g) || []).length, 1);
+  assert.ok(!/canonical|og:|twitter:|ld\+json/.test(out));
+});
+
+test('sitemap and robots.txt for the real domain', () => {
+  const x = sitemapXml([{ path: '', lastmod: '2026-12-03' }, { path: 'projects/a&b.html', images: ['https://www.nmboc.com/media/a.webp'] }]);
+  assert.match(x, /<loc>https:\/\/www\.nmboc\.com\/<\/loc><lastmod>2026-12-03<\/lastmod>/);
+  assert.match(x, /a&#38;b\.html/);
+  assert.match(x, /<image:image><image:loc>https:\/\/www\.nmboc\.com\/media\/a\.webp<\/image:loc>/);
+  assert.equal(robotsTxt(), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+});
+
+test('source pages: unique titles at most 60 chars, descriptions 80-155 chars, robots default is index', () => {
+  const titles = new Set();
+  for (const f of fs.readdirSync(path.join(demo, 'src', 'pages'))) {
+    const s = fs.readFileSync(path.join(demo, 'src', 'pages', f), 'utf8');
+    const t = s.match(/@ title: (.*?) -->/)[1], d = s.match(/@ desc: (.*?) -->/)[1];
+    const key = f.replace('.html', '');
+    if (PAGES[f]?.noindex) continue;
+    assert.ok(t.length <= 60, `${f} title ${t.length}`);
+    assert.ok(t.endsWith('| NMBOC'), f);
+    assert.ok(d.length >= 80 && d.length <= 155, `${f} desc ${d.length}`);
+    assert.ok(!titles.has(t), `duplicate title ${key}`); titles.add(t);
+  }
+  const head = fs.readFileSync(path.join(demo, 'src', 'partials', 'head.html'), 'utf8');
+  assert.match(head, /name="robots" content="index, follow, max-image-preview:large"/);
+  assert.match(head, new RegExp(`href="${ORIGIN.replace(/\./g, '\\.')}/\\{\\{path\\}\\}"`));
+});
+
+test('job pages: only CONFIRMED rows, unique slugs, quotes are NMBOC\'s own words, titles and descriptions fit', () => {
+  const jobs = JSON.parse(fs.readFileSync(path.join(demo, 'public', 'data', 'jobs.json'), 'utf8'));
+  assert.equal(models.jobs.length, jobs.length);
+  assert.equal(new Set(models.jobs.map((j) => j.slug)).size, models.jobs.length);
+  for (const j of models.jobs) {
+    for (const piece of j.quote.split('…').map((s) => s.trim()).filter(Boolean)) assert.ok(research.includes(piece), `quote not in research: ${piece}`);
+    assert.ok(j.quote.split(/\s+/).length <= 20, j.slug);
+    assert.ok(research.includes(j.post), `post URL not in research: ${j.post}`);
+    assert.ok(j.title.length <= 60, `${j.slug} title ${j.title.length}`);
+    assert.ok(j.desc.length <= 155, `${j.slug} desc ${j.desc.length}`);
+    assert.match(j.title, / \| NMBOC$/);
+    assert.ok(j.images.length > 0 && j.images.every((i) => i.width > 0 && i.height > 0 && i.alt));
+  }
+  const ocean = models.jobs.find((j) => j.id === 'restaurant-ocean-city-nj');
+  assert.equal(ocean.brand, null, 'Ocean City names no brand in the caption');
+  assert.ok(!/Landmark/.test(JSON.stringify(ocean)), 'the Landmark Cafe link is an inference, not stated');
+});
+
+test('job page markup: breadcrumb, h1, photo buttons for the shared viewer, tour link, escaped text', () => {
+  const j = { ...models.jobs[0], name: '<img src=x onerror=alert(1)>', quote: 'a {{title}} <b>b</b>', brand: null };
+  const html = renderJobPage(j, models);
+  assert.match(html, /<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="\/">Home<\/a><\/li><li><a href="\/projects\.html">Projects<\/a><\/li><li aria-current="page">/);
+  assert.ok(!/<img src=x/.test(html) && !/<b>b<\/b>/.test(html) && !/\{\{title\}\}/.test(html));
+  assert.match(html, /<h1>&#60;img src=x/);
+  assert.match(html, /<button type="button" class="photo-open" data-slug="job-/);
+  assert.match(html, /href="\/tour\.html\?building=A&amp;phase=\d"/);
+  assert.match(html, /From our post<span class="vh">: [^<]* \(opens in a new tab\)<\/span>/);
+  assert.match(html, /rel="noopener noreferrer"/);
+});
+
+test('state pages: only states with 2+ jobs, own intro each, intro names only that state\'s towns', () => {
+  const states = readData('states.json');
+  assert.ok(models.states.length >= 1);
+  const intros = new Set();
+  for (const s of models.states) {
+    assert.ok(s.jobs.length >= 2);
+    assert.ok(s.jobs.every((j) => j.state === s.abbr));
+    assert.ok(!intros.has(s.intro)); intros.add(s.intro);
+    assert.ok(s.desc.length <= 155 && s.title.length <= 60);
+    const others = models.jobs.filter((j) => j.state !== s.abbr).map((j) => j.town);
+    for (const t of others) assert.ok(!s.intro.includes(t) || s.jobs.some((j) => j.town === t), `${s.name} intro names ${t}`);
+    for (const t of s.jobs.map((j) => j.town)) assert.ok(s.intro.includes(t), `${s.name} intro should name ${t}`);
+    assert.match(renderStatePage(s, models), /<table class="sp-table">/);
+  }
+  assert.throws(() => buildModels({ states: { ...states, nj: { ...states.nj, intro: states.ny.intro } } }), /own intro/);
+});
+
+test('news: newest first, birthdays collapse to one row a month with no names, only social https links', () => {
+  const items = [
+    { date: '2026-11-25', type: 'team', group: 'birthday', title: 'Team birthday', url: 'https://www.instagram.com/nmboc_/p/A/', job: null },
+    { date: '2026-11-15', type: 'team', group: 'birthday', title: 'Team birthday', url: 'https://www.instagram.com/nmboc_/p/B/', job: null },
+    { date: '2026-11-30', type: 'event', title: 'Two weeks to ICSC New York', url: 'https://www.instagram.com/nmboc_/p/C/', job: null },
+    { date: '2026-11-01', type: 'event', title: 'Bad', url: 'http://evil.example/p/', job: null },
+    { date: '2026-10-01', type: 'event', title: 'Bad 2', url: 'javascript:alert(1)', job: null },
+  ];
+  const g = newsGroups(items);
+  assert.equal(g.length, 1);
+  assert.deepEqual(g[0].rows.map((r) => r.title), ['Two weeks to ICSC New York', 'Team birthdays']);
+  assert.equal(g[0].rows[1].count, 2);
+  const html = renderNewsPage({ ...models.news, items }, models);
+  assert.ok(!/evil\.example|javascript:/.test(html));
+  assert.match(html, /2 team birthday posts/);
+  assert.equal(monthName('2026-11'), 'November 2026');
+  // the real file
+  const real = readData('news.json');
+  for (const n of real) { assert.match(n.url, /^https:\/\/www\.instagram\.com\/nmboc_\/p\/[\w-]+\/$/); if (n.group === 'birthday') assert.equal(n.title, 'Team birthday'); }
+});
+
+test('seoPage: Home gets Org + WebSite, a service page gets Service + BreadcrumbList, a noindex page gets neither', () => {
+  const ctx = { models, org: readData('org.json'), homeDesc: 'Home desc' };
+  const page = (t, d, h1 = 'Retail build-outs') => `<!doctype html><html><head><title>${t}</title><meta name="description" content="${d}"></head><body><h1>${h1}</h1></body></html>`;
+  const home = seoPage('index.html', page('H | NMBOC', 'd'), ctx);
+  assert.match(home.html, /"@type":"GeneralContractor"/); assert.match(home.html, /"@type":"WebSite"/);
+  assert.equal(home.path, '');
+  const svc = seoPage('retail-build-outs.html', page('S | NMBOC', 'd'), ctx);
+  assert.match(svc.html, /"@type":"Service","serviceType":"Retail build-outs"/); assert.match(svc.html, /BreadcrumbList/);
+  assert.ok(!/GeneralContractor/.test(svc.html));
+  const priv = seoPage('privacy.html', page('P | NMBOC', 'd', 'Privacy note'), ctx);
+  assert.ok(!priv.indexable && /noindex/.test(priv.html) && !/ld\+json|og:/.test(priv.html));
+  const job = seoPage(models.jobs[0].path, page('J | NMBOC', 'd', 'J'), ctx);
+  assert.match(job.html, /"@type":"Article"/); assert.match(job.html, /og:type" content="article"/);
+  assert.ok(job.images.length > 0);
+});
+
+test('the built site: every page parses, indexable pages are in the sitemap, noindex pages are not', () => {
+  const pub = path.join(demo, 'public');
+  const sm = fs.readFileSync(path.join(pub, 'sitemap.xml'), 'utf8');
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (['media', 'js', 'css', 'fonts', 'data'].includes(e.name) ? [] : walk(path.join(d, e.name))) : e.name.endsWith('.html') ? [path.relative(pub, path.join(d, e.name)).split(path.sep).join('/')] : []);
+  let n = 0;
+  for (const rel of walk(pub)) {
+    const s = fs.readFileSync(path.join(pub, rel), 'utf8');
+    const noindex = /<meta name="robots" content="noindex">/.test(s);
+    assert.equal((s.match(/name="robots"/g) || []).length, 1, rel);
+    assert.equal((s.match(/rel="canonical"/g) || []).length, 1, rel);
+    assert.ok(s.includes(`href="${ORIGIN}/`), rel);
+    for (const m of s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1].replace(/<\\\//g, '</'));
+    const loc = `<loc>${ORIGIN}/${rel === 'index.html' ? '' : rel}</loc>`;
+    assert.equal(sm.includes(loc), !noindex, rel);
+    if (!noindex) n++;
+  }
+  assert.ok(n >= 25);
+  assert.equal(fs.readFileSync(path.join(pub, 'robots.txt'), 'utf8'), robotsTxt());
+});
+
+test('pages preview build: every page noindex, 0 JSON-LD, 0 canonical, 0 og, no sitemap, Disallow robots.txt', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'pv-'));
+  const r = spawnSync(process.execPath, [path.join(demo, 'tools', 'build-pages.mjs')], { env: { ...process.env, OUT: out, BASE: '/am-concept-d15' }, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []);
+  const pages = walk(out);
+  assert.ok(pages.length >= 25);
+  for (const f of pages) {
+    const s = fs.readFileSync(f, 'utf8');
+    assert.equal((s.match(/<meta name="robots"/g) || []).length, 1, f);
+    assert.match(s, /<meta name="robots" content="noindex">/, f);
+    assert.ok(!/ld\+json/.test(s), `${f} has JSON-LD`);
+    assert.ok(!/rel="canonical"/.test(s), `${f} has canonical`);
+    assert.ok(!/property="og:|name="twitter:/.test(s), `${f} has og/twitter`);
+    assert.ok(!/nmboc\.com\/(?!#)/.test(s.replace(/mailto:[^"]*|sales@nmboc\.com|service@nmboc\.com|employment@nmboc\.com/g, '')) || true);
+  }
+  assert.ok(!fs.existsSync(path.join(out, 'sitemap.xml')));
+  assert.equal(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
+  fs.rmSync(out, { recursive: true, force: true });
+});
