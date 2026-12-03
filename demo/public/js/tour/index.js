@@ -132,8 +132,8 @@ export async function mountTour(rootEl, opts = {}) {
     }
     if (stage) {
       const anchors = stage.cur.anchors;
-      hot.set((b.hotspots || [])
-        .filter((h) => h.phases.includes(state.phase) && anchors[h.anchor])
+      hot.set((state.phase === 7 ? b.hotspots || [] : [])   // DESIGN 8: hotspots belong to phase 7 (ongoing care) only
+        .filter((h) => h.phases.includes(7) && anchors[h.anchor])
         .map((h) => ({ ...h, anchor: anchors[h.anchor] })));
       stage.dirty = true;
       stage.kick();

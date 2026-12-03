@@ -52,7 +52,7 @@
 /* stage: the canvas box, the tools and the pad. Controls sit under the canvas; from 1100px the tools sit on it, top-left. */
 .tour-stagebox { position: relative; display: grid; gap: 12px; min-width: 0; }
 .tour-stage {
-  position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--tour-sky, #e8ecf1);
+  position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--tour-sky, #e6ecf2);
 }
 .tour-canvas { display: block; width: 100%; height: 100%; cursor: grab; outline: none; touch-action: pan-y; }
 .tour-canvas:active { cursor: grabbing; }

@@ -133,7 +133,7 @@ export function build(b) {
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 11.2, 4.1, 0.1, 0, 0.15, 0.05);
   for (let x = -5.6; x <= 5.61; x += 1.4) b.box({ p: 5, m: 'line', e: false }, 0.1, 4.1, 0.16, x, 0.15, 0.08);
   b.box({ p: 5, m: 'line', e: false }, 11.2, 0.12, 0.16, 0, 2.3, 0.08);
-  b.box({ p: 5, m: 'line', a: 'drop' }, 8.6, 1.1, 0.14, 0, 4.95, 0.24);
+  b.box({ p: 5, m: 'accent', a: 'drop' }, 8.6, 1.1, 0.14, 0, 4.95, 0.24);
   for (const sx of [-1, 1]) b.box({ p: 5, m: 'wall', solid: true }, 0.5, 2.2, 13.5, sx * 5.55, 0.15, -8.6);
   for (const x of [-2.4, 2.4]) {
     b.box({ p: 5, m: 'wall', solid: true }, 0.95, 1.6, 7.5, x, 0.15, -9.5);
@@ -156,6 +156,9 @@ export function build(b) {
   b.box({ p: [7, 7], m: 'wall' }, 2.1, 2.5, 5.8, 8.1, 0.1, 6.0);
   b.box({ p: [7, 7], m: 'glass', e: false }, 1.9, 0.9, 0.1, 8.1, 1.5, 8.92);
   b.box({ p: [7, 7], m: 'accent', e: false }, 2.12, 0.25, 4.0, 8.1, 1.2, 5.4);
+
+  // contact shadow: the strip
+  b.contact(0, 0, -12, 60, 24, 0, 2.6);
 
   b.anchor('demo', 0, 1.4, -10).anchor('framing', -3.5, 2.6, -16).anchor('rtu', 0, SH + 2.2, -19.5)
     .anchor('ceiling', -2, CEIL, -7).anchor('fixtures', 2.4, 1.9, -9.5).anchor('storefront', 0, 2.5, 0.4)

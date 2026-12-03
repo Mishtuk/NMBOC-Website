@@ -104,8 +104,8 @@ export function build(b) {
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 0.1, 2.2, 4.6, X0 - 0.12, 0.8, -0.2);
   b.box({ p: 5, m: 'glass', e: false }, 0.1, 1.2, 1.5, X1 + 0.1, 1.1, 0);
   b.box({ p: 5, m: 'steel', a: 'drop' }, 1.8, 0.18, 3.4, X1 + 0.9, 3.0, 0);
-  b.box({ p: 5, m: 'line', a: 'drop' }, 4.8, 1.5, 0.14, -6.4, 4.9, 5.86);
-  b.box({ p: 5, m: 'line', a: 'drop' }, 10, 0.55, 0.12, 2.5, 3.55, Z1 + 0.2);
+  b.box({ p: 5, m: 'accent', a: 'drop' }, 4.8, 1.5, 0.14, -6.4, 4.9, 5.86);
+  b.box({ p: 5, m: 'accent', a: 'drop' }, 10, 0.55, 0.12, 2.5, 3.55, Z1 + 0.2);
   b.box({ p: 5, m: 'line' }, 0.3, 2.0, 2.4, 16.6, 0.4, -6.5).cyl({ p: 5, m: 'steel', e: false }, 0.06, 0.5, 16.6, 0, -6.5, 'y', 6);
   b.cyl({ p: 5, m: 'steel', e: false }, 0.12, 1.3, 16.2, 0, -10.5, 'y', 8);
   // kitchen line, hood, walk-in, counter, dining
@@ -136,6 +136,9 @@ export function build(b) {
   b.box({ p: [7, 7], m: 'wall' }, 2.1, 2.5, 5.8, 22, 0.1, 13);
   b.box({ p: [7, 7], m: 'glass', e: false }, 1.9, 0.9, 0.1, 22, 1.5, 15.92);
   b.box({ p: [7, 7], m: 'accent', e: false }, 2.12, 0.25, 4.0, 22, 1.2, 12.4);
+
+  // contact shadows: the pad building (from the frame) and the neighbour pads
+  b.contact(2, 0, -0.5, 18, 11, 0, 1.8).contact(0, -52, -2, 18, 14, 0, 2.2).contact(0, 54, -6, 24, 16, 0, 2.2);
 
   b.anchor('site', -14, 0.6, 12).anchor('framing', -6.4, 7.2, 4.5).anchor('rtu', -4.5, H + 2.3, -3.8)
     .anchor('paving', -20, 0.4, 2).anchor('drivethru', X1 + 0.9, 2.2, 0).anchor('storefront', 2.5, 2, Z1 + 0.3)

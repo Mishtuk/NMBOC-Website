@@ -30,6 +30,7 @@ export class Builder {
     this.groups = new Map();
     this.colliders = [];
     this.anchors = {};
+    this.pads = [];   // baked contact-shadow footprints (drawn into one texture by the stage)
   }
 
   push(o, geo) {
@@ -99,9 +100,17 @@ export class Builder {
     return this;
   }
 
+  /** Contact-shadow footprint w x d centred on (x,z), shown in phase range p; blur in metres. */
+  contact(p, x, z, w, d, ry = 0, blur = 2.2) {
+    const [a, b] = range(p);
+    this.pads.push({ x, z, w, d, ry, blur, from: a, to: b });
+    return this;
+  }
+
   /** Simple car block facing ry. */
   car(o, x, z, ry = 0, body = 'wall') {
     const c = Math.cos(ry), s = Math.sin(ry);
+    this.contact(o.p, x, z, 2.1, 4.6, ry, 0.7);
     this.box({ ...o, m: body }, 1.9, 0.8, 4.4, x, 0.25, z, ry);
     this.box({ ...o, m: 'glass', e: false }, 1.6, 0.55, 2.2, x - s * 0.25, 1.05, z - c * 0.25, ry);
     return this;
@@ -126,7 +135,7 @@ export class Builder {
     return this;
   }
 
-  /** Merge into meshes + edge lines. Returns { groups:[{mesh,lines,from,to,mat,anim,view}], colliders, anchors }. */
+  /** Merge into meshes + edge lines. Returns { groups:[{mesh,lines,from,to,mat,anim,view}], colliders, anchors, pads }. */
   finish() {
     const out = [];
     for (const g of this.groups.values()) {
@@ -144,6 +153,6 @@ export class Builder {
       }
       out.push({ mesh, lines, from: g.from, to: g.to, mat: g.mat, anim: g.anim, view: g.view });
     }
-    return { groups: out, colliders: this.colliders, anchors: this.anchors };
+    return { groups: out, colliders: this.colliders, anchors: this.anchors, pads: this.pads };
   }
 }

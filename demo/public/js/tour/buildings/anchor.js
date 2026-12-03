@@ -104,7 +104,8 @@ export function build(b) {
   b.box({ p: 4, m: 'wall', a: 'drop' }, 20.2, 6.6, 1.6, 0, 5.4, 1.0);
   for (const x of [-9.6, 9.6]) b.box({ p: 4, m: 'wall' }, 1.4, 12, 1.8, x, 0, 0.9);
   b.box({ p: 4, m: 'roof', a: 'drop' }, 20.8, 0.4, 2.2, 0, 12, 0.9);
-  b.box({ p: 4, m: 'wall', a: 'drop' }, 17.6, 0.35, 3.4, 0, 4.9, 2.4);
+  b.box({ p: [4, 4], m: 'wall', a: 'drop' }, 17.6, 0.35, 3.4, 0, 4.9, 2.4);
+  b.box({ p: 5, m: 'accent', a: 'fade' }, 17.6, 0.35, 3.4, 0, 4.9, 2.4);   // canopy takes the accent with the storefront
   b.box({ p: 4, m: 'roof', e: false, a: 'drop' }, 50.8, 0.3, 0.6, 0, H, 0.1);
   for (const x of [-17.5, 17.5]) b.box({ p: 4, m: 'roof' }, 12, 0.2, 0.2, x, 5.6, 0.25);
 
@@ -112,7 +113,7 @@ export function build(b) {
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 17.6, 4.6, 0.12, 0, 0.15, 0.25);
   for (let x = -8.8; x <= 8.81; x += 2.2) b.box({ p: 5, m: 'line', e: false }, 0.12, 4.6, 0.2, x, 0.15, 0.3);
   b.box({ p: 5, m: 'line', e: false }, 17.6, 0.18, 0.22, 0, 4.6, 0.3);
-  b.box({ p: 5, m: 'line', a: 'drop' }, 13, 1.7, 0.22, 0, 8.9, 1.85);
+  b.box({ p: 5, m: 'accent', a: 'drop' }, 13, 1.7, 0.22, 0, 8.9, 1.85);   // storefront band: the one accent (no name, no logo)
   for (let x = -19.5; x <= 19.6; x += 3) {
     if (Math.abs(x) < 3) continue;
     b.box({ p: 5, m: 'wall', solid: true }, 1.0, 1.8, 20, x, 0.15, -22);
@@ -133,6 +134,9 @@ export function build(b) {
   b.box({ p: [7, 7], m: 'wall' }, 2.1, 2.5, 5.8, 29, 0.1, 8);
   b.box({ p: [7, 7], m: 'glass', e: false }, 1.9, 0.9, 0.1, 29, 1.5, 10.92);
   b.box({ p: [7, 7], m: 'accent', e: false }, 2.12, 0.25, 4.0, 29, 1.2, 7.4);
+
+  // contact shadows: store (from the frame), entry tower, dimmed neighbours
+  b.contact(2, 0, -23, 50, 46, 0, 3).contact(2, 0, 1, 21, 3, 0, 1.6).contact(0, -45, -20, 38, 40, 0, 3).contact(0, 45, -20, 38, 40, 0, 3);
 
   b.anchor('site', 0, 1.5, -24).anchor('steel', -15, 8.2, -19).anchor('rtu', 0, 10.2, -38)
     .anchor('interior', 0, 3.5, -36).anchor('storefront', 0, 3, 0.6).anchor('lot', -30, 1, 30)

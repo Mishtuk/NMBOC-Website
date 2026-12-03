@@ -58,6 +58,7 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
       <button type="button" class="tour-btn tour-icon-btn" data-act="zoomin" aria-label="${esc(t.zoomIn)}">${icon('plus')}</button>
       <button type="button" class="tour-btn tour-icon-btn" data-act="zoomout" aria-label="${esc(t.zoomOut)}">${icon('minus')}</button>
       <button type="button" class="tour-btn" data-act="reset">${icon('reset')}<span>${esc(t.reset)}</span></button>
+      ${pauseBtn}
     </div>
     <div class="tour-pad" role="group" aria-label="${esc(t.padLabel)}" hidden>
       <button type="button" class="tour-btn tour-icon-btn" data-move="tl" aria-label="${esc(t.turnLeft)}">${icon('left')}</button>
@@ -74,7 +75,6 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
   <div class="tour-phasebar">
     <fieldset class="tour-steps"><legend class="tour-legend">${esc(t.phase)}</legend><div class="tour-rule">${steps}</div></fieldset>
     <div class="tour-prevnext">
-      ${compact ? '' : pauseBtn}
       ${playAll ? `<button type="button" class="tour-btn" data-act="play" aria-pressed="false" hidden>${icon('play')}<span>${esc(t.playAll)}</span></button>` : ''}
       <button type="button" class="tour-btn" data-act="prev">${icon('prev')}<span>${esc(t.prev)}</span></button>
       <button type="button" class="tour-btn" data-act="next"><span>${esc(t.next)}</span>${icon('next')}</button>

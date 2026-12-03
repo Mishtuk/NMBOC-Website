@@ -13,6 +13,7 @@ if (frame && root && panel) {
     cover: $('[data-pp-cover]', panel), hot: $('[data-pp-hot]', panel), hotList: $('[data-pp-hotlist]', panel), tour: $('[data-pp-tour]', panel),
   };
   const jump7 = $('[data-jump7]');
+  const textEl = $('.stage-text');
   let tour = null;
 
   function render({ building, phase }) {
@@ -59,7 +60,12 @@ if (frame && root && panel) {
     opts: {
       compact: true, building: 'A', phase: 6, hash: false, autoRotate: true,
       slots: { picker: slot('picker'), pause: slot('pause'), under: slot('under'), phasebar: slot('phasebar'), card: slot('card') },
-      stageShift: () => (innerWidth >= 1100 ? 0.2 : 0),
+      // the headline panel covers the stage's left side from 1100px: centre the model in the rest (AD1 ruling 1)
+      stageShift: () => {
+        if (innerWidth < 1100 || !textEl) return 0;
+        const f = frame.getBoundingClientRect(), p = textEl.getBoundingClientRect();
+        return f.width ? Math.max(0, Math.min(0.4, (p.right - f.left) / f.width / 2)) : 0;
+      },
       onChange: render,
     },
   });

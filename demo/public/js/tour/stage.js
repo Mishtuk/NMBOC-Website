@@ -12,6 +12,32 @@ const EYE = 1.65;
 // How strongly pieces new in the current phase are tinted toward the accent (big surfaces stay subtle).
 const HL = { accent: 0, wall: 0.2, floor: 0.12, roof: 0.14, concrete: 0.18, asphalt: 0.1, earth: 0, stripe: 0.3, tree: 0.2, steel: 0.72, line: 0.7, duct: 0.6, glass: 0.4, light: 0.5 };
 const RADIUS = 0.3;
+// Camera framing knobs: phone (aspect < 0.9) and a stage with a page panel over its left side.
+const NARROW = { turn: 0.45, drop: 0.12, dist: 0.95 };
+const SHIFT_DIST = 1.24;
+const PAD = 8;   // metres of contact-shadow texture around a building's bounds
+
+// Baked contact shadow: every footprint shown in this phase, blurred into one alpha texture (no shadow map).
+// ponytail: re-baked once per phase-set and cached; fine for <10 footprints a building.
+function bakeContact([x0, x1, z0, z1], pads) {
+  x0 -= PAD; x1 += PAD; z0 -= PAD; z1 += PAD;
+  const k = Math.min(6, 1024 / Math.max(x1 - x0, z1 - z0));
+  const c = document.createElement('canvas');
+  c.width = Math.ceil((x1 - x0) * k); c.height = Math.ceil((z1 - z0) * k);
+  const g = c.getContext('2d');
+  const off = c.width + 64;   // draw the shape off canvas, keep only its blurred shadow (works without ctx.filter)
+  g.shadowOffsetX = off;
+  g.shadowColor = '#000';
+  for (const p of pads) {
+    g.shadowBlur = p.blur * k;
+    g.setTransform(1, 0, 0, 1, -off, 0);
+    g.translate((p.x - x0) * k, (p.z - z0) * k);
+    g.rotate(-p.ry);
+    g.fillRect((-p.w * k) / 2, (-p.d * k) / 2, p.w * k, p.d * k);
+  }
+  return new THREE.CanvasTexture(c);
+}
+
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -66,6 +92,12 @@ export class Stage {
     ground.position.y = -0.02;
     ground.receiveShadow = true;
     this.scene.add(ground);
+    this.contactMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    this.contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), this.contactMat);
+    this.contact.position.y = 0.07;
+    this.contact.renderOrder = 1;
+    this.contact.visible = false;
+    this.scene.add(this.contact);
 
     const c = (this.controls = new OrbitControls(this.camera, canvas));
     c.enableDamping = !reduced;
@@ -103,7 +135,7 @@ export class Stage {
         g.mesh.visible = false;
         root.add(g.mesh);
       }
-      this.cache.set(id, { id, config: mod.config, root, ...res });
+      this.cache.set(id, { id, config: mod.config, root, contactTex: new Map(), ...res });
     }
     return this.cache.get(id);
   }
@@ -139,6 +171,21 @@ export class Stage {
     this.applyLit();
   }
 
+  updateContact() {
+    const cur = this.cur;
+    if (!cur) return;
+    const on = cur.pads.filter((p) => p.from <= this.phase && this.phase <= p.to);
+    const key = on.map((p) => cur.pads.indexOf(p)).join();
+    let tex = cur.contactTex.get(key);
+    if (!tex && on.length) cur.contactTex.set(key, (tex = bakeContact(cur.config.bounds, on)));
+    const [x0, x1, z0, z1] = cur.config.bounds;
+    this.contact.scale.set(x1 - x0 + 2 * PAD, 1, z1 - z0 + 2 * PAD);
+    this.contact.position.x = (x0 + x1) / 2;
+    this.contact.position.z = (z0 + z1) / 2;
+    if (this.contactMat.map !== tex) { this.contactMat.map = tex || null; this.contactMat.needsUpdate = true; }
+    this.contact.visible = !!tex;
+  }
+
   visibleFor(g) {
     return g.from <= this.phase && this.phase <= g.to && (!g.view || g.view === this.mode);
   }
@@ -158,6 +205,7 @@ export class Stage {
       if (instant) { g.t = tgt; g.hl = hl; g.delay = 0; }
       this.applyGroup(g);
     }
+    this.updateContact();
     this.anim = !instant;
     this.dirty = this.shadowDirty = true;
   }
@@ -170,7 +218,7 @@ export class Stage {
     if (g.material.transparent !== mid) { g.material.transparent = mid; g.material.needsUpdate = true; }
     g.material.opacity = k;
     g.material.depthWrite = !mid || k > 0.6;
-    if (g.lines) g.lines.material.opacity = 0.26 * k;
+    if (g.lines) g.lines.material.opacity = (this.palette && this.palette.dark ? 0.4 : 0.5) * k;   // --tour-line edges: drawn-model look
     g.mesh.scale.y = 1; g.mesh.position.y = 0;
     if (g.entering && mid) {
       if (g.anim === 'grow') g.mesh.scale.y = 0.03 + 0.97 * k;
@@ -206,9 +254,10 @@ export class Stage {
     this.scene.fog.color.copy(p.sky);
     this.groundMat.color.copy(p.ground);
     this.hemi.color.copy(p.sky).lerp(new THREE.Color(1, 1, 1), 0.6);
-    this.hemi.groundColor.copy(p.ground).multiplyScalar(p.dark ? 0.7 : 0.85);
-    this.hemi.intensity = p.dark ? 1.5 : 2.1;
-    this.sun.intensity = p.dark ? 1.6 : 2.5;
+    this.hemi.groundColor.copy(p.ground).multiplyScalar(0.85);
+    this.hemi.intensity = p.dark ? 2.1 : 1.8;
+    this.sun.intensity = p.dark ? 2.6 : 2.8;
+    this.contactMat.opacity = p.dark ? 0.62 : 0.34;
     this.applyAmbient();
     for (const c of this.cache.values()) for (const g of c.groups) {
       if (g.lines) g.lines.material.color.copy(p.line);
@@ -257,8 +306,11 @@ export class Stage {
     const narrow = this.camera.aspect < 0.9;
     const pos = new THREE.Vector3(...cf.cam);
     const tgt = new THREE.Vector3(...cf.target);
-    if (narrow) pos.sub(tgt).multiplyScalar(1.3).add(tgt);
-    else if (this.shift && this.shift() > 0) pos.sub(tgt).multiplyScalar(1.55).add(tgt);   // part of the width is a page panel: stand back
+    if (narrow) {   // phone: swing toward the storefront, drop lower and come closer so the store fills the frame
+      const s = new THREE.Spherical().setFromVector3(pos.clone().sub(tgt));
+      s.theta *= NARROW.turn; s.phi = Math.min(s.phi + NARROW.drop, 1.3); s.radius *= NARROW.dist;
+      pos.setFromSpherical(s).add(tgt);
+    } else if (this.shift && this.shift() > 0) pos.sub(tgt).multiplyScalar(SHIFT_DIST).add(tgt);   // a page panel covers part of the width: frame the rest
     return { pos, tgt, fov: 36 };
   }
 
@@ -486,7 +538,11 @@ export class Stage {
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     this.controls.dispose();
-    for (const c of this.cache.values()) c.root.traverse((o) => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); });
+    for (const c of this.cache.values()) {
+      c.root.traverse((o) => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); });
+      for (const t of c.contactTex.values()) t.dispose();
+    }
+    this.contact.geometry.dispose(); this.contactMat.dispose();
     this.renderer.domElement.removeEventListener('webglcontextlost', this.onLost);
     this.renderer.dispose();
     this.renderer.forceContextLoss();   // one WebGL context per page: free it when the stage goes away
