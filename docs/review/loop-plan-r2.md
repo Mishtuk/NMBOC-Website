@@ -2,7 +2,9 @@
 
 Owner: "delegate tasks so you can spend time on each one, so each one is as good as it can be ... do loop tasks for each one."
 Source of truth: `docs/design/owner-requests-r2.md` (24 items) -> `docs/design/refine-2.md` (designer spec) -> jury on the
-ambiguous calls (`docs/review/jury-r2.md`, one Haiku/low agent, 5 lenses, D21 format).
+ambiguous calls (`docs/review/jury-r2.md`, one Haiku/low agent, 5 lenses, D21 format). Before any build, the designer
+amends refine-2.md with `docs/research/design-inspiration-r2.md` (kit + repos) and `docs/research/competitors-r2.md`
+(best peers: borrow what fits, "don't overdo it" list wins ties). Owner: "done with the rough concepts" -> refine + standards.
 
 Each workstream (W) gets its own dedicated loop: **build -> dedicated review -> fix**, repeated until the reviewer writes
 PASS (max 3 rounds; the header gets 3 rounds minimum). Reviewer writes `docs/review/r2/<W>-review-<n>.md`; builder fixes
@@ -24,6 +26,8 @@ worktrees (Tracks B, C) and the lead merges them.
 Close-out (after all W PASS): refine-1 loops 12-20 as the final checks (copy, widths 320/768/1600 + Edge, security
 regression, art director 3, palette sweep, slideshow banks, phones, regression, art director final + fix), then the jury
 "more loops?", then publish to am-concept-d15 and post on board #1.
+
+Owner (2026-12-03): never use Paramount Realty's website as a design or content reference (its logo file only, for the wall).
 
 Hard rules unchanged: preview stays noindex; reduced motion = nothing moves on its own; WCAG 2.2 AA; real photos only
 (stand-ins are labelled frames, never fake photos); no "The ..." headings; no purple dark; no HTML injection; HQ model has
