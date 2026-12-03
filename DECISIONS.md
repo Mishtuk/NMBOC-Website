@@ -80,6 +80,17 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   Each page gets `<meta name="robots" content="noindex">` and a visible "Concept site, not the official NMBOC website"
   note; forms keep sending nothing.
 
+
+- **D19** (2026-12-03, owner via Laptop): refine round 1. **Ruling:** a "Colors" control on every page swaps the whole
+  site and the 3D scene between all 10 palettes (light + dark, all WCAG AA; tokens in `demo/public/css/palettes.css`;
+  a header button, not an edge tab, so it never covers content or the phone action bar). Photo slots become
+  slideshows of 5+ real photos (side arrows only, drag/swipe, keys, Pause/Play, no auto-advance with reduced motion).
+  Projects grid: hovering a project cycles its photos and the caption shows each photo's build phase. Tour gets
+  scene transitions and an idle glide back to the home view with auto-rotate. Text/format per
+  `docs/design/refine-1.md`. Then 20 check loops and a 20-juror vote on more (`docs/review/loop-plan-r1.md`).
+  **Overrides** D16's "chooser only on About this concept" and DESIGN sections 7 and 9 (no autoplay carousels, no
+  icon-only controls) for these items only. **Why:** owner's direct requests.
+
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
 - Hard rules in `CONTEXT.md` are never traded away.

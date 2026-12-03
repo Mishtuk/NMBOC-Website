@@ -351,3 +351,15 @@ fades on scroll; anything flashing; a `tel:` link to any number but 888-340-6900
 requests (fonts, maps, analytics, CDNs); text over a photo without a solid panel; horizontal page scroll from 320 to 1600;
 an action hidden or covered at 200% zoom; a concept form step without the "nothing is sent" line; the palette chooser
 anywhere but `features.html`.
+
+## 10. Refine 1 (owner, 2026-12-03)
+[`docs/design/refine-1.md`](docs/design/refine-1.md) is the spec for this round, and it wins over sections 4, 7 and 9 where they
+differ. It covers:
+- a **Colors** button in the header on every page that opens a panel of 10 palettes. Harbor Navy stays the default. Tokens are
+  in `demo/public/css/palettes.css`, built and AA-checked by `docs/design/palettes/site-palettes.mjs`.
+- 20 ranked text and format fixes. The identity does not change.
+- swipeable photo slideshows (5 or more photos per slot, Pause/Play, arrow buttons, no auto-advance under reduced motion).
+- header and action bar held still during the page crossfade.
+
+This replaces three earlier rules: the palette chooser no longer lives only on `features.html`, slideshows replace the
+"no autoplay carousels" ban, and the slideshow arrows are the one icon-only control (they have an `aria-label`).
