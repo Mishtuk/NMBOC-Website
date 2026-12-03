@@ -40,7 +40,7 @@ test('careers: ?team=, role cleaning, filter, count, ids', () => {
   assert.deepEqual(cleanRoles({ not: 'an array' }), []);
   assert.equal(filterRoles(roles, 'all').length, 2); assert.equal(filterRoles(roles, 'office')[0].title, 'B');
   assert.equal(roleCount(1), 'Showing 1 role'); assert.equal(roleCount(10), 'Showing 10 roles');
-  assert.equal(roleId('Welder/Fabricator'), 'welder-fabricator'); assert.equal(PAY_LINE, 'Pay: to be confirmed by NMBOC');
+  assert.equal(roleId('Welder/Fabricator'), 'welder-fabricator'); assert.equal(PAY_LINE, 'Pay depends on the role and your experience. We’ll go over it with you when we talk.');
 });
 test('roles.json: 5 field + 5 office, all well-formed; the form lists the same pay rule', () => {
   const raw = JSON.parse(read('public/data/roles.json'));

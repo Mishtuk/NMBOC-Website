@@ -1,6 +1,6 @@
 // Careers rules with no DOM, so tests can run them. Roles come from data/roles.json: [{ title, team: "field" | "office" }].
 export const TEAMS = Object.freeze(['all', 'field', 'office']);
-export const PAY_LINE = 'Pay: to be confirmed by NMBOC';
+export const PAY_LINE = 'Pay depends on the role and your experience. We’ll go over it with you when we talk.';
 
 /** "?team=field" -> a known team, else "all" (anything else is ignored, never echoed). */
 export const teamFromQuery = (search) => {

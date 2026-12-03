@@ -746,7 +746,9 @@ html:not(.js) .filter, html:not(.js) .count { display: none; }
 .role-list li { align-items: center; font-weight: 400; }
 .role-list h3 { font-weight: 700; }
 .role-list .label { color: var(--muted); margin-top: 2px; }
-.role-list .pay { color: var(--muted); margin: 0; }
+.careers .pay-note { margin: 0 0 var(--s-3); }
+.concept-bar { margin: 0; padding: .5rem 1rem; text-align: center; font-size: .875rem; line-height: 1.4; background: var(--surface); color: var(--text); border-bottom: 1px solid var(--line); }
+.concept-bar a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
 .role-list p + p { margin-top: 0; }
 .careers .more { margin-top: var(--s-3); }
 .apply-grid { display: grid; gap: var(--s-5) 3.5rem; grid-template-columns: minmax(0, 1fr); padding-top: var(--s-5); }

@@ -1,5 +1,5 @@
 // Careers: roles from data/roles.json (text via textContent), Field / Office filter (?team=), "Apply" preselects the role.
-import { teamFromQuery, queryForTeam, cleanRoles, filterRoles, countLine, teamLabel, roleId, PAY_LINE } from './careers-core.js';
+import { teamFromQuery, queryForTeam, cleanRoles, filterRoles, countLine, teamLabel, roleId } from './careers-core.js';
 
 const list = document.querySelector('[data-roles]');
 const count = document.querySelector('[data-count]');
@@ -24,9 +24,7 @@ function apply(team, push) {
     const li = el('li');
     const info = el('div');
     const h = el('h3', r.title);
-    const pay = el('p', PAY_LINE, 'pay');
-    pay.setAttribute('data-status', '');   // the same status on every row (check-site: not a repeated-text defect)
-    info.append(h, el('p', teamLabel(r.team), 'label'), pay);
+    info.append(h, el('p', teamLabel(r.team), 'label'));
     const b = el('button', 'Apply', 'btn');
     b.type = 'button';
     b.append(el('span', `: ${r.title}`, 'vh'));
