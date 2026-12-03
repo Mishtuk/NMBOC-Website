@@ -94,7 +94,7 @@ export function renderGallery({ root, media, tour }) {
     const ws = variants(root, e);
     const ph = Number(e.phase) >= 1 ? Number(e.phase) : 0;
     const name = ph ? tour?.phases?.[ph - 1]?.short : '';
-    const cap = `${CAT_LABEL[e.category] || 'Project'}${ph ? ` · Phase ${ph}${name ? ` ${name}` : ''}` : ''}`;
+    const cap = ph ? `Phase ${ph}${name ? ` · ${name}` : ""}` : (CAT_LABEL[e.category] || "Project");
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
     const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes, first: i === 0 });
     return `<li data-cat="${esc(e.category || '')}"><figure class="fig"><a class="thumb" href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption><span class="tag">${esc(nbh(cap))}</span></figcaption></figure></li>`;

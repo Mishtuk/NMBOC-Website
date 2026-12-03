@@ -258,7 +258,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
   Office: Facility Maintenance & Commercial Construction Support (Office Team Member) · Construction-Service Coordinator ·
   Administrative Assistant · Accounting & Bookkeeping Assistant · Project Manager Assistant
   (Field/Office split is ours from the role titles; listed under Facts to confirm.)
-  Below: "Don't see your role? Send us your details anyway." (#apply). Empty roles.json or a filter with 0 roles → h3 "No roles listed right now" · "Send us your details and we'll keep them on file." · button "Send us your details"
+  Below: "Don't see your role? Apply anyway" (#apply). Empty roles.json or a filter with 0 roles → h3 "No roles listed right now" · "Send us your details and we'll keep them on file." · button "Send us your details"
 - h2 **Why work here** (ruled list): A family-owned company with 25 years in business · Work for national retail brands, from new stores to day-to-day maintenance · Crews across Eastern Pennsylvania, New Jersey, Maryland and Delaware · Benefits named in our past job posts: 401(k) match, health, dental, vision, life insurance and paid time off
 - h2 **Apply in about 2 minutes** (id apply): Full name (required) · Phone (required) · Email (required) · Role (required, select: General interest + roles) · City or ZIP code (required) · Years of trade experience (required): Less than 1 · 1 to 2 · 3 to 5 · 6 to 10 · More than 10 · Licenses and certifications (optional): EPA 608 · OSHA 10 · OSHA 30 · State trade license · Other · Valid driver's license? (required) Yes / No · Authorized to work in the US? (required) Yes / No · Questions about pay or benefits? (optional, one free-text field), hint "Add the pay you're looking for (hourly or yearly), or ask us anything. Leave it blank if you'd rather talk about it." · (11 fields in all) · Resume (optional) file, or checkbox "I'll send it later"
   First line of the form: the nothing-is-sent line (Site-wide).
@@ -293,7 +293,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
   Pay for each open role · Which roles are field and which are office · Which roles are still open · Current benefits · What
   happens after someone applies (hiring steps) · What happens after a bid request or a service request · Memberships and
   credentials · Work-order platforms NMBOC is set up on · Sign-off on each recent-work entry and its phase tag · Privacy wording
-  for the live site · Photos for phases that only have a 3D model still for now · The 25th-anniversary badge and a headquarters photo
+  for the live site · Photos for phases that only have a 3D model still for now · The 25th-anniversary badge
 - Closer (no heading): Back to Home · Open the virtual tour
 
 ## Privacy note (`privacy.html`, F11, footer only)
