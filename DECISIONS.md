@@ -55,6 +55,20 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   GAMEPLAN Phase 4 for *building*; *showing* it at work still follows D4/D7/D11 and the owner's call. **Why:** owner's
   direct instruction; a ready demo keeps the option open without showing anything early.
 
+- **D16** (2026-12-02 night, Desktop, 20/20 jury in the owner's place per the owner's instruction; record
+  `docs/review/jury-d16.md`): the owner calls for the 3D-first concept site. **Ruling:** palette Harbor Navy (only palette
+  on every page; chooser with the next two only on "About this concept"); Home = full-width 3D stage at >=1100px with the
+  headline ("commercial contractor") and 3 actions in a solid panel that never overlaps at 200% zoom, phones text-first
+  with the 24/7 call line then the stage, lazy and one canvas at a time; stage drives a panel via a stepper (no scroll-jacking);
+  Anchor store, phase 6 first, with a "See phase 7, ongoing care" jump; service pages get a still with "Turn on 3D view";
+  phase-7 hotspots open Request service with the problem chosen. Features in: National accounts page (public facts only,
+  under Services), emergency steps (911 first), multi-step bid form (nothing sent, said on every step), recent-work log
+  (max 6, brand-neutral, from saved captions only, fact-checked word-for-word, cut if <4 survive), short FAQs, careers role
+  filter with "Pay: to be confirmed by NMBOC" on each role plus an optional pay question, "Play all phases", privacy note
+  page. Cut: project-pin map, 25-year timeline. Missing facts get neutral wording and are listed on "About this concept";
+  photo slots nmboc.com can't fill get a 3D model still captioned "3D model". **Why:** owner asked for a 20-agent decision
+  in his place; every item reached 20/20 after amendments that absorbed each dissent.
+
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
 - Hard rules in `CONTEXT.md` are never traded away.
