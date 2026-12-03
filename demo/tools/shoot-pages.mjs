@@ -22,11 +22,11 @@ for (const job of jobs) {
       const H0 = await b.ev('document.documentElement.scrollHeight');
       for (let y = 0; y < H0; y += 600) { await b.ev('scrollTo(0,' + y + ')'); await b.sleep(120); }   // lazy photos load
       await b.ev('scrollTo(0,0)');
-      clip = { x: 0, y: 0, width, height: Math.min(await b.ev('Math.ceil(document.documentElement.scrollHeight)'), 8100) };
+      clip = { x: 0, y: 0, width, height: Math.min(await b.ev('Math.ceil(document.documentElement.scrollHeight)'), 16000) };
       for (let i = 0; i < 4; i++) {   // svh-based heights change with the viewport: resize until the page height settles (else the footer is cut and a blank strip trails)
         await b.cdp('Emulation.setDeviceMetricsOverride', { width, height: clip.height, deviceScaleFactor: 1, mobile: false });
         await b.sleep(900);
-        const h = Math.min(await b.ev('Math.ceil(document.documentElement.scrollHeight)'), 8100);
+        const h = Math.min(await b.ev('Math.ceil(document.documentElement.scrollHeight)'), 16000);
         if (h === clip.height) break;
         clip.height = h;
       }

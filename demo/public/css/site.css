@@ -347,6 +347,7 @@ main > .dark:last-child { padding-bottom: var(--s-5); }   /* a band closer sits 
 @media (min-width: 820px) { .ledger > li { grid-template-columns: fit-content(40%) minmax(0, 1fr) auto; } .ledger .fig { width: 12rem; } }
 .career-teaser { display: grid; gap: var(--s-4) var(--s-5); align-items: center; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 820px) { .career-teaser { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+.career-teaser h2 { margin-bottom: var(--s-3); }
 .closer h2 { font-size: var(--step-3); }
 .closer .three { display: grid; gap: var(--s-3); margin-top: var(--s-4); }
 .closer .three p { color: var(--muted); font-weight: 700; margin-bottom: var(--s-1); }
@@ -391,7 +392,7 @@ main > .dark:last-child { padding-bottom: var(--s-5); }   /* a band closer sits 
 .head-call .callblock { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 2px solid var(--text); max-width: 32rem; }
 
 /* still + "Turn on 3D view": the stage mounts in the still's own frame */
-.still-actions { margin-top: var(--s-2); }
+.still-actions { margin-top: var(--s-2); display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
 .still-note { margin-top: var(--s-1); color: var(--muted); font-size: var(--step--1); line-height: 1.4; }
 .still-note[hidden] { display: none; }
 .still [data-still-mount] .tour-stage { aspect-ratio: 4 / 3; }
@@ -724,7 +725,7 @@ html:not(.js) .filter, html:not(.js) .count { display: none; }
 .gallery li.recent .recent-in { width: auto; margin: 0; }
 .recent-rows { list-style: none; }
 .recent-rows li { display: grid; gap: var(--s-1) var(--s-4); grid-template-columns: minmax(0, 1fr); align-items: center; }
-@media (min-width: 820px) { .recent-rows li { grid-template-columns: 9.5rem minmax(0, 1fr) auto; } }
+@media (min-width: 820px) { .recent-rows li { grid-template-columns: 9.5rem minmax(0, 1fr) auto; align-items: baseline; } }
 .recent-rows p + p, .recent-rows .when { margin-top: 0; }
 .recent-rows .when, .dated .when { white-space: nowrap; }
 .rr-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); }
@@ -735,6 +736,7 @@ html:not(.js) .filter, html:not(.js) .count { display: none; }
 .dated .tag[hidden] { display: none; }
 .dated li > div p { margin: 0; }
 .facts dd.txt { font: 700 var(--step-1)/1.3 var(--font-body); color: var(--text); min-height: var(--numeral); display: flex; align-items: flex-end; }
+@media (max-width: 599px) { .facts dd.txt { min-height: 0; } }
 .us { display: block; width: 100%; max-width: 32rem; margin-inline: auto; color: var(--text); }
 .us-land { fill: var(--bg2); stroke: var(--field); }
 .us-pin { fill: var(--surface); stroke: var(--accent); stroke-width: 3; }
@@ -761,7 +763,8 @@ html:not(.js) .filter, html:not(.js) .count { display: none; }
 .head-ledger dd { overflow-wrap: anywhere; }
 .theme-switch.big { flex-wrap: wrap; }
 .field > label.choice { display: flex; font-weight: 700; }
-.careers .sec-tight { margin-top: var(--s-5); }
+.careers .sec-tight { margin-top: var(--section); }
+.careers .apply-grid { padding-top: var(--section); }
 .careers .head-ledger + .sec-tight { margin-top: var(--section); }
 .chooser-big { margin-bottom: var(--s-5); }
 .page-features fieldset { margin-top: var(--s-4); }
@@ -802,3 +805,4 @@ html:not(.js) .filter, html:not(.js) .count { display: none; }
 @media (min-width: 900px) { .jump-m { display: none; } .menu-2 .sticky-nav { position: sticky; } .menu-2 > .side { align-self: stretch; } }
 .req .bid-grid { padding-top: var(--section); }
 .page-features .sec-tight { padding-top: var(--section); }
+@media (max-width: 819px) { .bid .head-split .scene { display: none; } }
