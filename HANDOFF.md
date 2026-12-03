@@ -23,17 +23,20 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
-- **2026-12-02 night: Desktop took over D15** (owner: "continue from where you left off", asleep, no questions; Laptop had paused).
-  Desktop now claims `demo/`, `DESIGN.md`, `COPY.md`. Owner's new direction: the 3D model IS the website (tour-first
-  home), flesh out every page, add features, $5,000 Flagship quality, watch tokens. Open owner calls (palette etc.) are
-  settled by a 20-juror vote (owner rule), recorded as D16+ in DECISIONS.md.
-- Night progress (newest last): boss plan `docs/review/d15-plan-2.md`; 20/20 jury -> D16; efficiency research
-  `docs/research/agent-efficiency.md`; slice 0 designer (DESIGN/COPY amended, advisor fixes applied); photo-editor done
-  (56 photos in `demo/public/media/` + `data/media.json`, originals deleted); slice 1 coder done (CSP `_headers`, forms +
-  27 tests, tour glue, 21 model stills, 404 + privacy; `npm run build`; lead rulings at end of `docs/review/coder-pause-1.md`).
-  Slice 2 done, AD1 done (`docs/review/art-direction-1.md`). Slice 3 coder done: AD1 fixes + `retail-build-outs`, `commercial-construction`, `facility-maintenance`, `national-accounts` (stills with "Turn on 3D view"); shots `.work/shots/s3b/`. Log fact-check: 4 of 6 rows kept (`docs/review/factcheck-log.md`). Slice 4 done (Request service, Request a bid, form tests). Slice 5 done (last build slice): Projects (filter, lightbox, Recent work log), About, Careers (roles.json, apply form), About this concept; noscript lines on the 3 form pages; Home panel DOM order fixed; check-site green on every page, no stubs; shots `.work/shots/s5/`. Security review: 3 low FAILs (`docs/review/security-concept.md`). Final shots `.work/shots/final/` (33). AD2 4.0 -> fix round (AD2 + security all fixed, 58/58 tests, check-site 0 on 14 pages) -> AD3 4.3/5 (`docs/review/art-direction-3.md`). DESIGN/COPY synced to as-built. Running: fix round 3 (AD3 8 items). Next: AD re-score; stop when >= 4.5 or no blockers.
-- 2026-12-03 Desktop: final coder round done (AD2 blockers 1-3 + items 4-11 + nice 12-15, security 3 FAILs: serve.mjs 400 on bad URL, `X-Robots-Tag` in `_headers`, `media.json` moved to `demo/data/`); shots `.work/shots/final2/`. Next: AD re-score, DESIGN/COPY sync.
-- Run it: `cd demo`, `npm install`, `npm run vendor`, `npm run serve` -> http://127.0.0.1:4321/ (local only). Tour test page: `/tour-dev.html`.
+- (nothing claimed) **2026-12-03 Desktop: D15 concept site DONE to the plan's done-when.** Desktop releases `demo/`, `DESIGN.md`, `COPY.md`.
+- Result: 14 pages in `demo/` (Home with the 3D model as hero, 3 service pages with 3D stills + "Turn on 3D view", National
+  accounts, Virtual tour with Play all phases and phase-7 hotspots -> prefilled Request service, Projects with lightbox and a
+  fact-checked 4-row Recent work log, Request service (911 first, call-first), 4-step Request a bid, About, Careers with
+  Field/Office filter and "Pay: to be confirmed by NMBOC", About this concept (features, palette chooser, facts to confirm),
+  Privacy note, 404). Harbor Navy, light/dark.
+- Evidence: `node --test` 58/58; kit check-site exits 0 on all 14 pages (incl. 320px, 200% text, reduced motion); security
+  review 0 open FAILs (`docs/review/security-concept.md`); art director 3.5 -> 4.0 -> 4.3 -> **4.5/5, no blockers**
+  (`docs/review/art-direction-1..4.md`); shots `.work/shots/final/` (local, gitignored). DESIGN.md + COPY.md are as-built.
+- Decisions: D16 (20/20 jury in the owner's place, `docs/review/jury-d16.md`). Plan: `docs/review/d15-plan-2.md`.
+- Not verified (needs the owner): a real phone and a real GPU (all WebGL checks ran on SwiftShader).
+- Run it: `cd demo`, `npm install`, `npm run vendor`, `npm run build`, `npm run serve` -> http://127.0.0.1:4321/ (local only).
+- Optional next (owner's call): AD4 "nice" items (Careers static right column); a second jury/owner look at the copy;
+  anything shown at work still follows D4/D7/D11 and the owner's call (hard rule 1: never public).
 
 ### D15 state at pause
 - Done: DESIGN.md + COPY.md (designer, Opus/high); 3D tour in `demo/public/js/tour/` (3 buildings x 7 phases, orbit/walk, hotspots, theming, WebGL fallback; shots in `.work/shots/tour/`); research `docs/research/online-presence-2.md`; all 147 nmboc.com images in `downloads/media/nmboc/` (90 MB, index.json); palette options in `docs/design/palettes/`.
@@ -67,6 +70,7 @@
 - Private demo site (kit stage 1-3), Cloudflare Access preview only.
 
 ## Log (newest first)
+- 2026-12-03 Desktop (overnight, owner asleep): D15 finished. Boss plan, 20/20 jury (D16), designer amendment, photo-editor (56 photos), tour-builder 3D look pass, coder slices 1-5, fact-check, security review, 4 art-director rounds to 4.5/5, DESIGN/COPY synced to as-built. Efficiency research in docs/research/agent-efficiency.md.
 - 2026-12-02 Laptop: owner asked for a Flagship-level concept revamp with a 3D phase tour (D15). Added `demo/` scaffold (three r170 + sharp, local-only server), `tools/fetch-media.mjs`, agents tour-builder, art-director, photo-editor, security-reviewer; team table updated.
 - 2026-11-26 Laptop: owner asked to keep job material out of this repo. docs/job/, the job-* agents and docs/review/factcheck-job.md moved to the private repo Mishtuk/work (guide/, .claude/agents/, review/) and removed here. Older log lines below mention docs/job as history only.
 - 2026-11-25 Laptop: owner job onboarding guide in docs/job/ (self-contained, movable to the owner's planned AI-helper repo). New agents job-researcher, job-writer, job-teacher (Sonnet/high). Research (docs/job/research/: role and day-to-day from 10+ postings, ServiceChannel provider guide 2026, trades/issues/terms with a 79-term glossary, company and clients), 9 guides (README start-here, day-one cheat sheet, job overview, work-order lifecycle, call intake with a 911-first box, company, glossary, questions to ask, first 90 days), practice set (10 lessons, 16 scenarios, 87 flashcards). Fact-checked (docs/review/factcheck-job.md): safety fixes applied (911-first list, no breaker coaching, gas calls from outside, no promises before facts).
