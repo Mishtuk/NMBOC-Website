@@ -23,7 +23,9 @@ const html = (s) => {
 };
 const transform = { '.html': html, '.css': paren, '.js': quoted, '.mjs': quoted, '.json': quoted };
 
-fs.rmSync(out, { recursive: true, force: true });
+// keep .work/pages/.git (a clone of Mishtuk/am-concept-d15) so a publish is a normal commit + push
+fs.mkdirSync(out, { recursive: true });
+for (const f of fs.readdirSync(out)) if (f !== '.git') fs.rmSync(path.join(out, f), { recursive: true, force: true });
 let n = 0;
 (function copy(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
