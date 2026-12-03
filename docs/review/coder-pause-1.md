@@ -39,3 +39,8 @@ Accepted as built (sync DESIGN/COPY at the end in one pass): Tour "Seven phases"
 action-bar labels (Call/Service/Bid/Apply) with full aria-labels; Maintenance h2 "What to expect from us"; Retail jump list
 inline; National accounts label column left; Home panel max 30rem with the emergency line at the panel foot.
 Open for AD2 fix round: Home panel visual order vs DOM order of the emergency line (WCAG 1.3.2 / 2.4.3): make them match.
+
+## Lead rulings after slice 4 (2026-12-03, Desktop)
+Accepted (sync into DESIGN/COPY in the end pass): "Number of sites" digits rule + error; error-summary title is `p.err-title`;
+step legend wraps an h3; full-row radio targets. Open for AD2/security: dark-mode shots of both form pages; no-JS state of
+the forms (`method="dialog"`): show a plain line "This concept form needs JavaScript; call 888-340-6900." in `<noscript>`.
