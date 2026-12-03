@@ -23,7 +23,11 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
-- **2026-12-03 Desktop: "until it is perfect" loop 5 (owner order).** Desktop claims `demo/`. AD5 4.4 (strict 5.0 bar, 34 items, all fixed) -> AD6 **4.7** (2 Blockers, 8 Should, 5 Nice); QA 0 bugs (`docs/review/qa-5.md`); coder fix round 6 running -> shots `.work/shots/loop7`, then AD7. Repeat until 4.9+. Earlier: D15 concept site DONE to the plan's done-when.
+- (nothing claimed on demo/) **2026-12-03 Desktop: "until it is perfect" loops 5-8 DONE. Art director 5.0/5, all 14 pages at 5.0, no design items open.**
+  Path: AD5 4.4 (strict 5.0 bar, 34 items) -> AD6 4.7 (15) -> AD7 4.8 (6) -> AD7 re-check **5.0** (`docs/review/art-direction-5..7.md`).
+  QA sweep 0 bugs (`docs/review/qa-5.md`). `node --test` 59/59; kit check-site exit 0 on all 14 pages. Shots `.work/shots/loop7`, `loop8`.
+  Owner's item: F33, "Pay: to be confirmed by NMBOC" on Careers (10x) needs NMBOC's pay answer or the owner dropping the line.
+  Shooter: waits for image decode; pages over 8100 px are cut (one Chrome capture repeats the header past ~8000 px).
 - **D17 (live view behind a login), Desktop:** BLOCKED on the owner. Cloudflare Zero Trust (Access) is not enabled on the
   account and the agent may not enable it. Owner: Cloudflare dashboard -> Zero Trust -> pick a team name -> Free plan.
   Then Desktop: create Pages project `am-concept-d15` (neutral name, no NMBOC in the URL), Access app on

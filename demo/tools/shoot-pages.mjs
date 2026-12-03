@@ -1,4 +1,4 @@
-// Page shots for review: headless Chrome, full page, downscaled PNG (sharp).
+// Page shots for review (pages over 8100 px are cut: one Chrome capture repeats the header past ~8000 px): headless Chrome, full page, downscaled PNG (sharp).
 //   node tools/shoot-pages.mjs <outDir> [baseUrl=http://127.0.0.1:4321] [name:path:width:scheme[:flag] ...]   (needs `npm run serve`)
 //   flags: reduce (prefers-reduced-motion), nowebgl (?nowebgl is not a thing: WebGL is switched off in Chrome), full=0 (viewport only)
 //   e.g. home-1280-light:/:1280:light  home-1280-nowebgl:/:1280:light:nowebgl
@@ -22,11 +22,12 @@ for (const job of jobs) {
       const H0 = await b.ev('document.documentElement.scrollHeight');
       for (let y = 0; y < H0; y += 600) { await b.ev('scrollTo(0,' + y + ')'); await b.sleep(120); }   // lazy photos load
       await b.ev('scrollTo(0,0)');
-      clip = { x: 0, y: 0, width, height: Math.min(await b.ev('Math.ceil(document.documentElement.scrollHeight)'), 16000) };
+      await b.ev('Promise.race([Promise.all([...document.images].map(i => (i.loading = "eager", i.decode().catch(() => {})))), new Promise(r => setTimeout(r, 5000))])');   // lazy photos decoded before the shot
+      clip = { x: 0, y: 0, width, height: Math.min(await b.ev('Math.ceil(document.documentElement.scrollHeight)'), 8100) };
       for (let i = 0; i < 4; i++) {   // svh-based heights change with the viewport: resize until the page height settles (else the footer is cut and a blank strip trails)
         await b.cdp('Emulation.setDeviceMetricsOverride', { width, height: clip.height, deviceScaleFactor: 1, mobile: false });
         await b.sleep(900);
-        const h = Math.min(await b.ev('Math.ceil(document.documentElement.scrollHeight)'), 16000);
+        const h = Math.min(await b.ev('Math.ceil(document.documentElement.scrollHeight)'), 8100);
         if (h === clip.height) break;
         clip.height = h;
       }

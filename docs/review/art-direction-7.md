@@ -105,3 +105,32 @@ Fix (site.css:727, inside the ≥820 rule): `.recent-rows li { align-items: base
 No fix adds copy, a heading or motion. H4 hides a decorative SVG only below 820 px, and the form, aside and action bar are untouched. After fixing,
 re-shoot careers-1280, commercial at both widths, index at both widths, request-a-bid-390, about-390 and projects-1280. Raise the shooter's
 8100 px cap so that index-390 and features-390 show the whole footer.
+
+## AD7 re-check
+
+Shots: `.work/shots/loop8/` (the 9 re-shot files). I checked each H item against the shots and the live site (`demo/tools/cdp.mjs`).
+
+| Item | Status | Evidence |
+|---|---|---|
+| H1 careers gap | Verified | careers-1280 y≈1018→1110 and 1330→1400: "Why work here" and "Apply in about 2 minutes" each start a full `--section` below the block above them. The FAQ and the photo are unchanged |
+| H2 commercial buttons | Verified | commercial-1280 y≈553 and -390 y≈647: 16 px gap, one row at both widths |
+| H3 home career h2 | Verified | index-1280 y≈3223→3259: the lede now sits 16 px under the heading |
+| H4 bid at 390 | Verified | request-a-bid-390: "Project details" is at y≈376 and the first radio at y≈668, in the first screen. 1280 is unchanged |
+| H5 about facts at 390 | Verified | about-390 y≈620-830: even, tight stack. The labels at 1280 still line up (unchanged rule) |
+| H6 recent rows | Verified | projects-1280 y≈1090-1320: each date shares a baseline with its title, and the rows stay evenly padded |
+
+Nothing broke. The only odd things in the new shots come from the shooter, not the site:
+- index-1280 y≈2840-3500: the "Three ways" thumbnails and the career photo are blank. Live at 1280 and 390, the career image loads (`complete`, 471×471 px).
+- index-390 below y≈7880 and features-390 below y≈8200: the page header repeats instead of the end of the footer. Live, both footers end normally (8503 and 8825 CSS px).
+
+To fix the shooter (`tools/shoot-pages.mjs`), capture pages taller than 8000 px in slices of 8000 px or less and stitch them. Before capturing,
+wait for every `img` to finish decoding, for example with `Promise.all([...document.images].map(i => i.decode().catch(() => {})))`.
+
+| Page | Final |
+|---|---|
+| Home, Virtual tour, Retail build-outs, Commercial construction, Facility maintenance, National accounts, Projects, Request service, Request a bid, About, Careers, About this concept, Privacy note, 404 | **5.0** each |
+
+**Overall: 5.0 / 5.** No design items are open.
+
+**Owner's item (separate, not scored): F33.** "Pay: to be confirmed by NMBOC" still appears 10 times on Careers. It needs NMBOC's pay answer or the owner's ruling to drop the line.
+Until then, Careers is 5.0 on design but its copy is not final.
