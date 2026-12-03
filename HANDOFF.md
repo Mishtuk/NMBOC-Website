@@ -23,6 +23,16 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
+- **2026-12-03 22:25 UTC, Laptop: continuing Desktop's refine round 2 (owner).** Desktop (15:54-17:04 local) did
+  refine-1 loops 7-11 (L10 published a progress build to am-concept-d15; L10 art review 4.4/5, L11 fixed all 21),
+  then round 2 planning: owner's 24 items (`docs/design/owner-requests-r2.md`), plan `docs/review/loop-plan-r2.md`
+  (W1-W7, each build -> review -> fix until PASS), spec `docs/design/refine-2.md` (amended with
+  `docs/research/design-inspiration-r2.md` + `competitors-r2.md`; Paramount Realty = what-NOT-to-do), jury D18
+  (`jury-r2.md`), research `recent-work-2.md` + `news-posts.md`. Refine-1 loops 12-20 are the round-2 close-out.
+  Running now: W1 build (main tree), W6 3D (worktree), W7 search-ready (worktree), and a Chrome photo pass for 4 new
+  job posts (Landmark Cafe Ocean City NJ, HomeGoods Woodbridge NJ, Ross Lake Grove NY, unnamed glass post) into
+  downloads/media/social2/. Next on Track A after W1 PASS: W2 header -> W3 images -> W4 brands -> W5 pages.
+  Reviews go to `docs/review/r2/<W>-review-<n>.md`.
 - **PAUSED 2026-12-03 evening (Laptop, owner: "find a stopping point"). Refine round 1 (D19) loops 0-6 DONE, loop 7
   PARTIAL. All committed; `node --test` 93/93. Laptop releases demo/, DESIGN.md, COPY.md (claim on the board first).**
   How the loops run: `docs/review/loop-plan-r1.md` (table) + `docs/review/loop-brief.md` (shared instructions; each
