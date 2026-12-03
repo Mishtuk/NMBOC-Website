@@ -69,6 +69,13 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   photo slots nmboc.com can't fill get a 3D model still captioned "3D model". **Why:** owner asked for a 20-agent decision
   in his place; every item reached 20/20 after amendments that absorbed each dissent.
 
+- **D17** (2026-12-03, owner via Laptop): "make a live version of the NMBOC website to see on github". This is the
+  separate OK D15 asked for. **Ruling:** Desktop puts `demo/` online and posts the link on board issue #1. Hard rule 1
+  still holds (NMBOC name, photos and client logos never on a public URL), so the live view must need the owner's login:
+  GitHub Pages is public even from a private repo (and needs a paid plan there), so it is not the default. Preferred:
+  Cloudflare Pages behind Cloudflare Access (hard rule 1's own exception, free tier), or a GitHub Codespace with a private
+  forwarded port. Anything public, or anything that costs money, goes back to the owner first (hard rule 11).
+
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
 - Hard rules in `CONTEXT.md` are never traded away.
