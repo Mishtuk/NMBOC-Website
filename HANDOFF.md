@@ -26,14 +26,12 @@
 - (nothing claimed on demo/) **2026-12-03 Desktop: "until it is perfect" loops 5-8 DONE. Art director 5.0/5, all 14 pages at 5.0, no design items open.**
   Path: AD5 4.4 (strict 5.0 bar, 34 items) -> AD6 4.7 (15) -> AD7 4.8 (6) -> AD7 re-check **5.0** (`docs/review/art-direction-5..7.md`).
   QA sweep 0 bugs (`docs/review/qa-5.md`). `node --test` 59/59; kit check-site exit 0 on all 14 pages. Shots `.work/shots/loop7`, `loop8`.
-  Owner's item: F33, "Pay: to be confirmed by NMBOC" on Careers (10x) needs NMBOC's pay answer or the owner dropping the line.
   Shooter: waits for image decode; pages over 8100 px are cut (one Chrome capture repeats the header past ~8000 px).
-- **D17 (live view behind a login), Desktop:** BLOCKED on the owner. Cloudflare Zero Trust (Access) is not enabled on the
-  account and the agent may not enable it. Owner: Cloudflare dashboard -> Zero Trust -> pick a team name -> Free plan.
-  Then Desktop: create Pages project `am-concept-d15` (neutral name, no NMBOC in the URL), Access app on
-  `am-concept-d15.pages.dev` + `*.am-concept-d15.pages.dev` allowing only the owner's Cloudflare login email, owner runs
-  `! npx wrangler login`, then `node demo/tools/deploy-preview.mjs` (refuses to upload unless an anonymous request is
-  bounced to the Access login; leaves tour-dev out). Post the link on board issue #1.
+- **D17 LIVE (2026-12-03, Laptop):** https://mishtuk.github.io/am-concept-d15/ (public, noindex, concept bar, no JSON-LD).
+  Separate public repo `Mishtuk/am-concept-d15` holds ONLY the built site. This repo is private again (owner, after
+  `docs/review/public-repo-check.md`). Update the live site: `node demo/tools/build-pages.mjs`, then in `.work/pages`
+  commit (user.email = the noreply address) and push to that repo. Never push this repo's docs or history there.
+  F33 done (owner: "business casual"): one pay line above the role list + matching FAQ. Laptop released demo/.
 - Result: 14 pages in `demo/` (Home with the 3D model as hero, 3 service pages with 3D stills + "Turn on 3D view", National
   accounts, Virtual tour with Play all phases and phase-7 hotspots -> prefilled Request service, Projects with lightbox and a
   fact-checked 4-row Recent work log, Request service (911 first, call-first), 4-step Request a bid, About, Careers with
