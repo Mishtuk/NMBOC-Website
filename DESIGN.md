@@ -1,18 +1,22 @@
 # Design spec: NMBOC concept site (D15, Flagship)
 
 Contract for the coder. Words live in `COPY.md` (paste verbatim). Sources: `.work/html/*.html` (current site),
-`docs/research/`, `DECISIONS.md` D15, `CONTEXT.md` hard rules. Local only (hard rule 1).
-**Status:** 2026-12-02, designer pass 1. Waits on: media.json (photo-editor), tour.json (tour-builder), owner answers (end).
+`docs/research/`, `DECISIONS.md` D15 + D16 (jury, binding), `docs/review/jury-d16.md`, `CONTEXT.md` hard rules. Local only (hard rule 1).
+**Status:** 2026-12-02 night, designer pass 2 (3D-first per D16). Waits on: media.json (photo-editor).
 
 ## 1. Idea
-**Every store in seven phases, then every day after.** NMBOC builds the store and then keeps it running, so the
-site is organised around one storefront's life: site work to opening day (build-outs and construction), then phase 7,
-ongoing care 24/7 (maintenance). The 3D tour shows it; everything else repeats it with the drafting language of a
-construction set (the compass from NMBOC's own logo, dimension strings, crop marks, a title block).
-1. **Tour as hero.** Home's first screen holds the live 3D teaser (class `idea`) beside the h1; the Tour page is a stage.
-2. **Phase numerals.** Phases 1-7 are big accent numerals (Barlow) on Home, Tour, Construction and Projects captions.
-3. **Dimension rule.** Every h2 sits under a short accent dimension line with end ticks (replaces civic-modern's red rule).
-4. **Three doors, always open.** Request service (call first), Request a bid, Apply: in the header and a phone action bar.
+**The model is the site.** NMBOC builds the store and then keeps it running, so the site is one storefront's life told
+by one 3D model: site work to opening day (build-outs and construction), then phase 7, ongoing care 24/7 (maintenance).
+Home opens on the live 3D stage; every service page opens on its own moment of the same model; the seven phases are the
+site's table of contents. Everything else repeats it with the drafting language of a construction set (the compass from
+NMBOC's own logo, dimension strings, crop marks, a title block).
+1. **Model as hero.** Home's first screen is the full-width 3D stage (class `idea`) with the h1 in a solid panel; the
+   Tour page is the full stage; service pages hold a still of their phases with "Turn on 3D view".
+2. **Stepper drives the page.** A 7-step phase stepper under the stage changes the phase panel below it. No scroll-driven changes.
+3. **Phase numerals.** Phases 1-7 are big accent numerals (Barlow) on Home, Tour, Construction and the Projects log.
+4. **Dimension rule.** Every h2 sits under a short accent dimension line with end ticks (replaces civic-modern's red rule).
+5. **Three doors, always open.** Request service (911 first, then call), Request a bid, Apply: in the header and a phone action bar.
+6. **Model to action.** Every phase-7 hotspot ends in "Request service for this", which opens the form with the problem chosen.
 
 Floor: civic-modern structure (facts band, inverted CTA band, pinned action, rule-headed h2s). The trades row default
 warm-craft is a cosy local look; a national B2B contractor needs civic-modern's plain authority. Required motifs used:
@@ -28,33 +32,32 @@ construction manager or procurement at a desk, a technician on a phone. Grade 8.
 - Download to `downloads/fonts/`, copy the 3 used files to `demo/public/fonts/`. No other weights, no italics.
 
 ## 3. Tokens
-Three palettes (`data-scheme` on `<html>`: none = **Blueprint, default**; `b` = Brass; `c` = Brick), each light and dark.
-Blueprint keeps NMBOC's menu blue (#0072CE, darkened to pass text contrast); Brass comes from the 25th-anniversary ribbon;
-Brick from the orange labels in the current footer. One accent per palette, neutral surfaces. Theme: OS default until
-the visitor picks; `data-theme="light|dark"` on `<html>`. Write the blocks in exactly this order (specificity relies on it).
+**Harbor Navy is the site palette** (D16): the `:root` light and dark blocks, on every page. Deep navy accent on cool greys,
+closest to the navy in NMBOC's logo (source `docs/design/palettes/pal.mjs`, `navy`). One accent, neutral surfaces, no purple.
+The palette chooser exists **only on `features.html`** (About this concept) and previews two alternatives on that page
+only: `data-scheme="b"` = **Slate & Steel** (blue-grey steel on concrete greys), `data-scheme="c"` = **Spruce** (plan-room green
+on warm greys), the next two in the palette set. Nothing stores the scheme; every other page is always Harbor Navy, so
+`b`/`c` need no `--tour-*` tokens (no canvas on `features.html`). Theme: OS default until the visitor picks;
+`data-theme="light|dark"` on `<html>`. Write the blocks in exactly this order (specificity relies on it).
 ```css
 :root { color-scheme: light;
-  --bg:#F5F6F7; --surface:#FFFFFF; --bg2:#E8EDF2; --text:#16191D; --muted:#4E5761; --line:#D3D9DF; --field:#737D88;
-  --accent:#0063B4; --accent-ink:#FFFFFF; --focus:#0063B4; --error:#B42318;
-  --band:#1A1F25; --band-text:#F1F3F5; --band-accent:#6CB4EC; --band-accent-ink:#0A1620;
-  --tour-sky:#E9EDF1; --tour-ground:#D5DADF; --tour-wall:#F7F8F9; --tour-steel:#5A6673; --tour-accent:#0072CE; --tour-glass:#9DB9CF; --tour-line:#23292F; }
-:root[data-scheme="b"] { --bg:#F6F5F1; --surface:#FFFFFF; --bg2:#ECE8DE; --text:#1A1916; --muted:#55524A; --line:#DAD5C9; --field:#7E786B;
-  --accent:#7A5B12; --accent-ink:#FFFFFF; --focus:#7A5B12; --band:#1F1D19; --band-text:#F3F1EC; --band-accent:#D9B45E; --band-accent-ink:#1A1405;
-  --tour-sky:#EEEBE4; --tour-ground:#DAD5CA; --tour-wall:#F8F7F3; --tour-steel:#67625A; --tour-accent:#B08A2E; --tour-glass:#A9B7BD; --tour-line:#2A2722; }
-:root[data-scheme="c"] { --bg:#F5F4F2; --surface:#FFFFFF; --bg2:#ECE7E3; --text:#1B1918; --muted:#57514D; --line:#DBD4CE; --field:#80776F;
-  --accent:#A3421D; --accent-ink:#FFFFFF; --focus:#A3421D; --error:#A3121F; --band:#211D1B; --band-text:#F4F1EE; --band-accent:#EE9A74; --band-accent-ink:#1E0C04;
-  --tour-sky:#EEEAE6; --tour-ground:#DCD4CD; --tour-wall:#F8F6F4; --tour-steel:#6A615B; --tour-accent:#B9552E; --tour-glass:#A7B8C0; --tour-line:#2B2522; }
+  --bg:#F4F5F7; --surface:#FFFFFF; --bg2:#E6EAF0; --text:#141821; --muted:#4F5866; --line:#D2D8E0; --field:#6F7A8A;
+  --accent:#1E3A64; --accent-ink:#FFFFFF; --focus:#1E3A64; --error:#B42318;
+  --band:#16243A; --band-text:#EEF2F7; --band-accent:#A9C2E4; --band-accent-ink:#0B1626;
+  --tour-sky:#E8ECF1; --tour-ground:#D4DAE1; --tour-wall:#F7F8FA; --tour-steel:#5A6577; --tour-accent:#2F5A94; --tour-glass:#9DB3CC; --tour-line:#1E2633; }
+:root[data-scheme="b"] { --bg:#F3F4F4; --surface:#FFFFFF; --bg2:#E5E8E9; --text:#181B1D; --muted:#51585D; --line:#D3D8DA; --field:#727A80;
+  --accent:#35586E; --accent-ink:#FFFFFF; --focus:#35586E; --band:#1E2428; --band-text:#EEF1F2; --band-accent:#A9C3D1; --band-accent-ink:#0F1A20; }
+:root[data-scheme="c"] { --bg:#F4F5F3; --surface:#FFFFFF; --bg2:#E4E9E5; --text:#161A18; --muted:#4E5751; --line:#D1D8D3; --field:#6E7872;
+  --accent:#2B5A4A; --accent-ink:#FFFFFF; --focus:#2B5A4A; --band:#18231F; --band-text:#EEF2EF; --band-accent:#9CCBB7; --band-accent-ink:#0C1A14; }
 /* DARK: put each block below under BOTH selectors: inside @media (prefers-color-scheme: dark) as
    :root:not([data-theme="light"])[+scheme attr], and outside as :root[data-theme="dark"][+scheme attr]. All set color-scheme: dark. */
-/* A dark */ --bg:#111315; --surface:#1A1D20; --bg2:#1D2329; --text:#ECEEF0; --muted:#A8B0B9; --line:#30363D; --field:#7D8792;
-  --accent:#6CB4EC; --accent-ink:#0A1620; --focus:#8CC6F2; --error:#FF9B8F; --band:#22282E; --band-text:#ECEEF0; --band-accent:#6CB4EC; --band-accent-ink:#0A1620;
-  --tour-sky:#14171A; --tour-ground:#23282D; --tour-wall:#3B424A; --tour-steel:#8996A4; --tour-accent:#6CB4EC; --tour-glass:#47657C; --tour-line:#C6CED6;
-/* B dark */ --bg:#121211; --surface:#1B1A18; --bg2:#22201C; --text:#EEECE7; --muted:#B0AA9E; --line:#36332D; --field:#857F72;
-  --accent:#D9B45E; --accent-ink:#1A1405; --focus:#E6C77F; --error:#FF9B8F; --band:#26241F; --band-text:#EEECE7; --band-accent:#D9B45E; --band-accent-ink:#1A1405;
-  --tour-sky:#151413; --tour-ground:#262420; --tour-wall:#403C36; --tour-steel:#9A9284; --tour-accent:#D9B45E; --tour-glass:#4E5E64; --tour-line:#D1CBC0;
-/* C dark */ --bg:#121110; --surface:#1C1A19; --bg2:#25201D; --text:#EFEBE8; --muted:#B3AAA3; --line:#3A3430; --field:#887E77;
-  --accent:#EE9A74; --accent-ink:#1E0C04; --focus:#F2B193; --error:#FF9B8F; --band:#28231F; --band-text:#EFEBE8; --band-accent:#EE9A74; --band-accent-ink:#1E0C04;
-  --tour-sky:#161413; --tour-ground:#282320; --tour-wall:#423B37; --tour-steel:#9D928B; --tour-accent:#EE9A74; --tour-glass:#4D5F66; --tour-line:#D3CAC4;
+/* A dark */ --bg:#0F1217; --surface:#181C23; --bg2:#1C2330; --text:#E9EDF2; --muted:#A6AFBC; --line:#2E3542; --field:#7A8496;
+  --accent:#A9C2E4; --accent-ink:#0B1626; --focus:#C6D6EC; --error:#FF9B8F; --band:#1B2433; --band-text:#E9EDF2; --band-accent:#A9C2E4; --band-accent-ink:#0B1626;
+  --tour-sky:#12161C; --tour-ground:#222A35; --tour-wall:#3A4352; --tour-steel:#8B98AB; --tour-accent:#A9C2E4; --tour-glass:#46607E; --tour-line:#C5CEDA;
+/* B dark */ --bg:#101314; --surface:#191D1F; --bg2:#1E2427; --text:#E8ECEE; --muted:#A5AFB4; --line:#2F373B; --field:#7A858B;
+  --accent:#A9C3D1; --accent-ink:#0F1A20; --focus:#C3D5DF; --error:#FF9B8F; --band:#1F272B; --band-text:#E8ECEE; --band-accent:#A9C3D1; --band-accent-ink:#0F1A20;
+/* C dark */ --bg:#101312; --surface:#181D1B; --bg2:#1C2421; --text:#E8EDEA; --muted:#A4AFA9; --line:#2D3632; --field:#77837D;
+  --accent:#9CCBB7; --accent-ink:#0C1A14; --focus:#BADCCD; --error:#FF9B8F; --band:#1C2622; --band-text:#E8EDEA; --band-accent:#9CCBB7; --band-accent-ink:#0C1A14;
 :root { --font-display:"Barlow Semi Condensed", "Arial Narrow", sans-serif; --font-body:"DM Sans", system-ui, sans-serif;
   --display:clamp(2.5rem, 1.6rem + 4vw, 4.75rem); --step-3:clamp(2.1rem, 1.5rem + 2.6vw, 3.5rem); --step-2:clamp(1.6rem, 1.3rem + 1.3vw, 2.25rem);
   --step-1:clamp(1.2rem, 1.1rem + .5vw, 1.4rem); --step-0:clamp(1rem, .97rem + .15vw, 1.0625rem); --step--1:.875rem; --numeral:clamp(3rem, 2rem + 4vw, 5.5rem);
@@ -65,17 +68,19 @@ Contrast (WCAG ratios, computed by script; every pair passes: text 4.5, focus/fi
 
 | Pair | A light | A dark | B light | B dark | C light | C dark |
 |---|---|---|---|---|---|---|
-| text / bg, surface, bg2 | 16.3 / 17.6 / 15.0 | 16.0 / 14.6 / 13.6 | 16.1 / 17.6 / 14.4 | 15.9 / 14.7 / 13.8 | 15.9 / 17.5 / 14.3 | 15.9 / 14.6 / 13.6 |
-| muted / bg, surface, bg2 | 6.8 / 7.3 / 6.2 | 8.5 / 7.7 / 7.2 | 7.2 / 7.8 / 6.4 | 8.1 / 7.5 / 7.0 | 7.1 / 7.8 / 6.4 | 8.3 / 7.6 / 7.1 |
-| accent (links) / bg, surface, bg2 | 5.6 / 6.1 / 5.2 | 8.3 / 7.6 / 7.1 | 5.8 / 6.3 / 5.2 | 9.5 / 8.8 / 8.2 | 5.7 / 6.3 / 5.1 | 8.5 / 7.9 / 7.3 |
-| accent-ink / accent (buttons) | 6.1 | 8.2 | 6.3 | 9.3 | 6.3 | 8.6 |
-| focus / bg, surface | 5.6 / 6.1 | 10.2 / 9.3 | 5.8 / 6.3 | 11.5 / 10.6 | 5.7 / 6.3 | 10.3 / 9.5 |
-| field border / surface, bg | 4.2 / 3.9 | 4.6 / 5.1 | 4.4 / 4.0 | 4.4 / 4.7 | 4.4 / 4.0 | 4.4 / 4.8 |
-| band-text / band; band-accent / band | 14.9; 7.4 | 12.8; 6.7 | 14.9; 8.5 | 13.1; 7.9 | 14.9; 7.6 | 13.1; 7.0 |
-| band-accent-ink / band-accent | 8.2 | 8.2 | 9.3 | 9.3 | 8.6 | 8.6 |
-| error / surface, bg | 6.6 / 6.1 | 8.3 / 9.2 | 6.6 / 6.0 | 8.6 / 9.2 | 7.9 / 7.2 | 8.5 / 9.3 |
-`--line` is decorative only (dividers), never a control's only border; inputs use `--field`. Re-run the script
-(`node demo/tools/contrast.mjs`) if any value changes.
+| text / bg, surface, bg2 | 16.3 / 17.8 / 14.7 | 16.0 / 14.5 / 13.4 | 15.7 / 17.3 / 14.1 | 15.7 / 14.3 / 13.2 | 16.1 / 17.6 / 14.3 | 15.8 / 14.4 / 13.4 |
+| muted / bg, surface, bg2 | 6.6 / 7.2 / 6.0 | 8.5 / 7.7 / 7.1 | 6.6 / 7.2 / 5.9 | 8.4 / 7.6 / 7.0 | 6.8 / 7.5 / 6.1 | 8.3 / 7.5 / 7.0 |
+| accent (links) / bg, surface, bg2 | 10.4 / 11.4 / 9.4 | 10.3 / 9.4 / 8.7 | 6.9 / 7.6 / 6.2 | 10.1 / 9.2 / 8.5 | 7.2 / 7.9 / 6.4 | 10.4 / 9.5 / 8.8 |
+| accent-ink / accent (buttons) | 11.4 | 10.0 | 7.6 | 9.6 | 7.9 | 9.9 |
+| focus / bg, surface | 10.4 / 11.4 | 12.7 / 11.6 | 6.9 / 7.6 | 12.4 / 11.2 | 7.2 / 7.9 | 12.6 / 11.6 |
+| field border / surface, bg | 4.4 / 4.0 | 4.5 / 5.0 | 4.4 / 4.0 | 4.5 / 4.9 | 4.6 / 4.2 | 4.3 / 4.7 |
+| band-text / band; band-accent / band | 13.9; 8.6 | 13.3; 8.6 | 13.8; 8.5 | 12.8; 8.3 | 14.3; 9.0 | 13.1; 8.6 |
+| band-accent-ink / band-accent | 10.0 | 10.0 | 9.6 | 9.6 | 9.9 | 9.9 |
+| error / surface, bg | 6.6 / 6.0 | 8.4 / 9.2 | 6.6 / 6.0 | 8.4 / 9.2 | 6.6 / 6.0 | 8.4 / 9.2 |
+(A = Harbor Navy, B = Slate & Steel, C = Spruce; checked 2026-12-02, 0 fails.) `--line` is decorative only (dividers), never
+a control's only border; inputs use `--field`. **Coder:** `demo/tools/contrast.mjs` still holds the old Blueprint/Brass/Brick
+values; replace its `S` object with the values above, then re-run `node demo/tools/contrast.mjs` (must print no FAIL).
+`--tour-*` are 3D materials, not text; text never sits on the canvas (section 8).
 
 ## 4. Type and layout
 | Role | Font | Size | Weight / line height |
@@ -93,7 +98,7 @@ Breakpoints: 640, 820 (grids start), 1100 (header shows full nav). Checked at 39
 ## 5. Motif, mark and frames (all inline SVG, `currentColor`, `aria-hidden="true" focusable="false"`)
 **Mark: drafting compass drawing an arc** (from the compass in NMBOC's logo; rendered and checked). Header and footer
 beside the text wordmark "NMBOC" (Barlow 700) + small "National Maintenance & Build Out Company" (label style, hidden <640).
-Header 2.25rem, footer 3rem. Favicon: same paths, white on `#0063B4` square. Draw-on once on Home only (section 7).
+Header 2.25rem, footer 3rem. Favicon: same paths, white on `#1E3A64` square. Draw-on once on Home only (section 7).
 ```html
 <svg class="mark draw" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
   <path pathLength="1" d="M100 12 V28"/><circle pathLength="1" cx="100" cy="42" r="13"/>
@@ -116,8 +121,10 @@ brand-neutral, no numbers). `.asset`, stroke `--accent`, width 100% of its 2fr c
 **Frame language: crop marks**, one style everywhere (photos, tour canvas, map-free fact panels). `.frame` wraps the
 media; four 14px L-shaped corner ticks in `--accent`, 2px, 6px outside the edge (inside at <640, no overflow).
 Caption under it: label style, `--muted`, e.g. "Phase 4 · Close-in and finishes". Photos: no radius, no shadow.
-**Empty frame** (photo missing): `--bg2` fill, the mark tiled at 15% opacity of `--accent` (CSS `mask` or inline
-pattern), caption "Photo to come" in a `.todo`. Never leads a page.
+**Photo slot nmboc.com can't fill** (D16): a 3D model still (WebP from `tour-dev.html`, same `srcset` sizes) with the caption
+"3D model"; alt says what the model shows, e.g. "3D model of a store at phase 4, close-in and finishes".
+**Empty frame** (still not made yet either): `--bg2` fill, the mark tiled at 15% opacity of `--accent` (CSS `mask` or inline
+pattern), caption "Photo to come" (label style, `--muted`). Never leads a page.
 **Photos:** `<picture>`/`srcset` from media.json (`-480/-960/-1600.webp`), `object-position` from its focal point,
 width/height set, `loading="lazy"` below the fold, first-screen photo `fetchpriority="high"`. Alt from media.json.
 
@@ -130,22 +137,46 @@ width/height set, `loading="lazy"` below the fold, first-screen photo `fetchprio
   + "24/7 emergency response" text (hidden <640); right "Apply for a job" link (≥640) and the **theme switch**: a
   visible label "Theme" + two-button segmented group "Light" / "Dark" (`role="radiogroup"`, `aria-checked`), selected
   = accent fill. Stores `nmboc-theme` in localStorage (try/catch). Row 2 (64px): mark + wordmark (home link) | nav:
-  "Services" disclosure (button, `aria-expanded`, panel of 3 links with one line each), Virtual tour, Projects, About,
+  "Services" disclosure (button, `aria-expanded`, panel of 4 links with one line each: the 3 services + National accounts), Virtual tour, Projects, About,
   Careers | `.btn-2` Request a bid, `.btn` Request service. <1100: nav and both buttons move into a "Menu" button
   (text label) opening a full-height panel (focus trapped, Esc closes, returns focus). Current page: `aria-current`, 3px accent underline.
-- **Phone action bar** (<820, fixed bottom, `--surface`, top 1px `--line`, 3 equal cells 56px): "Request service"
-  (`.btn`), "Request a bid", "Apply"; safe-area inset padding; body gets bottom padding 72px. On every
-  page: the bar stays the same on every page; the current page's cell gets `aria-current`.
+- **Phone action bar** (<820, fixed bottom, `--surface`, top 1px `--line`, 4 equal cells 56px): "Call 24/7" (`tel:`,
+  `.btn`), "Request service", "Request a bid", "Apply"; safe-area inset padding; body gets bottom padding 72px. The bar
+  is the same on every page; the current page's cell gets `aria-current`. At 200% zoom it never covers an action: the
+  page's last action keeps 72px clear below it.
 - **Footer** (`--band`, `--band-text`): 4 columns at 1280, stacked at 390: (1) mark + wordmark, address, phone,
-  sales@, service@, employment@ as links; (2) Pages: all 10 pages; (3) **Palette** chooser (same component as
-  features page) + theme note; (4) Follow us: LinkedIn, Facebook, Instagram, TikTok and job links (text links). Bottom line: copyright, "About this concept".
-- **Palette chooser:** `fieldset` legend "Palette", 3 radio cards (≥48px): swatch strip (bg, surface, accent, band, 4 chips
-  20px) + name + one line. Sets `data-scheme` (none/b/c), stores `nmboc-scheme`. A tiny inline script in `<head>` applies
-  stored theme and scheme before paint (no flash).
+  sales@, service@, employment@ as links; (2) Pages: the 11 main pages; (3) More: Privacy note, About this concept; (4) Follow us: LinkedIn, Facebook, Instagram, TikTok and job links (text links). Bottom line: copyright.
+- **Palette chooser** (`features.html` only): `fieldset` legend "Palette", 3 radio cards (≥48px): swatch strip (bg, surface,
+  accent, band, 4 chips 20px) + name + one line. Sets `data-scheme` (none/b/c) on that page only; not stored. A tiny inline
+  script in `<head>` applies the stored theme before paint (no flash).
+- **3D stage** (`.stage`, one per page, one WebGL context): crop-mark frame; poster = real phase photo, or a 3D model
+  still captioned "3D model" when no photo exists; the poster is the LCP image and the no-WebGL/no-JS fallback.
+  three.js loads after first paint and mounts when the stage is within 200px of the viewport. Pixel ratio
+  `min(devicePixelRatio, 1.5)` under 820px, `min(devicePixelRatio, 2)` above. Canvas `touch-action: pan-y`. Controls never
+  sit on the canvas at 390 (toolbar below it); at 1280 the toolbar is a `--surface` 92% strip, top-left, 1px `--line`.
+- **Still + "Turn on 3D view"** (service pages): framed still (poster rules above) with a `.btn-2` "Turn on 3D view" under it
+  (never on the image). Pressing it mounts the stage in the same frame, locked to that page's phases, moves focus to the
+  canvas and the button becomes "Turn off 3D view" (unmounts, poster back). Starts off on every visit; nothing stored.
+- **Phase stepper** (`.stepper`): `ol` of 7 buttons (≥48px, numeral + short name; names hidden <640) on a dimension string,
+  `aria-pressed` on the current one, plus "Previous phase" / "Next phase" buttons. Arrow keys move between steps.
+- **Phase panel** (`.phase-panel`, `aria-live="polite"` on its heading only): 2 columns at ≥820 (text 3fr | framed photo 2fr,
+  4:3), stacked at 390. Holds: label "Phase {n} of 7", numeral, h3 phase title, phase text (2 lines), "Covered by" + service
+  links, and for phase 7 a ruled hotspot list (label + "Request service for this" link each).
+- **Step form** (bid form): progress `ol` of step names above the form (`aria-current="step"` on the current; completed steps
+  are buttons that go back to them); one fieldset visible at a time; each step shows the "nothing is sent" line as the
+  first thing under its legend (`--bg2` strip, 2px `--accent` left border); Back (`.btn-2`) / Next (`.btn`); Next validates
+  only that step (same error rules as Forms); focus goes to the new step's legend. Answers live in page memory only.
+  Review step: a `dl` of every answer, each with "Change" (button back to its step), then the send button -> not-sent panel.
+  No JS: all fieldsets show as one long form with the line once at the top.
+- **Emergency steps** (`.steps-911`): an `ol` with big accent numerals (2.5rem), 4 items, first item in `--error`-bordered box
+  (2px left border) so 911 reads first. No icons needed; "911" is plain text, never a link.
+- **FAQ** (`.faq`): `<details>` rows, summary 48px min, ruled 1px `--line`, chevron glyph `aria-hidden`; 3-5 per page.
+- **Role filter** (Careers): same component as the Projects filter bar (segmented radios "All roles", "Field", "Office" +
+  count line); state in URL `?team=field|office`. Each role row: title h3, type label, pay line in `--muted`, "Apply" button.
+- **Log rows** (Projects "Recent work"): ruled rows, grid `8rem minmax(0,1fr) auto` at ≥820, stacked at 390: month label |
+  h3 (project type + state) + one line | phase tag link (numeral + "Phase N" -> `tour.html?phase=N`) and "See the post" link.
 - **Ledger rows** (Home services): grid `fit-content(40%) minmax(0,1fr) auto`: framed photo 4:3 (12rem) | h3 + one line | arrow link. Ruled 1px `--line`, 2px `--text` top and bottom.
 - **Facts band** (`.facts`): `dl` in `repeat(auto-fit, minmax(min(12rem,100%),1fr))`; dd = numeral/word in `--numeral`, dt = label under. Only true facts.
-- **Phase strip** (Home): 7 links in a row at 1280 (`repeat(7,minmax(0,1fr))`), 2 columns at 390 (phase 7 spans 2): framed photo 1:1,
-  numeral 2.5rem, name. Each links to `tour.html?phase=N`. Missing photo: empty frame.
 - **Forms:** labels above fields, required marked "(required)" in text, hints under labels in `--muted`. Inputs `--surface`,
   2px `--field` border, 48px tall, radius 4px; focus = focus ring; invalid (after submit or blur): 2px `--error` border, message
   under the field in `--error` with "Error:" prefix, `aria-describedby`, `aria-invalid`. On submit with errors: summary box at top
@@ -158,84 +189,119 @@ width/height set, `loading="lazy"` below the fold, first-screen photo `fetchprio
 - **Lightbox:** native `<dialog>`, `--band` backdrop 92%, image max 90svh, caption + "3 of 24", buttons Previous / Next / Close (text + icon),
   arrow keys, Esc, swipe; focus returns to the thumbnail. Loading: muted "Loading photo". Error: alt text shown in the frame.
 - **Empty states:** roles list (fewer than 1 real role) and a filter with 0 photos use `.pg-empty` (bg2, 2px line border, h3, one line, one action).
-- **`.todo`**: inline, `--bg2` background, 1px solid `--field` bottom border, text `--muted`, padding 0 .25em. Never in an h1 or a button.
 
-## 7. Motion (prefers stillness)
+## 7. Motion (prefers stillness; hard rules for the coder)
 - **Signature:** on Home only, the header mark draws on once on load, 0.9s ease-out (`stroke-dasharray:1` recipe, `pathLength="1"`
   on every path), under `prefers-reduced-motion: no-preference` only; visible without JS. Other pages: static mark.
 - Cross-document view transition: root crossfade 180ms, no-preference only.
-- Tour: compact teaser auto-rotates slowly (one turn ≥ 40s) only under no-preference, with a visible "Pause rotation" button
-  (WCAG 2.2.2) that toggles to "Resume rotation"; it also stops when off screen (IntersectionObserver) or the tab is hidden. Phase
-  changes: pieces grow in ≤600ms; under reduce they appear at once and the camera jumps.
-- UI: button hover 120ms colour; menu panel and dialog fade 150ms; Services panel no animation.
-- **Never:** flashing (none at all), scroll-triggered fades, parallax, autoplay carousels or video, shake, glow, pulse, sound.
-  Under reduce: `getAnimations()` is empty on load; nothing moves on its own.
+- **Auto-rotate** (Home stage, Tour; never on service-page stages): only under `no-preference`, one turn ≥ 40s, a visible
+  "Pause rotation" button that toggles to "Resume rotation" (WCAG 2.2.2) on every stage; it stops when the stage is off screen
+  (IntersectionObserver) or the tab is hidden, and stays paused once the visitor drags or pauses.
+- **Phase changes:** pieces grow in ≤600ms; under reduce they appear at once and the camera jumps (no fly-to).
+- **"Play all phases"** (Tour only): starts only when pressed; the button becomes "Stop"; steps no faster than one phase every
+  4s and stops after phase 7; any stepper, picker or drag input stops it. Under reduce the button is replaced by "Next phase".
+- **Input:** plain wheel and one-finger swipe scroll the page, never the model; Ctrl/Cmd + wheel or pinch zooms (already in
+  `index.js`); canvas `touch-action: pan-y`.
+- **Loading:** one WebGL context per page; three.js after first paint; poster is the LCP image; the 2px loading bar is
+  determinate and never loops.
+- UI: button hover 120ms colour; menu panel and dialog fade 150ms; Services panel, step form and phase panel change with no animation.
+- **Never:** flashing (none at all), scroll-triggered fades or scroll-driven model changes, parallax, autoplay carousels or
+  video, shake, glow, pulse, sound. Under reduce: `getAnimations()` is empty on load; nothing moves on its own.
 
 ## 8. Pages (each `<html lang="en" data-tier="flagship">`; signature class in first screen at 1280)
-Nav order: Home, Services (Retail build-outs, Commercial construction, Facility maintenance), Virtual tour, Projects,
-About, Careers; actions Request service, Request a bid. Heads and compositions differ per page (kit inner-heads / page-compositions;
-custom ones marked *). Surface roles: light = `--bg`, tint = `--bg2`, dark = `--band`. Closers never repeat between nav neighbours.
+Nav order: Home, Services (Retail build-outs, Commercial construction, Facility maintenance, National accounts), Virtual tour,
+Projects, About, Careers; actions Request service, Request a bid. Footer only: Privacy note, About this concept. Heads and
+compositions differ per page (kit inner-heads / page-compositions; custom ones marked *). Surface roles: light = `--bg`,
+tint = `--bg2`, dark = `--band`. Closers never repeat between nav neighbours. 3D stage rules: section 6 "3D stage".
 
-### Home `index.html`: Home 2, split hero, ledger below
+### Home `index.html`: head *3D-first stage** · composition *stage drives panel**
 ```
-1280: [h1 + lede + 3 actions | 3fr]  [TOUR TEASER .idea, frame, 2fr]     390: h1, lede, actions, teaser (4:5)
-      [What we do: 3 ledger rows w/ photos]                    light
-      [Facts band: 25 · 24/7 · 13-month · Nationwide]                tint
-      [Seven phases: 7 framed photos + numerals -> tour]       dark band
-      [Who we work for: brand names grid, 4 col / 2 col]       light
-      [Careers teaser: team photo 2fr | text + Apply 3fr]      tint
-      [Closer: CTA band, 3 actions + phone]                    dark band
+>=1100: [STAGE .idea, full width of --max, height clamp(30rem, 78svh, 48rem), crop-mark frame]          light
+          solid --surface panel in the stage's bottom-left (max 34rem, padding --s-5, 1px --line):
+          eyebrow, h1, lede, emergency line, 3 actions
+        [toolbar under stage: building picker (3 segmented) | Pause rotation | "Open the full tour" link]
+        [Phases: h2 + line, stepper 1-7, "See phase 7, ongoing care" button, PHASE PANEL]               tint
+        [What we do: 3 ledger rows w/ photos]                                                            light
+        [Facts band: 25 · 24/7 · 13-month · Nationwide]                                                  dark band
+        [Who we work for: brand names grid, 4 col / 2 col]                                               light
+        [Careers teaser: team photo 2fr | text + Apply 3fr]                                              tint
+        [Closer: CTA band, 3 actions + phone]                                                            dark band
+<1100 (and 390): eyebrow, h1, lede, emergency line (911 first, then 888-340-6900), 3 actions, then the stage (4:5 at 390,
+        16:10 from 640), toolbar, then the Phases section. Eyebrow to actions fit above the fold at 390x844.
 ```
-Teaser: `mountTour(el,{compact:true})`; above it the building picker (3 small segmented buttons), below it the numerals 1-7
-stepper and "Pause rotation" + "Open the full tour" link. Canvas `touch-action: pan-y` (never traps page scroll). Before WebGL
-loads: the frame shows the phase-6 photo (opening day) as poster; no WebGL: stays a photo with the link.
+Panel and stage share one grid area (`grid-template-areas:"s"`; panel `align-self:end; justify-self:start; margin:var(--s-5)`), so
+a tall panel grows the area instead of clipping; the layout switch is by viewport width, so at 200% zoom (640 CSS px) the
+panel stacks above the stage and never overlaps it. Never text on the canvas itself. Stage: `mountTour(el,{compact:true})`,
+Anchor store, phase 6 first; poster = phase-6 photo. Stepper drives the phase panel and the model together (no scroll-driven
+changes). "See phase 7, ongoing care" jumps stepper, model and panel to phase 7 (hidden while phase 7 is shown).
+Phase panel content per section 6; "Covered by": phases 1-2 Commercial construction; 3-6 Retail build-outs and Commercial
+construction; 7 Facility maintenance. Phase-7 hotspot list = the chosen building's phase-7 hotspots, each "Request service for
+this" -> `request-service.html?issue=<hotspot id>`. Panel photo: media.json photo for that phase, else the 3D still ("3D model").
 Photos: ledger = buildout (phase 4-5), construction (phase 2), maintenance (phase 7); careers = team.
 
-### Retail build-outs `retail-build-outs.html`: head *split with object* (photo) · composition *Menu 2 specimen sheet*
-Head: h1 + lede + `.btn` Request a bid left 3fr; framed buildout photo right 2fr (`.sig`). Body: sticky left column of
-section names (plain text jump list, 48px rows) | right rows: What we do, What you can expect (5 ruled rows), Working in an open
-store, Phases we handle (numerals 3-6 linking to the tour), Photos (3 buildout photos). Closer: next-step pair (Request a bid / See projects).
+### Retail build-outs `retail-build-outs.html`: head *split with object* (still) · composition *Menu 2 specimen sheet*
+Head: h1 + lede + `.btn` Request a bid left 3fr; framed still right 2fr (`.sig`), "Turn on 3D view" under it; stage locked to
+Strip-center store (tour.json `B`), phases 1, 3, 4, 5, 6, starts at 4. 390: still under the head text. Body: sticky left
+column of section names (plain text jump list, 48px rows) | right rows: What we do, What you can expect (5 ruled rows), Working
+in an open store, Phases we handle (numerals linking to the tour), Photos (3 buildout photos). Closer: next-step pair (Request a bid / See projects).
 
 ### Commercial construction `commercial-construction.html`: head *photo band** · composition *About 2 timeline spine*
-Head: full-bleed construction photo (phase 1-2), 21:9 at 1280, 4:3 at 390; h1 + lede in a `--surface` panel overlapping the
-bottom-left edge by `--s-5` (on 390 the panel sits below the photo); `.sig` on the photo frame. Body: intro, then the 7-phase
+Head: full-bleed still (construction photo, phase 1-2), 21:9 at 1280, 4:3 at 390; h1 + lede + "Turn on 3D view" in a
+`--surface` panel overlapping the bottom-left edge by `--s-5` (on 390 and at <1100 the panel sits below the still); `.sig` on the
+frame. 3D view: Anchor store, phases 1-6, starts at 2, replaces the still in the same frame. Body: intro, then the 7-phase
 **timeline spine** (numeral column | name + 2 lines + "See it in 3D" link), then "What you can expect" ruled list. Closer: pull quote.
 
 ### Facility maintenance `facility-maintenance.html`: head *index* · composition *Menu 3 two-page spread*
-Head: h1, lede, the call line ("Call 888-340-6900", `.btn-call`, `.sig` on the head's call block), jump list (5 sections). Spread:
-left page "When something breaks" (24/7 emergency response, how to report, what to have ready), right page "Before it breaks"
-(preventive maintenance planning, reporting, quality control); then Platforms line, Photos (maintenance, 3), What you can expect.
-Closer: phone line (call + service@).
+Head: h1, lede, the call line ("Call 888-340-6900", `.btn-call`, `.sig` on the head's call block), jump list (6 sections).
+First body section "What we look after": still (Anchor store, phase 7) 3fr | hotspot list 2fr (ruled: label + one line + "Request
+service for this"); "Turn on 3D view" mounts phase 7 only with hotspots, Anchor store, building picker shown. The list works
+without 3D. Then spread: left page "When something breaks" (24/7 emergency response, how to report, what to have ready), right
+page "Before it breaks" (preventive maintenance planning, reporting, quality control); then Work orders line, Photos
+(maintenance, 3), What you can expect. Closer: phone line (call + service@).
+
+### National accounts `national-accounts.html` (F1, under Services): head *statement + facts** · composition *ruled sections*
+Head: h1 + lede left 3fr; right 2fr a facts `dl` (Nationwide · 24/7 · 25 years · 13-month), `.sig` = the
+facts block with crop marks. Body (one 62ch column + a right label column at ≥820): Built for multi-site programs (ruled list),
+Rollouts across many stores (2 lines + link to the tour), Every location, 24/7 (call block, `.btn-call`), Reporting and quality
+(ruled list), Who leads it (2 roster rows from About). No stage (keeps the one-canvas budget for pages that need it).
+Closer: *sales line* (h2, one line, `.btn` Request a bid, sales@ and phone as links), unique to this page.
 
 ### Virtual tour `tour.html`: head *stage** · composition *stage with side panel**
 ```
 1280: h1 "Virtual tour" + 1 line | building picker (3 segmented, right)
       [CANVAS frame 3fr, height clamp(26rem, 100svh - 16rem, 46rem)] [PANEL 1fr: numeral, phase name, text, phase photo, hotspot card]
-      [stepper: 7 ticks on a dimension string, numbers + names]  [Orbit|Walk] [Reset view] [Pause]
+      [stepper: 7 ticks on a dimension string, numbers + names]  [Play all phases] [Orbit|Walk] [Reset view] [Pause]
 390:  h1, line, picker (3 stacked 48px rows -> segmented 3 cells), canvas 4:5, stepper (7 x 48px numerals + Prev/Next),
-      toolbar row, panel below
+      toolbar row (wraps to 2 rows), panel below
 ```
 Toolbar sits over the canvas top-left at 1280 (`--surface` 92%, 1px line), below it at 390. Hint line bottom of canvas
-(muted): COPY. Hotspots (phase 7): numbered accent dots; activating one fills the panel's hotspot card (h3, text, "Request service"
-link). Loading: frame `--bg2` + mark tiled + "Loading the 3D model" + a 2px determinate bar. Error/no WebGL: canvas hidden, message
-+ `[data-tour-fallback]` shown: a grid of 7 `<figure data-phase="N">` (framed photo, numeral, name, text). The fallback is also
-in the page for no-JS. `.idea` on the canvas frame. Closer: next-step pair (Request a bid / See real projects).
+(muted): COPY. "Play all phases" per section 7, with a visually hidden `aria-live="polite"` status "Playing phase {n} of 7".
+Hotspots (phase 7): numbered accent dots; activating one fills the panel's hotspot card (h3, text, "Request service for this"
+link -> `request-service.html?issue=<hotspot id>`). Loading: frame `--bg2` + mark tiled + "Loading the 3D model" + a 2px
+determinate bar. Error/no WebGL: canvas hidden, message + `[data-tour-fallback]` shown: a grid of 7 `<figure data-phase="N">`
+(framed photo, numeral, name, text). The fallback is also in the page for no-JS. `.idea` on the canvas frame. `?phase=N` opens
+that phase. Closer: next-step pair (Request a bid / See real projects).
 
 ### Projects `projects.html`: head *filter** · composition *gallery grid**
 Head: h1, one line, filter bar (All, Build-outs, Construction, Maintenance, Completed). `.sig` = the first row of the grid is in
-the first screen with its crop-mark frames. "Recent work" (5 text rows from NMBOC's LinkedIn posts, brand + place h3, one line)
-sits after the gallery's first 8 photos at 1280 (a full-width ruled band on `--bg2`), and after the grid at 390. Grid 2 / 3 / 4 columns, square thumbs (focal point), caption under each (category ·
-phase). Lightbox on click. Count line. Closer: pull quote (the slogan), different from Construction's line.
+the first screen with its crop-mark frames. "Recent work" log (F6): up to 6 log rows (section 6), brand-neutral, from COPY only,
+newest first, sits after the gallery's first 8 photos at 1280 (a full-width ruled band on `--bg2`), and after the grid at 390.
+If fewer than 4 entries survive fact-check, the whole section is removed (D16). Grid 2 / 3 / 4 columns, square thumbs (focal
+point), caption under each (category · phase). Lightbox on click. Count line. Closer: pull quote (the slogan), different from Construction's line.
 
 ### Request service `request-service.html`: head *alert* · composition *Order 2 steps as a ruled list*
-Head: `--band` band; h1, one line, `.btn-call` (accent on band = `--band-accent` fill, `--band-accent-ink` text), largest control
-on the page; service@ link under it. `.sig` = the call block. Then "Before you call" (5 short ruled items), then the form in one
-centred 40rem column of 4 ruled fieldsets: Where, What, Who, Work order. Urgency "Emergency" reveals an inline call box
-(`aria-live="polite"`). Closer: phone line (no CTA band).
+Head: `--band` band; h1, the 911 line (bold, `--band-text`), one line, `.btn-call` (accent on band = `--band-accent` fill,
+`--band-accent-ink` text), largest control on the page; service@ link under it. `.sig` = the call block. At 390 the h1, 911 line
+and call button are above the fold. Then "In an emergency" (F2, `.steps-911`), then "Have this ready" (5 short ruled items), then
+the form in one centred 40rem column of 4 ruled fieldsets: Where, What, Who, Work order. Urgency "Emergency" reveals an inline call
+box (`aria-live="polite"`). **Prefill (F3):** `?issue=<id>` is looked up in the COPY hotspot map (exact match on a fixed list;
+anything else is ignored, never echoed); a hit preselects Type of problem and shows a note above the form with the hotspot label
+(set with `textContent`) and a "Clear" button. Then FAQ (F8). Closer: phone line (no CTA band).
 
 ### Request a bid `request-a-bid.html`: head *object* (drawing-sheet scene) · composition *Order 1 form beside summary*
-Head: h1 + lede 3fr, scene 2fr (`.asset`). Body: form 3fr | sticky aside 2fr (unboxed, ruled): "What helps us quote" list, "Prefer
-to talk?" sales@ + phone, "What happens next" (`.todo`). Closer: CTA band variant (the one other page allowed): call sales.
+Head: h1 + lede 3fr, scene 2fr (`.asset`). Body: step form (F4, section 6: 4 steps + review) 3fr | sticky aside 2fr (unboxed,
+ruled): "What helps us quote" list, "Prefer to talk?" sales@ + phone, "What happens next". At 390 the aside follows the form.
+Then FAQ (F8). Closer: CTA band variant (the one other page allowed): call sales.
 
 ### About `about.html`: head *band* · composition *About 3 statement and facts*
 Head: `--band` full bleed (accent would be loud; band keeps calm), h1 left 2fr, one line right 1fr, 25th-anniversary logo
@@ -245,13 +311,20 @@ Where we work (nationwide line + one US silhouette in a crop-mark frame: a singl
 (LinkedIn cover, 1128x191, shown full width at max 76rem, never upscaled past 1128px). Closer: visit line (address, phone, directions link).
 
 ### Careers `careers.html`: head *ledger* · composition *Visit 3 ledger and note*
-Head: h1 + ledger (Apply in, Resume, Based in, Questions). Body: Open roles (ruled rows from `data/roles.json`, 2 columns at 1280;
-empty = `.pg-empty`), Why work here (ruled list), then form card 2fr | team photo 3fr (`.sig` = ledger). Apply form ≤10 fields.
-Closer: FAQ teaser (3 Q/A, `<details>`).
+Head: h1 + ledger (Apply in, Resume, Based in, Questions). Body: Open roles (F9: role filter All roles / Field / Office + count,
+then ruled rows from `data/roles.json` with fields `title`, `team` ("field"|"office"); every row shows the pay line from COPY;
+2 columns at 1280; empty = `.pg-empty`, also for a filter with 0 roles), Why work here (ruled list), then form card 2fr | team
+photo 3fr (`.sig` = ledger). Apply form ≤11 fields (adds the optional pay question). "Apply" on a row preselects the role
+and moves focus to the form. Closer: FAQ teaser (3 Q/A, `<details>`).
 
 ### About this concept `features.html` (footer only): head *plain type-led*
-h1, lede, palette chooser + theme switch (big), then a numbered list of features (h3, "What it does", "Why it helps"), each linking
-to where it lives. No action bar change. Closer: next-step pair (Home / Virtual tour).
+h1, lede, palette chooser (the only one on the site) + theme switch (big), then a numbered list of features (h3, "What it does",
+"Why it helps"), each linking to where it lives, then "Facts to confirm with NMBOC" (ruled list, every gap from COPY).
+No action bar change. Closer: next-step pair (Home / Virtual tour).
+
+### Privacy note `privacy.html` (F11, footer only): head *plain type-led*
+h1, lede, then one ruled section per form (h2 form name, "What it asks", "Why"), then "On this concept site" (nothing sent, no
+cookies, no analytics, what the browser stores). One 62ch column. Closer: next-step pair (Home / Request service).
 
 ### 404 `404.html`
 h1 + one line + 3 actions (Request service, Home, Call). Mark at 6rem beside the h1.
@@ -261,14 +334,12 @@ on every page (local concept); `theme-color` = `--bg`; JSON-LD `GeneralContracto
 
 ## 9. Never do
 Any founding year other than 2001 (owner confirmed); star ratings or review counts; pay figures; headcount or revenue.
-Stock or AI people; client logos or names on the 3D buildings; invented numbers, states, response times, pay or roles; criticism
+Stock or AI people; a 3D building with a brand name, logo or brand colour scheme; client names or street addresses in the
+recent-work log; a second WebGL canvas on a page; text on the canvas; invented numbers, states, response times, pay or roles; repair
+coaching in the emergency steps; a `tel:` link on 911; criticism
 of the current site or agency in visible copy; headings that start with "The" + a word; icon-only controls (theme, menu,
 lightbox all have text); colour literals outside the token blocks; a second accent; gradients, shadows, glass blur, rounded pills;
 fades on scroll; anything flashing; a `tel:` link to any number but 888-340-6900; forms that send anything; third-party
-requests (fonts, maps, analytics, CDNs); text over a photo without a solid panel; horizontal page scroll from 320 to 1600.
-
-## 10. Owner questions (do not block the build)
-1. (Answered 2026-12-02: 888-340-6900 is the 24/7 emergency response line; copy may say "Call 24/7".)
-2. (Answered 2026-12-02: nationwide across the United States.)
-3. Which Linktree roles are still open, with pay ranges and current benefits? (Founding year answered: 2001.)
-4. Palette pick: Blueprint (default), Brass or Brick.
+requests (fonts, maps, analytics, CDNs); text over a photo without a solid panel; horizontal page scroll from 320 to 1600;
+an action hidden or covered at 200% zoom; a concept form step without the "nothing is sent" line; the palette chooser
+anywhere but `features.html`.
