@@ -99,7 +99,7 @@ test('slides: one image ships, the rest wait in templates, controls start hidden
   assert.equal((html.match(/<template>/g) || []).length, 5);
   assert.equal((html.match(/<li class="slide is-on"/g) || []).length, 1);
   assert.match(html, /aria-label="Build-out photos"/);
-  assert.match(html, /data-slug="s1" data-cap="Phase 4 · Close‑in and finishes"/);
+  assert.match(html, /data-slug="s1" data-cap="Phase 4 · Close-in and finishes"/);
   assert.match(html, /data-slug="model-a-4" data-cap="Phase 4 · 3D model"/);
   assert.match(html, /fetchpriority="high"/);
   assert.equal((html.match(/fetchpriority/g) || []).length, 1);
@@ -107,7 +107,7 @@ test('slides: one image ships, the rest wait in templates, controls start hidden
   assert.match(html, /class="slides-next" aria-label="Next photo" hidden/);
   assert.match(html, /class="slides-play" aria-label="Pause slideshow" hidden/);
   assert.match(html, /aria-label="6 of 6"/);
-  assert.match(html, /<figcaption data-slides-cap>Phase 4 · Close‑in/);
+  assert.match(html, /<figcaption data-slides-cap>Phase 4 · Close-in/);
   assert.match(html, /draggable="false"/);
   assert.deepEqual([...w], []);
 });

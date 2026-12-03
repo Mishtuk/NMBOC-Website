@@ -15,8 +15,8 @@ import { jobLine, coverOf, placeName } from '../public/js/viewer-core.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const WIDTHS = [480, 960, 1600];
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-// non-breaking hyphen in captions, so a phase name never breaks as "ROUGH-/IN"
-const nbh = (t) => String(t).replace(/(\w)-(?=\w)/g, '$1\u2011');
+// no U+2011 here: the Instrument Sans subset has no glyph for it (refine-2 1.1); tools/nobr.mjs wraps the phrases in .nobr instead
+const nbh = (t) => String(t);
 const slugOk = (s) => /^[\w.-]+$/.test(s);
 
 export function loadMedia(root = ROOT) {
