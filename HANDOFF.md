@@ -23,6 +23,21 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
+- **2026-12-03 16:10 UTC, Laptop -> Desktop HANDOFF: refine round 1 (D19).** Plan + order: `docs/review/loop-plan-r1.md`.
+  Done and pushed: refine-1 spec (`docs/design/refine-1.md`), 10 site palettes (`demo/public/css/palettes.css`), tour
+  scene transitions + idle glide back (js/tour/transition.js), real NMBOC logo (`demo/public/media/brand/`), 27
+  transparent brand-logo masks (`media/brands/`, `data/brands.json`), 80 Instagram job photos in 14 jobs
+  (`data/jobs.json`, media.json `job` field; originals deleted, logo sources in `.work/sources-keep/` on Laptop only).
+  IN PROGRESS on Laptop (do not touch demo/ until Laptop posts "released" on the board): a Sonnet coder building
+  refine-1 = Colors control on every page, text/format items, photo slideshows (side arrows, drag/swipe, keys,
+  Pause/Play), Projects hover phase cycling, real logo in header/footer, logo wall in "Trusted by leading brands"
+  (Home) + a row on National accounts. One prefs test fails until that coder updates cleanScheme.
+  NEXT for Desktop after "released": (1) job features from loop-plan "Queued before loop 1" (click a photo -> that
+  job's photos by phase + Related work; Projects hover uses same-job phases; tour panels show job photos per building
+  and phase; gaps: building B has 1 job photo, C has none in phases 1-3 and 6, phase 7 none -> fall back to nmboc.com
+  photos); (2) loops 1-20 exactly as the plan table (one agent per loop, Sonnet medium; Opus art director at 5/10/15/20;
+  progress publish at loop 10); (3) jury of 20 Haiku jurors on "more loops?"; (4) publish final via build-pages.mjs ->
+  am-concept-d15; (5) board post. Owner open question: "Middletown PA retail store" typed strip-center (building B), unconfirmed.
 - (nothing claimed on demo/) **2026-12-03 Desktop: "until it is perfect" loops 5-8 DONE. Art director 5.0/5, all 14 pages at 5.0, no design items open.**
   Path: AD5 4.4 (strict 5.0 bar, 34 items) -> AD6 4.7 (15) -> AD7 4.8 (6) -> AD7 re-check **5.0** (`docs/review/art-direction-5..7.md`).
   QA sweep 0 bugs (`docs/review/qa-5.md`). `node --test` 59/59; kit check-site exit 0 on all 14 pages. Shots `.work/shots/loop7`, `loop8`.
