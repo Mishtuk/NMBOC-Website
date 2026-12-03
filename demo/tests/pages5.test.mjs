@@ -20,16 +20,18 @@ test('projects: count line, lightbox position and ring, band slot', () => {
   assert.equal(bandIndex(16), 8); assert.equal(bandIndex(56), 8); assert.equal(bandIndex(5), 5);
   assert.equal(countLine(16, 56), 'Showing 16 of 56 photos'); assert.equal(moreLabel(56), 'Show all 56 photos'); assert.equal(INITIAL, 16);
 });
-test('projects page: every media photo is in the grid, the 4 log rows only, no source comments or client names', () => {
+test('projects page: every media photo and one card per job is in the grid, the 4 log rows only, no source comments or client names', () => {
   const html = read('public/projects.html');
   const media = JSON.parse(read('data/media.json'));
-  assert.equal((html.match(/<li data-cat=/g) || []).length, media.length);
+  const jobs = JSON.parse(read('public/data/jobs.json'));
+  assert.equal((html.match(/<li data-cat=/g) || []).length, media.length + jobs.length);
+  assert.equal((html.match(/<li data-cat="[^"]*" data-slug="[^"]*" data-phase="\d" data-job=/g) || []).length, jobs.length);
   assert.equal((html.match(/class="phase-tag"/g) || []).length, 4);
   assert.ok(!/<!--\s*source:/i.test(html) && !/<!--[\s\S]*?(Middletown|Bridgeville|Brick|Cheektowaga|HomeGoods|Marshalls|Sierra)/.test(html));
   const log = html.match(/<section class="recent-band"[\s\S]*?<\/section>/)[0];
   for (const n of ['Middletown', 'Bridgeville', 'Brick', 'Cheektowaga', 'HomeGoods', 'Marshalls', 'Sierra']) assert.ok(!log.includes(n), n);
   for (const p of [4, 6, 1]) assert.ok(log.includes(`href="/tour.html?phase=${p}"`));
-  assert.ok(html.includes('<h1>Projects</h1>') && /<dialog class="lb"/.test(html));
+  assert.ok(html.includes('<h1>Projects</h1>') && !/<dialog class="lb"/.test(html), 'the shared viewer builds its own dialog');
 });
 test('careers: ?team=, role cleaning, filter, count, ids', () => {
   assert.equal(teamFromQuery('?team=office'), 'office');

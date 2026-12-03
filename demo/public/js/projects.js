@@ -1,6 +1,8 @@
-// Projects: filter (radios, ?type=), photo count, accessible lightbox (native dialog: focus stays inside, Esc closes), Recent work band placement.
+// Projects: filter (radios, ?type=), photo count, hover phases, Recent work band placement. A click on a card opens the shared photo viewer (viewer.js).
 // Text comes from the page's own markup; nothing from the URL is ever shown.
-import { typeFromQuery, queryForType, matchesType, countLine, position, step, bandIndex, INITIAL, moreLabel, phaseSequence, phaseLine, HOVER_START_MS, HOVER_STEP_MS } from './projects-core.js';
+import { typeFromQuery, queryForType, matchesType, countLine, bandIndex, INITIAL, moreLabel, phaseSequence, HOVER_START_MS, HOVER_STEP_MS } from './projects-core.js';
+import { loadJobData } from './job-data.js';
+import { hoverPlan, jobOf, phaseLine } from './viewer-core.js';
 
 const items = [...document.querySelectorAll('.gallery > li[data-cat]')];
 const countEl = document.querySelector('[data-count]');
@@ -11,7 +13,6 @@ const radios = [...document.querySelectorAll('.filter input[name="type"]')];
 const more = document.querySelector('[data-more]');
 let expanded = false;   // "Show all" pressed for the current group
 const visible = () => items.filter((li) => !li.hidden);
-for (const li of items) li.dataset.cap = li.querySelector('figcaption').textContent;   // the lightbox reads this, never a caption the hover is showing
 
 const home = document.querySelector('[data-recent-home]');
 const slot = Object.assign(document.createElement('li'), { className: 'recent' });
@@ -45,60 +46,15 @@ more.addEventListener('click', () => {   // reveal the rest; focus moves to the 
 document.querySelector('[data-show-all]')?.addEventListener('click', () => { expanded = false; apply('all', true); radios[0].focus(); });
 apply(typeFromQuery(location.search), false);
 
-// ---- lightbox ----
-const dlg = document.querySelector('dialog.lb');
-if (dlg && typeof dlg.showModal === 'function') {
-  const img = dlg.querySelector('img');
-  const msg = dlg.querySelector('.msg');
-  const cap = dlg.querySelector('[data-lb-cap]');
-  const cnt = dlg.querySelector('[data-lb-count]');
-  let list = [], at = 0, from = null;
-
-  function show(i) {
-    at = i;
-    const a = list[i].querySelector('a.thumb');
-    const alt = a.querySelector('img').alt;
-    img.hidden = true;
-    msg.hidden = false;
-    msg.textContent = 'Loading photo';
-    img.onload = () => { img.hidden = false; msg.hidden = true; };
-    img.onerror = () => { img.hidden = true; msg.textContent = alt; };   // the alt text stands in for a photo that will not load
-    img.alt = alt;
-    img.src = a.href;
-    cap.textContent = list[i].dataset.cap;
-    cnt.textContent = position(i, list.length);
-  }
-  const go = (d) => show(step(at, list.length, d));
-
-  grid.addEventListener('click', (e) => {
-    const a = e.target.closest('a.thumb');
-    if (!a) return;
-    e.preventDefault();
-    from = a;
-    list = visible();
-    show(list.indexOf(a.closest('li')));
-    dlg.showModal();
-  });
-  dlg.querySelector('[data-lb-prev]').addEventListener('click', () => go(-1));
-  dlg.querySelector('[data-lb-next]').addEventListener('click', () => go(1));
-  dlg.querySelector('[data-lb-close]').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('close', () => { img.removeAttribute('src'); (from?.isConnected && !from.closest('[hidden]') ? from : document.querySelector('.filter input:checked'))?.focus(); });
-  dlg.addEventListener('keydown', (e) => {   // Esc is native; arrows move through the photos
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
-  });
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  let x0 = null;   // swipe
-  dlg.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-  dlg.addEventListener('touchend', (e) => { if (x0 !== null && Math.abs(e.changedTouches[0].clientX - x0) > 50) go(e.changedTouches[0].clientX < x0 ? 1 : -1); x0 = null; });
-}
-
-// ---- hover phases: hovering (or keyboard-focusing) a card cross-fades through one photo per phase 1 to 5, then back to its own ----
-// The photos come from other jobs (the page says so). Touch has no hover, so a tap only opens the lightbox. Reduced motion: no cycling.
+// ---- hover phases: hovering (or keyboard-focusing) a card cross-fades through photos, then back to its own ----
+// A card whose photo belongs to a job with 3 or more photos steps through that job's own photos in phase order. Any other card shows one
+// photo per phase 1 to 5 from other jobs (the page says which). Touch has no hover, so a tap only opens the viewer. Reduced motion: no cycling.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const bank = items.map((li) => ({ slug: li.dataset.slug, phase: Number(li.dataset.phase) || 0, li }));
+const plainItems = items.filter((li) => !li.dataset.job);   // the job cards repeat a photo that already has its own card
+const bank = plainItems.map((li) => ({ slug: li.dataset.slug, phase: Number(li.dataset.phase) || 0, li }));
+const liBySlug = new Map(bank.map((b) => [b.slug, b.li]));
 const cards = new WeakMap();
-let phasesData = null;
-const loadPhases = () => (phasesData ||= fetch('/data/tour.json').then((r) => r.json()).then((d) => d.phases || []).catch(() => []));
+const loadData = () => loadJobData().catch(() => ({ index: null, phases: [] }));   // without the job data every card keeps the mixed behaviour
 
 function cardOf(li) {
   let c = cards.get(li);
@@ -109,11 +65,14 @@ function cardOf(li) {
   }
   return c;
 }
-function build(c, phases) {   // first hover: the five phase photos load now (nothing earlier)
+function build(c, { index, phases }) {   // first hover: the photos for this card load now (nothing earlier)
   const host = document.createElement('span');
   host.className = 'hv';
   host.setAttribute('aria-hidden', 'true');
-  c.layers = phaseSequence(items.indexOf(c.li), bank, c.li.dataset.slug).map((b) => {
+  const own = c.li.dataset.slug;
+  const job = index ? jobOf(index, own) : null;
+  const plan = hoverPlan(own, job ? index.byJob.get(job.id) : [], phaseSequence(items.indexOf(c.li), bank, own));
+  c.layers = plan.seq.map((b) => ({ ...b, li: liBySlug.get(b.slug) })).filter((b) => b.li).map((b) => {
     const layer = document.createElement('span');
     layer.className = 'hv-l';
     const pic = b.li.querySelector('picture').cloneNode(true);
@@ -139,9 +98,9 @@ async function startCycle(li) {
   if (c.active) return;
   c.active = true;
   const run = ++c.run;
-  const phases = await loadPhases();
+  const data = await loadData();
   if (!c.active || c.run !== run) return;
-  if (!c.layers) build(c, phases);
+  if (!c.layers) build(c, data);
   let k = 0;
   const tick = () => {
     if (!c.active || c.run !== run) return;

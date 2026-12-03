@@ -7,5 +7,7 @@ import { spawnSync } from 'node:child_process';
 const kit = process.env.KIT || 'V:/BaseWebsiteTemplate';
 const { stamp } = await import(pathToFileURL(path.join(kit, 'tools', 'stamp.mjs')).href);
 console.log('stamped ' + stamp().join(', '));
-const r = spawnSync(process.execPath, ['tools/fill-photos.mjs'], { stdio: 'inherit' });
-process.exit(r.status ?? 1);
+for (const tool of ['tools/photo-index.mjs', 'tools/fill-photos.mjs']) {
+  const r = spawnSync(process.execPath, [tool], { stdio: 'inherit' });
+  if (r.status !== 0) process.exit(r.status ?? 1);
+}

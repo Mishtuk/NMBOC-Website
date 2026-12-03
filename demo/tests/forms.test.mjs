@@ -134,7 +134,7 @@ const SAMPLES = {   // [a value that passes, a value that fails] per rule (text 
   count: ['12', 'twelve'], choice: ['x', ''], files: [[], new Array(MAX_PHOTOS + 1).fill({ name: 'a.jpg', type: 'image/jpeg', size: 1 })],
   resume: [[], [{ name: 'cv.exe', type: 'application/x-msdownload', size: 1 }]],
 };
-for (const [file, count] of [['request-service', 17], ['request-a-bid', 11], ['careers', 11]]) {
+for (const [file, count] of [['request-service', 18], ['request-a-bid', 12], ['careers', 12]]) {
   test(`${file}: every field validates and is wired for errors and labels`, () => {
     const html = page(file);
     const cs = controls(html);
@@ -186,3 +186,14 @@ test('request-service: every hotspot type in the map is an option of the problem
   for (const t of new Set(Object.values(ISSUE_TYPES))) assert.ok(opts.includes(t), t);
   assert.equal(opts.length, 9);
 });
+
+// Owner (2026-12-03): an "Other" choice opens a text box; hidden (and disabled, so never checked or sent) otherwise.
+for (const [file, name, value] of [['request-service', 'problem', 'something-else'], ['request-a-bid', 'project', 'other'], ['careers', 'licenses', 'other']]) {
+  test(`${file}: the "${value}" choice of ${name} has a hidden, disabled text box`, () => {
+    const html = page(file);
+    const box = html.match(new RegExp(`<div class="field other-field" data-other-for="${name}" data-other-value="${value}" hidden>[^]*?</div>`));
+    assert.ok(box, 'other box present and hidden');
+    assert.ok(/<input [^>]*disabled/.test(box[0]), 'input starts disabled');
+    assert.ok(new RegExp(`value="${value}"`).test(html), 'the choice exists');
+  });
+}

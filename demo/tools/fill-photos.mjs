@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { jobLine, coverOf } from '../public/js/viewer-core.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const WIDTHS = [480, 960, 1600];
@@ -42,7 +43,7 @@ const focus = (e) => {   // {x,y} / [x,y] / fx,fy as 0-1 or 0-100
 
 const have = (root, base) => WIDTHS.filter((w) => fs.existsSync(path.join(root, 'media', `${base}-${w}.webp`)));
 // Variants worth listing for a photo: never one wider than the source (the editor copies the small original to every size).
-const variants = (root, e) => {
+export const variants = (root, e) => {
   const all = have(root, e.slug);
   const ok = all.filter((w) => !(e.width > 0) || w <= e.width);
   return ok.length ? ok : all.slice(0, 1);
@@ -87,18 +88,29 @@ export function renderMarker(body, { root = ROOT, media = loadMedia(root), tour 
 // Order: finished stores first, then build-outs, construction, maintenance, facility, team.
 const CAT_LABEL = { completed: 'Completed', buildout: 'Build-out', construction: 'Construction', maintenance: 'Maintenance', facility: 'Facility', team: 'Team' };
 const CAT_ORDER = Object.keys(CAT_LABEL);
-export function renderGallery({ root, media, tour }) {
+// jobs (public/data/jobs.json): one extra card per job, its latest-phase photo as the cover, ahead of the plain photos of its group.
+export function renderGallery({ root, media, tour, jobs = [] }) {
   const sizes = '(min-width: 1100px) 25vw, (min-width: 640px) 33vw, 50vw';
   const rank = (e) => (CAT_ORDER.includes(e.category) ? CAT_ORDER.indexOf(e.category) : CAT_ORDER.length);
-  const list = media.filter((e) => have(root, e.slug).length).map((e, i) => ({ e, i })).sort((a, b) => rank(a.e) - rank(b.e) || a.i - b.i).map((x) => x.e);
-  return list.map((e, i) => {
+  const bySlug = new Map(media.map((e) => [e.slug, e]));
+  const cards = media.filter((e) => have(root, e.slug).length).map((e, i) => ({ e, i, job: null }));
+  for (const [k, j] of jobs.entries()) {
+    const mine = (j.photos || []).map((p) => ({ phase: p.phase, e: bySlug.get(p.slug) })).filter((p) => p.e && have(root, p.e.slug).length);
+    const cover = coverOf(mine);
+    if (cover) cards.push({ e: cover.e, i: -jobs.length + k, job: { ...j, count: mine.length } });
+  }
+  const list = cards.sort((a, b) => rank(a.e) - rank(b.e) || (a.job ? 0 : 1) - (b.job ? 0 : 1) || a.i - b.i);
+  return list.map(({ e, job }, i) => {
     const ws = variants(root, e);
     const ph = Number(e.phase) >= 1 ? Number(e.phase) : 0;
     const name = ph ? tour?.phases?.[ph - 1]?.short : '';
-    const capHtml = ph ? `${esc(`Phase ${ph}`)}${name ? `<span class="cap-name">${esc(nbh(` · ${name}`))}</span>` : ''}` : esc(nbh(CAT_LABEL[e.category] || "Project"));
+    const capHtml = job ? `${esc(nbh(jobLine(job)))}<span class="cap-name">${esc(` · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}`)}</span>`
+      : ph ? `${esc(`Phase ${ph}`)}${name ? `<span class="cap-name">${esc(nbh(` · ${name}`))}</span>` : ''}` : esc(nbh(CAT_LABEL[e.category] || "Project"));
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
     const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes, first: i === 0 });
-    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"><figure class="fig"><a class="thumb" href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption><span class="tag">${capHtml}</span></figcaption></figure></li>`;
+    const jobAttrs = job ? ` data-job="${esc(job.id)}"` : '';
+    const aria = job ? ` aria-label="${esc(`${jobLine(job)}, ${job.count} ${job.count === 1 ? 'photo' : 'photos'}: open the photo viewer`)}"` : '';
+    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${jobAttrs}><figure class="fig"><a class="thumb"${aria} href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption><span class="tag">${capHtml}</span></figcaption></figure></li>`;
   }).join('\n');
 }
 
@@ -215,8 +227,12 @@ export function renderBrands(body, { root, warn }) {
 
 export function fillPhotos(html, opts = {}) {
   const root = opts.root || ROOT;
-  const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root), warn: opts.warn || ((m) => console.warn(m)) };
+  const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root), jobs: opts.jobs ?? readJobs(root), warn: opts.warn || ((m) => console.warn(m)) };
   return html.replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx));
+}
+
+function readJobs(root) {
+  try { const j = JSON.parse(fs.readFileSync(path.join(root, 'data', 'jobs.json'), 'utf8')); return Array.isArray(j) ? j : []; } catch { return []; }
 }
 
 function readTour(root) {

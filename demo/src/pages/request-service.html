@@ -69,6 +69,9 @@
 <div class="field"><label for="f-problem">Type of problem <span class="req">(required)</span></label>
 <select id="f-problem" name="problem" required data-rule="choice" data-err="Choose the type of problem."><option value="">Choose the type of problem</option><option value="heating-or-cooling">Heating or cooling</option><option value="electrical-or-lighting">Electrical or lighting</option><option value="plumbing-or-water">Plumbing or water</option><option value="roof-or-leak">Roof or leak</option><option value="doors-locks-or-storefront">Doors, locks or storefront</option><option value="floors-ceilings-or-walls">Floors, ceilings or walls</option><option value="fire-or-life-safety">Fire or life safety</option><option value="signs">Signs</option><option value="something-else">Something else</option></select>
 <p class="err" id="f-problem-err" hidden></p></div>
+<div class="field other-field" data-other-for="problem" data-other-value="something-else" hidden><label for="f-problem-other">Tell us what&rsquo;s wrong <span class="req">(required)</span></label>
+<input id="f-problem-other" name="problem-other" type="text" maxlength="200" autocomplete="off" data-rule="text" data-err="Tell us what the problem is." disabled>
+<p class="err" id="f-problem-other-err" hidden></p></div>
 <fieldset class="field" role="radiogroup" data-group="urgency" data-rule="choice" data-required data-err="Choose how urgent it is.">
 <legend>How urgent is it? <span class="req">(required)</span></legend>
 <div class="choices">

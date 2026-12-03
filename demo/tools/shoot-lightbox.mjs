@@ -7,6 +7,6 @@ try {
   await b.sleep(800);
   await b.ev("document.querySelector('.gallery a.thumb').click();0");
   await b.sleep(1200);
-  console.log(await b.ev("JSON.stringify({open:document.querySelector('dialog.lb').open,cap:document.querySelector('[data-lb-cap]').textContent,n:document.querySelector('[data-lb-count]').textContent,focusIn:document.querySelector('dialog.lb').contains(document.activeElement),alt:document.querySelector('dialog.lb img').alt})"));
+  console.log(await b.ev("JSON.stringify({open:document.querySelector('dialog.pv').open,cap:document.querySelector('.pv-title').textContent,n:document.querySelector('.pv-cap').textContent,focusIn:document.querySelector('dialog.pv').contains(document.activeElement),alt:document.querySelector('dialog.pv .pv-img').alt})"));
   fs.writeFileSync(process.argv[2], await b.shot());
 } finally { await b.close(); }

@@ -7,10 +7,11 @@ try {
   await b.sleep(700);
   console.log('projects ?type', await J(`({count:document.querySelector('[data-count]').textContent,checked:document.querySelector('.filter input:checked').value,vis:[...document.querySelectorAll('.gallery > li[data-cat]')].filter(l=>!l.hidden).length})`));
   await b.ev("[...document.querySelectorAll('.gallery > li[data-cat]')].find(l=>!l.hidden).querySelector('a.thumb').click();0"); await b.sleep(300);
-  await b.ev("document.dispatchEvent(new Event('x'));document.querySelector('dialog.lb').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));0"); await b.sleep(200);
-  console.log('lightbox next', await J(`({n:document.querySelector('[data-lb-count]').textContent,cap:document.querySelector('[data-lb-cap]').textContent})`));
-  await b.ev("document.querySelector('[data-lb-close]').click();0"); await b.sleep(200);
-  console.log('after close', await J(`({open:document.querySelector('dialog.lb').open,focus:document.activeElement.className})`));
+  await b.sleep(500);
+  await b.ev("document.querySelector('dialog.pv').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));0"); await b.sleep(200);
+  console.log('viewer next', await J(`({open:document.querySelector('dialog.pv').open,head:document.querySelector('.pv-title').textContent,cap:document.querySelector('.pv-cap').textContent})`));
+  await b.ev("document.querySelector('.pv-close').click();0"); await b.sleep(200);
+  console.log('after close', await J(`({open:document.querySelector('dialog.pv').open,focus:document.activeElement.className})`));
   await b.ev("document.querySelector('.filter input[value=\"maintenance\"]').click();0"); await b.sleep(200);
   console.log('filter click', await J(`({count:document.querySelector('[data-count]').textContent,url:location.search,band:!!document.querySelector('.gallery li.recent')})`));
   await b.goto('http://127.0.0.1:4321/careers.html?team=office', { width: 390, height: 844 });
