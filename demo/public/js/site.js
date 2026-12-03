@@ -56,6 +56,9 @@ if (root.dataset.scheme) paintMeta();
 const cPanel = document.getElementById('colors-panel');
 const cBtns = [...document.querySelectorAll('[data-colors-open]')];
 const siteHead = document.querySelector('.site-head');
+// phones: the utility row scrolls away and only the main row stays stuck, so the sticky offset is the utility row's own height (it wraps to two rows on the narrowest phones)
+const utilRow = document.querySelector('.site-head .util');
+if (siteHead && utilRow && 'ResizeObserver' in window) new ResizeObserver(() => siteHead.style.setProperty('--util-h', `${utilRow.offsetHeight}px`)).observe(utilRow);
 let closeSvc = () => {};   // set by the Services panel below, so only one header popover is open at a time
 const closeColors = (back = true) => {
   if (!cPanel || cPanel.hidden) return;

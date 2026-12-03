@@ -20,11 +20,13 @@ test('projects: count line, lightbox position and ring, band slot', () => {
   assert.equal(bandIndex(16), 8); assert.equal(bandIndex(56), 8); assert.equal(bandIndex(5), 5);
   assert.equal(countLine(16, 56), 'Showing 16 of 56 photos'); assert.equal(moreLabel(56), 'Show all 56 photos'); assert.equal(INITIAL, 16);
 });
-test('projects page: every media photo and one card per job is in the grid, the 4 log rows only, no source comments or client names', () => {
+test('projects page: every media photo once (one card per job as its cover) is in the grid, the 4 log rows only, no source comments or client names', () => {
   const html = read('public/projects.html');
   const media = JSON.parse(read('data/media.json'));
   const jobs = JSON.parse(read('public/data/jobs.json'));
-  assert.equal((html.match(/<li data-cat=/g) || []).length, media.length + jobs.length);
+  assert.equal((html.match(/<li data-cat=/g) || []).length, media.length);   // a job's cover photo is its card, never also a loose photo (art review r1-1 #2)
+  const slugs = [...html.matchAll(/<li data-cat="[^"]*" data-slug="([^"]*)"/g)].map((m) => m[1]);
+  assert.equal(new Set(slugs).size, slugs.length, 'no photo appears twice');
   assert.equal((html.match(/<li data-cat="[^"]*" data-slug="[^"]*" data-phase="\d" data-job=/g) || []).length, jobs.length);
   assert.equal((html.match(/class="phase-tag"/g) || []).length, 4);
   assert.ok(!/<!--\s*source:/i.test(html) && !/<!--[\s\S]*?(Middletown|Bridgeville|Brick|Cheektowaga|HomeGoods|Marshalls|Sierra)/.test(html));

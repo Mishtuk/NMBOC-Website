@@ -5,6 +5,7 @@ import { rng, lotStripes, lightPole } from './common.js';
 export const config = {
   target: [1, 1.5, -1],
   cam: [31, 24, 36],
+  fitW: 17,
   minD: 8,
   maxD: 120,
   walk: { x: -4, z: 18, yaw: 0 },

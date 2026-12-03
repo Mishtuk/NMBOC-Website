@@ -11,6 +11,24 @@ const LIST = JSON.parse(fs.readFileSync('tools/brands-list.json', 'utf8'));
 // badge: coloured shape with light/other-colour letters -> shape solid, letters knocked out.
 // Everything that is not on the white->fill colour line is knocked out.
 const BADGE = new Set(['advance-auto-parts', 'harbor-freight', 'homesense', 'paramount-realty', 'wilder', 'chipotle', 'starbucks']);
+// Opaque-background logos would print as heavy solid blocks: draw them as an outline of the shape plus the knocked-out lettering instead (art review r1-1 #10).
+const OUTLINE = new Set(['advance-auto-parts', 'harbor-freight', 'homesense', 'paramount-realty', 'wilder']);
+function outlineOf(a, w, h) {
+  const out = new Uint8Array(w * h);   // 1 = outside the shape (reached from the border through low alpha)
+  const stack = [];
+  const push = (x, y) => { const i = y * w + x; if (!out[i] && a[i] < 0.5) { out[i] = 1; stack.push(i); } };
+  for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); } for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+  while (stack.length) { const i = stack.pop(), x = i % w, y = (i / w) | 0; if (x > 0) push(x - 1, y); if (x < w - 1) push(x + 1, y); if (y > 0) push(x, y - 1); if (y < h - 1) push(x, y + 1); }
+  const hull = (i) => !out[i];
+  const R = 3, res = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x; if (!hull(i)) continue;
+    let edge = false;
+    for (let dy = -R; dy <= R && !edge; dy++) for (let dx = -R; dx <= R; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h || out[yy * w + xx]) { edge = true; break; } }
+    res[i] = edge ? 1 : 1 - a[i];   // the rim, and the lettering that was knocked out of the solid shape
+  }
+  return res;
+}
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const slug = n => n.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -71,7 +89,8 @@ for (const [name, file] of LIST) {
   // second pass: upscale the colour crop, then derive alpha at final resolution (crisper edges)
   const crop = await (await rgbOf(file)).extract({ left: x0, top: y0, width: cw, height: ch })
     .resize(tw, th, { kernel: 'lanczos3' }).raw().toBuffer();
-  const a = alphaOf(crop, tw, th, bg, fill);
+  let a = alphaOf(crop, tw, th, bg, fill);
+  if (OUTLINE.has(sl)) a = outlineOf(a, tw, th);
   const W = tw + 2 * PAD, H = th + 2 * PAD;
   const rgba = Buffer.alloc(W * H * 4);   // white RGB + alpha; padding stays alpha 0
   for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {

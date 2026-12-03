@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { jobLine, coverOf } from '../public/js/viewer-core.js';
+import { jobLine, coverOf, placeName } from '../public/js/viewer-core.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const WIDTHS = [480, 960, 1600];
@@ -86,7 +86,7 @@ export function renderMarker(body, { root = ROOT, media = loadMedia(root), tour 
 
 // [[gallery]] -> the Projects grid: every media.json photo as <li data-cat> with a link to the largest size (the lightbox opens it).
 // Order: finished stores first, then build-outs, construction, maintenance, facility, team.
-const CAT_LABEL = { completed: 'Completed', buildout: 'Build-out', construction: 'Construction', maintenance: 'Maintenance', facility: 'Facility', team: 'Team' };
+const CAT_LABEL = { completed: 'Finished store', buildout: 'Build-out', construction: 'Construction', maintenance: 'Maintenance', facility: 'Facility', team: 'Team' };
 const CAT_ORDER = Object.keys(CAT_LABEL);
 // jobs (public/data/jobs.json): one extra card per job, its latest-phase photo as the cover, ahead of the plain photos of its group.
 export function renderGallery({ root, media, tour, jobs = [] }) {
@@ -94,23 +94,27 @@ export function renderGallery({ root, media, tour, jobs = [] }) {
   const rank = (e) => (CAT_ORDER.includes(e.category) ? CAT_ORDER.indexOf(e.category) : CAT_ORDER.length);
   const bySlug = new Map(media.map((e) => [e.slug, e]));
   const cards = media.filter((e) => have(root, e.slug).length).map((e, i) => ({ e, i, job: null }));
+  const covers = new Set();   // a job card's cover photo is not also listed as a loose photo (art review r1-1 #2)
   for (const [k, j] of jobs.entries()) {
     const mine = (j.photos || []).map((p) => ({ phase: p.phase, e: bySlug.get(p.slug) })).filter((p) => p.e && have(root, p.e.slug).length);
     const cover = coverOf(mine);
-    if (cover) cards.push({ e: cover.e, i: -jobs.length + k, job: { ...j, count: mine.length } });
+    if (cover) { cards.push({ e: cover.e, i: -jobs.length + k, job: { ...j, count: mine.length } }); covers.add(cover.e.slug); }
   }
+  for (let n = cards.length - 1; n >= 0; n--) if (!cards[n].job && covers.has(cards[n].e.slug)) cards.splice(n, 1);
   const list = cards.sort((a, b) => rank(a.e) - rank(b.e) || (a.job ? 0 : 1) - (b.job ? 0 : 1) || a.i - b.i);
   return list.map(({ e, job }, i) => {
     const ws = variants(root, e);
     const ph = Number(e.phase) >= 1 ? Number(e.phase) : 0;
     const name = ph ? tour?.phases?.[ph - 1]?.short : '';
-    const capHtml = job ? `${esc(nbh(jobLine(job)))}<span class="cap-name">${esc(` · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}`)}</span>`
-      : ph ? `${esc(`Phase ${ph}`)}${name ? `<span class="cap-name">${esc(nbh(` · ${name}`))}</span>` : ''}` : esc(nbh(CAT_LABEL[e.category] || "Project"));
+    // one short caption line per card (art review r1-1 #13): the town and photo count for a job, the category for a loose photo; the full text is the title
+    const capText = job ? `${placeName(job.town)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : (CAT_LABEL[e.category] || 'Project');
+    const capHtml = job ? `${esc(nbh(placeName(job.town)).replace(/ [A-Z]{2}$/, ''))}${/ [A-Z]{2}$/.test(placeName(job.town)) ? `<span class="cap-st"> ${esc(placeName(job.town).slice(-2))}</span>` : ''}<span class="cap-name">${job.count} ${job.count === 1 ? 'photo' : 'photos'}</span>` : esc(nbh(capText));   // a job card: town, then the count on its own line
+    const capTitle = job ? `${jobLine(job)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : ph ? `${capText}, phase ${ph}${name ? `: ${name}` : ''}` : capText;
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
     const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes, first: i === 0 });
     const jobAttrs = job ? ` data-job="${esc(job.id)}"` : '';
     const aria = job ? ` aria-label="${esc(`${jobLine(job)}, ${job.count} ${job.count === 1 ? 'photo' : 'photos'}: open the photo viewer`)}"` : '';
-    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${jobAttrs}><figure class="fig"><a class="thumb"${aria} href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption><span class="tag">${capHtml}</span></figcaption></figure></li>`;
+    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${jobAttrs}><figure class="fig"><a class="thumb"${aria} href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption title="${esc(capTitle)}"><span class="tag">${capHtml}</span></figcaption></figure></li>`;
   }).join('\n');
 }
 
