@@ -46,6 +46,8 @@ if (frame && root && panel) {
     },
   });
   if (tour && jump7) {
+    const pn = $('.tour-prevnext');   // the third control joins Previous / Next in one row
+    if (pn) { const row = jump7.parentElement; pn.append(jump7); row.remove(); }
     jump7.hidden = tour.getState().phase === 7;
     jump7.addEventListener('click', () => {
       tour.setPhase(7);

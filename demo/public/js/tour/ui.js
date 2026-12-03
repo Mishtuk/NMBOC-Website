@@ -34,6 +34,8 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
     .map((p) => `<label class="tour-step"><input type="radio" name="${id}-p" value="${p.n}"><span class="tour-step-n" aria-hidden="true">${String(p.n).padStart(2, '0')}</span><span class="tour-step-t">${esc(p.short)}</span><span class="tour-vh">, ${esc(p.title)}</span></label>`)
     .join('');
 
+  // visible "Previous" / "Next" fit two to a row at 320px; the screen-reader name stays "Previous phase" / "Next phase"
+  const short = (s) => (s.endsWith(" phase") ? `${esc(s.slice(0, -6))}<span class="tour-vh"> phase</span>` : esc(s));
   const pauseBtn = `<button type="button" class="tour-btn tour-pause" aria-pressed="false" hidden>${icon('pause')}<span>${esc(t.pause)}</span></button>`;
   root.classList.add('tour');
   root.toggleAttribute('data-compact', !!compact);
@@ -76,8 +78,8 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
     <fieldset class="tour-steps"><legend class="tour-legend">${esc(t.phase)}</legend><div class="tour-rule">${steps}</div></fieldset>
     <div class="tour-prevnext">
       ${playAll ? `<button type="button" class="tour-btn" data-act="play" aria-pressed="false" hidden>${icon('play')}<span>${esc(t.playAll)}</span></button>` : ''}
-      <button type="button" class="tour-btn" data-act="prev">${icon('prev')}<span>${esc(t.prev)}</span></button>
-      <button type="button" class="tour-btn" data-act="next"><span>${esc(t.next)}</span>${icon('next')}</button>
+      <button type="button" class="tour-btn" data-act="prev">${icon('prev')}<span>${short(t.prev)}</span></button>
+      <button type="button" class="tour-btn" data-act="next"><span>${short(t.next)}</span>${icon('next')}</button>
     </div>
   </div>
   <div class="tour-info">

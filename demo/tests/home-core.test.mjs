@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { coveredBy, hotspotHref, careHotspots, phaseFromQuery, phaseCaption, firstSentence } from '../public/js/home-core.js';
+import { coveredBy, hotspotHref, careHotspots, phaseFromQuery, phaseFromHash, phaseCaption, firstSentence } from '../public/js/home-core.js';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const tour = JSON.parse(read('public/data/tour.json'));
@@ -42,4 +42,9 @@ test('first sentence: one line per phase, every building', () => {
   assert.equal(firstSentence('Lights on, lot striped, doors open. We hand over a store.'), 'Lights on, lot striped, doors open.');
   assert.equal(firstSentence('No full stop'), 'No full stop');
   for (const b of tour.buildings) for (const t of Object.values(b.phases)) assert.ok(firstSentence(t).length > 10 && firstSentence(t).length < t.length + 1);
+});
+
+test('tour hash #p= is 1 to 7 or ignored, like ?phase=', () => {
+  assert.equal(phaseFromHash('#b=A&p=3'), 3);
+  for (const h of ['', '#b=Z&p=99', '#p=0', '#p=x', '#p=2.5', '#p=', '#b=A']) assert.equal(phaseFromHash(h), undefined, h);
 });

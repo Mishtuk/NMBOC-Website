@@ -25,6 +25,12 @@ export function phaseFromQuery(search) {
   return Number.isInteger(n) && n >= 1 && n <= 7 ? n : undefined;
 }
 
+/** Phase from a tour hash (#b=A&p=3): an integer 1 to 7, anything else is ignored (same rule as ?phase=). */
+export function phaseFromHash(hash) {
+  const n = Number(new URLSearchParams(String(hash).replace(/^#/, '')).get('p'));
+  return Number.isInteger(n) && n >= 1 && n <= 7 ? n : undefined;
+}
+
 export const phaseCaption = (n, short) => `Phase ${n} · ${short}`;
 
 /** First sentence of a phase text (the one-line version for the phase index). */

@@ -4,6 +4,7 @@
 import { renderUI, icon } from './ui.js';
 import { readPalette, watchTheme } from './theme.js';
 import { Hotspots } from './hotspots.js';
+import { phaseFromHash } from '../home-core.js';
 
 function webglOK() {
   try {
@@ -18,7 +19,8 @@ function parseHash() {
   const h = location.hash.replace(/^#/, '');
   if (!/(^|&)(b|p|v)=/.test(h)) return {};
   const q = new URLSearchParams(h);
-  return { building: q.get('b') || undefined, phase: q.get('p') ? Number(q.get('p')) : undefined, view: q.get('v') || undefined };
+  const out = { building: q.get('b') || undefined, phase: phaseFromHash(h), view: q.get('v') || undefined };
+  return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));   // an ignored value keeps the page's own default
 }
 
 /**
