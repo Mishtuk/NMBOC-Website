@@ -121,3 +121,10 @@ Measured (`.work/loop9.mjs`, headless CDP: layout-shift + LCP observers, Network
 - Fixed 1: Projects first row (4 cards) was `loading=lazy` above the fold; `fill-photos.mjs` `renderGallery` now makes the first 4 eager (only the first keeps fetchpriority high). Fixed 2: Tour panel first slide / single photo was lazy; `job-slides.js` makes it eager (slides 2+ stay in templates).
 - Left open (not safe or not needed): header logos are 640 px wide shown at 95-208 px (blue 37 KB, mark 36 KB; a 2x-size re-encode would save ~15-20 KB per page, touches brand-masks); build warns 3 slideshow photos are smaller than their slot (cons-demo-wall 480, build-ceiling-ducts 338, team-field-measure 720: need larger source photos). Three.js could be trimmed with a custom build (big job).
 - Checks: node --test 93/93 pass; check-site result below.
+
+## Loop 10: Art director review 2 (refine round 1)
+Review only, nothing fixed. All 14 pages at 1280 and true 390 (`demo/tools/qa/shots.mjs`), light and dark (Harbor Navy), Work Olive spot-check (Home, Request service, Tour, Projects, National accounts at 1280 light / 390 dark); shots copied to `.work/shots/loop10/`.
+Score 4.4 overall (pages 4.3-4.7), up from 4.0. Review 1: 18 of 21 held, 2 partly (#7 390 camera: store fits but Home's first-screen slice of the stage is sky; #10 logos: outline masks still boxed, seals small), 1 adapted (#20 by Loop 7, accepted).
+Found 21: 0 Blocker, 11 Should, 10 Nice. Written to `docs/review/art-direction-r1-2.md` with shot, y and exact fix. Main ones: 390 stage tilt (stage.js), Tour opens on phase 6, Construction photo row, Projects "4 See in 3D" label, Careers head photo + source-note lede, "at a glance" on features, logo wall, Build-outs head first slide, About statement width, National accounts photo.
+Left open: all 21, for Loop 11.
+Checks: probe on 66 loads: no horizontal scroll, no visible target under 44 px (only the hidden honeypot), no "The ..." headings, console clean. node --test 93/93 pass (no source changed).
