@@ -78,3 +78,5 @@ Read 2026-12-03 from post pages in Chrome (public, no login). Rows are new; the 
 | Unnamed project, brand and town not stated | not stated | Feb 2026 | glass going up / "Last update before the final product is unveiled" | "The glass is going up! Final product COMING SOON" | https://www.instagram.com/nmboc_/p/DVOZZBcCQVg/ ; https://www.instagram.com/nmboc_/p/DUtotwZCQ2w/ | UNCONFIRMED brand and town (captions name none) |
 
 Not read: about 90 project photo posts without a captioned brand were not opened. Photo-only phase counts stay UNCONFIRMED.
+
+Photo pass for the Chrome-pass posts (2026-12-03): 0 usable photos saved (downloads/media/social2/index.json is empty). DVq8coGDm7P (Landmark) and DUnn_Fbjivv (HomeGoods) are single videos. DVtm3BHDlON (Ross Lake Grove) has 8 slides: slide 1 is a video, slides 2-8 are only about 319-450 px native in the page and the embed view upscales them (about 10-50 KB, blurry), so they were deleted under the 800 px rule. DVOZZBcCQVg ("glass going up") and DUtotwZCQ2w (before/after) are video posters, deleted. Embed pages (/p/CODE/embed/captioned/) serve 1650 px images, but these posts' slides are video frames or low-res.
