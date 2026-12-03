@@ -4,6 +4,8 @@
   "type": "module",
   "description": "Private local concept site for nmboc.com (D15). Never deploy publicly.",
   "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test",
     "serve": "node tools/serve.mjs",
     "vendor": "node -e \"require('fs').copyFileSync('node_modules/three/build/three.module.min.js','public/js/vendor/three.module.min.js')\""
   },

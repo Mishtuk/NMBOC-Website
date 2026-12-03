@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+
+const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const headers = read('public/_headers');
+const importmap = (html) => /<script type="importmap">([^<]*)<\/script>/.exec(html)?.[1];
+const sha = (s) => `'sha256-${crypto.createHash('sha256').update(s, 'utf8').digest('base64')}'`;
+
+test('one /* block with one CSP; script-src is self plus the importmap hash only', () => {
+  assert.equal(headers.split('\n').filter((l) => l.startsWith('/')).length, 1);
+  const csp = headers.split('\n').filter((l) => /Content-Security-Policy:/.test(l));
+  assert.equal(csp.length, 1);
+  const script = /script-src ([^;]*);/.exec(csp[0])[1].trim().split(/\s+/);
+  assert.equal(script.length, 2);
+  assert.equal(script[0], "'self'");
+  assert.ok(/^'sha256-[A-Za-z0-9+/]+=*'$/.test(script[1]));
+  for (const must of ["default-src 'self'", "frame-ancestors 'none'", "object-src 'none'", "base-uri 'none'"]) assert.ok(csp[0].includes(must), must);
+  assert.ok(!/https?:\/\//.test(csp[0]), 'no third-party origins');
+});
+
+test('the hash in _headers is the hash of the importmap every stage page carries', () => {
+  const want = /script-src 'self' ('sha256-[^']+')/.exec(headers)[1];
+  const partial = importmap(read('src/partials/importmap.html'));
+  assert.equal(sha(partial), want);
+  assert.equal(sha(importmap(read('public/tour-dev.html'))), want);
+});
+
+test('no inline scripts anywhere in the built pages (CSP would block them)', () => {
+  for (const f of fs.readdirSync(new URL('../public/', import.meta.url)).filter((n) => n.endsWith('.html'))) {
+    const html = read(`public/${f}`);
+    for (const m of html.matchAll(/<script\b([^>]*)>/g)) {
+      if (/type="importmap"/.test(m[1])) continue;
+      assert.ok(/\bsrc=/.test(m[1]), `${f}: inline <script>`);
+    }
+  }
+});
+
+test('the only tel: link is 888-340-6900 (911 is plain text)', () => {
+  const dirs = ['public', 'src'];
+  const walk = (d) => fs.readdirSync(new URL(`../${d}`, import.meta.url), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? (['vendor', 'media', 'fonts'].includes(e.name) ? [] : walk(`${d}/${e.name}`)) : /\.(html|js)$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  for (const f of dirs.flatMap(walk)) {
+    for (const m of read(f).matchAll(/tel:([^"'\s>]*)/g)) assert.equal(m[1], '+18883406900', `${f}: ${m[0]}`);
+  }
+});

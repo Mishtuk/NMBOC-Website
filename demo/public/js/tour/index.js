@@ -12,6 +12,8 @@ function webglOK() {
   } catch { return false; }
 }
 
+const PLAY_MS = 4500;   // DESIGN 7: no faster than one phase every 4 s
+
 function parseHash() {
   const h = location.hash.replace(/^#/, '');
   if (!/(^|&)(b|p|v)=/.test(h)) return {};
@@ -24,6 +26,9 @@ function parseHash() {
  * @param {object} [opts]
  *   data / dataUrl   tour content (default fetch '/data/tour.json')
  *   building 'A'|'B'|'C', phase 1-7, view 'orbit'|'walk'   initial state (a #b=A&p=7&v=walk hash wins when hash !== false)
+ *   phases           [n, ...] lock the stage to these phases (the others are disabled; Previous/Next skip them)
+ *   lockBuilding     hide the building picker (the page picks the building)
+ *   playAll          add "Play all phases" (user-started, Stop, one step per PLAY_MS, none under reduced motion)
  *   compact          teaser: building picker + phase stepper only, orbit only, slow auto-rotate with a pause button
  *   autoRotate       override auto-rotate (default: compact)
  *   hash             read and write the URL hash (default: !compact)
@@ -35,12 +40,17 @@ export async function mountTour(rootEl, opts = {}) {
   const compact = !!opts.compact;
   const useHash = opts.hash ?? !compact;
   const t = data.ui;
-  const ui = renderUI(rootEl, data, { compact });
+  const ui = renderUI(rootEl, data, { compact, playAll: !!opts.playAll, lockBuilding: !!opts.lockBuilding });
+  const allowed = Array.isArray(opts.phases) && opts.phases.length
+    ? [...new Set(opts.phases.map(Number).filter((n) => n >= 1 && n <= 7))].sort((a, b) => a - b)
+    : [1, 2, 3, 4, 5, 6, 7];
+  const nearest = (n) => allowed.reduce((best, p) => (Math.abs(p - n) < Math.abs(best - n) ? p : best), allowed[0]);
+  ui.pRadios.forEach((r) => { r.disabled = !allowed.includes(Number(r.value)); });
   const ids = data.buildings.map((b) => b.id);
   const init = { ...opts, ...(useHash ? parseHash() : {}) };
   const state = {
     building: ids.includes(init.building) ? init.building : ids[0],
-    phase: Math.min(7, Math.max(1, Math.round(init.phase) || 1)),
+    phase: nearest(Math.round(init.phase) || allowed[0]),
     view: !compact && init.view === 'walk' ? 'walk' : 'orbit',
   };
   const rm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -92,8 +102,9 @@ export async function mountTour(rootEl, opts = {}) {
       r.closest('label').toggleAttribute('data-done', Number(r.value) < state.phase);
     });
     ui.vRadios.forEach((r) => (r.checked = r.value === state.view));
-    ui.prev.setAttribute('aria-disabled', String(state.phase === 1));
-    ui.next.setAttribute('aria-disabled', String(state.phase === 7));
+    ui.prev.setAttribute('aria-disabled', String(state.phase === allowed[0]));
+    ui.next.setAttribute('aria-disabled', String(state.phase === allowed[allowed.length - 1]));
+    if (ui.play) ui.play.hidden = !stage || rm.matches;   // under reduced motion the Next phase button does the job
     const kicker = t.phaseOf.replace('{n}', state.phase).replace('{total}', data.phases.length);
     ui.kicker.textContent = `${b.name} · ${kicker}`;
     ui.title.textContent = ph.title;
@@ -130,7 +141,7 @@ export async function mountTour(rootEl, opts = {}) {
       sync();
     },
     setPhase(n) {
-      n = Math.min(7, Math.max(1, n));
+      n = nearest(Math.min(7, Math.max(1, n)));
       if (n === state.phase) return;
       state.phase = n;
       if (stage) stage.setPhase(n);
@@ -143,21 +154,57 @@ export async function mountTour(rootEl, opts = {}) {
       sync(false);
       ui.live.textContent = state.view === 'walk' ? t.walkOn : t.orbitOn;
     },
+    step(dir) {   // previous or next allowed phase
+      const i = allowed.indexOf(state.phase) + dir;
+      if (i >= 0 && i < allowed.length) api.setPhase(allowed[i]);
+    },
+    stopPlay,
     getState: () => ({ ...state }),
     stats: () => (stage ? stage.stats() : null),
     destroy() {
+      clearInterval(playT);
       cleanups.forEach((f) => f());
-      if (stage) stage.dispose();
+      const s = stage;
+      stage = null;
+      if (s) s.dispose();
       rootEl.innerHTML = '';
     },
   };
 
+  // ---------- Play all phases: user-started, Stop, any other input stops it ----------
+  let playT = 0;
+  const playLabel = (on) => { ui.play.innerHTML = `${icon(on ? 'close' : 'play')}<span>${on ? t.stop : t.playAll}</span>`; ui.play.setAttribute('aria-pressed', String(on)); };
+  const say = () => { ui.live.textContent = t.playing.replace('{n}', state.phase); };
+  function stopPlay(msg) {
+    if (!playT) return;
+    clearInterval(playT);
+    playT = 0;
+    if (ui.play) playLabel(false);
+    if (msg) ui.live.textContent = msg;
+  }
+  function startPlay() {
+    if (rm.matches || !stage) return;
+    api.setPhase(allowed[0]);
+    playLabel(true);
+    say();
+    playT = setInterval(() => {
+      const i = allowed.indexOf(state.phase);
+      if (i >= allowed.length - 1) return stopPlay(t.playDone);
+      api.setPhase(allowed[i + 1]);
+      if (i + 1 >= allowed.length - 1) stopPlay(t.playDone); else say();
+    }, PLAY_MS);
+  }
+  if (ui.play) {
+    on(ui.play, 'click', () => (playT ? stopPlay() : startPlay()));
+    on(rm, 'change', () => { if (rm.matches) stopPlay(); sync(false); });
+  }
+
   // ---------- events ----------
-  ui.bRadios.forEach((r) => on(r, 'change', () => r.checked && api.setBuilding(r.value)));
-  ui.pRadios.forEach((r) => on(r, 'change', () => r.checked && api.setPhase(Number(r.value))));
+  ui.bRadios.forEach((r) => on(r, 'change', () => { if (r.checked) { stopPlay(); api.setBuilding(r.value); } }));
+  ui.pRadios.forEach((r) => on(r, 'change', () => { if (r.checked) { stopPlay(); api.setPhase(Number(r.value)); } }));
   ui.vRadios.forEach((r) => on(r, 'change', () => r.checked && api.setView(r.value)));
-  on(ui.prev, 'click', () => api.setPhase(state.phase - 1));
-  on(ui.next, 'click', () => api.setPhase(state.phase + 1));
+  on(ui.prev, 'click', () => { stopPlay(); api.step(-1); });
+  on(ui.next, 'click', () => { stopPlay(); api.step(1); });
 
   if (stage) {
     if (ui.tools) {
@@ -214,6 +261,7 @@ export async function mountTour(rootEl, opts = {}) {
       on(rm, 'change', showPause);
     }
 
+    stage.controls.addEventListener('start', () => stopPlay());   // a drag on the model stops Play all phases
     on(rm, 'change', () => { stage.reduced = rm.matches; stage.controls.enableDamping = !rm.matches; stage.setAutoRotate(stage.autoRotate); });
     cleanups.push(watchTheme((p) => stage && stage.applyPalette(p)));
 
@@ -221,7 +269,7 @@ export async function mountTour(rootEl, opts = {}) {
     const io = new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; stage && stage.setActive(inView && !document.hidden); }, { rootMargin: '120px' });
     io.observe(rootEl);
     cleanups.push(() => io.disconnect());
-    on(document, 'visibilitychange', () => stage && stage.setActive(inView && !document.hidden));
+    on(document, 'visibilitychange', () => { if (document.hidden) stopPlay(); stage && stage.setActive(inView && !document.hidden); });
   }
 
   sync(false);

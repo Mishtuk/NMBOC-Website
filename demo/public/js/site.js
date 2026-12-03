@@ -30,17 +30,14 @@ for (const sw of document.querySelectorAll('[data-theme-switch]')) {
 paintTheme();
 dark.addEventListener('change', paintTheme);
 
-// palette chooser (footer and features page share one stored value)
-const scheme = cleanScheme(readPref(localStorage, 'nmboc-scheme'));
+// palette chooser (features.html only; previews on that page, nothing is stored)
 document.querySelectorAll('[data-scheme-chooser]').forEach((fs, i) => {
   const radios = [...fs.querySelectorAll('input[type="radio"]')];
   radios.forEach((r) => {
     r.name = `scheme${i}`;
-    r.checked = r.value === scheme;
     r.addEventListener('change', () => {
       const v = cleanScheme(r.value);
       if (v) root.dataset.scheme = v; else delete root.dataset.scheme;
-      writePref(localStorage, 'nmboc-scheme', v);
       document.querySelectorAll('[data-scheme-chooser] input').forEach((o) => { o.checked = o.value === v; });
     });
   });

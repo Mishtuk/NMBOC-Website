@@ -70,7 +70,7 @@
 }
 .tour-tools { top: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .tour-tools .tour-views { padding: 3px; }
-.tour-tools .tour-seg span { min-height: 46px; padding: 0 14px; }
+.tour-tools .tour-seg span { min-height: 48px; padding: 0 14px; }
 .tour-tools .tour-btn, .tour-tools .tour-views, .tour-pad .tour-btn, .tour-pause, .tour-hint, .tour-card {
   background: color-mix(in srgb, var(--_surface) 90%, transparent);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
@@ -116,8 +116,7 @@
 }
 .tour-hot:hover .tour-hot-l, .tour-hot:focus-visible .tour-hot-l, .tour-hot[aria-expanded="true"] .tour-hot-l { opacity: 1; }
 .tour-hot:hover .tour-hot-dot, .tour-hot[aria-expanded="true"] .tour-hot-dot { transform: scale(1.12); }
-.tour-hot:focus-visible { outline: none; }
-.tour-hot:focus-visible .tour-hot-dot { outline: 3px solid var(--_focus); outline-offset: 3px; }
+.tour-hot:focus-visible { outline: 3px solid var(--_focus); outline-offset: -2px; border-radius: 50%; }
 .tour-card {
   left: 12px; bottom: 12px; width: min(360px, calc(100% - 24px)); padding: 14px 52px 16px 16px;
   border: 1px solid var(--_line); border-radius: var(--_r); box-shadow: 0 8px 28px rgb(0 0 0 / .18); outline: none;
@@ -192,3 +191,8 @@
 @media (prefers-reduced-motion: reduce) {
   .tour *, .tour *::before, .tour *::after { transition: none !important; }
 }
+
+/* hotspot card link, Play all phases, locked phases */
+.tour-card-a { margin-top: 12px; text-decoration: none; border-color: var(--_accent); background: var(--_accent); color: var(--_accent-ink); }
+.tour-step:has(input:disabled) { opacity: .4; cursor: not-allowed; }
+.tour-step input:disabled { cursor: not-allowed; }

@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cleanTheme, cleanScheme, effectiveTheme, readPref, writePref } from '../public/js/prefs.js';
+import { todayIn, isPast, SITE_TZ } from '../public/js/dates.js';
+
+test('theme and scheme values are whitelisted', () => {
+  assert.equal(cleanTheme('dark'), 'dark');
+  assert.equal(cleanTheme('<img onerror=1>'), '');
+  assert.equal(cleanScheme('b'), 'b');
+  assert.equal(cleanScheme('a'), '');   // Harbor Navy is the default: no attribute
+});
+test('a saved theme wins over the device setting', () => {
+  assert.equal(effectiveTheme('light', true), 'light');
+  assert.equal(effectiveTheme('', true), 'dark');
+  assert.equal(effectiveTheme('junk', false), 'light');
+});
+test('blocked storage never throws', () => {
+  const blocked = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); }, removeItem() { throw new Error('blocked'); } };
+  assert.equal(readPref(blocked, 'k'), '');
+  assert.equal(writePref(blocked, 'k', 'v'), false);
+  const mem = new Map();
+  const ok = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  assert.equal(writePref(ok, 'k', 'dark'), true);
+  assert.equal(readPref(ok, 'k'), 'dark');
+  writePref(ok, 'k', '');
+  assert.equal(readPref(ok, 'k'), '');
+});
+
+test('"today" is the site day (New York), not the machine day', () => {
+  assert.equal(SITE_TZ, 'America/New_York');
+  // 2026-12-10 02:00 UTC is still the evening of 9 December in New York (EST, UTC-5)
+  assert.equal(todayIn(new Date('2026-12-10T02:00:00Z')), '2026-12-09');
+  assert.equal(todayIn(new Date('2026-12-10T05:00:00Z')), '2026-12-10');
+  // summer: EDT, UTC-4
+  assert.equal(todayIn(new Date('2026-07-01T03:59:00Z')), '2026-06-30');
+});
+test('an event is past only after its last day', () => {
+  assert.equal(isPast('2026-12-10', '2026-12-09'), false);
+  assert.equal(isPast('2026-12-10', '2026-12-10'), false);
+  assert.equal(isPast('2026-12-10', '2026-12-11'), true);
+  assert.equal(isPast('2026-11-18', todayIn(new Date('2026-12-02T12:00:00Z'))), true);
+});

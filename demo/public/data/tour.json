@@ -8,8 +8,8 @@
     "reset": "Reset view",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "prev": "Previous",
-    "next": "Next",
+    "prev": "Previous phase",
+    "next": "Next phase",
     "close": "Close",
     "pause": "Pause rotation",
     "play": "Resume rotation",
@@ -26,6 +26,14 @@
     "wheelHint": "Use Ctrl + scroll to zoom",
     "walkOn": "Walk view. Use the arrow keys or the on-screen buttons to move.",
     "orbitOn": "Orbit view.",
+    "playAll": "Play all phases",
+    "stop": "Stop",
+    "playing": "Playing phase {n} of 7",
+    "playDone": "Done. Showing phase 7.",
+    "requestService": "Request service for this",
+    "view3dOn": "Turn on 3D view",
+    "view3dOff": "Turn off 3D view",
+    "loading": "Loading the 3D model",
     "noWebgl": "The 3D view needs WebGL, which this browser has turned off, so here are photos of each phase instead."
   },
   "phases": [
@@ -48,11 +56,11 @@
         "3": "Rooftop units are set and the ductwork, sprinkler mains, power and plumbing are run while everything is still open and easy to reach.",
         "4": "The roof deck closes the building in. Inside, the floor is finished and the stockroom, restrooms and offices take shape.",
         "5": "Glazing and doors go into the storefront, the sign band goes up, and the sales floor fills with shelving, checkouts and lighting.",
-        "6": "Lights on, lot striped, doors open. We hand over a store that is ready for its first customers on the date it was promised.",
+        "6": "Lights on, lot striped, doors open. We hand over a store that is ready for its first customers.",
         "7": "After opening we stay on call around the clock for the systems that keep the store trading: heating and cooling, roof, lighting, doors and plumbing."
       },
       "hotspots": [
-        { "id": "a-site", "anchor": "site", "phases": [1], "label": "Demolition and footings", "text": "Old construction comes out and new footings go in, with fencing and traffic control that keep shoppers and neighbouring stores unaffected." },
+        { "id": "a-site", "anchor": "site", "phases": [1], "label": "Demolition and footings", "text": "Old construction comes out and new footings go in, with fencing and traffic control that keep shoppers and neighboring stores unaffected." },
         { "id": "a-steel", "anchor": "steel", "phases": [2], "label": "Structural steel", "text": "Columns, girders and joists are set to the drawings and checked before anything is hung from them." },
         { "id": "a-rtu", "anchor": "rtu", "phases": [3], "label": "Rooftop units", "text": "Heating and cooling units are craned onto curbs and tied into the ductwork below." },
         { "id": "a-int", "anchor": "interior", "phases": [4], "label": "Back of house", "text": "Stockroom, restrooms and offices are walled, finished and inspected before fixtures arrive." },
@@ -67,7 +75,7 @@
     },
     {
       "id": "B",
-      "name": "Inline store",
+      "name": "Strip-center store",
       "tagline": "A tenant build-out inside an existing strip-center shell. Step inside to see it come together.",
       "phases": {
         "1": "The previous tenant's fit-out comes out: old walls, ceilings and finishes, down to the shell, with the storefront boarded and the neighbors undisturbed.",
@@ -83,7 +91,7 @@
         { "id": "b-frame", "anchor": "framing", "phases": [2], "label": "Metal-stud framing", "text": "Light-gauge steel studs set out the new rooms exactly where the plan puts them." },
         { "id": "b-rtu", "anchor": "rtu", "phases": [3], "label": "New rooftop unit", "text": "A unit sized for the new layout, with ducts and diffusers run to every zone." },
         { "id": "b-ceil", "anchor": "ceiling", "phases": [4], "label": "Ceiling grid", "text": "A suspended grid hides the services above and leaves them easy to reach later." },
-        { "id": "b-fix", "anchor": "fixtures", "phases": [5], "label": "Fixtures", "text": "Shelving, counters and displays set to the planogram so merchandising can start on day one." },
+        { "id": "b-fix", "anchor": "fixtures", "phases": [5], "label": "Fixtures", "text": "Shelving, counters and displays set to the brand's layout so merchandising can start on day one." },
         { "id": "b-lot", "anchor": "lot", "phases": [6], "label": "Shared parking", "text": "Restriping and lighting coordinated with the landlord and the other tenants." },
         { "id": "b-hvac", "anchor": "rtu", "phases": [7], "label": "Heating and cooling", "text": "Scheduled filter changes and service, and fast response when the store gets too hot or too cold." },
         { "id": "b-roof", "anchor": "roof", "phases": [7], "label": "Roof", "text": "Leaks traced and fixed, working with the landlord where the roof is shared." },
@@ -102,7 +110,7 @@
         "3": "Rooftop units, the kitchen exhaust, underground plumbing and the grease interceptor go in, with power brought to the building.",
         "4": "Walls are clad and the roof is closed. The lot is paved, curbs set, and the kitchen, restrooms and dining room are finished.",
         "5": "Kitchen equipment, counters and seating arrive, the storefront and pickup window are glazed, and the drive-thru menu board goes up.",
-        "6": "Lot striped, lights on and the first cars in the drive-thru lane. The restaurant opens on schedule.",
+        "6": "Lot striped, lights on and the first cars in the drive-thru lane. The restaurant is ready to open.",
         "7": "From there we keep it running: heating and cooling, roof, lighting, doors, plumbing and kitchen equipment, with help on the way 24/7."
       },
       "hotspots": [
@@ -112,8 +120,8 @@
         { "id": "c-pave", "anchor": "paving", "phases": [4], "label": "Paving and curbs", "text": "The lot and drive-thru lane are paved and curbed so traffic flows the way the plan intends." },
         { "id": "c-dt", "anchor": "drivethru", "phases": [5], "label": "Drive-thru window", "text": "The pickup window, canopy and menu board are set to keep the lane moving." },
         { "id": "c-lot", "anchor": "lot", "phases": [6], "label": "Parking and lane striping", "text": "Stalls, arrows and lane lines striped for opening day." },
-        { "id": "c-hvac", "anchor": "rtu", "phases": [7], "label": "Heating and cooling", "text": "Rooftop units and kitchen make-up air serviced on schedule and repaired fast when they fail." },
-        { "id": "c-kitchen", "anchor": "kitchen", "phases": [7], "label": "Kitchen equipment", "text": "Hoods, fryers, grills and walk-in coolers kept running, because a down kitchen means a closed restaurant." },
+        { "id": "c-hvac", "anchor": "rtu", "phases": [7], "label": "Heating and cooling", "text": "Rooftop units and kitchen make-up air serviced on a schedule, with help on the way when they fail." },
+        { "id": "c-kitchen", "anchor": "kitchen", "phases": [7], "label": "Kitchen", "text": "Kitchen hoods, exhaust and the rooms around them kept in working order, because a down kitchen means a closed restaurant." },
         { "id": "c-roof", "anchor": "roof", "phases": [7], "label": "Roof", "text": "Inspections and leak repair, including around the exhaust curbs where grease can build up." },
         { "id": "c-light", "anchor": "lighting", "phases": [7], "label": "Lighting", "text": "Lot, drive-thru and sign lighting kept on for late-night trade." },
         { "id": "c-doors", "anchor": "storefront", "phases": [7], "label": "Doors and storefront", "text": "Doors, glass, the pickup window and locks repaired day or night." },

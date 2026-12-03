@@ -45,6 +45,17 @@ export class Hotspots {
     btn.setAttribute('aria-expanded', 'true');
     this.ui.cardTitle.textContent = h.label;
     this.ui.cardBody.textContent = h.text;
+    // Only phase-7 care hotspots link on, and only with a plain id; the form re-checks it against its own fixed list.
+    const link = this.ui.cardLink;
+    link.hidden = !(h.phases && h.phases.includes(7) && /^[a-c]-[a-z0-9]+$/.test(h.id));
+    if (!link.hidden) {
+      link.href = `/request-service.html?issue=${encodeURIComponent(h.id)}`;
+      const vh = document.createElement('span');
+      vh.className = 'tour-vh';
+      vh.textContent = `: ${h.label}`;
+      link.textContent = this.t.requestService;
+      link.append(vh);
+    }
     this.ui.card.hidden = false;
     this.ui.card.focus({ preventScroll: true });
   }

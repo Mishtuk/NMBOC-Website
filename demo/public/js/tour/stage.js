@@ -34,14 +34,15 @@ export class Stage {
     this.look = { yaw: 0, pitch: -0.04 };
 
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }));
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 820 ? 1.5 : 2));   // DESIGN 6: low pixel ratio on phones
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.NeutralToneMapping;
     r.toneMappingExposure = 1.0;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.shadowMap.autoUpdate = false;
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); onFail && onFail(); });
+    this.onLost = (e) => { e.preventDefault(); onFail && onFail(); };
+    canvas.addEventListener('webglcontextlost', this.onLost);
 
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog(0xffffff, 200, 600);
@@ -482,6 +483,8 @@ export class Stage {
     this.ro.disconnect();
     this.controls.dispose();
     for (const c of this.cache.values()) c.root.traverse((o) => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); });
+    this.renderer.domElement.removeEventListener('webglcontextlost', this.onLost);
     this.renderer.dispose();
+    this.renderer.forceContextLoss();   // one WebGL context per page: free it when the stage goes away
   }
 }
