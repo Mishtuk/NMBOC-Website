@@ -75,6 +75,9 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   GitHub Pages is public even from a private repo (and needs a paid plan there), so it is not the default. Preferred:
   Cloudflare Pages behind Cloudflare Access (hard rule 1's own exception, free tier), or a GitHub Codespace with a private
   forwarded port. Anything public, or anything that costs money, goes back to the owner first (hard rule 11).
+  **Amended 2026-12-03 (owner):** the owner made the repo public, so GitHub Pages (free on a public repo) is the route.
+  Each page gets `<meta name="robots" content="noindex">` and a visible "Concept site, not the official NMBOC website"
+  note; forms keep sending nothing.
 
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.

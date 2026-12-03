@@ -2,7 +2,8 @@
 
 Everything the owner has said about this project. Every agent and every new session reads this first, then
 `HANDOFF.md`, then `DECISIONS.md`. Add new owner instructions at the bottom of "Owner's instructions", dated.
-**This repo is PRIVATE and must stay private.** It is about the owner's employer.
+**This repo was made PUBLIC by the owner on 2026-12-03** (it was private before). It is about the owner's employer,
+so everything committed is visible to anyone: keep it respectful, no criticism, nothing private or work-internal.
 
 ## Job
 - **Company:** National Maintenance & Build Out Company, LLC (NMBOC), 1044 Pulinski Road, Ivyland, PA 18974.
@@ -75,6 +76,8 @@ Everything the owner has said about this project. Every agent and every new sess
 - (2026-12-02, Laptop) NMBOC was founded in 2001 (as nmboc.com says; LinkedIn and listings showing 1991 are wrong).
 - (2026-12-02, Laptop) Coverage: NMBOC operates nationwide across the United States.
 - (2026-12-02, Laptop) 888-340-6900 is the 24/7 emergency response line.
+- (2026-12-03, Laptop) The owner made the GitHub repo public so a live version can be seen on GitHub. This replaces
+  hard rule 1's "repo private / no public URL" part for this concept site (D17 amended).
 
 ## Hard rules
 1. **Private stays private.** Repo private. Never publish a page using NMBOC's name, logo, photos or client
