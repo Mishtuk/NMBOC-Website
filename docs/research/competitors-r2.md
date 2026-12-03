@@ -190,3 +190,20 @@ Workstreams from `docs/review/loop-plan-r2.md`: W1 type, compact, no-break; W2 h
 | An embedded interactive map. | No peer in this set uses one; a state table with counts does the job and indexes better. |
 | Competitor-style ENR, investor or ESOP sections, a PlanRoom, and an applicant-tracking careers search. | Out of scale for NMBOC (already ruled out in `competitors.md`). |
 | Publishing EMR, insurance or licence numbers without the owner's documents. | None of the ten showed an EMR on the pages read; NMBOC should add one only from real paperwork (see `site-audit.md`). |
+
+## Anti-patterns: Paramount Realty (owner: what not to do)
+
+Source: paramountrealty.com home page read as page text via WebFetch (not a rendered view, so speed, mobile and motion are unverified); one guessed sub-page returned 404. Reference for what to avoid only, not a model.
+
+| # | Seen on their site | What our site must do instead | Plan |
+|---|---|---|---|
+| 1 | Stats band shows "0" for every counter (animated numbers not in the HTML). | Put real figures in the markup; animation may only enhance them. | W5 |
+| 2 | Footer reads "© 2022" while news is dated 2026. | Year and dates come from one source; no stale stamps. | W7 |
+| 3 | Images carry no alt text; social icons have no accessible name. | Every image has meaningful alt, every icon link a label. | W3, W4 |
+| 4 | Menu and search triggers are `javascript:void(0)` placeholders. | Real links or buttons, keyboard and screen-reader operable. | W2 |
+| 5 | Same logo strip and hero images repeated in the markup several times. | One copy of each asset, lean page weight, no duplicate DOM. | W3, W7 |
+| 6 | Repeated bare "VIEW" and "EXPLORE" links. | Link text names its target (for example "View Ivyland HQ"). | W2, W5 |
+| 7 | Hero is a five-image rotator with a search overlay opening the page. | One clear first view, predictable timing, controls on hover (6.5 s play, 2.5 s hover-cycle). | W3, W6 |
+| 8 | Header and footer category lists differ ("Under Development" vs "Development Projects"). | One naming set for navigation, filters and footer. | W2, W5 |
+| 9 | Tenant Portal (rent login) sits in the main nav beside prospect links. | Separate request and visitor paths from existing-client paths; clear request buttons. | W2 |
+| 10 | Bold claims ("20 million SF", "largest single-tenant developer") with no sourcing on the page. | Claims only from owner-supplied facts; named brands and projects as proof. | W4, W5 |

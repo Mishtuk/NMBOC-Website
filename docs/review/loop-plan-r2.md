@@ -27,7 +27,7 @@ Close-out (after all W PASS): refine-1 loops 12-20 as the final checks (copy, wi
 regression, art director 3, palette sweep, slideshow banks, phones, regression, art director final + fix), then the jury
 "more loops?", then publish to am-concept-d15 and post on board #1.
 
-Owner (2026-12-03): never use Paramount Realty's website as a design or content reference (its logo file only, for the wall).
+Owner (2026-12-03): Paramount Realty's website is a what-NOT-to-do reference only (anti-patterns in competitors-r2.md); never borrow from it.
 
 Hard rules unchanged: preview stays noindex; reduced motion = nothing moves on its own; WCAG 2.2 AA; real photos only
 (stand-ins are labelled frames, never fake photos); no "The ..." headings; no purple dark; no HTML injection; HQ model has
