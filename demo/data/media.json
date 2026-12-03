@@ -757,7 +757,8 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Completed Burlington storefront with a dark wood facade"
+    "alt": "Completed Burlington storefront with a dark wood facade",
+    "later": true
   },
   {
     "slug": "comp-mod-pizza",
@@ -1045,26 +1046,6 @@
     "alt": "Field worker in a hard hat and hi-vis vest measuring a metal track"
   },
   {
-    "slug": "job-anchor-columbia-md-p1-1",
-    "sizes": [
-      480,
-      960,
-      1600
-    ],
-    "width": 3060,
-    "height": 4080,
-    "source": "instagram",
-    "sourcePage": "DgLGJ1Pm9fr",
-    "category": "construction",
-    "phase": 1,
-    "focal": {
-      "x": 0.5,
-      "y": 0.5
-    },
-    "alt": "Retail storefront with a coming-soon banner and a scissor lift beside it before work begins",
-    "job": "anchor-columbia-md"
-  },
-  {
     "slug": "job-anchor-columbia-md-p1-2",
     "sizes": [
       480,
@@ -1142,6 +1123,26 @@
       "y": 0.5
     },
     "alt": "Front wall under scaffolding with a skid steer and a lift parked on the pavement",
+    "job": "anchor-columbia-md"
+  },
+  {
+    "slug": "job-anchor-columbia-md-p1-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 3060,
+    "height": 4080,
+    "source": "instagram",
+    "sourcePage": "DgLGJ1Pm9fr",
+    "category": "construction",
+    "phase": 1,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Retail storefront with a coming-soon banner and a scissor lift beside it before work begins",
     "job": "anchor-columbia-md"
   },
   {

@@ -103,7 +103,7 @@ if (frame && root && panel) {
   tour = await bootStage({
     frame, root, data, text: $('[data-load-text]'),
     opts: {
-      phase: phaseFromQuery(location.search), playAll: true, autoRotate: true,
+      phase: phaseFromQuery(location.search) ?? 6, playAll: true, autoRotate: true,
       slots: { picker: slot('picker'), card: slot('card') },
       onChange: render,
     },

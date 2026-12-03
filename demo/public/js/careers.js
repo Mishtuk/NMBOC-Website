@@ -26,7 +26,7 @@ function apply(team, push) {
     const h = el('h3', r.title);
     info.append(h, el('p', teamLabel(r.team), 'label'));
     if (r.note) info.append(el('p', r.note, 'role-note'));
-    const b = el('button', 'Apply', 'btn');
+    const b = el('button', 'Apply', 'btn btn-2');
     b.type = 'button';
     b.append(el('span', `: ${r.title}`, 'vh'));
     b.addEventListener('click', () => {

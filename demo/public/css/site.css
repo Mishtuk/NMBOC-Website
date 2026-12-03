@@ -293,12 +293,12 @@ main > .dark:last-child { padding-bottom: var(--s-5); }   /* a band closer sits 
 .logos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4) var(--s-3); margin: var(--s-4) 0 0; padding: 0; }
 .logos li { display: grid; place-items: center; height: 3rem; min-width: 0; }
 /* sized by area, not by box: a wide wordmark and a round seal carry the same weight (art review r1-1 #10; --ar is the logo's width/height) */
-.logos span { display: block; width: min(100%, calc(3.6rem * sqrt(var(--ar)))); height: min(100%, clamp(1.5rem, calc(3.6rem / sqrt(var(--ar))), 3.5rem)); background-color: var(--muted); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+.logos span { display: block; width: min(100%, calc(3.6rem * sqrt(var(--ar)) * var(--boost, 1))); height: min(calc(100% * var(--boost, 1)), calc(clamp(1.5rem, calc(3.6rem / sqrt(var(--ar))), 3.5rem) * var(--boost, 1))); background-color: var(--muted); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }   /* --boost: round seals (art review r1-2 S8) */
 @media (min-width: 640px) { .logos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5) var(--s-4); } .logos li { height: 3.5rem; } }
-@media (min-width: 1100px) { .logos { grid-template-columns: repeat(6, minmax(0, 1fr)); } .logos li { height: 3.75rem; } }
+@media (min-width: 1100px) { .logos { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: var(--s-5) var(--s-3); } .logos li { height: 3.75rem; } }
 .logos-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); margin-top: var(--s-2); }
-.logos-row li { flex: none; height: 2.25rem; width: calc(2.25rem * var(--ar)); max-width: 7.5rem; }
-@media (min-width: 640px) { .logos-row li { height: 2.5rem; width: calc(2.5rem * var(--ar)); } }
+.logos-row li { flex: none; height: calc(2.25rem * var(--boost, 1)); width: calc(2.25rem * var(--ar) * var(--boost, 1)); max-width: 7.5rem; }
+@media (min-width: 640px) { .logos-row li { height: calc(2.5rem * var(--boost, 1)); width: calc(2.5rem * var(--ar) * var(--boost, 1)); } }
 .logos-row .logos-more { width: auto; max-width: none; display: flex; align-items: center; color: var(--muted); font-weight: 700; }
 .logo-strip { padding-block: var(--s-2) 0; }
 .logo-strip .label { color: var(--muted); }
@@ -772,7 +772,7 @@ details.faq summary::-webkit-details-marker { display: none; }
 
 /* request a bid: step form beside a ruled summary */
 .bid .head-split { align-items: start; }
-.bid .head-split .scene { max-width: 16rem; justify-self: end; }
+.bid .head-split .scene { max-width: 24rem; justify-self: end; }
 .scene { display: flex; justify-content: center; }
 @media (min-width: 820px) { .scene { justify-content: flex-end; } }
 .bid-grid { display: grid; gap: var(--s-5) 3.5rem; grid-template-columns: minmax(0, 1fr); padding-top: var(--s-4); }
@@ -834,7 +834,7 @@ html:not(.js) .filter, html:not(.js) .count { display: none; }
 .recent-rows .when, .dated .when { white-space: nowrap; }
 .rr-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); }
 .phase-tag { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--tap); font-weight: 700; }
-.phase-tag .numeral { font-size: 1.75rem; }
+.phase-tag .numeral { font-size: 1.25rem; }
 .recent-band .sec-lede { margin-bottom: var(--s-2); }
 .recent-band > .recent-in > p:last-child { margin-top: var(--s-2); }
 .dated .tag[hidden] { display: none; }
@@ -954,3 +954,14 @@ dialog.lb.pv[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
 .photo-open img { object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); }
 .photo-open:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .photo-hint { margin: var(--s-1) 0 0; color: var(--muted); font-size: var(--step--1); }
+
+/* ---------- art review r1-2 ---------- */
+@media (max-width: 819px) { .service .head-ledger dl > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }   /* N8: no hole after the third fact */
+@media (max-width: 639px) { .facts-band .facts { grid-template-columns: 1fr 1fr; } .facts-band .facts dd, .facts-band .facts dt { overflow-wrap: anywhere; } }   /* N10 */
+@media (min-width: 1100px) { .statement { font-size: var(--step-3); max-width: 34ch; } }   /* S10 */
+.rs-photo { max-width: 62ch; margin-top: var(--s-4); padding-inline: 6px; }   /* S11: room for the crop marks */
+@media (min-width: 1100px) { .careers .head { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto 1fr; column-gap: var(--s-6); align-items: start; } .careers .head > :not(.head-photo) { grid-column: 1; } .careers .head-photo { grid-column: 2; grid-row: 1 / span 3; margin-top: var(--s-3); } }   /* S5 */
+@media (min-width: 820px) and (max-width: 1099px) { .head-photo { max-width: 36rem; margin-top: var(--s-4); padding-inline: 6px; } }
+@media (max-width: 819px) { .head-photo { display: none; } }
+/* N5: the 16 feature rows read as two columns on wide screens */
+@media (min-width: 1100px) { .features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); } .features > li { grid-template-columns: minmax(0, 1fr); } }

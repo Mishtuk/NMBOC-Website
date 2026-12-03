@@ -14,7 +14,7 @@ const EYE = 1.65;
 const HL = { accent: 0, wall: 0.2, floor: 0.12, roof: 0.14, concrete: 0.18, asphalt: 0.1, earth: 0, stripe: 0.3, tree: 0.2, steel: 0.72, line: 0.7, duct: 0.6, glass: 0.4, light: 0.5 };
 const RADIUS = 0.3;
 // Camera framing knobs: phone (aspect < 0.9) and a stage with a page panel over its left side.
-const NARROW = { turn: 0.45, drop: 0.12, dist: 0.95 };
+const NARROW = { turn: 0.45, drop: 0.12, dist: 0.95, fitTilt: 0.15 };   // fitTilt: art review r1-2 S1, camera higher on a phone so the first screen shows roof and lot, not sky
 const SHIFT_DIST = 1.24;
 const WIDE = 1.6, WIDE_MAX = 1.4;   // the views are framed for about 1.6:1; below that the camera backs off by 1.6 / aspect, at most 1.4x
 const PAD = 8;   // metres of contact-shadow texture around a building's bounds
@@ -352,6 +352,8 @@ export class Stage {
     const s = this.shift ? this.shift() : 0;
     if (s) this.camera.setViewOffset(w, h, -w * s, 0, w, h); else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
+    // art review r1-2 S1: the stage can be posed before it has a size (aspect 1); once it is a phone-shaped stage, pose it again
+    if (this.cur && this.mode !== 'walk' && this.poseNarrow !== undefined && this.poseNarrow !== (this.camera.aspect < 0.9)) this.resetView(true);
     this.dirty = true;
     this.kick();
   }
@@ -366,6 +368,7 @@ export class Stage {
   orbitPose() {
     const cf = this.cur.config;
     const narrow = this.camera.aspect < 0.9;
+    this.poseNarrow = narrow;
     const pos = new THREE.Vector3(...cf.cam);
     const tgt = new THREE.Vector3(...cf.target);
     if (narrow) {   // phone: swing toward the storefront, drop lower and come closer so the store fills the frame
@@ -373,6 +376,7 @@ export class Stage {
       s.theta *= NARROW.turn; s.phi = Math.min(s.phi + NARROW.drop, 1.3); s.radius *= NARROW.dist;
       // art review r1-1 #7: fit by width, so the whole store reads across a 4:5 stage (half-width `fitW` metres plus 12%), aimed at the store's centre
       if (cf.fitW) s.radius = Math.min(cf.maxD * 0.95, (cf.fitW * 1.12) / (Math.tan(THREE.MathUtils.degToRad(18)) * this.camera.aspect));
+      if (cf.fitW) s.phi = Math.max(0.7, s.phi - NARROW.fitTilt);
       pos.setFromSpherical(s).add(tgt);
     } else if (this.shift && this.shift() > 0) pos.sub(tgt).multiplyScalar(SHIFT_DIST).add(tgt);   // a page panel covers part of the width: frame the rest
     else if (this.camera.aspect < WIDE) pos.sub(tgt).multiplyScalar(Math.min(WIDE_MAX, WIDE / this.camera.aspect)).add(tgt);   // squarer stage (Tour at 1280): back off so the store's left side is not cropped

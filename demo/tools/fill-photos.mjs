@@ -101,7 +101,7 @@ export function renderGallery({ root, media, tour, jobs = [] }) {
     if (cover) { cards.push({ e: cover.e, i: -jobs.length + k, job: { ...j, count: mine.length } }); covers.add(cover.e.slug); }
   }
   for (let n = cards.length - 1; n >= 0; n--) if (!cards[n].job && covers.has(cards[n].e.slug)) cards.splice(n, 1);
-  const list = cards.sort((a, b) => rank(a.e) - rank(b.e) || (a.job ? 0 : 1) - (b.job ? 0 : 1) || a.i - b.i);
+  const list = cards.sort((a, b) => rank(a.e) - rank(b.e) || (a.job ? 0 : 1) - (b.job ? 0 : 1) || (a.e.later ? 1 : 0) - (b.e.later ? 1 : 0) || a.i - b.i);   // e.later: a near-duplicate of a job cover, listed after the rest of its group (art review r1-2 N2)
   return list.map(({ e, job }, i) => {
     const ws = variants(root, e);
     const ph = Number(e.phase) >= 1 ? Number(e.phase) : 0;
@@ -224,7 +224,7 @@ export function renderBrands(body, { root, warn }) {
     const by = new Map(list.map((b) => [b.slug, b]));
     list = a.slugs.split(',').map((s) => s.trim()).map((s) => { if (!by.has(s)) warn(`brands: unknown slug "${s}"`); return by.get(s); }).filter(Boolean);
   }
-  const lis = list.map((b) => `<li style="--ar:${b.width}/${b.height}"><span role="img" aria-label="${esc(b.name)}" style="--logo:url(/${esc(b.file)})"></span></li>`);
+  const lis = list.map((b) => `<li style="--ar:${b.width}/${b.height}${b.width / b.height < 1.1 ? ';--boost:1.3' : ''}"><span role="img" aria-label="${esc(b.name)}" style="--logo:url(/${esc(b.file)})"></span></li>`);
   if (a.more === true) lis.push('<li class="logos-more">and more</li>');
   return `<ul class="logos${a.more === true ? ' logos-row' : ''}">${lis.join('')}</ul>`;
 }
