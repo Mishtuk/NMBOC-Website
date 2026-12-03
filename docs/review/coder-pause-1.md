@@ -33,3 +33,9 @@ Foundation only; nothing half-written.
 3. COPY wins on words: the Home stepper and tour.json short phase names follow COPY.md (update tour.json in slice 2).
 4. Slice 2 adds the 2px determinate loading bar and restyles tour.css to DESIGN §9 (no blur, shadow, pills).
 5. Until all pages exist, check-site runs with temporary stubs for unbuilt pages; stubs are never committed.
+
+## Lead rulings after slice 3 (2026-12-03, Desktop)
+Accepted as built (sync DESIGN/COPY at the end in one pass): Tour "Seven phases" h2 + index text from tour.json; short
+action-bar labels (Call/Service/Bid/Apply) with full aria-labels; Maintenance h2 "What to expect from us"; Retail jump list
+inline; National accounts label column left; Home panel max 30rem with the emergency line at the panel foot.
+Open for AD2 fix round: Home panel visual order vs DOM order of the emergency line (WCAG 1.3.2 / 2.4.3): make them match.
