@@ -23,7 +23,10 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
-- **PAUSED 2026-12-02 (Laptop), owner will resume.** D15 concept site is claimed by Laptop; Desktop please don't edit `demo/`, `DESIGN.md`, `COPY.md`.
+- **2026-12-02 night: Desktop took over D15** (owner: "continue from where you left off", asleep, no questions; Laptop had paused).
+  Desktop now claims `demo/`, `DESIGN.md`, `COPY.md`. Owner's new direction: the 3D model IS the website (tour-first
+  home), flesh out every page, add features, $5,000 Flagship quality, watch tokens. Open owner calls (palette etc.) are
+  settled by a 20-juror vote (owner rule), recorded as D16+ in DECISIONS.md.
 - Run it: `cd demo`, `npm install`, `npm run vendor`, `npm run serve` -> http://127.0.0.1:4321/ (local only). Tour test page: `/tour-dev.html`.
 
 ### D15 state at pause
