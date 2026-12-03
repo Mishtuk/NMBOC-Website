@@ -76,6 +76,8 @@ Everything the owner has said about this project. Every agent and every new sess
 - (2026-12-02, Laptop) NMBOC was founded in 2001 (as nmboc.com says; LinkedIn and listings showing 1991 are wrong).
 - (2026-12-02, Laptop) Coverage: NMBOC operates nationwide across the United States.
 - (2026-12-02, Laptop) 888-340-6900 is the 24/7 emergency response line.
+- (2026-12-03, Laptop) NMBOC works only on retail stores, primarily major (national) retail. Not general
+  construction: copy must never read as "any construction". Ground-up work, pads and maintenance are all retail.
 - (2026-12-03, Laptop) The owner made this repo public for a live GitHub link, then, after the security check
   (`docs/review/public-repo-check.md`: nmboc.com security audit and the owner's job notes were exposed), chose: this repo
   PRIVATE again; only the built concept site goes public, from the separate repo `Mishtuk/am-concept-d15`
