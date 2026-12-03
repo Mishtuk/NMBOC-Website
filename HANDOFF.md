@@ -27,6 +27,9 @@
   Desktop now claims `demo/`, `DESIGN.md`, `COPY.md`. Owner's new direction: the 3D model IS the website (tour-first
   home), flesh out every page, add features, $5,000 Flagship quality, watch tokens. Open owner calls (palette etc.) are
   settled by a 20-juror vote (owner rule), recorded as D16+ in DECISIONS.md.
+- Night progress: boss plan `docs/review/d15-plan-2.md`; 20/20 jury -> D16 (`docs/review/jury-d16.md`); efficiency research
+  `docs/research/agent-efficiency.md`. Running: designer slice 0 (DESIGN/COPY amendment); photos re-downloading to
+  `downloads/media/nmboc/` (Desktop had none). Next: photo-editor P, then coder slices 1-5 per the plan, AD1/AD2, security.
 - Run it: `cd demo`, `npm install`, `npm run vendor`, `npm run serve` -> http://127.0.0.1:4321/ (local only). Tour test page: `/tour-dev.html`.
 
 ### D15 state at pause
