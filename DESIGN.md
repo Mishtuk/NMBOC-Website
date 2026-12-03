@@ -218,8 +218,9 @@ tint = `--bg2`, dark = `--band`. Closers never repeat between nav neighbours. 3D
 ### Home `index.html`: head *3D-first stage** · composition *stage drives panel**
 ```
 >=1100: [STAGE .idea, full width of --max, height clamp(30rem, 78svh, 48rem), crop-mark frame]          light
-          solid --surface panel in the stage's bottom-left (max 34rem, padding --s-5, 1px --line):
-          eyebrow, h1, lede, emergency line, 3 actions
+          solid --surface panel on the stage's left, full stage height, content from the top, no dead space (max 34rem,
+          padding --s-5, 1px --line; AD1 ruling 1, keeps check-site's h1 position); camera framed to the visible area
+          beside it (view offset): eyebrow, h1, lede, emergency line, 3 actions
         [toolbar under stage: building picker (3 segmented) | Pause rotation | "Open the full tour" link]
         [Phases: h2 + line, stepper 1-7, "See phase 7, ongoing care" button, PHASE PANEL]               tint
         [What we do: 3 ledger rows w/ photos]                                                            light
@@ -271,7 +272,8 @@ Closer: *sales line* (h2, one line, `.btn` Request a bid, sales@ and phone as li
 ```
 1280: h1 "Virtual tour" + 1 line | building picker (3 segmented, right)
       [CANVAS frame 3fr, height clamp(26rem, 100svh - 16rem, 46rem)] [PANEL 1fr: numeral, phase name, text, phase photo, hotspot card]
-      [stepper: 7 ticks on a dimension string, numbers + names]  [Play all phases] [Orbit|Walk] [Reset view] [Pause]
+      [on-canvas toolbar: Orbit|Walk, zoom, Reset view, Pause rotation]  (AD1 ruling 2)
+      [stepper: 7 ticks on a dimension string, numbers + names] [Prev] [Next] [Play all phases]
 390:  h1, line, picker (3 stacked 48px rows -> segmented 3 cells), canvas 4:5, stepper (7 x 48px numerals + Prev/Next),
       toolbar row (wraps to 2 rows), panel below
 ```
