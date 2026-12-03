@@ -50,7 +50,6 @@ const P=[
 [65,'comp-strip-center','completed',6,'Completed strip shopping center with brick and a tower element at dusk',.5],
 [52,'comp-restaurant-pad','completed',6,'Completed freestanding restaurant building with landscaping',.5],
 [50,'comp-corner-building','completed',6,'Completed corner retail building with glass storefront',.5],
-[69,'comp-strip-evening','completed',6,'Completed strip center storefronts in soft evening light',.5],
 [113,'facility-nmboc-building','facility',null,'Large commercial building with a blue roof beyond an open grass field',.5],
 [128,'maint-restroom-repair','maintenance',7,'Technician in an NMBOC shirt working under a restroom sink',.4],
 [129,'maint-stair-rail','maintenance',7,'Technician in a hi-vis NMBOC shirt repairing a stair ramp edge',.4],

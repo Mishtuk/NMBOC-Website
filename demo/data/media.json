@@ -874,25 +874,6 @@
   "alt": "Completed corner retail building with glass storefront"
  },
  {
-  "slug": "comp-strip-evening",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1365,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Middletown-Strip-Mall-5.25.22-6.jpg",
-  "sourcePage": "gallery",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Completed strip center storefronts in soft evening light"
- },
- {
   "slug": "facility-nmboc-building",
   "sizes": [
    480,
@@ -907,7 +888,7 @@
   "phase": null,
   "focal": {
    "x": 0.6,
-   "y": 0.8
+   "y": 0.6
   },
   "alt": "Large commercial building with a blue roof beyond an open grass field"
  },
