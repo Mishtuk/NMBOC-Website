@@ -27,9 +27,11 @@
   Desktop now claims `demo/`, `DESIGN.md`, `COPY.md`. Owner's new direction: the 3D model IS the website (tour-first
   home), flesh out every page, add features, $5,000 Flagship quality, watch tokens. Open owner calls (palette etc.) are
   settled by a 20-juror vote (owner rule), recorded as D16+ in DECISIONS.md.
-- Night progress: boss plan `docs/review/d15-plan-2.md`; 20/20 jury -> D16 (`docs/review/jury-d16.md`); efficiency research
-  `docs/research/agent-efficiency.md`. Running: designer slice 0 (DESIGN/COPY amendment); photos re-downloading to
-  `downloads/media/nmboc/` (Desktop had none). Next: photo-editor P, then coder slices 1-5 per the plan, AD1/AD2, security.
+- Night progress (newest last): boss plan `docs/review/d15-plan-2.md`; 20/20 jury -> D16; efficiency research
+  `docs/research/agent-efficiency.md`; slice 0 designer (DESIGN/COPY amended, advisor fixes applied); photo-editor done
+  (56 photos in `demo/public/media/` + `data/media.json`, originals deleted); slice 1 coder done (CSP `_headers`, forms +
+  27 tests, tour glue, 21 model stills, 404 + privacy; `npm run build`; lead rulings at end of `docs/review/coder-pause-1.md`).
+  Running: slice 2 coder (Home + Tour). Next: art-director AD1 on `.work/shots/s2/`, slices 3-5, AD2, security, final shots.
 - Run it: `cd demo`, `npm install`, `npm run vendor`, `npm run serve` -> http://127.0.0.1:4321/ (local only). Tour test page: `/tour-dev.html`.
 
 ### D15 state at pause
