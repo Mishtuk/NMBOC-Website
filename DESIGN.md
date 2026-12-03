@@ -2,7 +2,7 @@
 
 Contract for the coder. Words live in `COPY.md` (paste verbatim). Sources: `.work/html/*.html` (current site),
 `docs/research/`, `DECISIONS.md` D15 + D16 (jury, binding), `docs/review/jury-d16.md`, `CONTEXT.md` hard rules. Local only (hard rule 1).
-**Status:** 2026-12-02 night, designer pass 2 (3D-first per D16). Waits on: media.json (photo-editor).
+**Status:** as built, 2026-12-03 (3D-first per D16; synced to the concept site in `demo/`).
 
 ## 1. Idea
 **The model is the site.** NMBOC builds the store and then keeps it running, so the site is one storefront's life told
@@ -44,6 +44,7 @@ on warm greys), the next two in the palette set. Nothing stores the scheme; ever
   --bg:#F4F5F7; --surface:#FFFFFF; --bg2:#E6EAF0; --text:#141821; --muted:#4F5866; --line:#D2D8E0; --field:#6F7A8A;
   --accent:#1E3A64; --accent-ink:#FFFFFF; --focus:#1E3A64; --error:#B42318;
   --band:#16243A; --band-text:#EEF2F7; --band-accent:#A9C2E4; --band-accent-ink:#0B1626;
+  --band-line:color-mix(in srgb, var(--band-text) 18%, var(--band));
   --tour-sky:#E6ECF2; --tour-ground:#B7C0CB; --tour-wall:#F7F8FA; --tour-steel:#556072; --tour-accent:#2F5A94; --tour-glass:#7D97B5; --tour-line:#1E2633; }
 :root[data-scheme="b"] { --bg:#F3F4F4; --surface:#FFFFFF; --bg2:#E5E8E9; --text:#181B1D; --muted:#51585D; --line:#D3D8DA; --field:#727A80;
   --accent:#35586E; --accent-ink:#FFFFFF; --focus:#35586E; --band:#1E2428; --band-text:#EEF1F2; --band-accent:#A9C3D1; --band-accent-ink:#0F1A20; }
@@ -108,15 +109,17 @@ Header 2.25rem, footer 3rem. Favicon: same paths, white on `#1E3A64` square. Dra
 **Dimension rule** (`.dim`, before every h2; CSS only): `display:block; width:4.5rem; height:12px; margin-bottom:var(--s-2);
 border-inline:2px solid var(--accent); background:linear-gradient(var(--accent),var(--accent)) center/100% 2px no-repeat;`
 On `--band` use `--band-accent`. **Phase stepper** reuses it: a long dimension string with a tick per phase.
-**Scene: drawing sheet** (Request a bid head only; storefront elevation, dimension string, north arrow, title block;
-brand-neutral, no numbers). `.asset`, stroke `--accent`, width 100% of its 2fr column, max 28rem; 12rem at 390.
+**Scene: drawing sheet** (Request a bid head only; framed storefront elevation, dimension string, north arrow, title block;
+brand-neutral, no numbers). `.asset sig`, stroke `--accent`, width 100% of its 2fr column, max 28rem; 12rem at 390.
 ```html
-<svg class="asset" viewBox="0 0 320 220" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-  <path d="M8 8 H312 V212 H8 Z" stroke-width="2"/><path d="M20 160 H228"/><path d="M32 160 V48 H216 V160 M32 60 H216"/>
-  <path d="M76 72 H172 V90 H76 Z"/><path d="M32 102 H216"/><path d="M48 102 V160 M78 102 V160 M108 102 V160 M140 102 V160 M170 102 V160 M200 102 V160"/>
-  <path d="M108 160 V114 H140 V160 M124 114 V160"/><path d="M32 182 H216 M32 174 V190 M216 174 V190 M108 178 V186 M140 178 V186"/>
-  <path d="M240 150 H312 M240 150 V212 M240 168 H312 M240 186 H312 M276 186 V212" stroke-width="2"/>
-  <path d="M262 24 V60 M244 42 H280" stroke-width="2"/><path d="M262 18 L268 30 H256 Z" stroke-width="2"/></svg>
+<svg class="asset" viewBox="0 0 320 240" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true" focusable="false">
+  <rect x="6" y="6" width="308" height="228"/><rect x="14" y="14" width="292" height="212" stroke-width="1"/>
+  <path d="M50 60 H210 V150 H50 Z" stroke-width="3"/><path d="M50 100 H130 V150 M130 100 H210 M170 100 V150" stroke-width="1.5"/>
+  <path d="M92 150 V140 Q92 128 104 128" stroke-width="1"/><path d="M50 44 H210 M50 38 V50 M210 38 V50" stroke-width="1"/><path d="M228 60 V150 M222 60 H234 M222 150 H234" stroke-width="1"/>
+  <circle cx="260" cy="88" r="18" stroke-width="1.5"/><path d="M260 66 V110 M238 88 H282" stroke-width="1"/>
+  <path d="M14 176 H306 M200 176 V226 M200 200 H306" stroke-width="1"/>
+  <path d="M30 192 H120 M30 206 H90 M214 188 H260 M214 214 H290" stroke-width="3"/>
+  </svg>
 ```
 **Frame language: crop marks**, one style everywhere (photos, tour canvas, map-free fact panels). `.frame` wraps the
 media; four 14px L-shaped corner ticks in `--accent`, 2px, 6px outside the edge (inside at <640, no overflow).
@@ -135,16 +138,16 @@ width/height set, `loading="lazy"` below the fold, first-screen photo `fetchprio
   Pressed: translateY(1px). Disabled: 45% opacity, `cursor:not-allowed`. Links: accent, underline offset .2em.
 - **Header** (sticky, `--surface`, 1px `--line` bottom). Row 1 utility (`--bg2`, 48px): left `tel:` link "Call 24/7: 888-340-6900"
   + "24/7 emergency response" text (hidden <640); right "Apply for a job" link (≥640) and the **theme switch**: a
-  visible label "Theme" + two-button segmented group "Light" / "Dark" (`role="radiogroup"`, `aria-checked`), selected
+  visible label "Theme" (label and Apply link hidden <640 so the row stays one 48px line) + two-button segmented group "Light" / "Dark" (`role="radiogroup"`, `aria-checked`), selected
   = accent fill. Stores `nmboc-theme` in localStorage (try/catch). Row 2 (64px): mark + wordmark (home link) | nav:
   "Services" disclosure (button, `aria-expanded`, panel of 4 links with one line each: the 3 services + National accounts), Virtual tour, Projects, About,
   Careers | `.btn-2` Request a bid, `.btn` Request service. <1100: nav and both buttons move into a "Menu" button
   (text label) opening a full-height panel (focus trapped, Esc closes, returns focus). Current page: `aria-current`, 3px accent underline.
-- **Phone action bar** (<820, fixed bottom, `--surface`, top 1px `--line`, 4 equal cells 56px): "Call 24/7" (`tel:`,
-  `.btn`), "Request service", "Request a bid", "Apply"; safe-area inset padding; body gets bottom padding 72px. The bar
+- **Phone action bar** (<820, fixed bottom, `--surface`, top 1px `--line`, 4 equal cells 56px): short visible labels "Call" (`tel:`,
+  `.btn`), "Service", "Bid", "Apply", each with a full `aria-label` ("Call 24/7", "Request service", "Request a bid", "Apply for a job"); safe-area inset padding; body gets bottom padding 72px. The bar
   is the same on every page; the current page's cell gets `aria-current`. At 200% zoom it never covers an action: the
   page's last action keeps 72px clear below it.
-- **Footer** (`--band`, `--band-text`): 4 columns at 1280, stacked at 390: (1) mark + wordmark, address, phone,
+- **Footer** (`--band`, `--band-text`, `border-top:1px solid var(--band-line)` so it parts from a band closer; band closers end with `padding-bottom:var(--s-5)`): 4 columns at 1280, stacked at 390: (1) mark + wordmark, address, phone,
   sales@, service@, employment@ as links; (2) Pages: the 11 main pages; (3) More: Privacy note, About this concept; (4) Follow us: LinkedIn, Facebook, Instagram, TikTok and job links (text links). Bottom line: copyright.
 - **Palette chooser** (`features.html` only): `fieldset` legend "Palette", 3 radio cards (≥48px): swatch strip (bg, surface,
   accent, band, 4 chips 20px) + name + one line. Sets `data-scheme` (none/b/c) on that page only; not stored. A tiny inline
@@ -157,7 +160,7 @@ width/height set, `loading="lazy"` below the fold, first-screen photo `fetchprio
 - **Still + "Turn on 3D view"** (service pages): framed still (poster rules above) with a `.btn-2` "Turn on 3D view" under it
   (never on the image). Pressing it mounts the stage in the same frame, locked to that page's phases, moves focus to the
   canvas and the button becomes "Turn off 3D view" (unmounts, poster back). Starts off on every visit; nothing stored.
-- **Phase stepper** (`.stepper`): `ol` of 7 buttons (≥48px, numeral + short name; names hidden <640) on a dimension string,
+- **Phase stepper** (`.stepper`): `ol` of 7 buttons (≥48px, numeral + short name; names hidden <640; at <640 the `ol` is a 7-column grid, 4px gap, the dimension line inset half a cell with no end ticks, control buttons `white-space:nowrap`) on a dimension string,
   `aria-pressed` on the current one, plus "Previous phase" / "Next phase" buttons. Arrow keys move between steps.
 - **Phase panel** (`.phase-panel`, `aria-live="polite"` on its heading only): 2 columns at ≥820 (text 3fr | framed photo 2fr,
   4:3), stacked at 390. Holds: label "Phase {n} of 7", numeral, h3 phase title, phase text (2 lines), "Covered by" + service
@@ -166,6 +169,7 @@ width/height set, `loading="lazy"` below the fold, first-screen photo `fetchprio
   are buttons that go back to them); one fieldset visible at a time; each step shows the "nothing is sent" line as the
   first thing under its legend (`--bg2` strip, 2px `--accent` left border); Back (`.btn-2`) / Next (`.btn`); Next validates
   only that step (same error rules as Forms); focus goes to the new step's legend. Answers live in page memory only.
+  Progress list: Review shows a check mark in place of a number (steps 1-4 are numbered); legend reads "Step n of 4".
   Review step: a `dl` of every answer, each with "Change" (button back to its step), then the send button -> not-sent panel.
   No JS: all fieldsets show as one long form with the line once at the top.
 - **Emergency steps** (`.steps-911`): an `ol` with big accent numerals (2.5rem), 4 items, first item in `--error`-bordered box
@@ -180,12 +184,13 @@ width/height set, `loading="lazy"` below the fold, first-screen photo `fetchprio
 - **Forms:** labels above fields, required marked "(required)" in text, hints under labels in `--muted`. Inputs `--surface`,
   2px `--field` border, 48px tall, radius 4px; focus = focus ring; invalid (after submit or blur): 2px `--error` border, message
   under the field in `--error` with "Error:" prefix, `aria-describedby`, `aria-invalid`. On submit with errors: summary box at top
-  (`role="alert"`, focus moved, links to fields). Radios/checkboxes are 48px rows with the whole row clickable. Honeypot `.hp`.
-  Validation: `novalidate` + JS; no data lost. **Success state ("not sent")**: the form is replaced by a panel (`--bg2`,
+  (`role="alert"`; its title is `p.err-title`, which takes focus; links to fields). Radios/checkboxes are 48px rows with the whole row clickable. Honeypot `.hp`.
+  Validation: `novalidate` + JS; no data lost. No JS: a `<noscript>` line "This concept form needs JavaScript; call 888-340-6900." (forms use `method="dialog"`). **"Number of sites"** (bid) takes digits only; error "Enter the number of sites as digits, like 12." **Success state ("not sent")**: the form is replaced by a panel (`--bg2`,
   2px `--accent` left border, focus moved to its h2) showing the COPY "not sent" text, a summary of what was entered
   (escaped with `textContent`), and "Edit the form" button that restores it. Nothing leaves the browser.
 - **Filter bar** (Projects): segmented radio buttons in one row; at 390 a horizontal scroll container with edge fade
-  (no wrap, no page scroll). Shows count "Showing 24 photos". Filter state in URL `?type=`.
+  (no wrap, no page scroll). Shows count "Showing 16 of 56 photos" ("Showing n photos" when all are shown). Only the first 16 photos of the
+  current group show, then a `.btn-2` "Show all N photos" button (no auto-load; the count updates). Filter state in URL `?type=`.
 - **Lightbox:** native `<dialog>`, `--band` backdrop 92%, image max 90svh, caption + "3 of 24", buttons Previous / Next / Close (text + icon),
   arrow keys, Esc, swipe; focus returns to the thumbnail. Loading: muted "Loading photo". Error: alt text shown in the frame.
 - **Empty states:** roles list (fewer than 1 real role) and a filter with 0 photos use `.pg-empty` (bg2, 2px line border, h3, one line, one action).
@@ -218,9 +223,9 @@ tint = `--bg2`, dark = `--band`. Closers never repeat between nav neighbours. 3D
 ### Home `index.html`: head *3D-first stage** · composition *stage drives panel**
 ```
 >=1100: [STAGE .idea, full width of --max, height clamp(30rem, 78svh, 48rem), crop-mark frame]          light
-          solid --surface panel on the stage's left, full stage height, content from the top, no dead space (max 34rem,
-          padding --s-5, 1px --line; AD1 ruling 1, keeps check-site's h1 position); camera framed to the visible area
-          beside it (view offset): eyebrow, h1, lede, emergency line, 3 actions
+          solid --surface panel on the stage's left, content from the top, height follows its content (max 30rem,
+          padding --s-4, 1px --line; keeps check-site's h1 position); camera framed to the visible area
+          beside it (view offset): eyebrow, h1, lede, 3 actions, then the emergency line at the panel foot (DOM order = visual order)
         [toolbar under stage: building picker (3 segmented) | Pause rotation | "Open the full tour" link]
         [Phases: h2 + line, stepper 1-7, "See phase 7, ongoing care" button, PHASE PANEL]               tint
         [What we do: 3 ledger rows w/ photos]                                                            light
@@ -228,10 +233,10 @@ tint = `--bg2`, dark = `--band`. Closers never repeat between nav neighbours. 3D
         [Who we work for: brand names grid, 4 col / 2 col]                                               light
         [Careers teaser: team photo 2fr | text + Apply 3fr]                                              tint
         [Closer: CTA band, 3 actions + phone]                                                            dark band
-<1100 (and 390): eyebrow, h1, lede, emergency line (911 first, then 888-340-6900), 3 actions, then the stage (4:5 at 390,
+<1100 (and 390): eyebrow, h1, lede, 3 actions, emergency line (911 first, then 888-340-6900), then the stage (4:5 at 390,
         16:10 from 640), toolbar, then the Phases section. Eyebrow to actions fit above the fold at 390x844 with the 56px phone action bar present.
 ```
-Panel and stage share one grid area (`grid-template-areas:"s"`; panel `align-self:end; justify-self:start; margin:var(--s-5)`), so
+Panel and stage share one grid area (`grid-template-areas:"s"`; panel `align-self:start; justify-self:start; margin:var(--s-4)`), so
 a tall panel grows the area instead of clipping; the layout switch is by viewport width, so at 200% zoom (640 CSS px) the
 panel stacks above the stage and never overlaps it. Never text on the canvas itself. Stage: `mountTour(el,{compact:true})`,
 Anchor store, phase 6 first; poster = phase-6 photo. Stepper drives the phase panel and the model together (no scroll-driven
@@ -241,16 +246,18 @@ construction; 7 Facility maintenance. Phase-7 hotspot list = the chosen building
 this" -> `request-service.html?issue=<hotspot id>`. Panel photo: media.json photo for that phase, else the 3D still ("3D model").
 Photos: ledger = buildout (phase 4-5), construction (phase 2), maintenance (phase 7); careers = team.
 
-### Retail build-outs `retail-build-outs.html`: head *split with object* (still) · composition *Menu 2 specimen sheet*
+### Retail build-outs `retail-build-outs.html`: head *split with object* (still) · composition *label-column rows*
 Head: h1 + lede + `.btn` Request a bid left 3fr; framed still right 2fr (`.sig`), "Turn on 3D view" under it; stage locked to
-Strip-center store (tour.json `B`), phases 1, 3, 4, 5, 6, starts at 4. 390: still under the head text. Body: sticky left
-column of section names (plain text jump list, 48px rows) | right rows: What we do, What you can expect (5 ruled rows), Working
-in an open store, Phases we handle (numerals linking to the tour), Photos (3 buildout photos). Closer: next-step pair (Request a bid / See projects).
+Strip-center store (tour.json `B`), phases 1, 3, 4, 5, 6, starts at 4. 390: still under the head text. Under the head an inline
+jump list (plain text links, 48px rows: What we do, What to expect, Open stores, Phases, Photos). Body: ruled `.rs` rows, each a
+label column (the h2, 16rem at >=820) beside its content: What we do, What to expect (5 ruled rows), Building inside an open store,
+Phases in a build-out (bare accent numerals + name linking to the tour, no boxes), Build-out photos (3). Closer: next-step pair (Request a bid / See build-out photos).
 
 ### Commercial construction `commercial-construction.html`: head *photo band** · composition *About 2 timeline spine*
-Head: full-bleed still (construction photo, phase 1-2), 21:9 at 1280, 4:3 at 390; h1 + lede + "Turn on 3D view" in a
+Head: full-bleed still (construction photo, phase 2), 21:9 at 1280, 4:3 at 390; h1 + lede + "Turn on 3D view" in a
 `--surface` panel overlapping the bottom-left edge by `--s-5` (on 390 and at <1100 the panel sits below the still); `.sig` on the
-frame. 3D view: Anchor store, phases 1-6, starts at 2, replaces the still in the same frame. Body: intro, then the 7-phase
+frame. 3D view: **restaurant pad (building C)**, phases 1-6, starts at 2, replaces the still in the same frame; note "Showing
+phases 1 to 6 on a restaurant pad." The spine uses building C's texts, so the page shows one building. Body: intro, then the 7-phase
 **timeline spine** (numeral column | name + 2 lines + "See it in 3D" link), then "What you can expect" ruled list. Closer: pull quote.
 
 ### Facility maintenance `facility-maintenance.html`: head *index* · composition *Menu 3 two-page spread*
@@ -259,11 +266,11 @@ First body section "What we look after": still (Anchor store, phase 7) 3fr | hot
 service for this"); "Turn on 3D view" mounts phase 7 only with hotspots, Anchor store, building picker shown. The list works
 without 3D. Then spread: left page "When something breaks" (24/7 emergency response, how to report, what to have ready), right
 page "Before it breaks" (preventive maintenance planning, reporting, quality control); then Work orders line, Photos
-(maintenance, 3), What you can expect. Closer: phone line (call + service@).
+(maintenance, 3), What to expect from us. Closer: phone line (call + service@).
 
 ### National accounts `national-accounts.html` (F1, under Services): head *statement + facts** · composition *ruled sections*
 Head: h1 + lede left 3fr; right 2fr a facts `dl` (Nationwide · 24/7 · 25 years · 13-month), `.sig` = the
-facts block with crop marks. Body (one 62ch column + a right label column at ≥820): Built for multi-site programs (ruled list),
+facts block with crop marks. Body (ruled `.rs` rows: label column left (h2, 16rem) + 62ch content at ≥820): Built for multi-site programs (ruled list),
 Rollouts across many stores (2 lines + link to the tour), Every location, 24/7 (call block, `.btn-call`), Reporting and quality
 (ruled list), Who leads it (2 roster rows from About). No stage (keeps the one-canvas budget for pages that need it).
 Closer: *sales line* (h2, one line, `.btn` Request a bid, sales@ and phone as links), unique to this page.
@@ -274,6 +281,7 @@ Closer: *sales line* (h2, one line, `.btn` Request a bid, sales@ and phone as li
       [CANVAS frame 3fr, height clamp(26rem, 100svh - 16rem, 46rem)] [PANEL 1fr: numeral, phase name, text, phase photo, hotspot card]
       [on-canvas toolbar: Orbit|Walk, zoom, Reset view, Pause rotation]  (AD1 ruling 2)
       [stepper: 7 ticks on a dimension string, numbers + names] [Prev] [Next] [Play all phases]
+      ["Seven phases" band on --bg2: h2 + 7-row phase index, each row numeral, short name and the first sentence of the chosen building's phase text from tour.json; a click jumps the stage]
 390:  h1, line, picker (3 stacked 48px rows -> segmented 3 cells), canvas 4:5, stepper (7 x 48px numerals + Prev/Next),
       toolbar row (wraps to 2 rows), panel below
 ```
@@ -288,13 +296,14 @@ that phase. Closer: next-step pair (Request a bid / See real projects).
 ### Projects `projects.html`: head *filter** · composition *gallery grid**
 Head: h1, one line, filter bar (All, Build-outs, Construction, Maintenance, Completed). `.sig` = the first row of the grid is in
 the first screen with its crop-mark frames. "Recent work" log (F6): up to 6 log rows (section 6), brand-neutral, from COPY only,
-newest first, sits after the gallery's first 8 photos at 1280 (a full-width ruled band on `--bg2`), and after the grid at 390.
-If fewer than 4 entries survive fact-check, the whole section is removed (D16). Grid 2 / 3 / 4 columns, square thumbs (focal
-point), caption under each (category · phase). Lightbox on click. Count line. Closer: pull quote (the slogan), different from Construction's line.
+newest first, sits after the gallery's 8th photo at every width (a full-width ruled band on `--bg2`).
+If fewer than 4 entries survive fact-check, the whole section is removed (D16). Grid 2 / 3 / 4 columns, gap `--s-4`, square thumbs (focal
+point), caption under each (category · phase). First 16 photos, then "Show all N photos". Lightbox on click. Count line "Showing 16 of 56 photos". Closer: pull quote (the slogan), different from Construction's line.
 
 ### Request service `request-service.html`: head *alert* · composition *Order 2 steps as a ruled list*
 Head: `--band` band; h1, the 911 line (bold, `--band-text`), one line, `.btn-call` (accent on band = `--band-accent` fill,
-`--band-accent-ink` text), largest control on the page; service@ link under it. `.sig` = the call block. At 390 the h1, 911 line
+`--band-accent-ink` text), largest control on the page; service@ link under it. `.sig` = the call block. Head is `3fr 2fr` at >=820; on the right a framed
+phase-7 maintenance photo (crop marks in `--band-accent`, caption "Phase 7 · Ongoing care 24/7"), hidden <820. At 390 the h1, 911 line
 and call button are above the fold (390x844, phone action bar present). Then "In an emergency" (F2, `.steps-911`), then "Have this ready" (5 short ruled items), then
 the form in one centred 40rem column of 4 ruled fieldsets: Where, What, Who, Work order. Urgency "Emergency" reveals an inline call
 box (`aria-live="polite"`). **Prefill (F3):** `?issue=<id>` is looked up in the COPY hotspot map (exact match on a fixed list;
@@ -302,35 +311,34 @@ anything else is ignored, never echoed); a hit preselects Type of problem and sh
 (set with `textContent`) and a "Clear" button. Then FAQ (F8). Closer: phone line (no CTA band).
 
 ### Request a bid `request-a-bid.html`: head *object* (drawing-sheet scene) · composition *Order 1 form beside summary*
-Head: h1 + lede 3fr, scene 2fr (`.asset`). Body: step form (F4, section 6: 4 steps + review) 3fr | sticky aside 2fr (unboxed,
+Head: h1 + lede 3fr, scene 2fr (`.asset`). Body: step form (F4, section 6: 4 steps + review; Review shows a check mark in the progress list) 3fr | sticky aside 2fr (unboxed,
 ruled): "What helps us quote" list, "Prefer to talk?" sales@ + phone, "What happens next". At 390 the aside follows the form.
 Then FAQ (F8). Closer: CTA band variant (the one other page allowed): call sales.
 
 ### About `about.html`: head *band* · composition *About 3 statement and facts*
-Head: `--band` full bleed (accent would be loud; band keeps calm), h1 left 2fr, one line right 1fr, 25th-anniversary logo
-(real file, `media.json` slug if provided, 8rem) as `.sig`. Body: statement sentence (`--step-2`), facts `dl` (3 columns),
+Head: `--band` full bleed (accent would be loud; band keeps calm), h1 left 2fr, one line right 1fr, the NMBOC mark at 8rem in `--band-accent` as `.sig`
+(the 25th-anniversary logo was not supplied). Body: statement sentence (`--step-2`), facts `dl` (3 columns),
 leadership roster (2 columns, name h3 + title label + line; no photos), Who we work for (brand names grid), Industries (ruled list),
-Where we work (nationwide line + one US silhouette in a crop-mark frame: a single-tint outline of the country, no per-state shading or counts, one HQ pin at Ivyland PA; public-domain outline SVG, inline, self-hosted), Where to meet us (ruled dated rows), HQ strip photo
-(LinkedIn cover, 1128x191, shown full width at max 76rem, never upscaled past 1128px). Closer: visit line (address, phone, directions link).
+Where we work (nationwide line + the headquarters photo `facility-nmboc-building`, caption "Headquarters · Ivyland, PA", beside one US silhouette in a crop-mark frame: a single-tint outline of the country, no per-state shading or counts, one HQ pin at Ivyland PA; public-domain outline SVG, inline, self-hosted), Where to meet us (ruled dated rows on one grid `11rem 7rem minmax(0,1fr)`: date | Next or Recently tag | event). No HQ strip. Closer: visit line (address, phone, directions link).
 
 ### Careers `careers.html`: head *ledger* · composition *Visit 3 ledger and note*
 Head: h1 + ledger (Apply in, Resume, Based in, Questions). Body: Open roles (F9: role filter All roles / Field / Office + count,
 then ruled rows from `data/roles.json` with fields `title`, `team` ("field"|"office"); every row shows the pay line from COPY;
-2 columns at 1280; empty = `.pg-empty`, also for a filter with 0 roles), Why work here (ruled list), then form card 2fr | team
-photo 3fr (`.sig` = ledger). Apply form ≤11 fields (adds the optional pay question). "Apply" on a row preselects the role
-and moves focus to the form. Closer: FAQ teaser (3 Q/A, `<details>`).
+2 columns at 1280; empty = `.pg-empty`, also for a filter with 0 roles), Why work here (ruled list), then form card 2fr | sticky
+team photo 3fr (a maintenance crew photo, not Home's). Apply form is 11 fields, including one optional free-text pay/benefits question. "Apply" on a row preselects the role
+and moves focus to the form. Closer: FAQ (3 Q/A, `<details>`, full width).
 
 ### About this concept `features.html` (footer only): head *plain type-led*
-h1, lede, palette chooser (the only one on the site) + theme switch (big), then a numbered list of features (h3, "What it does",
-"Why it helps"), each linking to where it lives, then "Facts to confirm with NMBOC" (ruled list, every gap from COPY).
-No action bar change. Closer: next-step pair (Home / Virtual tour).
+h1, lede, palette chooser (the only one on the site) + theme switch (big), then h2 "What is in the concept" with a numbered list of features
+(h3, "What it does", "Why it helps"), each linking to where it lives, then "Facts to confirm with NMBOC" (ruled list, every gap from COPY).
+Body class `page-features` (`.features` means only the numbered list). No action bar change. Closer: next-step pair (Home / Virtual tour), no heading.
 
 ### Privacy note `privacy.html` (F11, footer only): head *plain type-led*
 h1, lede, then one ruled section per form (h2 form name, "What it asks", "Why"), then "On this concept site" (nothing sent, no
-cookies, no analytics, what the browser stores). One 62ch column. Closer: next-step pair (Home / Request service).
+cookies, no analytics, what the browser stores). One 62ch column. Closer: next-step pair (Home / Request service) under the h2 "Where to next?".
 
 ### 404 `404.html`
-h1 + one line + 3 actions (Request service, Home, Call). Mark at 6rem beside the h1.
+h1 + one line + 3 actions (Request service, Go to Home, Call). Mark at 6rem beside the h1 (`.error-page main .mark`, so the header and footer marks keep their size).
 
 **Head tags:** per page title/description from COPY; canonical `https://example.com/<page>`; `<meta name="robots" content="noindex">`
 on every page (local concept); `theme-color` = `--bg`; JSON-LD `GeneralContractor` on Home with only footer facts and `sameAs` (the 4 social URLs); `foundingDate` "2001", no rating.

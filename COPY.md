@@ -17,7 +17,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
   Ground-up builds and major expansions. **Facility maintenance**: Preventive programs and 24/7 emergency response.
   **National accounts**: Build-outs, construction and maintenance for multi-site brands, nationwide.) ·
   Virtual tour · Projects · About · Careers · buttons: Request a bid · Request service · phone menu: Menu / Close menu
-- Phone action bar: Call 24/7 (tel:+18883406900) · Request service · Request a bid · Apply
+- Phone action bar: visible labels Call (tel:+18883406900) · Service · Bid · Apply, with full aria-labels "Call 24/7" · "Request service" · "Request a bid" · "Apply for a job"
 - Footer: col 1 wordmark, "National Maintenance & Build Out Company, LLC", "1044 Pulinski Road, Ivyland, PA 18974",
   "Phone 888-340-6900", "Sales sales@nmboc.com", "Service service@nmboc.com", "Careers employment@nmboc.com".
   col 2 heading "Pages": Home, Retail build-outs, Commercial construction, Facility maintenance, National accounts, Virtual tour,
@@ -35,7 +35,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
   a-hvac, b-hvac, c-hvac -> Heating or cooling · a-roof, b-roof, c-roof -> Roof or leak · a-light, b-light, c-light -> Electrical
   or lighting · a-doors, b-front, c-doors -> Doors, locks or storefront · a-plumb, b-plumb, c-plumb -> Plumbing or water ·
   c-kitchen -> Something else
-- Form shared: "(required)", "(optional)"; error summary "Please fix these before sending:"; button while checking "Checking...".
+- Form shared: "(required)", "(optional)"; error summary title (`p.err-title`) "Please fix these before sending:"; no-JS line (`<noscript>`, request-service, bid, careers) "This concept form needs JavaScript; call 888-340-6900."; button while checking "Checking...".
   **Nothing-is-sent line** (top of every concept form, and on every step of the bid form): "Nothing is sent: this is a concept
   site. What you type stays in this browser tab."
   **Not-sent panel** (all forms): h2 "Not sent: this is a concept site" · "On the live site, this would go straight to
@@ -48,7 +48,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Eyebrow: Celebrating 25 years · Ivyland, PA
 - h1: Commercial contractor for national retail
 - Lede: We build out and look after stores for national retail brands, franchise operators and landlords: retail build-outs, ground-up commercial construction and 24/7 facility maintenance.
-- Emergency line: Fire, gas smell or someone hurt? Call 911 first. Store emergency? Call 888-340-6900, answered 24/7. (only the 888 number is a link)
+- Emergency line (after the three actions, at the panel foot): Fire, gas smell or someone hurt? Call 911 first. Store emergency? Call 888-340-6900, answered 24/7. (only the 888 number is a link)
 - Buttons: Request service · Request a bid · link: Apply for a job
 - Stage: aria-label from tour.json (`canvasLabel` + building name); hint = tour.json `hintCompact`; building picker label "Building type"
   with Anchor store · Strip-center store · Restaurant pad; Pause rotation / Resume rotation; link "Open the full tour"
@@ -78,7 +78,8 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - h1: Retail build-outs · Lede: Tenant improvements, retail fit-outs and interior build-outs for national retail chains and franchise programs. · Button: Request a bid
 - Still caption: "Phase 4 · Close-in and finishes" (photo) or "3D model" · button "Turn on 3D view" · under the 3D view: "Showing
   the build-out phases on a strip-center store."
-- Jump list ("On this page"): What we do · What to expect · Open stores · Phases · Photos
+- Jump list ("On this page", inline under the head): What we do · What to expect · Open stores · Phases · Photos
+- Layout: each section is a label-column row (h2 left, content right).
 - h2 **What we do** · Our teams specialize in phased construction in stores that stay open, keeping disruption low and your brand standards consistent from one location to the next.
 - h2 **What to expect** (ruled rows): Off-hours and phased scheduling · Work planned around store operations · Clear communication with your leadership team · National brand standards followed · A skilled, safety-focused crew
 - h2 **Building inside an open store** · Our In-Store Productivity Audit looks at customer traffic, peak hours and how staff move through the store, so the work schedule protects your busiest times.
@@ -90,7 +91,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Title: Ground-up commercial construction | NMBOC · Description: Full-service construction for new builds and major expansions: permitting, procurement, scheduling and trade coordination.
 - h1: Ground-up commercial construction · Lede: Full-service construction for new builds and major expansions, from planning through completion.
 - Still caption: "Phase 2 · Structure and framing" (photo) or "3D model" · button "Turn on 3D view" · under the 3D view: "Showing
-  phases 1 to 6 on an anchor store."
+  phases 1 to 6 on a restaurant pad."
 - Intro: Our team oversees permitting, procurement, scheduling, safety compliance and trade partner coordination, so the building is ready to open and built to last.
 - h2 **Seven phases, one schedule** · spine rows = tour.json phase titles + building C (ground-up restaurant) phase texts as edited in the Tour section + link "See it in 3D"
 - h2 **What you can expect**: Executive project oversight · Milestone tracking and schedule accountability · Cost control through value engineering · Quality assurance from start to finish · Multi-site construction management
@@ -100,7 +101,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Title: 24/7 facility maintenance for multi-site retail | NMBOC · Description: Preventive maintenance and 24/7 emergency response for national retail portfolios. Call 888-340-6900.
 - h1: Facility maintenance, 24/7 · Lede: Maintenance programs for national portfolios that keep every location open, compliant and performing.
 - Call block: Something broken right now? We answer 24/7. · button "Call 24/7: 888-340-6900" · Or email service@nmboc.com
-- Jump list: What we look after · When something breaks · Before it breaks · Work orders · Photos · What to expect
+- Jump list: What we look after · When something breaks · Before it breaks · Work orders · Photos · What to expect (the section h2 reads "What to expect from us")
 - h2 **What we look after** · line: Phase 7 starts on opening day. These are the parts of a store we keep working once it's open.
   Still caption: "Phase 7 · Ongoing care 24/7" (photo) or "3D model" · button "Turn on 3D view"
   Ruled list (Anchor store hotspots, label as h3 + text, both from tour.json, + "Request service for this"): Heating and cooling ·
@@ -109,7 +110,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Spread right h2 **Before it breaks** · Preventive maintenance planning keeps small problems small and every site on the same standard. · h3 What you get: A maintenance plan per location · Performance reporting you can share · Quality control on completed work
 - h2 **Work orders** · Already use a work-order platform? Include your work order number and the platform's name, and we'll match it.
 - h2 **Maintenance photos** · 3 framed photos · link "All maintenance photos" (projects.html?type=maintenance)
-- h2 **What to expect**: 24/7 emergency response · Preventive maintenance planning · Performance reporting · Verified quality control
+- h2 **What to expect from us**: 24/7 emergency response · Preventive maintenance planning · Performance reporting · Verified quality control
 - Closer (phone line): Protecting uptime. Supporting growth. · Call 888-340-6900 · Email service@nmboc.com
 
 ## National accounts (`national-accounts.html`, F1, under Services)
@@ -146,17 +147,18 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
   the button is "Next phase" only); live status "Playing phase {n} of 7" and, at the end, "Done. Showing phase 7."; loading "Loading the 3D model"; the noWebgl line
   from tour.json for errors; panel h2 uses the phase title; under the stepper on 390 the short names are hidden, numbers stay.
 - Fallback figures (`[data-tour-fallback]`): figcaption = numeral + phase title + building A's phase text.
+- Phase index (below the stepper), h2 **Seven phases**: one row per phase = numeral · short name · the first sentence of the chosen building's phase text (from tour.json); a click jumps the stage to that phase.
 - Closer h2 **Like what you see?** · Request a bid · See real projects
 
 ## Projects (`projects.html`)
 - Title: Project photos: build-outs, construction, maintenance | NMBOC · Description: Photos from NMBOC job sites: retail build-outs, ground-up construction, maintenance and finished stores.
 - h1: Projects · Line: Photos from our job sites: build-outs, ground-up construction, maintenance and finished stores.
 - Filter legend "Show": All · Build-outs · Construction · Maintenance · Completed · Team and office (only if media.json has team/facility photos)
-- Count: Showing {n} photos · Caption pattern: {Category} · Phase {n} {phase name} (omit phase part if none)
+- Count: "Showing 16 of 56 photos" (first 16 of the current group; "Showing {n} photos" when all are shown) · button "Show all {N} photos" · Caption pattern: {Category} · Phase {n} {phase name} (omit phase part if none)
 - Empty filter: h3 No photos in this group yet · Try another group. · button "Show all"
 - Lightbox: Previous · Next · Close · {i} of {n}
 - Closer pull quote: "Your big box retail specialist, delivering consistency at scale." · NMBOC
-- h2 **Recent work** (F6; placement per DESIGN) · line: A few recent jobs from our Instagram posts. Brand names and street
+- h2 **Recent work** (F6; band after the 8th photo at every width) · line: A few recent jobs from our Instagram posts. Brand names and street
   addresses are left out. · Each row: month label · h3 "{type}, {state}" · one line · phase tag "Phase {n}" or "Phases {a} to {b}"
   (links to tour.html?phase={first}, aria-label "See phase {first} in the 3D tour") · link "See the post" (new tab, visually hidden
   " on Instagram (opens in a new tab)"). Only these 4 rows (fact-checked 2026-12-03, `docs/review/factcheck-log.md`; 2 rows dropped for unsupported phase tags); the fact-checker matches each to its source before the build ships,
@@ -179,7 +181,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Title: Request service | NMBOC · Description: Emergency? Call 888-340-6900. For everything else, send a service request with your store, problem and work order number.
 - h1: Request service · 911 line (bold): Fire, gas smell or someone hurt? Call 911 first. · Line: Store emergency? Water, power,
   heating or cooling, security, or a store that can't open: call us now.
-- Button: Call 24/7: 888-340-6900 · under it: Not urgent? Use the form below or email service@nmboc.com.
+- Button: Call 24/7: 888-340-6900 · under it: Not urgent? Use the form below or email service@nmboc.com. · Head photo (right, >=820): maintenance photo, caption "Phase 7 · Ongoing care 24/7"
 - h2 **In an emergency** (numbered, F2):
   1. Fire, gas smell, someone hurt, or water near power or outlets? Call 911 first.
   2. Keep people away from the area. Don't try to fix it yourself.
@@ -209,9 +211,9 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Title: Request a bid | NMBOC · Description: Planning a build-out, a ground-up project or a maintenance program? Tell us about it and our sales team will follow up.
 - h1: Request a bid · Lede: Planning a build-out, a new building or a maintenance program? A short description is enough to start.
 - h2 **Project details** (F4 step form; every step starts with the nothing-is-sent line from Site-wide)
-  - Progress label "Steps" · step heading pattern (legend): "Step {n} of 4: {name}" · buttons "Back" · "Next" · on step 4 "Review your request"
+  - Progress label "Steps" (Review shows a check mark instead of a number) · step heading pattern (legend): "Step {n} of 4: {name}" · buttons "Back" · "Next" · on step 4 "Review your request"
   - Step 1 **Project**: Project type (required): Retail build-out or remodel · Ground-up construction · Facility maintenance program · Something else
-  - Step 2 **Where and how big**: Location (required), hint "City and state, or a list of sites" · Number of sites (optional) · Approximate size (optional), hint "Square feet, if you know it"
+  - Step 2 **Where and how big**: Location (required), hint "City and state, or a list of sites" · Number of sites (optional; digits only, 1 to 5; error "Enter the number of sites as digits, like 12.") · Approximate size (optional), hint "Square feet, if you know it"
   - Step 3 **Timing and details**: When would you like to start? (optional): Within 3 months · 3 to 6 months · 6 to 12 months · Not sure yet · Tell us about the project (required)
   - Step 4 **Your details**: Company (required) · Your name (required) · Your role (optional) · Email (required) · Phone (required)
   - Review (progress name "Review"): h3 "Check your answers" · each answer has "Change" (visually hidden suffix ": {field label}") ·
@@ -232,16 +234,15 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 ## About (`about.html`)
 - Title: About NMBOC: 25 years, Ivyland, PA | NMBOC · Description: Family-owned for 25 years, NMBOC builds and maintains stores for national retail brands from Ivyland, PA.
 - h1: About NMBOC · Line: Family-owned and leadership-driven, building and maintaining stores for national brands for 25 years.
-- Badge alt (25th-anniversary logo): NMBOC 25 year anniversary badge
+- Head sig: the NMBOC mark (decorative); the 25th-anniversary badge was not supplied.
 - Statement: We do not just build structures. We help protect your brand, your business and your bottom line.
 - Facts: In business · 25 years | Headquarters · 1044 Pulinski Road, Ivyland, PA 18974 | Ownership · Family-owned | Our people · Project managers, service professionals and a vetted national trade partner network
 - h2 **Leadership team** (name · title · line): John Folz · President · Leads corporate strategy, national client partnerships and operational oversight. | Stephen Folz · Vice President · Oversees estimating, operational management and large-scale project execution. | Brian Folz · VP of Service Operations · Leads nationwide facility maintenance programs and multi-site service delivery. | Leslie Folz · CFO · Oversees financial management, budgeting and fiscal controls. | Scott Duretz · Director of Operations · Supports daily operations and successful project delivery across internal teams and field operations. | Bill McCabe · Project Manager · Oversees complex multi-location construction programs. | Joe Kornsey · Project Manager · Provides field leadership and project execution oversight. | Tom McQuiggan · Project Manager · Manages open-store remodels and ADA compliance upgrades.
 - h2 **Who we work for** · Enterprise retail chains, multi-site and franchise operators, and retail landlords, including: (same name list as Home)
 - h2 **Industries we serve**: Big box retail · National retail chains · Grocery and specialty retail · Restaurants and hospitality · Corporate and office facilities · Warehousing and distribution · Property management portfolios
-- h2 **Where we work** · Nationwide, across the United States, from our headquarters in Ivyland, PA. Crews based in Eastern Pennsylvania, New Jersey, Maryland and Delaware.
+- h2 **Where we work** · Nationwide, across the United States, from our headquarters in Ivyland, PA. Crews based in Eastern Pennsylvania, New Jersey, Maryland and Delaware. · HQ photo caption "Headquarters · Ivyland, PA"
 - h2 **Where to meet us** (ruled rows, date label left): 9-10 December 2026 · ICSC New York, Javits Center, New York · 18 November 2026 · Philly Buildings Engineering & Facility Maintenance Show, Greater Philadelphia Expo Center, Oaks, PA: Booth #409 and refreshment sponsor
   (Coder: past events stay as "Recently"; label the first row "Next" while its date is in the future, computed at load.)
-- HQ strip photo (LinkedIn cover, `downloads/media/social/linkedin-cover-1.jpg` via photo-editor): alt "NMBOC headquarters on Pulinski Road" · credit "Photo: NMBOC on LinkedIn"
 - Closer (visit line): 1044 Pulinski Road, Ivyland, PA 18974 · 888-340-6900 · link "Get directions" (https://www.google.com/maps/search/?api=1&query=1044+Pulinski+Road+Ivyland+PA+18974, new tab, says "(opens Google Maps)")
 
 ## Careers (`careers.html`)
@@ -258,7 +259,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
   (Field/Office split is ours from the role titles; listed under Facts to confirm.)
   Below: "Don't see your role? Send us your details anyway." (#apply). Empty roles.json or a filter with 0 roles → h3 "No roles listed right now" · "Send us your details and we'll keep them on file." · button "Send us your details"
 - h2 **Why work here** (ruled list): A family-owned company with 25 years in business · Work for national retail brands, from new stores to day-to-day maintenance · Crews across Eastern Pennsylvania, New Jersey, Maryland and Delaware · Benefits named in our past job posts: 401(k) match, health, dental, vision, life insurance and paid time off
-- h2 **Apply in about 2 minutes** (id apply): Full name (required) · Phone (required) · Email (required) · Role (required, select: General interest + roles) · City or ZIP code (required) · Years of trade experience (required): Less than 1 · 1 to 2 · 3 to 5 · 6 to 10 · More than 10 · Licenses and certifications (optional): EPA 608 · OSHA 10 · OSHA 30 · State trade license · Other · Valid driver's license? (required) Yes / No · Authorized to work in the US? (required) Yes / No · Pay you're looking for (optional), hint "Hourly or yearly. Leave it blank if you'd rather talk about it." · Resume (optional) file, or checkbox "I'll send it later"
+- h2 **Apply in about 2 minutes** (id apply): Full name (required) · Phone (required) · Email (required) · Role (required, select: General interest + roles) · City or ZIP code (required) · Years of trade experience (required): Less than 1 · 1 to 2 · 3 to 5 · 6 to 10 · More than 10 · Licenses and certifications (optional): EPA 608 · OSHA 10 · OSHA 30 · State trade license · Other · Valid driver's license? (required) Yes / No · Authorized to work in the US? (required) Yes / No · Questions about pay or benefits? (optional, one free-text field), hint "Add the pay you're looking for (hourly or yearly), or ask us anything. Leave it blank if you'd rather talk about it." · (11 fields in all) · Resume (optional) file, or checkbox "I'll send it later"
   First line of the form: the nothing-is-sent line (Site-wide).
   Note: We don't ask for your Social Security number, date of birth or pay history. · Button: Send application ·
   Privacy line: What we ask for and why: see the privacy note. (link -> privacy.html)
@@ -266,10 +267,10 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Closer h2 **Questions about applying** (details): Do I need a resume? No. Add one if you have it, or email a PDF to employment@nmboc.com later. · How long does it take? About 2 minutes on a phone. · Where do I see the pay for a role? Pay for each role will be confirmed by NMBOC. You can tell us what you're looking for in the form.
 
 ## About this concept (`features.html`, footer link only)
-- Title: About this concept | NMBOC · h1: About this concept · Lede: A working concept for a new nmboc.com, built to show features that could help win national accounts, give clients a fast path to service and hire technicians. Each item below says what it does and why it helps.
+- Title: About this concept | NMBOC · Description: A working concept for a new nmboc.com: what each feature does and why it helps, plus the facts to confirm with NMBOC. · h1: About this concept · Lede: A working concept for a new nmboc.com, built to show features that could help win national accounts, give clients a fast path to service and hire technicians. Each item below says what it does and why it helps.
 - Palette block h2 **Try the palettes** · Harbor Navy is the palette for this site. Two other directions are here to compare, each
   with a light and a dark theme. Your pick changes this page only. (palette chooser + theme switch)
-- Features (h3 · What it does · Why it helps · link):
+- h2 **What is in the concept** · Features (h3 · What it does · Why it helps · link):
   1. 3D model on every key page · Home opens on a live 3D store; service pages show their own phases, with a "Turn on 3D view" button. · Shows the whole build-and-maintain story at a glance. · Home
   2. Three actions on every page · Request service, Request a bid and Apply are one tap away in the header and, on phones, a bar at the bottom. · Clients, buyers and job seekers each find their door in seconds. · Home
   3. Call-first service page · 911 first for danger, then our 24/7 number, then a short form with store, problem, urgency and work order number. · Emergencies go by phone; the form asks for the details the service team needs. · Request service
@@ -291,8 +292,8 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
   Pay for each open role · Which roles are field and which are office · Which roles are still open · Current benefits · What
   happens after someone applies (hiring steps) · What happens after a bid request or a service request · Memberships and
   credentials · Work-order platforms NMBOC is set up on · Sign-off on each recent-work entry and its phase tag · Privacy wording
-  for the live site · Photos for phases that only have a 3D model still for now
-- Closer: Back to Home · Open the virtual tour
+  for the live site · Photos for phases that only have a 3D model still for now · The 25th-anniversary badge and a headquarters photo
+- Closer (no heading): Back to Home · Open the virtual tour
 
 ## Privacy note (`privacy.html`, F11, footer only)
 - Title: Privacy note | NMBOC · Description: What each form on this site asks for and why. On this concept site, nothing is sent.
@@ -308,7 +309,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - h2 **On this concept site** (ruled): Nothing you type is sent anywhere. It stays in your browser tab until you leave the page. ·
   No cookies, no analytics, no tracking. · Your theme choice (light or dark) is saved in your browser so the next page matches.
   You can clear it by clearing this site's data.
-- Closer: Back to Home · Request service
+- Closer h2 **Where to next?** · Back to Home · Request service
 
 ## 404 (`404.html`)
 - Title: Page not found | NMBOC · h1: Page not found · Line: That page isn't here. It may have moved.
