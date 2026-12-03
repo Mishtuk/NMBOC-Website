@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { coveredBy, hotspotHref, careHotspots, phaseFromQuery, phaseCaption } from '../public/js/home-core.js';
+import { coveredBy, hotspotHref, careHotspots, phaseFromQuery, phaseCaption, firstSentence } from '../public/js/home-core.js';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const tour = JSON.parse(read('public/data/tour.json'));
@@ -36,4 +36,10 @@ test('no-JS words in the pages match tour.json (phase 6 panel on Home, 7 figures
   const page = read('src/pages/tour.html');
   assert.equal((page.match(/<figure data-phase="[1-7]">/g) || []).length, 7);
   for (const p of tour.phases) assert.ok(page.includes(`<strong>${p.title}</strong>${A.phases[p.n]}</figcaption>`), `phase ${p.n}`);
+});
+
+test('first sentence: one line per phase, every building', () => {
+  assert.equal(firstSentence('Lights on, lot striped, doors open. We hand over a store.'), 'Lights on, lot striped, doors open.');
+  assert.equal(firstSentence('No full stop'), 'No full stop');
+  for (const b of tour.buildings) for (const t of Object.values(b.phases)) assert.ok(firstSentence(t).length > 10 && firstSentence(t).length < t.length + 1);
 });

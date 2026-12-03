@@ -15,6 +15,7 @@ const RADIUS = 0.3;
 // Camera framing knobs: phone (aspect < 0.9) and a stage with a page panel over its left side.
 const NARROW = { turn: 0.45, drop: 0.12, dist: 0.95 };
 const SHIFT_DIST = 1.24;
+const WIDE = 1.6, WIDE_MAX = 1.4;   // the views are framed for about 1.6:1; below that the camera backs off by 1.6 / aspect, at most 1.4x
 const PAD = 8;   // metres of contact-shadow texture around a building's bounds
 
 // Baked contact shadow: every footprint shown in this phase, blurred into one alpha texture (no shadow map).
@@ -311,6 +312,7 @@ export class Stage {
       s.theta *= NARROW.turn; s.phi = Math.min(s.phi + NARROW.drop, 1.3); s.radius *= NARROW.dist;
       pos.setFromSpherical(s).add(tgt);
     } else if (this.shift && this.shift() > 0) pos.sub(tgt).multiplyScalar(SHIFT_DIST).add(tgt);   // a page panel covers part of the width: frame the rest
+    else if (this.camera.aspect < WIDE) pos.sub(tgt).multiplyScalar(Math.min(WIDE_MAX, WIDE / this.camera.aspect)).add(tgt);   // squarer stage (Tour at 1280): back off so the store's left side is not cropped
     return { pos, tgt, fov: 36 };
   }
 

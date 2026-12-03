@@ -3,6 +3,7 @@
 //   <div data-still data-building="B" data-phases="1,3,4,5,6" data-phase="4" [data-lock-building]>
 //     <figure data-still-poster>...</figure><div data-still-mount hidden></div>
 //     <button type="button" class="btn btn-2" data-3d-toggle hidden>Turn on 3D view</button><p data-still-note hidden></p></div>
+//   data-note-on="...": the line shown under the 3D view; box[data-on] is set while the 3D view is on (pages restyle around it)
 function init(box) {
   const btn = box.querySelector('[data-3d-toggle]');
   const poster = box.querySelector('[data-still-poster]');
@@ -23,6 +24,8 @@ function init(box) {
   function turnOff() {
     tour.destroy();
     tour = null;
+    box.removeAttribute('data-on');
+    if (note) note.hidden = true;
     mount.hidden = true;
     poster.hidden = false;
     btn.textContent = offText;
@@ -47,7 +50,8 @@ function init(box) {
         if (note) { note.textContent = data.ui.noWebgl; note.hidden = false; }
         return;
       }
-      if (note) note.hidden = true;
+      if (note) { note.textContent = box.dataset.noteOn || ''; note.hidden = !box.dataset.noteOn; }
+      box.setAttribute('data-on', '');
       btn.textContent = data.ui.view3dOff;
       btn.setAttribute('aria-pressed', 'true');
       mount.querySelector('canvas')?.focus();

@@ -1,6 +1,6 @@
 // Home: the 3D stage drives the phase panel (no scroll-driven changes).
 import { bootStage } from './stage-boot.js';
-import { coveredBy, careHotspots } from './home-core.js';
+import { fillCover, fillCare } from './panel.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const frame = $('[data-stage]');
@@ -23,32 +23,8 @@ if (frame && root && panel) {
     els.n.textContent = String(phase);
     els.title.textContent = ph.title;
     els.text.textContent = b.phases[String(phase)] || '';
-    els.cover.textContent = '';
-    coveredBy(phase).forEach((c, i) => {
-      if (i) els.cover.append(' · ');
-      const a = document.createElement('a');
-      a.href = c.href;
-      a.textContent = c.text;
-      els.cover.append(a);
-    });
-    const care = phase === 7 ? careHotspots(b) : [];
-    els.hot.hidden = !care.length;
-    els.hotList.textContent = '';
-    for (const h of care) {
-      const li = document.createElement('li');
-      const name = document.createElement('b');
-      name.textContent = h.label;
-      const a = document.createElement('a');
-      a.href = h.href;
-      a.className = 'arrow-link';
-      a.append(data.ui.requestService);
-      const vh = document.createElement('span');
-      vh.className = 'vh';
-      vh.textContent = `: ${h.label}`;
-      a.append(vh);
-      li.append(name, a);
-      els.hotList.append(li);
-    }
+    fillCover(els.cover, phase);
+    fillCare(els.hot, els.hotList, b, phase, data.ui.requestService);
     els.tour.href = `/tour.html?phase=${phase}`;
     for (const f of panel.querySelectorAll('[data-pf]')) f.hidden = Number(f.dataset.pf) !== phase;
     if (jump7) jump7.hidden = phase === 7;

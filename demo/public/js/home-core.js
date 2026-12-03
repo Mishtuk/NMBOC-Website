@@ -26,3 +26,6 @@ export function phaseFromQuery(search) {
 }
 
 export const phaseCaption = (n, short) => `Phase ${n} · ${short}`;
+
+/** First sentence of a phase text (the one-line version for the phase index). */
+export const firstSentence = (text) => (/^.*?[.!?](?=\s|$)/.exec(String(text).trim()) || [String(text).trim()])[0];

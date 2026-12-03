@@ -22,11 +22,14 @@ for (const job of jobs) {
       const H0 = await b.ev('document.documentElement.scrollHeight');
       for (let y = 0; y < H0; y += 600) { await b.ev('scrollTo(0,' + y + ')'); await b.sleep(120); }   // lazy photos load
       await b.ev('scrollTo(0,0)');
-      const h = await b.ev('Math.ceil(document.documentElement.scrollHeight)');
-      clip = { x: 0, y: 0, width, height: Math.min(h, 8100) };
-      await b.cdp('Emulation.setDeviceMetricsOverride', { width, height: clip.height, deviceScaleFactor: 1, mobile: false });
-      await b.sleep(900);
-      clip.height = Math.min(await b.ev('Math.ceil(document.documentElement.scrollHeight)'), 8100);
+      clip = { x: 0, y: 0, width, height: Math.min(await b.ev('Math.ceil(document.documentElement.scrollHeight)'), 8100) };
+      for (let i = 0; i < 4; i++) {   // svh-based heights change with the viewport: resize until the page height settles (else the footer is cut and a blank strip trails)
+        await b.cdp('Emulation.setDeviceMetricsOverride', { width, height: clip.height, deviceScaleFactor: 1, mobile: false });
+        await b.sleep(900);
+        const h = Math.min(await b.ev('Math.ceil(document.documentElement.scrollHeight)'), 8100);
+        if (h === clip.height) break;
+        clip.height = h;
+      }
     }
     const png = clip ? Buffer.from((await b.cdp('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 1 } })).data, 'base64') : await b.shot();
     const dest = path.join(out, `${name}.png`);

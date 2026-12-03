@@ -51,6 +51,7 @@ export async function mountTour(rootEl, opts = {}) {
     : [1, 2, 3, 4, 5, 6, 7];
   const nearest = (n) => allowed.reduce((best, p) => (Math.abs(p - n) < Math.abs(best - n) ? p : best), allowed[0]);
   ui.pRadios.forEach((r) => { r.disabled = !allowed.includes(Number(r.value)); });
+  if (allowed.length === 1) ui.prev.closest('.tour-phasebar').hidden = true;   // one phase to show (Facility maintenance): no stepper
   const ids = data.buildings.map((b) => b.id);
   const init = { ...opts, ...(useHash ? parseHash() : {}) };
   const state = {
@@ -101,7 +102,7 @@ export async function mountTour(rootEl, opts = {}) {
   if (!stage) fail();
 
   // ---------- state -> UI ----------
-  const setHint = () => { ui.hint.textContent = compact ? t.hintCompact : state.view === 'walk' ? t.hintWalk : t.hintOrbit; };
+  const setHint = () => { ui.hint.textContent = compact && allowed.length > 1 ? t.hintCompact : state.view === 'walk' ? t.hintWalk : t.hintOrbit; };
   function sync(announce = true) {
     const b = data.buildings.find((x) => x.id === state.building);
     const ph = data.phases[state.phase - 1];

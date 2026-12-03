@@ -31,7 +31,7 @@
   `docs/research/agent-efficiency.md`; slice 0 designer (DESIGN/COPY amended, advisor fixes applied); photo-editor done
   (56 photos in `demo/public/media/` + `data/media.json`, originals deleted); slice 1 coder done (CSP `_headers`, forms +
   27 tests, tour glue, 21 model stills, 404 + privacy; `npm run build`; lead rulings at end of `docs/review/coder-pause-1.md`).
-  Running: slice 2 coder (Home + Tour). Next: art-director AD1 on `.work/shots/s2/`, slices 3-5, AD2, security, final shots.
+  Slice 2 done, AD1 done (`docs/review/art-direction-1.md`). Slice 3 coder done: AD1 fixes + `retail-build-outs`, `commercial-construction`, `facility-maintenance`, `national-accounts` (stills with "Turn on 3D view"); shots `.work/shots/s3b/`. Next: slices 4-5, AD2, security, final shots.
 - Run it: `cd demo`, `npm install`, `npm run vendor`, `npm run serve` -> http://127.0.0.1:4321/ (local only). Tour test page: `/tour-dev.html`.
 
 ### D15 state at pause
