@@ -80,10 +80,29 @@ export function renderMarker(body, { root = ROOT, media = loadMedia(root), tour 
   return wrap('', 'Photo to come', '', ' is-empty');
 }
 
+// [[gallery]] -> the Projects grid: every media.json photo as <li data-cat> with a link to the largest size (the lightbox opens it).
+// Order: finished stores first, then build-outs, construction, maintenance, facility, team.
+const CAT_LABEL = { completed: 'Completed', buildout: 'Build-out', construction: 'Construction', maintenance: 'Maintenance', facility: 'Facility', team: 'Team' };
+const CAT_ORDER = Object.keys(CAT_LABEL);
+export function renderGallery({ root, media, tour }) {
+  const sizes = '(min-width: 1100px) 25vw, (min-width: 640px) 33vw, 50vw';
+  const rank = (e) => (CAT_ORDER.includes(e.category) ? CAT_ORDER.indexOf(e.category) : CAT_ORDER.length);
+  const list = media.filter((e) => have(root, e.slug).length).map((e, i) => ({ e, i })).sort((a, b) => rank(a.e) - rank(b.e) || a.i - b.i).map((x) => x.e);
+  return list.map((e, i) => {
+    const ws = variants(root, e);
+    const ph = Number(e.phase) >= 1 ? Number(e.phase) : 0;
+    const name = ph ? tour?.phases?.[ph - 1]?.short : '';
+    const cap = `${CAT_LABEL[e.category] || 'Project'}${ph ? ` · Phase ${ph}${name ? ` ${name}` : ''}` : ''}`;
+    const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
+    const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes, first: i === 0 });
+    return `<li data-cat="${esc(e.category || '')}"><figure class="fig"><a class="thumb" href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption><span class="tag">${esc(cap)}</span></figcaption></figure></li>`;
+  }).join('\n');
+}
+
 export function fillPhotos(html, opts = {}) {
   const root = opts.root || ROOT;
   const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root) };
-  return html.replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx));
+  return html.replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx));
 }
 
 function readTour(root) {

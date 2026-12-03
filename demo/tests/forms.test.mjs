@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { checkField, validate, isEmail, isPhone, isZip, isCount, photosOk, issueFromSearch, ISSUE_TYPES, MAX_PHOTOS, MAX_PHOTO_BYTES, BID_STEPS, REVIEW, stepTitle, stepErrors, advance, goBack, canGo, firstBadStep } from '../public/js/forms-core.js';
+import { checkField, validate, isEmail, isPhone, isZip, isCount, photosOk, resumeOk, issueFromSearch, ISSUE_TYPES, MAX_PHOTOS, MAX_PHOTO_BYTES, BID_STEPS, REVIEW, stepTitle, stepErrors, advance, goBack, canGo, firstBadStep } from '../public/js/forms-core.js';
 
 const spec = (rule, o = {}) => ({ name: 'x', rule, required: true, message: 'MSG', ...o });
 
@@ -11,7 +11,7 @@ test('required text: empty and spaces fail, anything else passes', () => {
   assert.equal(checkField(spec('text'), 'N/A'), '');
 });
 test('optional and empty is fine for every rule', () => {
-  for (const r of ['text', 'email', 'phone', 'zip', 'choice', 'files']) assert.equal(checkField(spec(r, { required: false }), r === 'files' ? [] : ''), '');
+  for (const r of ['text', 'email', 'phone', 'zip', 'choice', 'files', 'resume']) assert.equal(checkField(spec(r, { required: false }), r === 'files' || r === 'resume' ? [] : ''), '');
 });
 test('minimum length counts trimmed characters', () => {
   const s = spec('text', { min: 10 });
@@ -38,6 +38,14 @@ test('photos: up to 5, JPG PNG HEIC WebP, 10 MB each', () => {
   assert.ok(!photosOk([f('a.jpg', 'image/jpeg', MAX_PHOTO_BYTES + 1)]));
   assert.ok(!photosOk([f('a.pdf', 'application/pdf')]));
   assert.ok(!photosOk([f('a.exe.svg', 'image/svg+xml')]));
+});
+test('resume: one PDF or Word file, 10 MB at most', () => {
+  const f = (name, type, size = 1000) => ({ name, type, size });
+  assert.ok(resumeOk([]));
+  assert.ok(resumeOk([f('cv.pdf', 'application/pdf')]) && resumeOk([f('cv.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')]) && resumeOk([f('cv.doc', '')]));
+  assert.ok(!resumeOk([f('a.pdf', 'application/pdf'), f('b.pdf', 'application/pdf')]), 'one file only');
+  assert.ok(!resumeOk([f('cv.pdf', 'application/pdf', MAX_PHOTO_BYTES + 1)]));
+  for (const bad of [f('cv.exe', 'application/x-msdownload'), f('cv.pdf.exe', 'application/pdf'), f('cv.svg', 'image/svg+xml'), f('cv.html', 'text/html')]) assert.ok(!resumeOk([bad]), bad.name);
 });
 test('validate returns only failing fields', () => {
   const specs = [spec('text', { name: 'a', message: 'A' }), spec('email', { name: 'b', message: 'B' }), spec('phone', { name: 'c', message: 'C', required: false })];
@@ -124,8 +132,9 @@ function controls(html) {
 const SAMPLES = {   // [a value that passes, a value that fails] per rule (text uses min: ok is long enough)
   text: ['Acme Retail', ' '], email: ['name@example.com', 'name@'], phone: ['(888) 340-6900', '340-6900'], zip: ['18974', '1897'],
   count: ['12', 'twelve'], choice: ['x', ''], files: [[], new Array(MAX_PHOTOS + 1).fill({ name: 'a.jpg', type: 'image/jpeg', size: 1 })],
+  resume: [[], [{ name: 'cv.exe', type: 'application/x-msdownload', size: 1 }]],
 };
-for (const [file, count] of [['request-service', 17], ['request-a-bid', 11]]) {
+for (const [file, count] of [['request-service', 17], ['request-a-bid', 11], ['careers', 11]]) {
   test(`${file}: every field validates and is wired for errors and labels`, () => {
     const html = page(file);
     const cs = controls(html);
@@ -135,7 +144,7 @@ for (const [file, count] of [['request-service', 17], ['request-a-bid', 11]]) {
       const spec = { name: c.name, rule: c.rule, required: c.required, min: c.min, message: c.message };
       const ok = c.rule === 'text' && c.min ? 'x'.repeat(c.min) : good;
       assert.equal(checkField(spec, ok), '', `${c.name} accepts a good value`);
-      assert.equal(checkField(spec, c.rule === 'files' ? [] : ''), c.required ? c.message : '', `${c.name} empty`);
+      assert.equal(checkField(spec, c.rule === 'files' || c.rule === 'resume' ? [] : ''), c.required ? c.message : '', `${c.name} empty`);
       if (c.rule === 'text' && !c.min) continue;   // free text has no bad non-empty value
       if (c.rule === 'choice') continue;           // a choice is bad only when empty (above)
       assert.equal(checkField(spec, bad), c.message || '', `${c.name} rejects a bad value`);
@@ -145,7 +154,7 @@ for (const [file, count] of [['request-service', 17], ['request-a-bid', 11]]) {
       assert.ok(new RegExp(`id="${c.group ? c.name : c.id}-err"`).test(html), `${c.name} has its error element`);
       if (c.group) assert.ok(new RegExp(`data-group="${c.name}"[^>]*>\\s*<legend>`).test(html), `${c.name} group has a legend`);
       else assert.ok(new RegExp(`<label for="${c.id}">`).test(html), `${c.name} has a label`);
-      if (c.el === 'input' && !c.group && c.rule !== 'files') assert.ok(attr(c.tag, 'autocomplete') !== undefined, `${c.name} has an autocomplete token`);
+      if (c.el === 'input' && !c.group && c.rule !== 'files' && c.rule !== 'resume') assert.ok(attr(c.tag, 'autocomplete') !== undefined, `${c.name} has an autocomplete token`);
       if (c.rule === 'phone') assert.ok(/inputmode="tel"/.test(c.tag) && /type="tel"/.test(c.tag), 'phone: tel + inputmode');
       if (c.rule === 'email') assert.ok(/inputmode="email"/.test(c.tag) && /type="email"/.test(c.tag));
       if (c.rule === 'zip' || c.rule === 'count') assert.ok(/inputmode="numeric"/.test(c.tag), `${c.name}: numeric keyboard`);

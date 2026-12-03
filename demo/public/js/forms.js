@@ -56,18 +56,20 @@ function fieldsOf(form) {
   return out;
 }
 
+const isFiles = (f) => f.rule === 'files' || f.rule === 'resume';
 function valueOf(f, form) {
-  if (f.rule === 'files') return [...(f.box.files || [])].map((x) => ({ name: x.name, type: x.type, size: x.size }));
+  if (isFiles(f)) return [...(f.box.files || [])].map((x) => ({ name: x.name, type: x.type, size: x.size }));
   if (f.group) return form.querySelector(`input[name="${CSS.escape(f.name)}"]:checked`)?.value || '';
   return f.box.value;
 }
 
 function shown(f, form) {   // what the visitor sees, for the summary (never the raw markup)
-  if (f.rule === 'files') return [...(f.box.files || [])].map((x) => x.name).join(', ');
+  if (isFiles(f)) return [...(f.box.files || [])].map((x) => x.name).join(', ');
   if (f.group) {
-    const r = form.querySelector(`input[name="${CSS.escape(f.name)}"]:checked`);
-    const l = r?.closest('label');
-    return r ? (l?.querySelector('b') || { textContent: '' }).textContent.trim() || txt(l || r, r.value) : '';
+    return [...form.querySelectorAll(`input[name="${CSS.escape(f.name)}"]:checked`)].map((r) => {   // radios give one answer, checkboxes several
+      const l = r.closest('label');
+      return (l?.querySelector('b') || { textContent: '' }).textContent.trim() || txt(l || r, r.value);
+    }).join(', ');
   }
   if (f.box.tagName === 'SELECT') return f.box.value ? f.box.selectedOptions[0].textContent.trim() : '';
   return f.box.value.trim();

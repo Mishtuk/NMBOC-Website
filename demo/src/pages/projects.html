@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-tier="flagship">
+<head>{{> head}}</head>
+<body class="projects">
+<!--@ title: Project photos: build-outs, construction, maintenance | NMBOC -->
+<!--@ desc: Photos from NMBOC job sites: retail build-outs, ground-up construction, maintenance and finished stores. -->
+<!--@ path: projects.html -->
+<!-- header -->
+<main id="main">
+<div class="wrap head">
+<h1>Projects</h1>
+<p class="lede">Photos from our job sites: build-outs, ground-up construction, maintenance and finished stores.</p>
+<fieldset class="filter">
+<legend>Show</legend>
+<div class="filter-row">
+<label><input type="radio" name="type" value="all" checked><span>All</span></label>
+<label><input type="radio" name="type" value="buildout"><span>Build-outs</span></label>
+<label><input type="radio" name="type" value="construction"><span>Construction</span></label>
+<label><input type="radio" name="type" value="maintenance"><span>Maintenance</span></label>
+<label><input type="radio" name="type" value="completed"><span>Completed</span></label>
+</div>
+</fieldset>
+<p class="count" data-count role="status"></p>
+</div>
+<div class="wrap">
+<ul class="gallery sig">
+[[gallery]]
+</ul>
+<div class="pg-empty" data-empty hidden>
+<h3>No photos in this group yet</h3>
+<p>Try another group.</p>
+<button type="button" class="btn btn-2" data-show-all>Show all</button>
+</div>
+</div>
+<div data-recent-home>
+<section class="recent-band" data-recent aria-labelledby="recent-h">
+<div class="recent-in">
+<h2 id="recent-h">Recent work</h2>
+<p class="sec-lede">A few recent jobs from our Instagram posts. Brand names and street addresses are left out.</p>
+<ol class="recent-rows">
+<li><p class="label when">November 2026</p><div><h3>Retail store, Pennsylvania</h3><p>Flooring crew on self-leveler, cove base and tile; carpenters on the ceiling tile. Paint is next.</p></div><p class="rr-links"><a class="phase-tag" href="/tour.html?phase=4" aria-label="See phase 4 in the 3D tour"><span class="numeral" aria-hidden="true">4</span> Phase 4</a><a class="arrow-link" href="https://www.instagram.com/nmboc_/p/Dfks_K-I4ab/" target="_blank" rel="noopener">See the post<span class="vh"> on Instagram: Retail store, Pennsylvania, November 2026 (opens in a new tab)</span></a></p></li>
+<li><p class="label when">October 2026</p><div><h3>Retail store, Pennsylvania</h3><p>Construction wrapped up and the store is open.</p></div><p class="rr-links"><a class="phase-tag" href="/tour.html?phase=6" aria-label="See phase 6 in the 3D tour"><span class="numeral" aria-hidden="true">6</span> Phase 6</a><a class="arrow-link" href="https://www.instagram.com/nmboc_/p/De2ACsjG0D_/" target="_blank" rel="noopener">See the post<span class="vh"> on Instagram: Retail store, Pennsylvania, October 2026 (opens in a new tab)</span></a></p></li>
+<li><p class="label when">May 2026</p><div><h3>Retail store, New Jersey</h3><p>Project kickoff.</p></div><p class="rr-links"><a class="phase-tag" href="/tour.html?phase=1" aria-label="See phase 1 in the 3D tour"><span class="numeral" aria-hidden="true">1</span> Phase 1</a><a class="arrow-link" href="https://www.instagram.com/nmboc_/p/DYAf112Fjth/" target="_blank" rel="noopener">See the post<span class="vh"> on Instagram: Retail store, New Jersey, May 2026 (opens in a new tab)</span></a></p></li>
+<li><p class="label when">May 2026</p><div><h3>Retail store, New York</h3><p>Finished store delivered.</p></div><p class="rr-links"><a class="phase-tag" href="/tour.html?phase=6" aria-label="See phase 6 in the 3D tour"><span class="numeral" aria-hidden="true">6</span> Phase 6</a><a class="arrow-link" href="https://www.instagram.com/nmboc_/p/DYAbw0Plpnv/" target="_blank" rel="noopener">See the post<span class="vh"> on Instagram: Retail store, New York, May 2026 (opens in a new tab)</span></a></p></li>
+</ol>
+<p><a class="arrow-link" href="https://www.instagram.com/nmboc_/" target="_blank" rel="noopener">Follow along on Instagram<span class="vh"> (opens in a new tab)</span></a></p>
+</div>
+</section>
+</div>
+<section class="sec dark closer-quote">
+<div class="wrap">
+<blockquote class="pull-quote"><p class="pull">Your big box retail specialist, delivering consistency at scale.</p><footer class="pull-by label">NMBOC</footer></blockquote>
+</div>
+</section>
+</main>
+<dialog class="lb" aria-label="Photo viewer">
+<div class="lb-stage"><img alt="" hidden><p class="msg" hidden></p></div>
+<div class="lb-bar">
+<p class="lb-cap"><span data-lb-cap></span> <span class="label" data-lb-count></span></p>
+<div class="lb-btns"><button type="button" class="btn btn-2" data-lb-prev>Previous</button><button type="button" class="btn btn-2" data-lb-next>Next</button><button type="button" class="btn" data-lb-close>Close</button></div>
+</div>
+</dialog>
+<!-- footer -->
+<script type="module" src="/js/projects.js"></script>
+</body>
+</html>

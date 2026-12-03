@@ -1,9 +1,11 @@
 // Form rules with no DOM, so tests can run them. Nothing here sends anything (concept site).
-// A field spec: { name, rule: 'text'|'email'|'phone'|'zip'|'count'|'choice'|'files', required, min, message, step? }
+// A field spec: { name, rule: 'text'|'email'|'phone'|'zip'|'count'|'choice'|'files'|'resume', required, min, message, step? }
 // Values: a string, or for 'files' an array of { name, type, size }.
 
 export const MAX_PHOTOS = 5;
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+const RESUME_TYPES = /^application\/(pdf|msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document)$/i;
+const RESUME_EXT = /\.(pdf|docx?)$/i;
 const PHOTO_TYPES = /^image\/(jpeg|png|heic|heif|webp)$/i;
 const PHOTO_EXT = /\.(jpe?g|png|heic|heif|webp)$/i;
 
@@ -15,9 +17,14 @@ export const isCount = (v) => /^\d{1,5}$/.test(v);
 export const photosOk = (files) =>
   files.length <= MAX_PHOTOS && files.every((f) => f.size <= MAX_PHOTO_BYTES && (PHOTO_TYPES.test(f.type) || (!f.type && PHOTO_EXT.test(f.name))));
 
+/** One resume: PDF or Word, 10 MB at most (or none). */
+export const resumeOk = (files) =>
+  files.length <= 1 && files.every((f) => f.size <= MAX_PHOTO_BYTES && (RESUME_TYPES.test(f.type) || (!f.type && RESUME_EXT.test(f.name))) && RESUME_EXT.test(f.name));
+
 /** One field -> error message, or '' when fine. Optional and empty is always fine. */
 export function checkField(spec, value) {
   if (spec.rule === 'files') return photosOk(Array.isArray(value) ? value : []) ? '' : spec.message;
+  if (spec.rule === 'resume') return resumeOk(Array.isArray(value) ? value : []) ? '' : spec.message;
   const v = String(value ?? '').trim();
   if (!v) return spec.required ? spec.message : '';
   switch (spec.rule) {
