@@ -95,6 +95,15 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   drop the one-photo Middletown job; keep `commercial-construction.html`; keep Metro Commercial. Future juries: 5 lenses
   in one Haiku call (owner, to save tokens).
 
+- **D18** (2026-12-03, Desktop: owner's refine-2 list + jury in the owner's place, `docs/review/jury-r2.md`): build
+  `docs/design/refine-2.md` with all 15 calls as recommended (1A 2A 3C 4A 5A 6A 7A 8A 9A 10A 11A 12A 13A 14A 15A):
+  brand + town only where NMBOC's own post names it; Projects photo -> viewer, title -> job page; Home opens on the
+  stylized Ivyland HQ; news strip + news.html, birthdays without names; colour logos on white tiles; slideshow
+  controls show on hover/focus-within and stay shown on touch (WCAG 2.2.2; overrides the kit's "always visible" for
+  this site); HQ is as-built only, a hand-made massing (Google Geo terms forbid models from Earth/Maps). Search
+  (item 18): the SOURCE gets titles, JSON-LD, sitemap and job pages; the public preview stays noindex and
+  build-pages strips canonical/og/JSON-LD/sitemap (D17 still holds). **Why:** owner's requests; jury per D21.
+
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
 - Hard rules in `CONTEXT.md` are never traded away.
