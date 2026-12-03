@@ -196,7 +196,8 @@ width/height set, `loading="lazy"` below the fold, first-screen photo `fetchprio
 - Cross-document view transition: root crossfade 180ms, no-preference only.
 - **Auto-rotate** (Home stage, Tour; never on service-page stages): only under `no-preference`, one turn ≥ 40s, a visible
   "Pause rotation" button that toggles to "Resume rotation" (WCAG 2.2.2) on every stage; it stops when the stage is off screen
-  (IntersectionObserver) or the tab is hidden, and stays paused once the visitor drags or pauses.
+  (IntersectionObserver) or the tab is hidden, and stays paused once the visitor drags or pauses. Service-page stages never auto-rotate, so they show no Pause button
+  (nothing moves on its own there).
 - **Phase changes:** pieces grow in ≤600ms; under reduce they appear at once and the camera jumps (no fly-to).
 - **"Play all phases"** (Tour only): starts only when pressed; the button becomes "Stop"; steps no faster than one phase every
   4s and stops after phase 7; any stepper, picker or drag input stops it. Under reduce the button is replaced by "Next phase".
@@ -227,7 +228,7 @@ tint = `--bg2`, dark = `--band`. Closers never repeat between nav neighbours. 3D
         [Careers teaser: team photo 2fr | text + Apply 3fr]                                              tint
         [Closer: CTA band, 3 actions + phone]                                                            dark band
 <1100 (and 390): eyebrow, h1, lede, emergency line (911 first, then 888-340-6900), 3 actions, then the stage (4:5 at 390,
-        16:10 from 640), toolbar, then the Phases section. Eyebrow to actions fit above the fold at 390x844.
+        16:10 from 640), toolbar, then the Phases section. Eyebrow to actions fit above the fold at 390x844 with the 56px phone action bar present.
 ```
 Panel and stage share one grid area (`grid-template-areas:"s"`; panel `align-self:end; justify-self:start; margin:var(--s-5)`), so
 a tall panel grows the area instead of clipping; the layout switch is by viewport width, so at 200% zoom (640 CSS px) the
@@ -292,7 +293,7 @@ point), caption under each (category · phase). Lightbox on click. Count line. C
 ### Request service `request-service.html`: head *alert* · composition *Order 2 steps as a ruled list*
 Head: `--band` band; h1, the 911 line (bold, `--band-text`), one line, `.btn-call` (accent on band = `--band-accent` fill,
 `--band-accent-ink` text), largest control on the page; service@ link under it. `.sig` = the call block. At 390 the h1, 911 line
-and call button are above the fold. Then "In an emergency" (F2, `.steps-911`), then "Have this ready" (5 short ruled items), then
+and call button are above the fold (390x844, phone action bar present). Then "In an emergency" (F2, `.steps-911`), then "Have this ready" (5 short ruled items), then
 the form in one centred 40rem column of 4 ruled fieldsets: Where, What, Who, Work order. Urgency "Emergency" reveals an inline call
 box (`aria-live="polite"`). **Prefill (F3):** `?issue=<id>` is looked up in the COPY hotspot map (exact match on a fixed list;
 anything else is ignored, never echoed); a hit preselects Type of problem and shows a note above the form with the hotspot label

@@ -4,7 +4,7 @@ Paste verbatim. US English. Sources: nmboc.com saved pages (`.work/html/`), `doc
 page. Unknowns get neutral wording on the page and are listed under "Facts to confirm with NMBOC" on About this concept
 (D16); no `.todo` on built pages. Never invent a fact, number, state, role, pay or phone. "911" is plain text, never a link. The only phone is **888-340-6900** (`tel:+18883406900`); owner confirmed 2026-12-02 it is the 24/7 emergency response line, so "Call 24/7" is allowed. Emails: sales@, service@, employment@nmboc.com.
 Online facts come from `docs/research/online-presence-2.md` ("Usable on the concept site") and the lead's rulings:
-**founded 2001** (owner confirmed 2026-12-02; LinkedIn's 1991 is wrong): "25 years" and "since 2001" both fine; **no star ratings**
+**founded 2001** (owner confirmed 2026-12-02; LinkedIn's 1991 is wrong): "25 years" and "since 2001" both fine (nmboc.com: "Celebrating 25 years"); "13-month warranty on qualifying projects" is from nmboc.com Home and Why NMBOC; **no star ratings**
 anywhere; **no pay figures**; no headcount or revenue. Project-photo captions may grow from `docs/research/social-posts.md` later.
 
 ## Site-wide
@@ -162,7 +162,9 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
   " on Instagram (opens in a new tab)"). Only these 6 rows; the fact-checker matches each to its source before the build ships,
   and drops any that don't match (fewer than 4 left = remove the section). Phase tags are our reading of the post, by the 7-phase
   scheme. Source: `docs/research/social-posts.md` "Project posts" table (that table holds the researcher's caption summaries,
-  quoted word for word below; check each against the live caption).
+  quoted word for word below; check each against the live caption). **Build gate:** the source comments below stay in COPY.md
+  only and are never copied into built HTML (they name clients and towns); the fact-checker's word-for-word check runs before
+  the Projects page is built.
   1. November 2026 · **Retail store, Maryland** · Crews coordinating the phases of the work. · Phases 2 to 4 · https://www.instagram.com/nmboc_/p/DgLGJ1Pm9fr/
      `<!-- source: "Burlington, Columbia MD, coordinating phases on schedule" | Phase 2-4 | Nov 25 2026 -->`
   2. November 2026 · **Retail store, Pennsylvania** · Flooring crew on self-leveler, cove base and tile; carpenters on the ceiling tile. Paint is next. · Phase 4 · https://www.instagram.com/nmboc_/p/Dfks_K-I4ab/
@@ -272,22 +274,22 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Palette block h2 **Try the palettes** · Harbor Navy is the palette for this site. Two other directions are here to compare, each
   with a light and a dark theme. Your pick changes this page only. (palette chooser + theme switch)
 - Features (h3 · What it does · Why it helps · link):
-  1. 3D model on every key page · Home opens on a live 3D store; service pages show their own phases, with a "Turn on 3D view" button. · Shows the whole build-and-maintain story at a glance, in a way few contractors offer. · Home
+  1. 3D model on every key page · Home opens on a live 3D store; service pages show their own phases, with a "Turn on 3D view" button. · Shows the whole build-and-maintain story at a glance. · Home
   2. Three actions on every page · Request service, Request a bid and Apply are one tap away in the header and, on phones, a bar at the bottom. · Clients, buyers and job seekers each find their door in seconds. · Home
-  3. Call-first service page · 911 first for danger, then our 24/7 number, then a short form with store, problem, urgency and work order number. · Emergencies go by phone, and fewer calls back to ask for missing details. · Request service
+  3. Call-first service page · 911 first for danger, then our 24/7 number, then a short form with store, problem, urgency and work order number. · Emergencies go by phone; the form asks for the details the service team needs. · Request service
   4. Emergency steps · Four plain steps for what to do right now, with 911 first. · Keeps people safe and gets the right details to the service team. · Request service
   5. 3D virtual tour · A store goes up phase by phase in three building types, with "Play all phases" and hotspots for what we maintain once it's open. · Lets a buyer see every phase without a meeting. · Virtual tour
   6. From the model to a service request · Each hotspot has a "Request service for this" link that opens the form with the problem chosen. · One less step for a store manager with a problem. · Virtual tour
   7. Step-by-step bid form · Four short steps and a review page instead of one long form. · Easier to finish on a phone; sales gets the details needed to start a quote. · Request a bid
   8. National accounts page · One page for multi-site programs: rollouts, 24/7 service and reporting. · Speaks to procurement at large brands, who buy across many stores. · National accounts
   9. Project gallery and recent work · Job-site photos by type with a full-screen viewer, plus a short log of recent jobs from public posts. · Shows the work is current, without naming clients. · Projects
-  10. Careers with a 2-minute apply · Open roles you can filter by field or office, and a short phone form, no resume needed. · More technicians finish applying. · Careers
+  10. Careers with a 2-minute apply · Open roles you can filter by field or office, and a short phone form, no resume needed. · Meant to make applying quick on a phone. · Careers
   11. Short FAQs · 4 or 5 plain answers on the service and bid pages. · Answers the common questions before anyone has to call. · Request service
   12. Privacy note · Says what each form asks for and why. · Builds trust before someone shares their details. · Privacy note
   13. Light and dark themes · A labeled switch in the header; it follows the phone's setting until changed. · Easier reading on site at night and in bright daylight. · (header)
-  14. Built for everyone · Keyboard-friendly, visible focus, large tap targets, zoom allowed, calm motion that stops when a visitor asks for less. · Meets WCAG 2.2 AA, which large clients increasingly ask about. · (all pages)
-  15. Fast on phones · Photos in modern formats at the right size, fonts served from the site itself, 3D loaded only when needed. · Pages open quickly on a job-site connection. · (all pages)
-  16. Ready for Google · A clear title and description per page and business details search engines can read. · Easier to find for "retail build-out contractor" searches. · (all pages)
+  14. Built for everyone · Keyboard-friendly, visible focus, large tap targets, zoom allowed, calm motion that stops when a visitor asks for less. · Built to the WCAG 2.2 AA accessibility standard. · (all pages)
+  15. Fast on phones · Photos in modern formats at the right size, fonts served from the site itself, 3D loaded only when needed. · Meant for job-site phone connections. · (all pages)
+  16. Ready for Google · A clear title and description per page and business details search engines can read. · Gives search engines clear, accurate details for each page. · (all pages)
 - h2 **Facts to confirm with NMBOC** · line: This concept uses only public information. These items need NMBOC's answer before
   anything goes live; until then the site uses neutral wording. (ruled list)
   Pay for each open role · Which roles are field and which are office · Which roles are still open · Current benefits · What
