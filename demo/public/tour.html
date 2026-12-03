@@ -16,9 +16,6 @@
 <script type="module" src="/js/site.js"></script>
 <link rel="stylesheet" href="/css/tour.css"></head>
 <body class="tour-page">
-
-
-
 <a class="skip" href="#main">Skip to content</a>
 <p class="concept-bar">Concept site, not the official NMBOC website. <a href="/features.html">About this concept</a></p>
 <header class="site-head">
@@ -82,14 +79,14 @@
 </header>
 
 <main id="main">
-<div class="wrap head-tour sig">
+<div class="head-tour tour-wide sig">
 <div>
 <h1>Virtual tour</h1>
 <p class="lede">Walk through a store from empty site to opening day, then see what we look after once it's open.</p>
 </div>
 <div data-slot="picker"></div>
 </div>
-<div class="wrap tour-layout" data-stage>
+<div class="tour-layout tour-wide" data-stage>
 <div class="tour-main">
 <div class="tour-loading frame is-empty idea"><p role="status" data-load-text>Loading the 3D model</p><div class="loadbar"><i></i></div></div>
 <div class="tour" data-tour-root>
@@ -208,6 +205,14 @@
 <div class="wrap">
 <h2 id="pi-h">Seven phases</h2>
 <ol class="pi-list" data-pi-list></ol>
+</div>
+</section>
+<section class="sec models" data-models aria-labelledby="models-h" hidden>
+<div class="wrap">
+<h2 id="models-h">Project models</h2>
+<p class="sec-lede">3D models of our real jobs are coming. Until then, each job opens the model of its store type.</p>
+<p class="model-chip">Model to come</p>
+<div class="model-groups" data-models-list></div>
 </div>
 </section>
 <nav class="wrap next-pair" aria-label="Next steps">

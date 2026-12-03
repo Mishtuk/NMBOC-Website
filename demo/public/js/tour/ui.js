@@ -16,6 +16,16 @@ const ICON = {
   play: '<path d="M7 5l12 7-12 7z"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
+// 16px outline glyphs for the building picker (refine-2 8.3): HQ long box + low front box, Anchor wide box with a taller
+// centre bay, Strip center three joined boxes, Pad one small box.
+const GLYPH = {
+  D: '<path d="M1.5 13.5V6h13v7.5"/><path d="M2.5 13.5V10h6v3.5"/><path d="M.75 13.5h14.5"/>',
+  A: '<path d="M1.5 13.5V7h4V4.5h5V7h4v6.5"/><path d="M5.5 7v6.5M10.5 7v6.5"/><path d="M.75 13.5h14.5"/>',
+  B: '<path d="M1.5 13.5V7.5h13v6"/><path d="M5.8 7.5v6M10.2 7.5v6"/><path d="M.75 13.5h14.5"/>',
+  C: '<path d="M4.5 13.5V8.5h7v5"/><path d="M.75 13.5h14.5"/>',
+};
+const glyph = (id) => (GLYPH[id] ? `<svg class="tour-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${GLYPH[id]}</svg>` : '');
+
 export const icon = (n) =>
   `<svg class="tour-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 
@@ -27,8 +37,17 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
   const fallback = root.querySelector('[data-tour-fallback]');
   if (fallback) fallback.remove();
 
-  const buildings = data.buildings
-    .map((b) => `<label class="tour-seg"><input type="radio" name="${id}-b" value="${esc(b.id)}"><span>${esc(b.name)}</span></label>`)
+  // picker order from tour.json (HQ first); a short visible label with the full name as the radio's accessible name
+  // (the visible words stay inside the name: "Strip center" -> "Strip center store")
+  const order = t.pickerOrder || data.buildings.map((b) => b.id);
+  const buildings = order
+    .map((bid) => data.buildings.find((b) => b.id === bid))
+    .filter(Boolean)
+    .map((b) => {
+      const full = b.name.replace(/-/g, ' ');
+      const aria = b.short && b.short !== full ? ` aria-label="${esc(full)}"` : '';
+      return `<label class="tour-seg" data-b="${esc(b.id)}"><input type="radio" name="${id}-b" value="${esc(b.id)}"${aria}><span>${glyph(b.id)}${esc(b.short || b.name)}</span></label>`;
+    })
     .join('');
   const steps = data.phases
     .map((p) => `<label class="tour-step"><input type="radio" name="${id}-p" value="${p.n}"><span class="tour-step-n" aria-hidden="true">${String(p.n).padStart(2, '0')}</span><span class="tour-step-t">${esc(p.short)}</span><span class="tour-vh">, ${esc(p.title)}</span></label>`)
@@ -76,6 +95,7 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
   </div>
   <div class="tour-phasebar">
     <fieldset class="tour-steps"><legend class="tour-legend">${esc(t.phase)}</legend><div class="tour-rule">${steps}</div></fieldset>
+    <p class="tour-asbuilt" hidden></p>
     <div class="tour-prevnext">
       ${playAll ? `<button type="button" class="tour-btn" data-act="play" aria-pressed="false" hidden>${icon('play')}<span>${esc(t.playAll)}</span></button>` : ''}
       <button type="button" class="tour-btn" data-act="prev">${icon('prev')}<span>${short(t.prev)}</span></button>
@@ -116,6 +136,9 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
     pRadios: [...root.querySelectorAll(`input[name="${id}-p"]`)],
     vRadios: [...root.querySelectorAll(`input[name="${id}-v"]`)],
     prev: q('[data-act="prev"]'),
+    steps: q('.tour-steps'),
+    prevnext: q('.tour-prevnext'),
+    asBuilt: q('.tour-asbuilt'),
     next: q('[data-act="next"]'),
   };
   // every ref above is taken before the parts move to the page's slots

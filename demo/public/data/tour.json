@@ -1,6 +1,9 @@
 {
   "ui": {
-    "building": "Building type",
+    "building": "Building",
+    "pickerOrder": ["D", "A", "B", "C"],
+    "modelsOpen": "Open the {type} model",
+    "modelSoon": "Model to come",
     "phase": "Phase",
     "view": "View",
     "orbit": "Orbit",
@@ -48,6 +51,7 @@
     {
       "id": "A",
       "name": "Anchor store",
+      "short": "Anchor",
       "tagline": "A large-format box in a busy shopping center, built while the neighbors stay open.",
       "phases": {
         "1": "We clear the old pad, haul away the debris and set new footings, keeping the center open and safe for the tenants on either side.",
@@ -75,6 +79,7 @@
     {
       "id": "B",
       "name": "Strip-center store",
+      "short": "Strip center",
       "tagline": "A tenant build-out inside an existing strip-center shell. Step inside to see it come together.",
       "phases": {
         "1": "The previous tenant's fit-out comes out: old walls, ceilings and finishes, down to the shell, with the storefront boarded and the neighbors undisturbed.",
@@ -102,6 +107,7 @@
     {
       "id": "C",
       "name": "Pad building",
+      "short": "Pad",
       "tagline": "A ground-up retail pad building with a drive-thru lane, on its own pad site in a shopping center.",
       "phases": {
         "1": "We clear and grade the pad, bring in utilities and pour the footings, with erosion control around the site from day one.",
@@ -126,6 +132,15 @@
         { "id": "c-doors", "anchor": "storefront", "phases": [7], "label": "Doors and storefront", "text": "Doors, glass, the pickup window and locks repaired day or night." },
         { "id": "c-plumb", "anchor": "plumbing", "phases": [7], "label": "Plumbing and grease interceptor", "text": "Drains, water heaters and grease interceptors kept flowing to keep the kitchen open." }
       ]
+    },
+    {
+      "id": "D",
+      "name": "Ivyland HQ",
+      "short": "Ivyland HQ",
+      "asBuilt": true,
+      "note": "Our headquarters in Ivyland, PA. A stylized model, not a plan of the building.",
+      "phases": {},
+      "hotspots": []
     }
   ]
 }

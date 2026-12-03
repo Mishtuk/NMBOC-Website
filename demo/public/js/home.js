@@ -54,7 +54,11 @@ if (frame && root && panel) {
   const textEl = $('.stage-text');
   let tour = null;
 
-  function render({ building, phase }) {
+  // refine-2 8.2 / jury call 4: the stage opens on the Ivyland HQ model; the phases section below is about the Anchor
+  // store, and the first phase press loads it at that phase.
+  const PHASE_BUILDING = 'A';
+  function render({ building, phase, asBuilt }) {
+    if (asBuilt) building = PHASE_BUILDING;
     const b = data.buildings.find((x) => x.id === building);
     const ph = data.phases[phase - 1];
     els.kicker.textContent = data.ui.phaseOf.replace('{n}', phase).replace('{total}', data.phases.length);
@@ -76,7 +80,7 @@ if (frame && root && panel) {
   tour = await bootStage({
     frame, root, data, text: $('[data-load-text]'),
     opts: {
-      compact: true, building: 'A', phase: 6, hash: false, autoRotate: true,
+      compact: true, building: 'D', phase: 6, hash: false, autoRotate: true, phaseBuilding: PHASE_BUILDING, asBuiltStepper: 'switch',
       slots: { picker: slot('picker'), pause: slot('pause'), under: slot('under'), phasebar: slot('phasebar'), card: slot('card') },
       // the headline panel covers the stage's left side from 1100px: centre the model in the rest (AD1 ruling 1)
       stageShift: () => {

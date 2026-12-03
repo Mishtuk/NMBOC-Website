@@ -27,7 +27,7 @@ function parseHash() {
  * @param {HTMLElement} rootEl  container; may hold a [data-tour-fallback] element with <figure data-phase="N"> children
  * @param {object} [opts]
  *   data / dataUrl   tour content (default fetch '/data/tour.json')
- *   building 'A'|'B'|'C', phase 1-7, view 'orbit'|'walk'   initial state (a #b=A&p=7&v=walk hash wins when hash !== false)
+ *   building 'A'|'B'|'C'|'D', phase 1-7, view 'orbit'|'walk'   initial state (a #b=A&p=7&v=walk hash wins when hash !== false)
  *   phases           [n, ...] lock the stage to these phases (the others are disabled; Previous/Next skip them)
  *   lockBuilding     hide the building picker (the page picks the building)
  *   playAll          add "Play all phases" (user-started, Stop, one step per PLAY_MS, none under reduced motion)
@@ -38,7 +38,9 @@ function parseHash() {
  *   slots            { picker, pause, under, phasebar, card }: elements the page lays those parts out in (see ui.js)
  *   stageShift       () => 0..0.4, shifts the model right by that share of the stage width (room for a panel)
  *   onProgress(f)    0..1 while the stage is being made (drives the page's determinate loading bar)
- *   onChange(state)  called after every change with { building, phase, view }
+ *   onChange(state)  called after every change with { building, phase, view, asBuilt }
+ *   phaseBuilding    as-built buildings (Ivyland HQ) have no phases: a phase press switches to this building (default: the first with phases)
+ *   asBuiltStepper   'hide' (default: the stepper gives way to a one-line note) | 'switch' (Home: stepper stays, shows no phase, a press switches)
  */
 export async function mountTour(rootEl, opts = {}) {
   const data = opts.data || (await (await fetch(opts.dataUrl || '/data/tour.json')).json());
@@ -55,6 +57,9 @@ export async function mountTour(rootEl, opts = {}) {
   ui.pRadios.forEach((r) => { r.disabled = !allowed.includes(Number(r.value)); });
   if (allowed.length === 1) ui.prev.closest('.tour-phasebar').hidden = true;   // one phase to show (Facility maintenance): no stepper
   const ids = data.buildings.map((b) => b.id);
+  const isAsBuilt = (bid) => !!data.buildings.find((b) => b.id === bid)?.asBuilt;
+  const phaseBuilding = ids.includes(opts.phaseBuilding) && !isAsBuilt(opts.phaseBuilding) ? opts.phaseBuilding : ids.find((x) => !isAsBuilt(x));
+  const stepperSwitch = opts.asBuiltStepper === 'switch';
   const init = { ...opts, ...(useHash ? parseHash() : {}) };
   const state = {
     building: ids.includes(init.building) ? init.building : ids[0],
@@ -108,26 +113,41 @@ export async function mountTour(rootEl, opts = {}) {
   if (!stage) fail();
 
   // ---------- state -> UI ----------
-  const setHint = () => { ui.hint.textContent = compact && allowed.length > 1 ? t.hintCompact : state.view === 'walk' ? t.hintWalk : t.hintOrbit; };
+  // a declaration (hoisted): fail() runs sync() before this line when there is no WebGL
+  function setHint() { ui.hint.textContent = compact && allowed.length > 1 ? t.hintCompact : state.view === 'walk' ? t.hintWalk : t.hintOrbit; }
   function sync(announce = true) {
     const b = data.buildings.find((x) => x.id === state.building);
     const ph = data.phases[state.phase - 1];
+    const asBuilt = !!b.asBuilt;
+    rootEl.toggleAttribute('data-as-built', asBuilt);
     ui.bRadios.forEach((r) => (r.checked = r.value === state.building));
     ui.pRadios.forEach((r) => {
-      r.checked = Number(r.value) === state.phase;
-      r.closest('label').toggleAttribute('data-done', Number(r.value) < state.phase);
+      r.checked = !asBuilt && Number(r.value) === state.phase;   // as built: no phase is "current" (a press picks one)
+      r.closest('label').toggleAttribute('data-done', !asBuilt && Number(r.value) < state.phase);
     });
+    const hideSteps = asBuilt && !stepperSwitch;
+    if (ui.steps) ui.steps.hidden = hideSteps;
+    if (ui.prevnext) ui.prevnext.hidden = hideSteps;
+    if (ui.asBuilt) { ui.asBuilt.hidden = !hideSteps; ui.asBuilt.textContent = hideSteps ? b.note || '' : ''; }
     ui.vRadios.forEach((r) => (r.checked = r.value === state.view));
-    ui.prev.setAttribute('aria-disabled', String(state.phase === allowed[0]));
-    ui.next.setAttribute('aria-disabled', String(state.phase === allowed[allowed.length - 1]));
-    if (ui.play) ui.play.hidden = !stage || rm.matches;   // under reduced motion the Next phase button does the job
+    ui.prev.setAttribute('aria-disabled', String(!asBuilt && state.phase === allowed[0]));
+    ui.next.setAttribute('aria-disabled', String(!asBuilt && state.phase === allowed[allowed.length - 1]));
+    if (ui.play) ui.play.hidden = !stage || rm.matches || asBuilt;   // under reduced motion the Next phase button does the job
     const kicker = t.phaseOf.replace('{n}', state.phase).replace('{total}', data.phases.length);
-    ui.kicker.textContent = `${b.name} · ${kicker}`;
-    ui.title.textContent = ph.title;
-    const desc = b.phases[String(state.phase)] || '';
-    if (ui.desc) ui.desc.textContent = desc;
-    ui.canvas.setAttribute('aria-label', `${t.canvasLabel} ${b.name}, ${kicker}: ${ph.title}. ${desc}`);
-    if (announce) ui.live.textContent = `${b.name}. ${kicker}: ${ph.title}.`;
+    if (asBuilt) {
+      ui.kicker.textContent = b.name;
+      ui.title.textContent = b.name;
+      if (ui.desc) ui.desc.textContent = b.note || '';
+      ui.canvas.setAttribute('aria-label', `${t.canvasLabel} ${b.name}. ${b.note || ''}`);
+      if (announce) ui.live.textContent = `${b.name}. ${b.note || ''}`;
+    } else {
+      ui.kicker.textContent = `${b.name} · ${kicker}`;
+      ui.title.textContent = ph.title;
+      const desc = b.phases[String(state.phase)] || '';
+      if (ui.desc) ui.desc.textContent = desc;
+      ui.canvas.setAttribute('aria-label', `${t.canvasLabel} ${b.name}, ${kicker}: ${ph.title}. ${desc}`);
+      if (announce) ui.live.textContent = `${b.name}. ${kicker}: ${ph.title}.`;
+    }
     setHint();
     if (ui.pad) ui.pad.hidden = state.view !== 'walk';
     rootEl.setAttribute('data-view', state.view);
@@ -139,7 +159,7 @@ export async function mountTour(rootEl, opts = {}) {
     }
     if (stage) {
       const anchors = stage.cur.anchors;
-      const list = (state.phase === 7 ? b.hotspots || [] : [])   // DESIGN 8: hotspots belong to phase 7 (ongoing care) only
+      const list = (state.phase === 7 && !asBuilt ? b.hotspots || [] : [])   // DESIGN 8: hotspots belong to phase 7 (ongoing care) only
         .filter((h) => h.phases.includes(7) && anchors[h.anchor])
         .map((h) => ({ ...h, anchor: anchors[h.anchor] }));
       if (stage.anim && list.length) {   // they appear only once the transition has settled (the latest call wins)
@@ -152,8 +172,8 @@ export async function mountTour(rootEl, opts = {}) {
       stage.dirty = true;
       stage.kick();
     }
-    if (useHash) history.replaceState(null, '', `#b=${state.building}&p=${state.phase}${state.view === 'walk' ? '&v=walk' : ''}`);
-    opts.onChange && opts.onChange({ ...state });
+    if (useHash) history.replaceState(null, '', `#b=${state.building}${asBuilt ? '' : `&p=${state.phase}`}${state.view === 'walk' ? '&v=walk' : ''}`);
+    opts.onChange && opts.onChange({ ...state, asBuilt });
   }
 
   const api = {
@@ -165,6 +185,13 @@ export async function mountTour(rootEl, opts = {}) {
     },
     setPhase(n) {
       n = nearest(Math.min(7, Math.max(1, n)));
+      if (isAsBuilt(state.building)) {   // HQ has no phases: a phase press opens the phase building at that phase
+        state.building = phaseBuilding;
+        state.phase = n;
+        if (stage) stage.setBuilding(phaseBuilding, n);
+        sync();
+        return;
+      }
       if (n === state.phase) return;
       state.phase = n;
       if (stage) stage.setPhase(n);
@@ -178,11 +205,14 @@ export async function mountTour(rootEl, opts = {}) {
       ui.live.textContent = state.view === 'walk' ? t.walkOn : t.orbitOn;
     },
     step(dir) {   // previous or next allowed phase
+      if (isAsBuilt(state.building)) return api.setPhase(state.phase);   // from HQ: Previous / Next open the phase building where the stepper stands
       const i = allowed.indexOf(state.phase) + dir;
       if (i >= 0 && i < allowed.length) api.setPhase(allowed[i]);
     },
     stopPlay,
-    getState: () => ({ ...state }),
+    getState: () => ({ ...state, asBuilt: isAsBuilt(state.building) }),
+    lineArt: (bg) => stage && stage.setLineArt(bg),   // dev tools (stills): line drawing on a flat background
+    _stage: () => stage,   // dev tools and QA only
     stats: () => (stage ? stage.stats() : null),
     destroy() {
       clearInterval(playT);

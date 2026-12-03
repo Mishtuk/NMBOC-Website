@@ -9,7 +9,7 @@ export const LEAD = 0.05;       // s before the first group enters on a phase ch
 export const SWAP_LEAD = 0.2;   // s before the new building starts rising (the old one is mostly gone)
 export const SWAP_STEP = 0.04;
 
-const RANK = { earth: 0, asphalt: 0, concrete: 0, stripe: 0, floor: 0, steel: 1, line: 1, wall: 2, ghost: 2, wood: 2, tree: 2,
+const RANK = { ground: 0, earth: 0, asphalt: 0, concrete: 0, stripe: 0, floor: 0, steel: 1, line: 1, wall: 2, ghost: 2, wood: 2, tree: 2,
   roof: 3, duct: 3, accent: 3, glass: 4, ghostGlass: 4, light: 5 };
 export const rank = (mat) => RANK[mat] ?? 5;
 
