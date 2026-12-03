@@ -66,3 +66,15 @@ Confirmed job ids are from the table above. Homepages are the brands' own sites 
 | Wilder | none | verify |
 
 Counts: 5 brands with confirmed jobs covering 12 jobs (Burlington 2, Ross 5, Sierra 1, HomeGoods 2, Marshalls 2); 22 brands with none. Ocean City stays unattributed.
+
+## Chrome pass (older posts)
+
+Read 2026-12-03 from post pages in Chrome (public, no login). Rows are new; the 13 jobs and 6 rows above are not repeated. Type is only filled where the caption says it.
+| Project | Type | Month | Phase | Quote | Post | Status |
+|---|---|---|---|---|---|---|
+| Landmark Cafe, Ocean City NJ | not stated | Mar 2026 | updated progress | "Updated progress at our Landmark Cafe project in Ocean City, NJ" | https://www.instagram.com/nmboc_/p/DVq8coGDm7P/ | CONFIRMED brand and town. Likely the same Ocean City job as restaurant-ocean-city-nj above (Apr 2026, brand unnamed there); inference, not stated |
+| HomeGoods, Crosspointe Towne Center, Woodbridge NJ | remodel ("first remodel project of the year") | Feb 2026 | project showcase | "Have a look at our first remodel project of the year! HomeGoods at the Crosspointe Towne Center Shopping Center in Woodbridge, NJ" | https://www.instagram.com/nmboc_/p/DUnn_Fbjivv/ | CONFIRMED |
+| Ross, Lake Grove NY | not stated | Mar 2026 | complete (6), store open | "Welcome to the new Ross Dress for Less store in Lake Grove, NY!" | https://www.instagram.com/nmboc_/p/DVtm3BHDlON/ | CONFIRMED. Completes anchor-lake-grove-ny (start Dec 2025, est. end Jan 2026 per the Dec post) |
+| Unnamed project, brand and town not stated | not stated | Feb 2026 | glass going up / "Last update before the final product is unveiled" | "The glass is going up! Final product COMING SOON" | https://www.instagram.com/nmboc_/p/DVOZZBcCQVg/ ; https://www.instagram.com/nmboc_/p/DUtotwZCQ2w/ | UNCONFIRMED brand and town (captions name none) |
+
+Not read: about 90 project photo posts without a captioned brand were not opened. Photo-only phase counts stay UNCONFIRMED.
