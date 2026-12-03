@@ -44,7 +44,7 @@ on warm greys), the next two in the palette set. Nothing stores the scheme; ever
   --bg:#F4F5F7; --surface:#FFFFFF; --bg2:#E6EAF0; --text:#141821; --muted:#4F5866; --line:#D2D8E0; --field:#6F7A8A;
   --accent:#1E3A64; --accent-ink:#FFFFFF; --focus:#1E3A64; --error:#B42318;
   --band:#16243A; --band-text:#EEF2F7; --band-accent:#A9C2E4; --band-accent-ink:#0B1626;
-  --tour-sky:#E8ECF1; --tour-ground:#D4DAE1; --tour-wall:#F7F8FA; --tour-steel:#5A6577; --tour-accent:#2F5A94; --tour-glass:#9DB3CC; --tour-line:#1E2633; }
+  --tour-sky:#E6ECF2; --tour-ground:#B7C0CB; --tour-wall:#F7F8FA; --tour-steel:#556072; --tour-accent:#2F5A94; --tour-glass:#7D97B5; --tour-line:#1E2633; }
 :root[data-scheme="b"] { --bg:#F3F4F4; --surface:#FFFFFF; --bg2:#E5E8E9; --text:#181B1D; --muted:#51585D; --line:#D3D8DA; --field:#727A80;
   --accent:#35586E; --accent-ink:#FFFFFF; --focus:#35586E; --band:#1E2428; --band-text:#EEF1F2; --band-accent:#A9C3D1; --band-accent-ink:#0F1A20; }
 :root[data-scheme="c"] { --bg:#F4F5F3; --surface:#FFFFFF; --bg2:#E4E9E5; --text:#161A18; --muted:#4E5751; --line:#D1D8D3; --field:#6E7872;
@@ -53,7 +53,7 @@ on warm greys), the next two in the palette set. Nothing stores the scheme; ever
    :root:not([data-theme="light"])[+scheme attr], and outside as :root[data-theme="dark"][+scheme attr]. All set color-scheme: dark. */
 /* A dark */ --bg:#0F1217; --surface:#181C23; --bg2:#1C2330; --text:#E9EDF2; --muted:#A6AFBC; --line:#2E3542; --field:#7A8496;
   --accent:#A9C2E4; --accent-ink:#0B1626; --focus:#C6D6EC; --error:#FF9B8F; --band:#1B2433; --band-text:#E9EDF2; --band-accent:#A9C2E4; --band-accent-ink:#0B1626;
-  --tour-sky:#12161C; --tour-ground:#222A35; --tour-wall:#3A4352; --tour-steel:#8B98AB; --tour-accent:#A9C2E4; --tour-glass:#46607E; --tour-line:#C5CEDA;
+  --tour-sky:#0C0F14; --tour-ground:#232B37; --tour-wall:#8391A6; --tour-steel:#97A4B7; --tour-accent:#A9C2E4; --tour-glass:#27384D; --tour-line:#DCE3EC;
 /* B dark */ --bg:#101314; --surface:#191D1F; --bg2:#1E2427; --text:#E8ECEE; --muted:#A5AFB4; --line:#2F373B; --field:#7A858B;
   --accent:#A9C3D1; --accent-ink:#0F1A20; --focus:#C3D5DF; --error:#FF9B8F; --band:#1F272B; --band-text:#E8ECEE; --band-accent:#A9C3D1; --band-accent-ink:#0F1A20;
 /* C dark */ --bg:#101312; --surface:#181D1B; --bg2:#1C2421; --text:#E8EDEA; --muted:#A4AFA9; --line:#2D3632; --field:#77837D;
