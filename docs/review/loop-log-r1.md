@@ -71,7 +71,13 @@ Left open: nothing for this focus. Real-time glide length measured under softwar
 Checks: node --test green (see lead run); JS-only change, no markup/CSS touched.
 
 ## Loop 4: Text & format (refine-1 section 2) and type rhythm
-Found 1. All 20 "Text & format" items verified present in demo/public/css/site.css with the specified selectors/values (h3 token, .head .lede 48ch balance, h1/h2 tracking, ledger dd/dl, .rs, head-to-section gap, pi-list 4/7 cols, role-list, pay-note/count, link underline, tabular nums, label/legend, .actions .btn, .btn, concept-bar nowrap, figcaption, sec-lede gap, sticky-nav aria-current CSS + site.js rail). Item 19 (.brand-sub) is moot: the header uses the real logo image. Measured every h1/h2/h3/lede on 9 pages at 1280 and 390 (CDP): no h1 orphans, "Retail contractor for national brands" and "Ground-up retail construction" wrap cleanly, ledes 48ch, no horizontal overflow, header 141 px (1280) / 173 px incl. concept bar and utility row (390).
+Found 1. All 20 "Text & format" items verified present in demo/public/css/site.css with the specified selectors/values (h3 token, .head .lede 48ch balance, h1/h2 tracking, ledger dd/dl, .rs, head-to-section gap, pi-list 4/7 cols, role-list, pay-note/count, link underline, tabular nums, label/legend, .actions .btn, .btn, concept-bar nowrap, figcaption, sec-lede gap, sticky-nav aria-current CSS + site.js rail). Item 19 (.brand-sub) is moot: the header now uses the real logo image. Measured every h1/h2/h3/lede on 9 pages at 1280 and 390 (CDP): no h1 orphans, "Retail contractor for national brands" (3 lines/2 lines) and "Ground-up retail construction" wrap cleanly, ledes 48ch, no horizontal overflow, header 141 px (1280) / 173 px incl. concept bar and utility row (390).
 Fixed: `.sec-lede` got `text-wrap: balance` (Facility maintenance "Phase 7 starts..." and Home "Every store goes through..." left a 10-16% last line; now 52-79%).
-Left open: nothing. Note: headless `--window-size=390` lays out at 500 wide; use .work/loop4.mjs (CDP) for true 390 shots (.work/shots/loop4/).
-Checks: node --test and check-site run by lead (CSS-only change, one rule).
+Left open: nothing. Note: headless `--window-size=390` lays out at 500 wide (clipped image); use the CDP script .work/loop4.mjs for true 390 shots (.work/shots/loop4/).
+Checks: node --test and check-site results in lead run (see report).
+
+## Loop 5: Art director review 1 (refine round 1)
+Review only, nothing fixed. All 14 pages at 1280 and true 390, light and dark (Harbor Navy), Terracotta spot-check (Home, Request service, Projects); shots and `.work/loop5.mjs` in `.work/shots/loop5/`.
+Score 4.0 overall (pages 3.8-4.3). Found 21: 2 Blocker (390 sticky header 173 px + action bar = 27 % of the screen; Projects shows the Bridgeville cover photo twice in the first 16), 13 Should, 6 Nice. Written to `docs/review/art-direction-r1-1.md` with exact fixes.
+Left open: all 21, for the next build loops (header/390 first, then Projects dedupe, Careers ledger, About facts/where-grid, FM head, 390 camera fit, copy fixes on Projects hint and Privacy).
+Checks: probe on 28 loads: no horizontal scroll, no visible target under 44 px, no "The ..." headings, console clean. node --test 93/93 pass (no source changed).
