@@ -13,6 +13,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const WIDTHS = [480, 960, 1600];
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// non-breaking hyphen in captions, so a phase name never breaks as "ROUGH-/IN"
+const nbh = (t) => String(t).replace(/(\w)-(?=\w)/g, '$1\u2011');
 const slugOk = (s) => /^[\w.-]+$/.test(s);
 
 export function loadMedia(root = ROOT) {
@@ -60,7 +62,7 @@ export function renderMarker(body, { root = ROOT, media = loadMedia(root), tour 
   const sizes = typeof a.sizes === 'string' ? a.sizes : '(min-width: 1100px) 33vw, 100vw';
   const first = a.first === true;
   const wrap = (inner, caption, extra = '', cls = '') =>
-    `<figure class="fig"><div class="frame${cls}" style="--ratio:${ratio}${extra}">${inner}</div>${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`;
+    `<figure class="fig"><div class="frame${cls}" style="--ratio:${ratio}${extra}">${inner}</div>${caption ? `<figcaption>${esc(nbh(caption))}</figcaption>` : ''}</figure>`;
 
   const nth = Math.max(1, parseInt(a.n, 10) || 1);
   const hits = media.filter((e) => (typeof a.slug === 'string' ? e.slug === a.slug : true) && (!a.cat || e.category === a.cat) && (!a.phase || Number(e.phase) === Number(a.phase)) && have(root, e.slug).length);
@@ -95,7 +97,7 @@ export function renderGallery({ root, media, tour }) {
     const cap = `${CAT_LABEL[e.category] || 'Project'}${ph ? ` · Phase ${ph}${name ? ` ${name}` : ''}` : ''}`;
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
     const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes, first: i === 0 });
-    return `<li data-cat="${esc(e.category || '')}"><figure class="fig"><a class="thumb" href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption><span class="tag">${esc(cap)}</span></figcaption></figure></li>`;
+    return `<li data-cat="${esc(e.category || '')}"><figure class="fig"><a class="thumb" href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption><span class="tag">${esc(nbh(cap))}</span></figcaption></figure></li>`;
   }).join('\n');
 }
 

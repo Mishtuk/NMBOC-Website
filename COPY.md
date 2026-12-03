@@ -139,6 +139,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
   - A phase 6: "...ready for its first customers on the date it was promised." → "...ready for its first customers."
   - C phase 6: "The restaurant opens on schedule." → "The restaurant is ready to open."
   - a-site: "neighbouring" → "neighboring"
+  - Phase index (first sentence shows, so phases 4 and 6 run 2-3 lines like the others): A phase 4 "The roof deck closes the building in, then the floor is finished and the stockroom, restrooms and offices take shape." · C phase 4 "Walls are clad and the roof is closed, the lot is paved and the curbs set, and the kitchen, restrooms and dining room are finished." · phase 6 of A, B and C starts "Final inspections and the punch list are done, the lights are on ..." (A: "... the lot is striped and the doors open."; B: "... and the doors open, with the shared lot restriped."; C: "... the lot is striped, the lights are on and the first cars are in the drive-thru lane."). The rest of each text is unchanged.
   - c-kitchen: label "Kitchen" · text "Kitchen hoods, exhaust and the rooms around them kept in working order, because a down kitchen means a closed restaurant." (no claim to repair cooking equipment)
   - c-hvac: "...serviced on schedule and repaired fast when they fail." → "...serviced on a schedule, with help on the way when they fail."
   - b-fix: "set to the planogram" → "set to the brand's layout"
