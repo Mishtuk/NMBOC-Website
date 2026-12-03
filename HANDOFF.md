@@ -23,6 +23,18 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
+- **PAUSED 2026-12-03 (Laptop, owner: "find a good stopping point"). Refine round 1 (D19), all committed, tests 93/93.**
+  Built since the handoff below: Colors control (10 palettes), text/format pass, photo slideshows (side arrows,
+  drag/swipe, Pause), real NMBOC logo, brand-logo walls (Home + National accounts), tour transitions + idle glide back,
+  plain scroll zooms the 3D model (passes to the page at the limits; zoom kept, only a drag glides back), photo viewer
+  (same job by phase + Related work; old lightbox removed), 14 job cards on Projects, same-job hover, tour-panel job
+  photos, "Other"/"Something else" choices open a required text box (hidden + disabled otherwise).
+  NOT yet run on this build: kit check-site on 14 pages; Projects grid at 390 by eye; hover/drag/reduced motion in a
+  real browser. Live site (am-concept-d15) still shows the PRE-round build.
+  RESUME ORDER: (1) carry-ins in `docs/review/loop-log-r1.md` (header logo too small; retail-only copy pass, incl. the
+  owner question: rename commercial-construction.html -> retail-construction.html?); (2) check-site all pages;
+  (3) loops 1-20 per `docs/review/loop-plan-r1.md` (progress publish at loop 10); (4) jury of 20; (5) publish.
+  Owner questions open: Middletown PA "retail store" = strip-center (B) or anchor (A)? Page rename OK?
 - **2026-12-03 16:10 UTC, Laptop -> Desktop HANDOFF: refine round 1 (D19).** Plan + order: `docs/review/loop-plan-r1.md`.
   Done and pushed: refine-1 spec (`docs/design/refine-1.md`), 10 site palettes (`demo/public/css/palettes.css`), tour
   scene transitions + idle glide back (js/tour/transition.js), real NMBOC logo (`demo/public/media/brand/`), 27
