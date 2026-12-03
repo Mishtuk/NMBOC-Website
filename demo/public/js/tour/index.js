@@ -33,6 +33,9 @@ function parseHash() {
  *   autoRotate       override auto-rotate (default: compact)
  *   hash             read and write the URL hash (default: !compact)
  *   forceFallback    skip WebGL (testing)
+ *   slots            { picker, pause, under, phasebar, card }: elements the page lays those parts out in (see ui.js)
+ *   stageShift       () => 0..0.4, shifts the model right by that share of the stage width (room for a panel)
+ *   onProgress(f)    0..1 while the stage is being made (drives the page's determinate loading bar)
  *   onChange(state)  called after every change with { building, phase, view }
  */
 export async function mountTour(rootEl, opts = {}) {
@@ -40,7 +43,9 @@ export async function mountTour(rootEl, opts = {}) {
   const compact = !!opts.compact;
   const useHash = opts.hash ?? !compact;
   const t = data.ui;
-  const ui = renderUI(rootEl, data, { compact, playAll: !!opts.playAll, lockBuilding: !!opts.lockBuilding });
+  const progress = opts.onProgress || (() => {});
+  const ui = renderUI(rootEl, data, { compact, playAll: !!opts.playAll, lockBuilding: !!opts.lockBuilding, slots: opts.slots });
+  progress(0.5);
   const allowed = Array.isArray(opts.phases) && opts.phases.length
     ? [...new Set(opts.phases.map(Number).filter((n) => n >= 1 && n <= 7))].sort((a, b) => a - b)
     : [1, 2, 3, 4, 5, 6, 7];
@@ -73,9 +78,11 @@ export async function mountTour(rootEl, opts = {}) {
   if (!opts.forceFallback && webglOK()) {
     try {
       const { Stage } = await import('./stage.js');
+      progress(0.7);
       stage = new Stage(ui.canvas, {
         reduced: rm.matches,
         compact,
+        shift: opts.stageShift,
         onFrame: (cam) => hot.update(cam, ui.canvas.clientWidth, ui.canvas.clientHeight),
         onFail: fail,
       });
@@ -84,6 +91,7 @@ export async function mountTour(rootEl, opts = {}) {
       stage.setPhase(state.phase, true);
       if (state.view === 'walk') stage.setMode('walk', true);
       stage.setAutoRotate(opts.autoRotate ?? compact);
+      progress(0.9);
       rootEl.setAttribute('data-tour-mode', '3d');
     } catch (err) {
       console.warn('[tour] 3D view unavailable:', err);
@@ -93,6 +101,7 @@ export async function mountTour(rootEl, opts = {}) {
   if (!stage) fail();
 
   // ---------- state -> UI ----------
+  const setHint = () => { ui.hint.textContent = compact ? t.hintCompact : state.view === 'walk' ? t.hintWalk : t.hintOrbit; };
   function sync(announce = true) {
     const b = data.buildings.find((x) => x.id === state.building);
     const ph = data.phases[state.phase - 1];
@@ -112,7 +121,7 @@ export async function mountTour(rootEl, opts = {}) {
     if (ui.desc) ui.desc.textContent = desc;
     ui.canvas.setAttribute('aria-label', `${t.canvasLabel} ${b.name}, ${kicker}: ${ph.title}. ${desc}`);
     if (announce) ui.live.textContent = `${b.name}. ${kicker}: ${ph.title}.`;
-    ui.hint.textContent = compact ? t.hintCompact : state.view === 'walk' ? t.hintWalk : t.hintOrbit;
+    setHint();
     if (ui.pad) ui.pad.hidden = state.view !== 'walk';
     rootEl.setAttribute('data-view', state.view);
     if (ui.fallback) {
@@ -241,9 +250,10 @@ export async function mountTour(rootEl, opts = {}) {
         return;
       }
       e.stopPropagation();
-      ui.toast.classList.add('is-on');
+      ui.hint.textContent = t.wheelHint;   // the hint line says it, never text on the canvas
+      ui.hint.classList.add('is-flash');
       clearTimeout(toastT);
-      toastT = setTimeout(() => ui.toast.classList.remove('is-on'), 1400);
+      toastT = setTimeout(() => { ui.hint.classList.remove('is-flash'); setHint(); }, 1400);
     }, { capture: true, passive: false });
 
     if (ui.pause) {
@@ -273,6 +283,7 @@ export async function mountTour(rootEl, opts = {}) {
   }
 
   sync(false);
+  progress(1);
   rootEl.__tour = api;
   return api;
 }

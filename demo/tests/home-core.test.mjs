@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { coveredBy, hotspotHref, careHotspots, phaseFromQuery, phaseCaption } from '../public/js/home-core.js';
+
+const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const tour = JSON.parse(read('public/data/tour.json'));
+
+test('covered by: 1-2 construction, 3-6 retail and construction, 7 maintenance', () => {
+  assert.deepEqual(coveredBy(2).map((c) => c.text), ['Commercial construction']);
+  assert.deepEqual(coveredBy(4).map((c) => c.text), ['Retail build-outs', 'Commercial construction']);
+  assert.deepEqual(coveredBy(7).map((c) => c.text), ['Facility maintenance']);
+});
+
+test('hotspot links accept only plain ids; every phase-7 hotspot in tour.json gets one', () => {
+  assert.equal(hotspotHref('a-hvac'), '/request-service.html?issue=a-hvac');
+  for (const bad of ['', 'x-hvac', 'a-HVAC', 'a-hvac&x=1', '../a-hvac', undefined]) assert.equal(hotspotHref(bad), null, String(bad));
+  for (const b of tour.buildings) assert.equal(careHotspots(b).length, b.hotspots.filter((h) => h.phases.includes(7)).length);
+});
+
+test('?phase=N is 1-7 or ignored', () => {
+  assert.equal(phaseFromQuery('?phase=3'), 3);
+  for (const q of ['', '?phase=0', '?phase=8', '?phase=x', '?phase=2.5']) assert.equal(phaseFromQuery(q), undefined, q);
+  assert.equal(phaseCaption(4, 'Close-in and finishes'), 'Phase 4 · Close-in and finishes');
+});
+
+test('tour.json stepper names follow COPY', () => {
+  assert.deepEqual(tour.phases.map((p) => p.short), ['Site and demolition', 'Structure and framing', 'MEP rough-in', 'Close-in and finishes', 'Fixtures and storefront', 'Opening day', 'Ongoing care 24/7']);
+});
+
+test('no-JS words in the pages match tour.json (phase 6 panel on Home, 7 figures on the tour page)', () => {
+  const A = tour.buildings[0];
+  const home = read('src/pages/index.html');
+  assert.ok(home.includes(`<p data-pp-text>${A.phases['6']}</p>`));
+  assert.ok(home.includes(`<h3 data-pp-title tabindex="-1" aria-live="polite">${tour.phases[5].title}</h3>`));
+  const page = read('src/pages/tour.html');
+  assert.equal((page.match(/<figure data-phase="[1-7]">/g) || []).length, 7);
+  for (const p of tour.phases) assert.ok(page.includes(`<strong>${p.title}</strong>${A.phases[p.n]}</figcaption>`), `phase ${p.n}`);
+});

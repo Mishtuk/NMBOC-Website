@@ -57,7 +57,7 @@ export class Hotspots {
       link.append(vh);
     }
     this.ui.card.hidden = false;
-    this.ui.card.focus({ preventScroll: true });
+    this.ui.card.focus({ preventScroll: !this.ui.cardHosted });   // a card in the page's panel scrolls into view
   }
 
   close(returnFocus) {

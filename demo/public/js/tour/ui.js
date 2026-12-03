@@ -19,7 +19,9 @@ const ICON = {
 export const icon = (n) =>
   `<svg class="tour-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 
-export function renderUI(root, data, { compact, playAll = false, lockBuilding = false }) {
+// slots (all optional): elements the page gives the parts to, so a page can lay them out around the stage:
+//   picker (building fieldset) · pause (Pause rotation button) · under (hint + no-WebGL line) · phasebar (stepper, Previous/Next) · card (hotspot card)
+export function renderUI(root, data, { compact, playAll = false, lockBuilding = false, slots = {} }) {
   const id = `tour${++uid}`;
   const t = data.ui;
   const fallback = root.querySelector('[data-tour-fallback]');
@@ -32,10 +34,12 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
     .map((p) => `<label class="tour-step"><input type="radio" name="${id}-p" value="${p.n}"><span class="tour-step-n" aria-hidden="true">${String(p.n).padStart(2, '0')}</span><span class="tour-step-t">${esc(p.short)}</span><span class="tour-vh">, ${esc(p.title)}</span></label>`)
     .join('');
 
+  const pauseBtn = `<button type="button" class="tour-btn tour-pause" aria-pressed="false" hidden>${icon('pause')}<span>${esc(t.pause)}</span></button>`;
   root.classList.add('tour');
   root.toggleAttribute('data-compact', !!compact);
   root.innerHTML = `
   ${lockBuilding ? '' : `<fieldset class="tour-buildings"><legend class="tour-legend">${esc(t.building)}</legend><div class="tour-segs">${buildings}</div></fieldset>`}
+  <div class="tour-stagebox">
   <div class="tour-stage">
     <canvas class="tour-canvas" tabindex="0" role="img" aria-label="" aria-describedby="${id}-keys"></canvas>
     <div class="tour-hotspots"></div>
@@ -44,7 +48,8 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
       <a class="tour-btn tour-card-a" hidden></a>
       <button type="button" class="tour-btn tour-icon-btn tour-card-x" aria-label="${esc(t.close)}">${icon('close')}</button>
     </div>
-    ${compact ? `<button type="button" class="tour-btn tour-pause" aria-pressed="false" hidden>${icon('pause')}<span>${esc(t.pause)}</span></button>` : `
+  </div>
+    ${compact ? '' : `
     <div class="tour-tools">
       <fieldset class="tour-views"><legend class="tour-vh">${esc(t.view)}</legend>
         <label class="tour-seg"><input type="radio" name="${id}-v" value="orbit" checked><span>${esc(t.orbit)}</span></label>
@@ -60,13 +65,16 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
       <button type="button" class="tour-btn tour-icon-btn" data-move="tr" aria-label="${esc(t.turnRight)}">${icon('right')}</button>
       <button type="button" class="tour-btn tour-icon-btn" data-move="b" aria-label="${esc(t.back)}">${icon('down')}</button>
     </div>`}
-    <p class="tour-hint" id="${id}-keys"></p>
-    <p class="tour-toast" aria-hidden="true">${esc(t.wheelHint)}</p>
   </div>
-  <p class="tour-nogl" hidden>${esc(t.noWebgl)}</p>
+  <div class="tour-under">
+    ${compact ? pauseBtn : ''}
+    <p class="tour-hint" id="${id}-keys"></p>
+    <p class="tour-nogl" hidden>${esc(t.noWebgl)}</p>
+  </div>
   <div class="tour-phasebar">
     <fieldset class="tour-steps"><legend class="tour-legend">${esc(t.phase)}</legend><div class="tour-rule">${steps}</div></fieldset>
     <div class="tour-prevnext">
+      ${compact ? '' : pauseBtn}
       ${playAll ? `<button type="button" class="tour-btn" data-act="play" aria-pressed="false" hidden>${icon('play')}<span>${esc(t.playAll)}</span></button>` : ''}
       <button type="button" class="tour-btn" data-act="prev">${icon('prev')}<span>${esc(t.prev)}</span></button>
       <button type="button" class="tour-btn" data-act="next"><span>${esc(t.next)}</span>${icon('next')}</button>
@@ -77,12 +85,12 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
     <p class="tour-title"></p>
     ${compact ? '' : '<p class="tour-desc"></p>'}
   </div>
-  <p class="tour-vh" aria-live="polite" aria-atomic="true"></p>`;
+  <p class="tour-vh tour-live" aria-live="polite" aria-atomic="true"></p>`;
 
   const q = (s) => root.querySelector(s);
-  const stage = q('.tour-stage');
+  const stage = q('.tour-stagebox');
   if (fallback) { fallback.classList.add('tour-fallback'); fallback.hidden = true; q('.tour-nogl').after(fallback); }
-  return {
+  const refs = {
     root, stage, fallback,
     canvas: q('.tour-canvas'),
     hotspots: q('.tour-hotspots'),
@@ -96,16 +104,24 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
     tools: q('.tour-tools'),
     pad: q('.tour-pad'),
     hint: q('.tour-hint'),
-    toast: q('.tour-toast'),
+    cardHosted: !!slots.card,
     nogl: q('.tour-nogl'),
     kicker: q('.tour-kicker'),
     title: q('.tour-title'),
     desc: q('.tour-desc'),
-    live: q('[aria-live]'),
+    live: q('.tour-live'),
     bRadios: [...root.querySelectorAll(`input[name="${id}-b"]`)],
     pRadios: [...root.querySelectorAll(`input[name="${id}-p"]`)],
     vRadios: [...root.querySelectorAll(`input[name="${id}-v"]`)],
     prev: q('[data-act="prev"]'),
     next: q('[data-act="next"]'),
   };
+  // every ref above is taken before the parts move to the page's slots
+  const put = (node, host) => { if (host && node) host.append(node); };
+  put(q('.tour-buildings'), slots.picker);
+  put(q('.tour-pause'), slots.pause);
+  put(q('.tour-under'), slots.under);
+  put(q('.tour-phasebar'), slots.phasebar);
+  put(q('.tour-card'), slots.card);
+  return refs;
 }

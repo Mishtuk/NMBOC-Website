@@ -1,0 +1,73 @@
+// Home: the 3D stage drives the phase panel (no scroll-driven changes).
+import { bootStage } from './stage-boot.js';
+import { coveredBy, careHotspots } from './home-core.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const frame = $('[data-stage]');
+const root = $('[data-tour-root]');
+const panel = $('[data-phase-panel]');
+if (frame && root && panel) {
+  const data = await (await fetch('/data/tour.json')).json();
+  const els = {
+    kicker: $('[data-pp-kicker]', panel), n: $('[data-pp-n]', panel), title: $('[data-pp-title]', panel), text: $('[data-pp-text]', panel),
+    cover: $('[data-pp-cover]', panel), hot: $('[data-pp-hot]', panel), hotList: $('[data-pp-hotlist]', panel), tour: $('[data-pp-tour]', panel),
+  };
+  const jump7 = $('[data-jump7]');
+  let tour = null;
+
+  function render({ building, phase }) {
+    const b = data.buildings.find((x) => x.id === building);
+    const ph = data.phases[phase - 1];
+    els.kicker.textContent = data.ui.phaseOf.replace('{n}', phase).replace('{total}', data.phases.length);
+    els.n.textContent = String(phase);
+    els.title.textContent = ph.title;
+    els.text.textContent = b.phases[String(phase)] || '';
+    els.cover.textContent = '';
+    coveredBy(phase).forEach((c, i) => {
+      if (i) els.cover.append(' · ');
+      const a = document.createElement('a');
+      a.href = c.href;
+      a.textContent = c.text;
+      els.cover.append(a);
+    });
+    const care = phase === 7 ? careHotspots(b) : [];
+    els.hot.hidden = !care.length;
+    els.hotList.textContent = '';
+    for (const h of care) {
+      const li = document.createElement('li');
+      const name = document.createElement('b');
+      name.textContent = h.label;
+      const a = document.createElement('a');
+      a.href = h.href;
+      a.className = 'arrow-link';
+      a.append(data.ui.requestService);
+      const vh = document.createElement('span');
+      vh.className = 'vh';
+      vh.textContent = `: ${h.label}`;
+      a.append(vh);
+      li.append(name, a);
+      els.hotList.append(li);
+    }
+    els.tour.href = `/tour.html?phase=${phase}`;
+    for (const f of panel.querySelectorAll('[data-pf]')) f.hidden = Number(f.dataset.pf) !== phase;
+    if (jump7) jump7.hidden = phase === 7;
+  }
+
+  const slot = (n) => $(`[data-slot="${n}"]`);
+  tour = await bootStage({
+    frame, root, data, text: $('[data-load-text]'),
+    opts: {
+      compact: true, building: 'A', phase: 6, hash: false, autoRotate: true,
+      slots: { picker: slot('picker'), pause: slot('pause'), under: slot('under'), phasebar: slot('phasebar'), card: slot('card') },
+      stageShift: () => (innerWidth >= 1100 ? 0.2 : 0),
+      onChange: render,
+    },
+  });
+  if (tour && jump7) {
+    jump7.hidden = tour.getState().phase === 7;
+    jump7.addEventListener('click', () => {
+      tour.setPhase(7);
+      els.title.focus({ preventScroll: true });
+    });
+  }
+}

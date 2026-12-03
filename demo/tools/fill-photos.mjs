@@ -1,6 +1,8 @@
 // Fills [[photo ...]] markers in stamped pages (run after stamp): node tools/fill-photos.mjs [dir=public]
 //   [[photo cat=buildout n=2 phase=4 ratio=4/3 model=a-4 caption="Phase 4" sizes="..." first]]
 //   cat    media.json category (buildout, construction, maintenance, completed, team, facility); phase optional filter; n = nth match (default 1)
+//   slug   one exact media.json slug (wins over cat/phase/n)
+//   bare   only the <picture> (the page's own frame wraps it, e.g. a stage poster); no figure, no caption
 //   model  building letter + phase, e.g. a-4: no matching photo -> the 3D still media/model-a-4-*.webp, captioned "3D model" (D16)
 //   neither found -> an empty frame ("Photo to come"); first = first-screen photo (fetchpriority high, not lazy)
 // media.json may be missing (the photo editor runs separately), an array, an object keyed by slug, or { photos: [...] }.
@@ -61,11 +63,12 @@ export function renderMarker(body, { root = ROOT, media = loadMedia(root), tour 
     `<figure class="fig"><div class="frame${cls}" style="--ratio:${ratio}${extra}">${inner}</div>${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>`;
 
   const nth = Math.max(1, parseInt(a.n, 10) || 1);
-  const hits = media.filter((e) => (!a.cat || e.category === a.cat) && (!a.phase || Number(e.phase) === Number(a.phase)) && have(root, e.slug).length);
+  const hits = media.filter((e) => (typeof a.slug === 'string' ? e.slug === a.slug : true) && (!a.cat || e.category === a.cat) && (!a.phase || Number(e.phase) === Number(a.phase)) && have(root, e.slug).length);
   const e = hits[nth - 1];
   if (e) {
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : Math.round(960 * rh / rw);
-    return wrap(picture(e.slug, variants(root, e), e.alt || '', { w, h, sizes, first }), a.caption || '', focus(e));
+    const pic = picture(e.slug, variants(root, e), e.alt || '', { w, h, sizes, first });
+    return a.bare === true ? pic : wrap(pic, a.caption || '', focus(e));
   }
   const m = /^([abc])-([1-7])$/.exec(String(a.model || ''));
   if (m && have(root, `model-${m[0]}`).length) {

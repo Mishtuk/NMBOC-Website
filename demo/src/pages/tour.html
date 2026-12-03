@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-tier="flagship">
+<head>{{> importmap}}{{> head}}<link rel="stylesheet" href="/css/tour.css"></head>
+<body class="tour-page">
+<!--@ title: Virtual tour: a store from site to opening day | NMBOC -->
+<!--@ desc: Walk through a store in 3D, phase by phase, from empty site to opening day and the care that follows. -->
+<!--@ path: tour.html -->
+<!-- header -->
+<main id="main">
+<div class="wrap head-tour sig">
+<div>
+<h1>Virtual tour</h1>
+<p class="lede">Walk through a store from empty site to opening day, then see what we look after once it's open.</p>
+</div>
+<div data-slot="picker"></div>
+</div>
+<div class="wrap tour-layout" data-stage>
+<div class="tour-main">
+<div class="tour-loading frame is-empty idea"><p role="status" data-load-text>Loading the 3D model</p><div class="loadbar"><i></i></div></div>
+<div class="tour" data-tour-root>
+<div data-tour-fallback>
+<figure data-phase="1"><div class="frame" style="--ratio:4/3">[[photo slug=cons-site-gravel-facade bare ratio=4/3 sizes="(min-width: 1100px) 33vw, (min-width: 640px) 50vw, 100vw"]]</div><figcaption><span class="numeral" aria-hidden="true">1</span><strong>Site and demolition</strong>We clear the old pad, haul away the debris and set new footings, keeping the center open and safe for the tenants on either side.</figcaption></figure>
+<figure data-phase="2"><div class="frame" style="--ratio:4/3">[[photo slug=cons-steel-frame-two-story bare ratio=4/3 sizes="(min-width: 1100px) 33vw, (min-width: 640px) 50vw, 100vw"]]</div><figcaption><span class="numeral" aria-hidden="true">2</span><strong>Structure and framing</strong>The slab goes down, then the steel columns, girders and roof joists, and the tall entry parapet that gives the store its presence.</figcaption></figure>
+<figure data-phase="3"><div class="frame" style="--ratio:4/3">[[photo slug=build-green-wrap bare ratio=4/3 sizes="(min-width: 1100px) 33vw, (min-width: 640px) 50vw, 100vw"]]</div><figcaption><span class="numeral" aria-hidden="true">3</span><strong>Mechanical, electrical and plumbing rough-in</strong>Rooftop units are set and the ductwork, sprinkler mains, power and plumbing are run while everything is still open and easy to reach.</figcaption></figure>
+<figure data-phase="4"><div class="frame" style="--ratio:4/3">[[photo slug=build-closing-in bare ratio=4/3 sizes="(min-width: 1100px) 33vw, (min-width: 640px) 50vw, 100vw"]]</div><figcaption><span class="numeral" aria-hidden="true">4</span><strong>Close-in and finishes</strong>The roof deck closes the building in. Inside, the floor is finished and the stockroom, restrooms and offices take shape.</figcaption></figure>
+<figure data-phase="5"><div class="frame" style="--ratio:4/3">[[photo slug=build-display-cases bare ratio=4/3 sizes="(min-width: 1100px) 33vw, (min-width: 640px) 50vw, 100vw"]]</div><figcaption><span class="numeral" aria-hidden="true">5</span><strong>Fixtures and storefront</strong>Glazing and doors go into the storefront, the sign band goes up, and the sales floor fills with shelving, checkouts and lighting.</figcaption></figure>
+<figure data-phase="6"><div class="frame" style="--ratio:4/3">[[photo slug=comp-homesense bare ratio=4/3 sizes="(min-width: 1100px) 33vw, (min-width: 640px) 50vw, 100vw"]]</div><figcaption><span class="numeral" aria-hidden="true">6</span><strong>Opening day</strong>Lights on, lot striped, doors open. We hand over a store that is ready for its first customers.</figcaption></figure>
+<figure data-phase="7"><div class="frame" style="--ratio:4/3">[[photo slug=maint-ceiling-lift bare ratio=4/3 sizes="(min-width: 1100px) 33vw, (min-width: 640px) 50vw, 100vw"]]</div><figcaption><span class="numeral" aria-hidden="true">7</span><strong>Ongoing care, 24/7</strong>After opening we stay on call around the clock for the systems that keep the store trading: heating and cooling, roof, lighting, doors and plumbing.</figcaption></figure>
+</div>
+</div>
+</div>
+<aside class="tour-panel" data-tour-panel aria-label="Phase details">
+<p class="label" data-tp-kicker></p>
+<p class="numeral" data-tp-n aria-hidden="true"></p>
+<h2 data-tp-title aria-live="polite"></h2>
+<p data-tp-text></p>
+<div data-slot="card"></div>
+<figure class="fig" data-tp-photo></figure>
+</aside>
+</div>
+<nav class="wrap next-pair" aria-label="Next steps">
+<h2>Like what you see?</h2>
+<p class="actions"><a class="btn" href="/request-a-bid.html">Request a bid</a><a class="btn btn-2" href="/projects.html">See real projects</a></p>
+</nav>
+</main>
+<!-- footer -->
+<script type="module" src="/js/tour-page.js"></script>
+</body>
+</html>

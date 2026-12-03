@@ -73,3 +73,15 @@ test('a bad ratio or model value falls back safely', () => {
   assert.match(html, /--ratio:4\/3"/);
   assert.match(html, /is-empty/);
 });
+
+test('slug picks one photo; bare returns only the picture (a page frame wraps it)', () => {
+  const root = site([...all('p1'), ...all('p2')], [
+    { slug: 'p1', category: 'completed', phase: 6, width: 2000, height: 1500, alt: 'First' },
+    { slug: 'p2', category: 'completed', phase: 6, width: 2000, height: 1500, alt: 'Second' },
+  ]);
+  const one = fillPhotos('[[photo slug=p2 bare first]]', { root, tour });
+  assert.match(one, /^<picture>.*alt="Second".*fetchpriority="high"/);
+  assert.doesNotMatch(one, /<figure|<figcaption|class="frame/);
+  assert.match(fillPhotos('[[photo slug=p1 cat=completed phase=6]]', { root, tour }), /alt="First"/);
+  assert.match(fillPhotos('[[photo slug=nope bare]]', { root, tour }), /is-empty/);   // bare only applies to a real photo
+});

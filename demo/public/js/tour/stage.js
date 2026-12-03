@@ -16,8 +16,9 @@ const ease = (t) => 1 - Math.pow(1 - t, 3);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export class Stage {
-  constructor(canvas, { reduced = false, compact = false, onFrame, onFail } = {}) {
+  constructor(canvas, { reduced = false, compact = false, shift, onFrame, onFail } = {}) {
     this.canvas = canvas;
+    this.shift = shift;   // () => share of the width to move the model right (a page panel covers the left)
     this.reduced = reduced;
     this.compact = compact;
     this.onFrame = onFrame || (() => {});
@@ -238,6 +239,8 @@ export class Stage {
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
+    const s = this.shift ? this.shift() : 0;
+    if (s) this.camera.setViewOffset(w, h, -w * s, 0, w, h); else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     this.dirty = true;
   }
@@ -255,6 +258,7 @@ export class Stage {
     const pos = new THREE.Vector3(...cf.cam);
     const tgt = new THREE.Vector3(...cf.target);
     if (narrow) pos.sub(tgt).multiplyScalar(1.3).add(tgt);
+    else if (this.shift && this.shift() > 0) pos.sub(tgt).multiplyScalar(1.55).add(tgt);   // part of the width is a page panel: stand back
     return { pos, tgt, fov: 36 };
   }
 

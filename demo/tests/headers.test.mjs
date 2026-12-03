@@ -31,7 +31,7 @@ test('no inline scripts anywhere in the built pages (CSP would block them)', () 
   for (const f of fs.readdirSync(new URL('../public/', import.meta.url)).filter((n) => n.endsWith('.html'))) {
     const html = read(`public/${f}`);
     for (const m of html.matchAll(/<script\b([^>]*)>/g)) {
-      if (/type="importmap"/.test(m[1])) continue;
+      if (/type="(importmap|application\/ld\+json)"/.test(m[1])) continue;   // data blocks, never executed
       assert.ok(/\bsrc=/.test(m[1]), `${f}: inline <script>`);
     }
   }
