@@ -23,7 +23,27 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
-- **PAUSED 2026-12-03 (Laptop, owner: "find a good stopping point"). Refine round 1 (D19), all committed, tests 93/93.**
+- **PAUSED 2026-12-03 evening (Laptop, owner: "find a stopping point"). Refine round 1 (D19) loops 0-6 DONE, loop 7
+  PARTIAL. All committed; `node --test` 93/93. Laptop releases demo/, DESIGN.md, COPY.md (claim on the board first).**
+  How the loops run: `docs/review/loop-plan-r1.md` (table) + `docs/review/loop-brief.md` (shared instructions; each
+  loop agent gets a one-line prompt "Read and follow loop-brief.md. You run Loop N. Focus: ..."). Results/open items
+  per loop: `docs/review/loop-log-r1.md`. Lead commits after each loop (author Alex Mishtuk, no AI lines).
+  Done: L0 bigger logo (phone mark crop) + retail-only copy; L1 Colors (0 contrast fails); L2 slideshows/viewer;
+  L3 tour (live CDP tests); L4 text items; L5 art director r1-1 = 4.0/5, 21 findings (`art-direction-r1-1.md`);
+  L6 all 21 fixed (65px phone header, no duplicate photos, fit-to-width 3D camera, outline brand masks).
+  L7 partial: fixed bid "Other" step check; NOT yet: check-site on all 14 (run request-a-bid first), keyboard on
+  tour controls, slideshow/viewer keyboard re-run, 200% zoom visual, focus-ring contrast in dark + Terracotta.
+  NEXT: finish L7, then L8-L20 per plan (L10 = art director 2 + publish a progress build to am-concept-d15),
+  then the jury, then publish final + board post.
+  Owner rules from this session (also in CONTEXT): conserve tokens (Sonnet/medium loops, Opus only for art director,
+  short prompts, lead doesn't re-verify); open questions go to a JURY, not the owner: now 5 lenses voted by ONE
+  Haiku/low agent in one call (D21, `docs/review/jury-r1.md` for the format); retail-only copy; owner sends feature
+  requests mid-run -> relay to the running agent.
+  Tools: true-390 screenshots `node demo/tools/qa/shots.mjs` (CDP helper `demo/tools/qa/cdp.mjs`); headless
+  --window-size=390 lays out at ~500 wide. Laptop-only (gitignored): `.work/sources-keep/` (logo/brand sources for
+  `demo/tools/brand-masks.mjs`), `.work/*.mjs` probes. Live site https://mishtuk.github.io/am-concept-d15/ still shows
+  the PRE-round build; publish = `node demo/tools/build-pages.mjs` then commit+push `.work/pages` (noreply email).
+- **(superseded by the entry above) PAUSED 2026-12-03 (Laptop, owner: "find a good stopping point"). Refine round 1 (D19), all committed, tests 93/93.**
   Built since the handoff below: Colors control (10 palettes), text/format pass, photo slideshows (side arrows,
   drag/swipe, Pause), real NMBOC logo, brand-logo walls (Home + National accounts), tour transitions + idle glide back,
   plain scroll zooms the 3D model (passes to the page at the limits; zoom kept, only a drag glides back), photo viewer
