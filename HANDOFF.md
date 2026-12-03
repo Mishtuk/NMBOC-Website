@@ -23,7 +23,13 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
-- **2026-12-03 Desktop: "until it is perfect" loop 5 (owner order).** Desktop claims `demo/`. Art director 5 (Opus, strict 5.0 bar) + QA sweep running -> `docs/review/art-direction-5.md`, `qa-5.md`; then coder fix round, re-score; repeat until 4.9+. Earlier: D15 concept site DONE to the plan's done-when.
+- **2026-12-03 Desktop: "until it is perfect" loop 5 (owner order).** Desktop claims `demo/`. AD5 4.4 (strict 5.0 bar, 34 items, all fixed) -> AD6 **4.7** (2 Blockers, 8 Should, 5 Nice); QA 0 bugs (`docs/review/qa-5.md`); coder fix round 6 running -> shots `.work/shots/loop7`, then AD7. Repeat until 4.9+. Earlier: D15 concept site DONE to the plan's done-when.
+- **D17 (live view behind a login), Desktop:** BLOCKED on the owner. Cloudflare Zero Trust (Access) is not enabled on the
+  account and the agent may not enable it. Owner: Cloudflare dashboard -> Zero Trust -> pick a team name -> Free plan.
+  Then Desktop: create Pages project `am-concept-d15` (neutral name, no NMBOC in the URL), Access app on
+  `am-concept-d15.pages.dev` + `*.am-concept-d15.pages.dev` allowing only the owner's Cloudflare login email, owner runs
+  `! npx wrangler login`, then `node demo/tools/deploy-preview.mjs` (refuses to upload unless an anonymous request is
+  bounced to the Access login; leaves tour-dev out). Post the link on board issue #1.
 - Result: 14 pages in `demo/` (Home with the 3D model as hero, 3 service pages with 3D stills + "Turn on 3D view", National
   accounts, Virtual tour with Play all phases and phase-7 hotspots -> prefilled Request service, Projects with lightbox and a
   fact-checked 4-row Recent work log, Request service (911 first, call-first), 4-step Request a bid, About, Careers with
