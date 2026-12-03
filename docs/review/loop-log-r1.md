@@ -105,3 +105,10 @@ Finish pass (probes .work/loop7c-i.mjs: slideshow/viewer, tour, rings, Other box
 Found 1, fixed 1: 3-up slideshow arrows at rest were half-strength white over a busy photo (worst case about 2.5:1, under the 3:1 for controls); now opacity .75 at rest (worst case about 4.8:1), full on hover/focus/touch (site.css, hover: hover rule).
 Left open: no automated test for the Other-box step fix (needs a DOM).
 Checks: node --test 93/93 pass. check-site PASS (exit 0) on all 14 pages, including request-a-bid.html after the forms.js fix; retail-build-outs and facility-maintenance re-run after the arrow change.
+
+## Loop 8: Dark mode, all pages and all 10 palettes
+Found 0, fixed 0 (no source changed). Token check (`.work/loop8-contrast.mjs`, parses site.css + palettes.css): all 10 dark sets pass AA (text/muted/accent/error/band pairs >= 4.5:1, focus and field >= 3:1); no purple (accent hues 16-215, backgrounds hue 0-218 and low saturation; none in 260-330).
+Rendered check (`.work/loop8-audit.mjs`, headless CDP, canvas-normalized colors, every visible text node vs its effective solid background): 14 pages x 10 palettes dark at 1280 = 140 loads, 0 text nodes under AA (4.5, or 3 for large). Text over photos (slideshow counters, captions) is covered by `--on-photo` + halo; loop 7 measured the controls. The theme-init / OS-dark path with a saved color set has matching `:not([data-theme=light])` dark blocks in palettes.css.
+Looked at: Home and Projects (Navy dark), Tour and Request a bid (Hi-vis dark): bands, footer, cards, form, logo wall (masked in --text), slideshow, 3D scene all read well. A first audit run gave false positives from `color-mix()`/`color(srgb)` computed values parsed as 0-255; fixed in the script, not the site.
+Left open: nothing for this focus. Not re-shot: viewer overlay in dark (uses the same tokens; loop 7 checked its focus/controls).
+Checks: node --test green; no markup/CSS touched.
