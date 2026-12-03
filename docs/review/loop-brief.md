@@ -1,5 +1,7 @@
 # Loop agent brief (refine round 1)
 
+Desktop machine: repo is `V:/NMBOCWebsite`, kit is `V:/BaseWebsiteTemplate` (KIT=V:/BaseWebsiteTemplate; check-site at
+`V:/BaseWebsiteTemplate/tools/check-site.mjs`). Read the paths below with that swap.
 You run ONE loop of `docs/review/loop-plan-r1.md`. Your loop number and focus are in your prompt.
 
 1. Read `CLAUDE.md`, `CONTEXT.md` hard rules + owner notes (retail only; private; no criticism), `DECISIONS.md` D16/D19,
