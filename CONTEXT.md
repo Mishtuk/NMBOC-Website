@@ -2,8 +2,8 @@
 
 Everything the owner has said about this project. Every agent and every new session reads this first, then
 `HANDOFF.md`, then `DECISIONS.md`. Add new owner instructions at the bottom of "Owner's instructions", dated.
-**This repo was made PUBLIC by the owner on 2026-12-03** (it was private before). It is about the owner's employer,
-so everything committed is visible to anyone: keep it respectful, no criticism, nothing private or work-internal.
+**This repo is PRIVATE and must stay private.** It is about the owner's employer. (It was public for about an hour on
+2026-12-03; see the owner note below. Only the built site is public, from a separate repo.)
 
 ## Job
 - **Company:** National Maintenance & Build Out Company, LLC (NMBOC), 1044 Pulinski Road, Ivyland, PA 18974.
@@ -76,8 +76,10 @@ so everything committed is visible to anyone: keep it respectful, no criticism, 
 - (2026-12-02, Laptop) NMBOC was founded in 2001 (as nmboc.com says; LinkedIn and listings showing 1991 are wrong).
 - (2026-12-02, Laptop) Coverage: NMBOC operates nationwide across the United States.
 - (2026-12-02, Laptop) 888-340-6900 is the 24/7 emergency response line.
-- (2026-12-03, Laptop) The owner made the GitHub repo public so a live version can be seen on GitHub. This replaces
-  hard rule 1's "repo private / no public URL" part for this concept site (D17 amended).
+- (2026-12-03, Laptop) The owner made this repo public for a live GitHub link, then, after the security check
+  (`docs/review/public-repo-check.md`: nmboc.com security audit and the owner's job notes were exposed), chose: this repo
+  PRIVATE again; only the built concept site goes public, from the separate repo `Mishtuk/am-concept-d15`
+  (GitHub Pages, noindex, concept note, no JSON-LD). This is the owner's exception to hard rule 1 for the built site only.
 
 ## Hard rules
 1. **Private stays private.** Repo private. Never publish a page using NMBOC's name, logo, photos or client
