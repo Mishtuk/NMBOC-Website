@@ -1,9 +1,9 @@
 // Builds one-colour alpha masks of the client logos for CSS mask-image tinting.
-// Run from demo/: node tools/brand-masks.mjs   (sources: ../.work/sources-keep/, read only; originals deleted 2026-12-03)
+// Run from demo/: node tools/brand-masks.mjs   (sources: ../.work/sources-keep/nmboc/, read only; originals deleted 2026-12-03)
 import sharp from 'sharp';
 import fs from 'fs';
 
-const SRC = '../.work/sources-keep/';
+const SRC = '../.work/sources-keep/nmboc/';
 const OUT = 'public/media/brands/';
 const BOX_W = 320, BOX_H = 120, PAD = 2;
 const INK_TARGET = 3600;   // sqrt-ink weight cap: keeps solid badges from outweighing thin wordmarks
