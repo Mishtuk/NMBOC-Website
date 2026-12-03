@@ -19,6 +19,7 @@ test('drag: 8 px decides the axis, horizontal needs 1.2 times the vertical trave
   assert.equal(axisOf(5, 3), '');
   assert.equal(axisOf(12, 4), 'drag');
   assert.equal(axisOf(-20, 3), 'drag');
+  assert.equal(axisOf(8, 0), 'drag');   // exactly at the start distance still counts as a horizontal drag
   assert.equal(axisOf(3, 14), 'scroll');
   assert.equal(axisOf(10, 9), 'scroll');
 });

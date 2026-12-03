@@ -31,7 +31,7 @@ export function pickIndex(from, n, dir, slugs, taken) {
 /** First move of a pointer: 'drag' (horizontal), 'scroll' (vertical, let the page scroll) or '' (not decided yet). */
 export function axisOf(dx, dy) {
   if (Math.hypot(dx, dy) < DRAG_START_PX) return '';
-  return Math.abs(dx) > DRAG_START_PX && Math.abs(dx) > 1.2 * Math.abs(dy) ? 'drag' : 'scroll';
+  return Math.abs(dx) >= DRAG_START_PX && Math.abs(dx) > 1.2 * Math.abs(dy) ? 'drag' : 'scroll';
 }
 
 /** On release: go to the next slide when the drag was far enough, or fast enough over the last 100 ms. */
