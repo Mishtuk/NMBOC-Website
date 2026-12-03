@@ -159,24 +159,20 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - h2 **Recent work** (F6; placement per DESIGN) · line: A few recent jobs from our Instagram posts. Brand names and street
   addresses are left out. · Each row: month label · h3 "{type}, {state}" · one line · phase tag "Phase {n}" or "Phases {a} to {b}"
   (links to tour.html?phase={first}, aria-label "See phase {first} in the 3D tour") · link "See the post" (new tab, visually hidden
-  " on Instagram (opens in a new tab)"). Only these 6 rows; the fact-checker matches each to its source before the build ships,
+  " on Instagram (opens in a new tab)"). Only these 4 rows (fact-checked 2026-12-03, `docs/review/factcheck-log.md`; 2 rows dropped for unsupported phase tags); the fact-checker matches each to its source before the build ships,
   and drops any that don't match (fewer than 4 left = remove the section). Phase tags are our reading of the post, by the 7-phase
   scheme. Source: `docs/research/social-posts.md` "Project posts" table (that table holds the researcher's caption summaries,
   quoted word for word below; check each against the live caption). **Build gate:** the source comments below stay in COPY.md
   only and are never copied into built HTML (they name clients and towns); the fact-checker's word-for-word check runs before
   the Projects page is built.
-  1. November 2026 · **Retail store, Maryland** · Crews coordinating the phases of the work. · Phases 2 to 4 · https://www.instagram.com/nmboc_/p/DgLGJ1Pm9fr/
-     `<!-- source: "Burlington, Columbia MD, coordinating phases on schedule" | Phase 2-4 | Nov 25 2026 -->`
-  2. November 2026 · **Retail store, Pennsylvania** · Flooring crew on self-leveler, cove base and tile; carpenters on the ceiling tile. Paint is next. · Phase 4 · https://www.instagram.com/nmboc_/p/Dfks_K-I4ab/
+  1. November 2026 · **Retail store, Pennsylvania** · Flooring crew on self-leveler, cove base and tile; carpenters on the ceiling tile. Paint is next. · Phase 4 · https://www.instagram.com/nmboc_/p/Dfks_K-I4ab/
      `<!-- source: "Middletown PA retail: flooring crew, self-leveler, cove base, tile; carpenters on ceiling tile; paint next" | Phase 4 | Nov 10 -->`
-  3. October 2026 · **Retail store, Pennsylvania** · Construction wrapped up and the store is open. · Phase 6 · https://www.instagram.com/nmboc_/p/De2ACsjG0D_/
+  2. October 2026 · **Retail store, Pennsylvania** · Construction wrapped up and the store is open. · Phase 6 · https://www.instagram.com/nmboc_/p/De2ACsjG0D_/
      `<!-- source: "Sierra, Bridgeville PA, construction wrapped, store open" | Phase 6 | Oct 23 -->`
-  4. May 2026 · **Retail store, New Jersey** · Project kickoff. · Phase 1 · https://www.instagram.com/nmboc_/p/DYAf112Fjth/
+  3. May 2026 · **Retail store, New Jersey** · Project kickoff. · Phase 1 · https://www.instagram.com/nmboc_/p/DYAf112Fjth/
      `<!-- source: "HomeGoods, Brick NJ, project kickoff" | Phase 1 | May 6 -->`
-  5. May 2026 · **Retail store, New York** · Finished store delivered. · Phase 6 · https://www.instagram.com/nmboc_/p/DYAbw0Plpnv/
+  4. May 2026 · **Retail store, New York** · Finished store delivered. · Phase 6 · https://www.instagram.com/nmboc_/p/DYAbw0Plpnv/
      `<!-- source: "Marshalls, Cheektowaga NY, finished store delivered" | Phase 6 | May 6 -->`
-  6. March 2026 · **Store remodel, Pennsylvania** · Week 3 of the remodel. · Phases 3 to 4 · https://www.instagram.com/nmboc_/p/DVeGEbkjoYV/
-     `<!-- source: "TJ Maxx remodel, Langhorne PA, week 3 highlights" | Phase 3-4 | Mar 4 -->`
   Link under the rows: "Follow along on Instagram" (https://www.instagram.com/nmboc_/, new tab)
 
 ## Request service (`request-service.html`)
