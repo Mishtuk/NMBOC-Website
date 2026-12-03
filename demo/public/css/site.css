@@ -74,7 +74,7 @@ a[href^="tel:"] { letter-spacing: .01em; }
 /* dimension rule before every h2 in the page body */
 main h2::before { content: ""; display: block; width: 4.5rem; height: 12px; margin-bottom: var(--s-2); border-inline: 2px solid var(--signal, var(--accent)); background: linear-gradient(var(--signal, var(--accent)), var(--signal, var(--accent))) center/100% 2px no-repeat; }
 .foot h2::before { content: ""; display: block; width: 3rem; height: 12px; margin-bottom: var(--s-1); border-inline: 2px solid var(--signal, var(--accent)); background: linear-gradient(var(--signal, var(--accent)), var(--signal, var(--accent))) center/100% 2px no-repeat; }
-.sec-lede { margin-top: var(--s-2); color: var(--muted); max-width: var(--measure); }
+.sec-lede { margin-top: var(--s-2); color: var(--muted); max-width: var(--measure); text-wrap: balance; }
 .sec > .wrap > h2 + .sec-lede { margin-top: 0; }
 
 /* ---------- buttons ---------- */

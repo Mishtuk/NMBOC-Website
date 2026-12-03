@@ -69,3 +69,9 @@ Found 1 minor. Exercised live in headless Chrome (CDP Input.dispatchMouseEvent +
 Fixed: `axisOf` in slides-core.js treated a first move of exactly 8 px horizontal as 'scroll' (`>` vs `>=`), so such a drag was dropped and its release opened the viewer; now `>=`, test added.
 Left open: nothing for this focus. Real-time glide length measured under software rendering is stretched by the 50 ms dt clamp; the 2 s ease is unchanged.
 Checks: node --test green (see lead run); JS-only change, no markup/CSS touched.
+
+## Loop 4: Text & format (refine-1 section 2) and type rhythm
+Found 1. All 20 "Text & format" items verified present in demo/public/css/site.css with the specified selectors/values (h3 token, .head .lede 48ch balance, h1/h2 tracking, ledger dd/dl, .rs, head-to-section gap, pi-list 4/7 cols, role-list, pay-note/count, link underline, tabular nums, label/legend, .actions .btn, .btn, concept-bar nowrap, figcaption, sec-lede gap, sticky-nav aria-current CSS + site.js rail). Item 19 (.brand-sub) is moot: the header uses the real logo image. Measured every h1/h2/h3/lede on 9 pages at 1280 and 390 (CDP): no h1 orphans, "Retail contractor for national brands" and "Ground-up retail construction" wrap cleanly, ledes 48ch, no horizontal overflow, header 141 px (1280) / 173 px incl. concept bar and utility row (390).
+Fixed: `.sec-lede` got `text-wrap: balance` (Facility maintenance "Phase 7 starts..." and Home "Every store goes through..." left a 10-16% last line; now 52-79%).
+Left open: nothing. Note: headless `--window-size=390` lays out at 500 wide; use .work/loop4.mjs (CDP) for true 390 shots (.work/shots/loop4/).
+Checks: node --test and check-site run by lead (CSS-only change, one rule).

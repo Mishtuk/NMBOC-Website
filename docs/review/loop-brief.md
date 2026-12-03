@@ -12,7 +12,8 @@ You run ONE loop of `docs/review/loop-plan-r1.md`. Your loop number and focus ar
 3. Local server http://127.0.0.1:4321 (if down: `cd demo && node tools/serve.mjs 4321` in the background).
    Screenshots: headless Chrome via PowerShell:
    `& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --hide-scrollbars --user-data-dir="$env:TEMP\loopshot" --virtual-time-budget=6000 --use-angle=swiftshader --enable-unsafe-swiftshader "--screenshot=<png>" --window-size=1280,2400 <url>`
-   (390 wide for phones). Save under `.work/shots/loopN/`. Look only at what your focus needs.
+   NOTE: headless --window-size=390 lays out at ~500 wide; for true 390 shots use `node .work/loop4.mjs` (see its header).
+   Save under `.work/shots/loopN/`. Look only at what your focus needs.
    Kit check-site (from repo root): `MSYS_NO_PATHCONV=1 node ../Base-Website-Design-Template/tools/check-site.mjs http://127.0.0.1:4321 / /about.html ...`
    (all 14: / about careers commercial-construction facility-maintenance features national-accounts privacy projects
    request-a-bid request-service retail-build-outs tour 404.html; batches of ~4 if slow).
