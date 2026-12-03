@@ -46,13 +46,15 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     const list = (j.photos || []).map((x) => ({ ...(byPhoto.get(x.slug) || {}), slug: x.slug, phase: Number(x.phase) || 0 }))
       .filter((p) => bigVariant(p, root)).sort((a, b) => a.phase - b.phase);
     if (!list.length) continue;
-    const name = m.brand ? `${m.brand}, ${town}, ${st}` : `${j.storeType}, ${town}, ${st}`;
-    const lead = m.brand ? `${m.brand} store project` : (m.kind ? m.kind[0].toUpperCase() + m.kind.slice(1) : j.storeType);
+    // Project type only where a caption states it (recent-work-2.md): never inferred, never the 3D building name ("Anchor store", "Pad building").
+    const kindName = m.kind ? m.kind[0].toUpperCase() + m.kind.slice(1) : '';
+    const name = m.brand ? `${m.brand}, ${town}, ${st}` : `${kindName || 'Retail project'}, ${town}, ${st}`;
+    const lead = m.brand ? `${m.brand} store project` : (kindName || 'Retail project');
     const title = `${lead}, ${town}, ${st} | NMBOC`;
-    const desc = `${name}: ${list.length} ${list.length === 1 ? 'photo' : 'photos'} from ${monthName(m.month)}, by NMBOC, a retail contractor for national brands.`;
+    const desc = `${name}: ${list.length} ${list.length === 1 ? 'photo' : 'photos'} from ${monthName(m.month)}, by NMBOC, a family-owned retail contractor in Ivyland, PA, for national brands.`;
     const images = list.map((p) => bigVariant(p, root));
     jobModels.push({
-      kind: 'job', id: j.id, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, town, state: st, storeType: j.storeType,
+      kind: 'job', projectKind: m.kind || '', id: j.id, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, town, state: st, storeType: j.storeType,
       building: j.building, month: m.month, post: m.post, quote: m.quote, title, desc, photos: list, images,
       ogImage: images[0].path, lastmodFiles: ['data/job-meta.json', 'public/data/jobs.json'],
       trail: [{ name: 'Home', path: '' }, { name: 'Projects', path: 'projects.html' }, { name: name }],
@@ -68,6 +70,7 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     if (!s.intro || intros.has(s.intro)) throw new Error(`states.json: ${key} needs its own intro`);
     if (s.intro.length > 155) throw new Error(`states.json: ${key} intro is over 155 characters`);
     intros.add(s.intro);
+    for (const o of jobModels) if (o.state !== abbr && s.intro.includes(o.town) && !mine.some((j) => j.town === o.town)) throw new Error(`states.json: ${key} intro names ${o.town}, which is not one of its jobs`);
     const slug = slugify(s.name);
     stateModels.push({
       kind: 'state', abbr, name: s.name, intro: s.intro, slug, path: `where-we-build/${slug}.html`, jobs: mine,
@@ -108,7 +111,7 @@ const nextPair = `<nav class="wrap next-pair tight" aria-label="Next steps">
 <p class="actions"><a class="btn" href="/request-a-bid.html">Request a bid</a><a class="btn btn-2" href="/request-service.html">Request service</a></p>
 </nav>`;
 const ext = (href, text, about = '') => `<a class="arrow-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}<span class="vh">${about ? `: ${esc(about)}` : ''} (opens in a new tab)</span></a>`;
-const jobLine = (j) => `${esc(j.storeType)} · ${esc(placeName(`${j.town}, ${j.state}`))} · ${esc(monthName(j.month))}`;
+const jobLine = (j) => [j.projectKind && j.projectKind[0].toUpperCase() + j.projectKind.slice(1), placeName(`${j.town}, ${j.state}`), monthName(j.month)].filter(Boolean).map(esc).join(' · ');
 
 function pic(p, sizes, alt) {
   const ws = (p.w || []).filter((w) => fs.existsSync(path.join(PUBLIC, 'media', `${p.slug}-${w}.webp`))).sort((a, b) => a - b);

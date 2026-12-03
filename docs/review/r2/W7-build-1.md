@@ -29,3 +29,14 @@ Build: `cd demo && KIT=../../Base-Website-Design-Template node tools/build.mjs`.
 3. Fact-checker: quotes and months in `job-meta.json`, state intros in `states.json`, and the two descriptions that use "PA, NJ, NY, MD" and "DE" (careers) against COPY.
 4. The preview will show client brand names on job pages (jury-r2 call 2 allows it for CONFIRMED rows); it stays noindex.
 5. After the first commit, rebuild once so `sitemap.xml` `lastmod` exists for the new pages (untracked files have no commit date).
+
+## Fix 1 (answers docs/review/r2/W7-review-1.md; lead rulings applied)
+1. Somers Point: `post` now `DYGW6FMDFR_`, the post that carries the quote.
+2. Montgomery Village: the quote is the one contiguous verbatim piece "is officially complete and ready for its grand opening tomorrow!" (no state, no ellipsis). The town and MD come from jobs.json. Test: no quote contains an ellipsis, and each quote must appear word for word in the research row of its own post URL.
+3. Ocean City: h1, headline, description, breadcrumb and title all read "Interior fit-out, Ocean City, NJ" (the sourced `kind`).
+4. The page label shows the sourced project type only (Ocean City: "Interior fit-out"); otherwise it is `Town ST · Month`. No page says "Anchor store" or "Pad building" (tested). `storeType` still maps the tour building only.
+5. noindex pages (404, features, privacy, tour-dev) carry only `<meta name="robots" content="noindex">`: no canonical (tested).
+6. Bridgeville month: no change (Oct post, as the reviewer found).
+7. Job descriptions now 120-155 chars ("..., by NMBOC, a family-owned retail contractor in Ivyland, PA, for national brands."), enforced by test.
+8. `lastmod` is the last git commit date of the page's source, never the build time, and is omitted for untracked files. All 29 read 2026-12-03 only because every source was first committed today; they diverge as files change.
+9. `states.json`: `buildModels` now also fails when an intro names a town that belongs to another state (note was false before); tested.

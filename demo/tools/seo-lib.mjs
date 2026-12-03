@@ -83,8 +83,8 @@ export const PAGES = {
 /** The head block (robots, canonical, og, twitter). title/desc are already HTML-escaped (read from the stamped page). */
 export function headTags({ path: p, title, desc, robots, ogType = 'website', ogImage = DEFAULT_OG_IMAGE }) {
   const url = urlOf(p);
+  if (robots === ROBOTS_NOINDEX) return `<meta name="robots" content="${robots}">`;   // no canonical on a noindex page: mixed signals
   const tags = [`<meta name="robots" content="${robots}">`, `<link rel="canonical" href="${esc(url)}">`];
-  if (robots === ROBOTS_NOINDEX) return tags.join('\n');
   tags.push(
     `<meta property="og:type" content="${ogType}">`, `<meta property="og:site_name" content="${SITE_NAME}">`, '<meta property="og:locale" content="en_US">',
     `<meta property="og:title" content="${title}">`, `<meta property="og:description" content="${desc}">`,

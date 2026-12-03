@@ -50,7 +50,7 @@ test('head: index page gets canonical, og and twitter; noindex page gets robots 
   assert.match(idx, /og:image" content="https:\/\/www\.nmboc\.com\/media\//);
   assert.match(idx, /twitter:card" content="summary_large_image"/);
   const no = headTags({ path: 'privacy.html', title: 'T', desc: 'D', robots: ROBOTS_NOINDEX });
-  assert.ok(!/og:/.test(no) && /noindex/.test(no));
+  assert.ok(!/og:|canonical/.test(no) && /noindex/.test(no));
   const html = '<head><meta name="robots" content="noindex"><link rel="canonical" href="https://example.com/"><title>T</title></head>';
   const once = applyHead(html, idx, [{ a: 1 }]);
   assert.equal(applyHead(once, idx, [{ a: 1 }]), once);
@@ -97,17 +97,23 @@ test('job pages: only CONFIRMED rows, unique slugs, quotes are NMBOC\'s own word
   assert.equal(models.jobs.length, jobs.length);
   assert.equal(new Set(models.jobs.map((j) => j.slug)).size, models.jobs.length);
   for (const j of models.jobs) {
-    for (const piece of j.quote.split('…').map((s) => s.trim()).filter(Boolean)) assert.ok(research.includes(piece), `quote not in research: ${piece}`);
+    assert.ok(!j.quote.includes('…') && !j.quote.includes('...'), `${j.slug}: a quote is never edited or elided`);
+    const row = research.split('\n').find((l) => l.includes(j.post));
+    assert.ok(row && row.includes(j.quote), `${j.slug}: quote must be word for word in the research row of its own post`);
     assert.ok(j.quote.split(/\s+/).length <= 20, j.slug);
     assert.ok(research.includes(j.post), `post URL not in research: ${j.post}`);
     assert.ok(j.title.length <= 60, `${j.slug} title ${j.title.length}`);
-    assert.ok(j.desc.length <= 155, `${j.slug} desc ${j.desc.length}`);
+    assert.ok(j.desc.length >= 120 && j.desc.length <= 155, `${j.slug} desc ${j.desc.length}`);
+    assert.ok(!/Anchor store|Pad building/.test(`${j.title} ${j.desc} ${j.name}`), `${j.slug}: unsourced type`);
+    assert.ok(!/Anchor store|Pad building/.test(renderJobPage(j, models)), `${j.slug}: page shows an unsourced type`);
     assert.match(j.title, / \| NMBOC$/);
     assert.ok(j.images.length > 0 && j.images.every((i) => i.width > 0 && i.height > 0 && i.alt));
   }
   const ocean = models.jobs.find((j) => j.id === 'restaurant-ocean-city-nj');
   assert.equal(ocean.brand, null, 'Ocean City names no brand in the caption');
   assert.ok(!/Landmark/.test(JSON.stringify(ocean)), 'the Landmark Cafe link is an inference, not stated');
+  assert.equal(ocean.name, 'Interior fit-out, Ocean City, NJ');
+  assert.match(ocean.title, /^Interior fit-out, Ocean City, NJ [|]/);
 });
 
 test('job page markup: breadcrumb, h1, photo buttons for the shared viewer, tour link, escaped text', () => {
@@ -136,7 +142,9 @@ test('state pages: only states with 2+ jobs, own intro each, intro names only th
     for (const t of s.jobs.map((j) => j.town)) assert.ok(s.intro.includes(t), `${s.name} intro should name ${t}`);
     assert.match(renderStatePage(s, models), /<table class="sp-table">/);
   }
-  assert.throws(() => buildModels({ states: { ...states, nj: { ...states.nj, intro: states.ny.intro } } }), /own intro/);
+  assert.throws(() => buildModels({ states: { ...states, nj: { ...states.nj, intro: states.ny.intro } } }), /not one of its jobs/);
+  assert.throws(() => buildModels({ states: { ...states, ny: { ...states.ny, intro: states.nj.intro.replace('Howell', 'Buffalo').replace('Parsippany', 'Sunnyside') } } }), /not one of its jobs|own intro/);
+  assert.throws(() => buildModels({ states: { ...states, pa: { ...states.pa, intro: states.md.intro } } }), /not one of its jobs|own intro/);
 });
 
 test('news: newest first, birthdays collapse to one row a month with no names, only social https links', () => {
@@ -185,8 +193,8 @@ test('the built site: every page parses, indexable pages are in the sitemap, noi
     const s = fs.readFileSync(path.join(pub, rel), 'utf8');
     const noindex = /<meta name="robots" content="noindex">/.test(s);
     assert.equal((s.match(/name="robots"/g) || []).length, 1, rel);
-    assert.equal((s.match(/rel="canonical"/g) || []).length, 1, rel);
-    assert.ok(s.includes(`href="${ORIGIN}/`), rel);
+    assert.equal((s.match(/rel="canonical"/g) || []).length, noindex ? 0 : 1, rel);
+    if (!noindex) assert.ok(s.includes(`href="${ORIGIN}/`), rel);
     for (const m of s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1].replace(/<\\\//g, '</'));
     const loc = `<loc>${ORIGIN}/${rel === 'index.html' ? '' : rel}</loc>`;
     assert.equal(sm.includes(loc), !noindex, rel);
