@@ -3,10 +3,10 @@
 <header class="site-head">
 <div class="util"><div class="wrap util-row">
 <p class="util-left"><a class="util-call" href="tel:+18883406900">Call 24/7: 888-340-6900</a><span class="util-note">Emergency response</span></p>
-<div class="util-right"><a class="util-apply" href="/careers.html#apply">Apply for a job</a>{{> theme-switch}}</div>
+<div class="util-right"><a class="util-apply" href="/careers.html#apply">Apply for a job</a>{{> theme-switch}}<button type="button" class="colors-btn colors-btn-d" data-colors-open aria-expanded="false" aria-controls="colors-panel"><span class="cur-sw" aria-hidden="true"><i></i><i></i><i></i></span><span class="colors-lbl">Colors</span></button></div>
 </div></div>
 <div class="wrap main-row">
-<a class="brand" href="/" aria-label="NMBOC, home">{{> mark}}<span class="brand-text"><span class="brand-name">NMBOC</span><span class="brand-sub">National Maintenance &amp; Build Out Company</span></span></a>
+<a class="brand" href="/" aria-label="NMBOC, National Maintenance and Build Out Company, home"><img class="logo logo-l" src="/media/brand/nmboc-logo-blue.webp" alt="" width="640" height="351" decoding="async"><img class="logo logo-d" src="/media/brand/nmboc-logo-white.webp" alt="" width="640" height="351" decoding="async" loading="lazy"></a>
 <nav class="nav" aria-label="Main"><ul>
 <li class="has-sub"><button type="button" class="sub-btn" aria-expanded="false" aria-controls="svc-panel">Services</button>
 <div class="svc-panel" id="svc-panel" hidden><ul>
@@ -21,6 +21,7 @@
 <li><a href="/careers.html">Careers</a></li>
 </ul></nav>
 <nav class="hbtns" aria-label="Actions"><a class="btn btn-2" href="/request-a-bid.html">Request a bid</a><a class="btn" href="/request-service.html">Request service</a></nav>
+<button type="button" class="colors-btn colors-btn-m" data-colors-open aria-expanded="false" aria-controls="colors-panel"><span class="cur-sw" aria-hidden="true"><i></i><i></i><i></i></span><span class="colors-lbl">Colors</span></button>
 <button type="button" class="menu-btn btn btn-2" aria-haspopup="dialog" aria-controls="menu-dialog" data-menu-open>Menu</button>
 </div>
 <dialog id="menu-dialog" class="menu-dialog" aria-label="Menu">
@@ -39,4 +40,5 @@
 </ul></nav>
 <nav class="menu-actions" aria-label="Menu actions"><a class="btn" href="/request-service.html">Request service</a><a class="btn btn-2" href="/request-a-bid.html">Request a bid</a><a class="btn btn-2" href="/careers.html#apply">Apply for a job</a></nav>
 </dialog>
+{{> colors}}
 </header>

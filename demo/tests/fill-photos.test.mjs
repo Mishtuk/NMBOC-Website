@@ -86,3 +86,64 @@ test('slug picks one photo; bare returns only the picture (a page frame wraps it
   assert.match(fillPhotos('[[photo slug=p1 cat=completed phase=6]]', { root, tour }), /alt="First"/);
   assert.match(fillPhotos('[[photo slug=nope bare]]', { root, tour }), /is-empty/);   // bare only applies to a real photo
 });
+
+const tour2 = { ...tour, phases: [{}, {}, {}, { title: 'Close-in and finishes', short: 'Close-in and finishes' }] };
+const six = ['s1', 's2', 's3', 's4', 's5', 's6'];
+const slideSite = () => site([...six.flatMap(all), ...all('model-a-4')], six.map((s, i) => ({ slug: s, category: 'buildout', phase: 4, width: 2000, height: 1500, alt: `Photo ${i + 1}`, focal: { x: 0.5, y: 0.25 } })));
+const warns = () => { const w = []; w.warn = (m) => w.push(m); return w; };
+
+test('slides: one image ships, the rest wait in templates, controls start hidden, captions follow the phase', () => {
+  const root = slideSite(), w = warns();
+  const html = fillPhotos('[[slides slugs="s1,s2,s3,s4,s5,model:a-4" ratio=4/3 caption=auto first label="Build-out photos"]]', { root, tour: tour2, warn: w.warn });
+  assert.match(html, /^<figure class="fig slides" data-slides><div class="frame" style="--ratio:4\/3">/);
+  assert.equal((html.match(/<template>/g) || []).length, 5);
+  assert.equal((html.match(/<li class="slide is-on"/g) || []).length, 1);
+  assert.match(html, /aria-label="Build-out photos"/);
+  assert.match(html, /data-slug="s1" data-cap="Phase 4 · Close‑in and finishes"/);
+  assert.match(html, /data-slug="model-a-4" data-cap="Phase 4 · 3D model"/);
+  assert.match(html, /fetchpriority="high"/);
+  assert.equal((html.match(/fetchpriority/g) || []).length, 1);
+  assert.match(html, /class="slides-prev" aria-label="Previous photo" hidden/);
+  assert.match(html, /class="slides-next" aria-label="Next photo" hidden/);
+  assert.match(html, /class="slides-play" aria-label="Pause slideshow" hidden/);
+  assert.match(html, /aria-label="6 of 6"/);
+  assert.match(html, /<figcaption data-slides-cap>Phase 4 · Close‑in/);
+  assert.match(html, /draggable="false"/);
+  assert.deepEqual([...w], []);
+});
+test('slides: a fixed caption, bare mode, cat/phase/from/n, and the few-photos rules', () => {
+  const root = slideSite(), w = warns();
+  const fixed = fillPhotos('[[slides cat=buildout phase=4 n=3 from=2 caption="Phase 7 · Care"]]', { root, tour, warn: w.warn });
+  assert.match(fixed, /aria-label="Photos: Phase 7 · Care"/);
+  assert.deepEqual([...fixed.matchAll(/data-slug="(s\d)"/g)].map((m) => m[1]), ['s2', 's3', 's4']);
+  assert.match(w.join('|'), /3 slide\(s\) resolved/);
+  const bare = fillPhotos('[[slides slugs="s1,s2,s3,s4,s5" bare caption=auto]]', { root, tour, warn: warns().warn });
+  assert.match(bare, /^<div class="slides slides-bare" data-slides>/);
+  assert.doesNotMatch(bare, /<figure|<figcaption/);
+  const one = fillPhotos('[[slides slugs="s1,nope" ratio=1/1]]', { root, tour, warn: warns().warn });
+  assert.doesNotMatch(one, /data-slides/);
+  assert.match(one, /<figure class="fig"><div class="frame" style="--ratio:1\/1;--fx/);
+  assert.match(fillPhotos('[[slides slugs="zzz"]]', { root, tour, warn: warns().warn }), /is-empty/);
+});
+test('slides: alt text is escaped and a low-resolution photo in a wide slot is warned about', () => {
+  const root = site(all('lo'), [{ slug: 'lo', category: 'buildout', width: 480, height: 640, alt: '"><b>x</b>' }]);
+  const w = warns();
+  const html = fillPhotos('[[slides slugs="lo" sizes="(min-width: 820px) 40vw, 100vw"]]', { root, tour, warn: w.warn });
+  assert.doesNotMatch(html, /<b>x/);
+  assert.match(w.join('|'), /only 480px wide but the slot is 40vw/);
+});
+test('brands: a logo grid from brands.json, names escaped, missing files skipped', () => {
+  const root = site([]);
+  fs.mkdirSync(path.join(root, 'media', 'brands'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'media', 'brands', 'a.webp'), 'x');
+  fs.writeFileSync(path.join(root, 'data', 'brands.json'), JSON.stringify([
+    { name: 'Dee "D" <b>', slug: 'a', file: 'media/brands/a.webp', width: 200, height: 50 },
+    { name: 'Ghost', slug: 'g', file: 'media/brands/g.webp', width: 1, height: 1 },
+  ]));
+  const html = fillPhotos('[[brands more]]', { root, tour, warn: warns().warn });
+  assert.match(html, /^<ul class="logos logos-row">/);
+  assert.match(html, /role="img" aria-label="Dee &#34;D&#34; &#60;b&#62;" style="--logo:url\(\/media\/brands\/a\.webp\)"/);
+  assert.doesNotMatch(html, /Ghost/);
+  assert.match(html, /and more/);
+});

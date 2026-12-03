@@ -1,6 +1,7 @@
 // Home: the 3D stage drives the phase panel (no scroll-driven changes).
 import { bootStage } from './stage-boot.js';
 import { fillCover, fillCare } from './panel.js';
+import { resetSlides } from './slides.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const frame = $('[data-stage]');
@@ -26,7 +27,10 @@ if (frame && root && panel) {
     fillCover(els.cover, phase);
     fillCare(els.hot, els.hotList, b, phase, data.ui.requestService);
     els.tour.href = `/tour.html?phase=${phase}`;
-    for (const f of panel.querySelectorAll('[data-pf]')) f.hidden = Number(f.dataset.pf) !== phase;
+    for (const f of panel.querySelectorAll('[data-pf]')) {
+      const on = Number(f.dataset.pf) === phase;
+      if (on && f.hidden) { f.hidden = false; resetSlides(f); } else f.hidden = !on;   // a phase that becomes active starts again at slide 1
+    }
     if (jump7) jump7.hidden = phase === 7;
   }
 

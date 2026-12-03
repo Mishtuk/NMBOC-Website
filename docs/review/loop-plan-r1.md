@@ -34,3 +34,12 @@ loops review only; the next loop fixes their list. Token rule: targeted reads, f
 Jury: 20 Haiku / low jurors, each reads `loop-log-r1.md` + the final AD review and votes "more loops: yes/no" with one
 reason; result in `docs/review/jury-r1.md`. Then publish the final build (`node demo/tools/build-pages.mjs`, push
 `.work/pages` to Mishtuk/am-concept-d15) and post on board issue #1.
+
+## Queued before loop 1 (owner requests, 2026-12-03)
+- **Job photo linking** (after the Instagram collector): photo-editor makes web versions of `downloads/media/social/`
+  and `demo/public/data/jobs.json` [{id, storeType (brand-neutral: "Anchor store", "Strip-center store", "Restaurant pad"),
+  building A/B/C, town, photos by phase 1-7}]; then deletes the originals in downloads/media/ (owner: conserve space).
+- **Click an image -> the place's own photos:** clicking any job photo (slideshows, Projects grid, tour panel) opens a
+  viewer with that job's photos in phase order ("Phase N · name" captions) plus a "Related work" row (same building
+  type and phase from other jobs). Photos with no job show Related work only. Projects hover then uses same-job phases.
+- **Tour panels:** each building type + phase shows matching real job photos (building A/B/C from jobs.json).

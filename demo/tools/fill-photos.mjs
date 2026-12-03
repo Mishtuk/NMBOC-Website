@@ -4,6 +4,7 @@
 //   slug   one exact media.json slug (wins over cat/phase/n)
 //   bare   only the <picture> (the page's own frame wraps it, e.g. a stage poster); no figure, no caption
 //   model  building letter + phase, e.g. a-4: no matching photo -> the 3D still media/model-a-4-*.webp, captioned "3D model" (D16)
+//   [[slides ...]] -> a photo slideshow, see renderSlides below
 //   neither found -> an empty frame ("Photo to come"); first = first-screen photo (fetchpriority high, not lazy)
 // media.json may be missing (the photo editor runs separately), an array, an object keyed by slug, or { photos: [...] }.
 import fs from 'node:fs';
@@ -97,14 +98,125 @@ export function renderGallery({ root, media, tour }) {
     const capHtml = ph ? `${esc(`Phase ${ph}`)}${name ? `<span class="cap-name">${esc(nbh(` · ${name}`))}</span>` : ''}` : esc(nbh(CAT_LABEL[e.category] || "Project"));
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
     const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes, first: i === 0 });
-    return `<li data-cat="${esc(e.category || '')}"><figure class="fig"><a class="thumb" href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption><span class="tag">${capHtml}</span></figcaption></figure></li>`;
+    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"><figure class="fig"><a class="thumb" href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption><span class="tag">${capHtml}</span></figcaption></figure></li>`;
   }).join('\n');
+}
+
+// [[slides ...]] -> a photo slideshow (D19). The first slide ships as an <img>; the rest ship inside <template> so nothing loads until slides.js asks.
+//   slugs="build-closing-in,model:b-4,..."  ordered list (model:a-4 = the 3D still media/model-a-4-*); wins over cat/phase
+//   cat= phase= n= from=                    otherwise: n photos (default 5) of that category/phase, starting at the from-th (1-based)
+//   caption=auto | caption="text" | none    auto: "Phase N · name" per slide (3D still: "Phase N · 3D model"; no phase: the category)
+//   ratio= sizes= label= first bare         bare: only the viewport (the page draws the frame and the caption, marked data-slides-cap)
+// Fewer than 5 slides prints a warning; 1 slide renders a plain photo; 0 renders the empty frame.
+const ARROW = { prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7' };
+const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+export const MIN_SLIDES = 5;
+const LOW_RES = 900;
+
+function resolveSlides(a, { root, media, tour, warn }) {
+  const bySlug = new Map(media.map((e) => [e.slug, e]));
+  const out = [];
+  const addPhoto = (e) => { if (e && have(root, e.slug).length) out.push({ e }); else warn(`slides: no photo "${e?.slug}"`); };
+  if (typeof a.slugs === 'string') {
+    for (const t of a.slugs.split(',').map((x) => x.trim()).filter(Boolean)) {
+      const m = /^model:([abc])-([1-7])$/.exec(t);
+      if (m) { if (have(root, `model-${m[1]}-${m[2]}`).length) out.push({ model: m }); else warn(`slides: no 3D still "${t}"`); }
+      else if (bySlug.has(t)) addPhoto(bySlug.get(t));
+      else warn(`slides: unknown slug "${t}"`);
+    }
+  } else {
+    const hits = media.filter((e) => (!a.cat || e.category === a.cat) && (!a.phase || Number(e.phase) === Number(a.phase)) && have(root, e.slug).length);
+    const from = Math.max(1, parseInt(a.from, 10) || 1), n = Math.max(1, parseInt(a.n, 10) || MIN_SLIDES);
+    for (const e of hits.slice(from - 1, from - 1 + n)) out.push({ e });
+  }
+  return out;
+}
+
+export function renderSlides(body, ctx) {
+  const a = parseMarker(body);
+  const { root, tour } = ctx;
+  const ratio = /^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(String(a.ratio || '')) ? String(a.ratio).replace(/\s/g, '') : '4/3';
+  const sizes = typeof a.sizes === 'string' ? a.sizes : '(min-width: 1100px) 33vw, 100vw';
+  const items = resolveSlides(a, ctx);
+  const auto = a.caption === 'auto', fixed = typeof a.caption === 'string' && !auto ? a.caption : '';
+  const capOf = (s) => {
+    if (fixed) return fixed;
+    if (!auto) return '';
+    if (s.model) return `Phase ${s.model[2]} · 3D model`;
+    const ph = Number(s.e.phase) >= 1 ? Number(s.e.phase) : 0;
+    const name = ph ? tour?.phases?.[ph - 1]?.short : '';
+    return ph ? `Phase ${ph}${name ? ` · ${name}` : ''}` : (CAT_LABEL[s.e.category] || 'Project');
+  };
+  const vw = Number(/(\d+)vw/.exec(sizes)?.[1] || 0);   // the first (widest-screen) entry
+  for (const s of items) if (s.e && s.e.width > 0 && s.e.width < LOW_RES && vw >= 40) ctx.warn(`slides: "${s.e.slug}" is only ${s.e.width}px wide but the slot is ${vw}vw`);
+  if (items.length < MIN_SLIDES) ctx.warn(`slides: ${items.length} slide(s) resolved, wanted ${MIN_SLIDES}+ (${String(a.slugs || a.cat || '').slice(0, 60)})`);
+  if (items.length <= 1) {   // a plain photo (or the empty frame)
+    const s = items[0];
+    const bits = [`slug=${s?.e ? s.e.slug : '__none__'}`, `ratio=${ratio}`, `sizes="${sizes}"`];
+    if (s?.model) bits.push(`model=${s.model[1]}-${s.model[2]}`);
+    if (a.bare === true) bits.push('bare');
+    if (a.first === true) bits.push('first');
+    const cap = s ? capOf(s) : '';
+    if (cap) bits.push(`caption="${cap}"`);
+    return renderMarker(bits.join(' '), ctx);
+  }
+  const [rw, rh] = ratio.split('/').map(Number);
+  const n = items.length;
+  const lis = items.map((s, i) => {
+    const cap = capOf(s);
+    const first = i === 0 && a.first === true;
+    let pic, slug, extra = '';
+    if (s.model) {
+      const base = `model-${s.model[1]}-${s.model[2]}`;
+      const b = tour?.buildings?.find((x) => x.id.toLowerCase() === s.model[1]);
+      const ph = tour?.phases?.[Number(s.model[2]) - 1];
+      const alt = `3D model of ${b ? `the ${b.name.toLowerCase()}` : 'a store'} at phase ${s.model[2]}${ph ? `, ${ph.title.toLowerCase()}` : ''}`;
+      pic = picture(base, have(root, base), alt, { w: 1600, h: 1200, sizes, first });
+      slug = base;
+    } else {
+      const e = s.e;
+      const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : Math.round(960 * rh / rw);
+      pic = picture(e.slug, variants(root, e), e.alt || '', { w, h, sizes, first });
+      slug = e.slug; extra = focus(e).slice(1);
+    }
+    pic = pic.replace('<img ', '<img draggable="false" ');
+    const attrs = `class="slide${i ? '' : ' is-on'}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}" data-slug="${esc(slug)}"${cap ? ` data-cap="${esc(nbh(cap))}"` : ''}${extra ? ` style="${extra}"` : ''}`;
+    return i ? `<li ${attrs} aria-hidden="true" inert><template>${pic}</template></li>` : `<li ${attrs}>${pic}</li>`;
+  }).join('\n');
+  const label = typeof a.label === 'string' ? a.label : fixed ? `Photos: ${fixed}` : 'Photos';
+  const vp = `<div class="slides-vp" role="region" aria-roledescription="carousel" aria-label="${esc(label)}" tabindex="0">
+<div class="slides-bar"><button type="button" class="slides-play" aria-label="Pause slideshow" hidden>${icon('M8 5v14M16 5v14')}</button><span class="slides-count" aria-hidden="true" hidden>1 / ${n}</span></div>
+<ul class="slides-track" aria-live="off">
+${lis}
+</ul>
+<button type="button" class="slides-prev" aria-label="Previous photo" hidden>${icon(ARROW.prev)}</button>
+<button type="button" class="slides-next" aria-label="Next photo" hidden>${icon(ARROW.next)}</button>
+</div>`;
+  if (a.bare === true) return `<div class="slides slides-bare" data-slides>${vp}</div>`;
+  const cap0 = capOf(items[0]);
+  return `<figure class="fig slides" data-slides><div class="frame" style="--ratio:${ratio}">${vp}</div>${cap0 ? `<figcaption data-slides-cap>${esc(nbh(cap0))}</figcaption>` : ''}</figure>`;
+}
+
+// [[brands]] / [[brands slugs="tj-maxx,..." more]] -> a static logo grid from data/brands.json (mask-image logos: one colour, any palette or theme).
+// Each logo is a span with role="img" and the brand name as its label; nothing loads from script.
+export function renderBrands(body, { root, warn }) {
+  const a = parseMarker(body);
+  let list = [];
+  try { list = JSON.parse(fs.readFileSync(path.join(root, 'data', 'brands.json'), 'utf8')); } catch { warn('brands: data/brands.json missing'); return ''; }
+  list = list.filter((b) => b && slugOk(String(b.slug)) && typeof b.name === 'string' && fs.existsSync(path.join(root, String(b.file))));
+  if (typeof a.slugs === 'string') {
+    const by = new Map(list.map((b) => [b.slug, b]));
+    list = a.slugs.split(',').map((s) => s.trim()).map((s) => { if (!by.has(s)) warn(`brands: unknown slug "${s}"`); return by.get(s); }).filter(Boolean);
+  }
+  const lis = list.map((b) => `<li style="--ar:${b.width}/${b.height}"><span role="img" aria-label="${esc(b.name)}" style="--logo:url(/${esc(b.file)})"></span></li>`);
+  if (a.more === true) lis.push('<li class="logos-more">and more</li>');
+  return `<ul class="logos${a.more === true ? ' logos-row' : ''}">${lis.join('')}</ul>`;
 }
 
 export function fillPhotos(html, opts = {}) {
   const root = opts.root || ROOT;
-  const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root) };
-  return html.replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx));
+  const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root), warn: opts.warn || ((m) => console.warn(m)) };
+  return html.replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx));
 }
 
 function readTour(root) {

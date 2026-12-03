@@ -1,6 +1,6 @@
 // Projects: filter (radios, ?type=), photo count, accessible lightbox (native dialog: focus stays inside, Esc closes), Recent work band placement.
 // Text comes from the page's own markup; nothing from the URL is ever shown.
-import { typeFromQuery, queryForType, matchesType, countLine, position, step, bandIndex, INITIAL, moreLabel } from './projects-core.js';
+import { typeFromQuery, queryForType, matchesType, countLine, position, step, bandIndex, INITIAL, moreLabel, phaseSequence, phaseLine, HOVER_START_MS, HOVER_STEP_MS } from './projects-core.js';
 
 const items = [...document.querySelectorAll('.gallery > li[data-cat]')];
 const countEl = document.querySelector('[data-count]');
@@ -11,6 +11,7 @@ const radios = [...document.querySelectorAll('.filter input[name="type"]')];
 const more = document.querySelector('[data-more]');
 let expanded = false;   // "Show all" pressed for the current group
 const visible = () => items.filter((li) => !li.hidden);
+for (const li of items) li.dataset.cap = li.querySelector('figcaption').textContent;   // the lightbox reads this, never a caption the hover is showing
 
 const home = document.querySelector('[data-recent-home]');
 const slot = Object.assign(document.createElement('li'), { className: 'recent' });
@@ -64,7 +65,7 @@ if (dlg && typeof dlg.showModal === 'function') {
     img.onerror = () => { img.hidden = true; msg.textContent = alt; };   // the alt text stands in for a photo that will not load
     img.alt = alt;
     img.src = a.href;
-    cap.textContent = list[i].querySelector('figcaption').textContent;
+    cap.textContent = list[i].dataset.cap;
     cnt.textContent = position(i, list.length);
   }
   const go = (d) => show(step(at, list.length, d));
@@ -89,4 +90,80 @@ if (dlg && typeof dlg.showModal === 'function') {
   let x0 = null;   // swipe
   dlg.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
   dlg.addEventListener('touchend', (e) => { if (x0 !== null && Math.abs(e.changedTouches[0].clientX - x0) > 50) go(e.changedTouches[0].clientX < x0 ? 1 : -1); x0 = null; });
+}
+
+// ---- hover phases: hovering (or keyboard-focusing) a card cross-fades through one photo per phase 1 to 5, then back to its own ----
+// The photos come from other jobs (the page says so). Touch has no hover, so a tap only opens the lightbox. Reduced motion: no cycling.
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const bank = items.map((li) => ({ slug: li.dataset.slug, phase: Number(li.dataset.phase) || 0, li }));
+const cards = new WeakMap();
+let phasesData = null;
+const loadPhases = () => (phasesData ||= fetch('/data/tour.json').then((r) => r.json()).then((d) => d.phases || []).catch(() => []));
+
+function cardOf(li) {
+  let c = cards.get(li);
+  if (!c) {
+    const tag = li.querySelector('figcaption .tag');
+    c = { li, frame: li.querySelector('.frame'), tag, saved: [...tag.childNodes].map((n) => n.cloneNode(true)), layers: null, active: false, run: 0, timer: 0 };
+    cards.set(li, c);
+  }
+  return c;
+}
+function build(c, phases) {   // first hover: the five phase photos load now (nothing earlier)
+  const host = document.createElement('span');
+  host.className = 'hv';
+  host.setAttribute('aria-hidden', 'true');
+  c.layers = phaseSequence(items.indexOf(c.li), bank, c.li.dataset.slug).map((b) => {
+    const layer = document.createElement('span');
+    layer.className = 'hv-l';
+    const pic = b.li.querySelector('picture').cloneNode(true);
+    const img = pic.querySelector('img');
+    img.loading = 'eager'; img.alt = ''; img.draggable = false; img.removeAttribute('fetchpriority');
+    const fx = b.li.querySelector('.frame').style;
+    layer.style.setProperty('--fx', fx.getPropertyValue('--fx') || '50%');
+    layer.style.setProperty('--fy', fx.getPropertyValue('--fy') || '50%');
+    layer.append(pic);
+    host.append(layer);
+    return { layer, line: phaseLine(b.phase, phases.length || 7, phases[b.phase - 1]?.short) };
+  });
+  c.frame.append(host);
+}
+function settle(c) {   // ease back (the CSS fade) to the card's own photo and caption
+  clearTimeout(c.timer);
+  for (const l of c.layers || []) l.layer.classList.remove('on');
+  c.tag.replaceChildren(...c.saved.map((n) => n.cloneNode(true)));
+}
+async function startCycle(li) {
+  if (reducedMotion.matches) return;
+  const c = cardOf(li);
+  if (c.active) return;
+  c.active = true;
+  const run = ++c.run;
+  const phases = await loadPhases();
+  if (!c.active || c.run !== run) return;
+  if (!c.layers) build(c, phases);
+  let k = 0;
+  const tick = () => {
+    if (!c.active || c.run !== run) return;
+    if (k < c.layers.length) {
+      c.layers[k].layer.classList.add('on');
+      c.tag.textContent = c.layers[k].line;
+      k++;
+      c.timer = setTimeout(tick, HOVER_STEP_MS);
+    } else settle(c);   // the last step is the card's own photo
+  };
+  c.timer = setTimeout(tick, HOVER_START_MS);
+}
+function stopCycle(li) {
+  const c = cards.get(li);
+  if (!c || !c.active) return;
+  c.active = false;
+  c.run++;
+  settle(c);
+}
+for (const li of items) {
+  li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') startCycle(li); });
+  li.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') stopCycle(li); });
+  li.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) startCycle(li); });
+  li.addEventListener('focusout', () => stopCycle(li));
 }

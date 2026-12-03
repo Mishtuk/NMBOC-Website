@@ -1,13 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanTheme, cleanScheme, effectiveTheme, readPref, writePref } from '../public/js/prefs.js';
+import fs from 'node:fs';
+import { cleanTheme, cleanScheme, SCHEMES, effectiveTheme, readPref, writePref } from '../public/js/prefs.js';
 import { todayIn, isPast, SITE_TZ } from '../public/js/dates.js';
 
 test('theme and scheme values are whitelisted', () => {
   assert.equal(cleanTheme('dark'), 'dark');
   assert.equal(cleanTheme('<img onerror=1>'), '');
-  assert.equal(cleanScheme('b'), 'b');
-  assert.equal(cleanScheme('a'), '');   // Harbor Navy is the default: no attribute
+  assert.equal(cleanScheme('slate'), 'slate');
+  assert.equal(cleanScheme('hivis'), 'hivis');
+  assert.equal(cleanScheme('navy'), '');   // Harbor Navy is the default: no attribute
+  assert.equal(cleanScheme('b'), '');      // the old ids are gone
+  assert.equal(cleanScheme('"><img onerror=1>'), '');
+});
+test('the nine color-set ids match palettes.css, theme-init.js and the Colors list', () => {
+  assert.equal(SCHEMES.length, 9);
+  const css = fs.readFileSync(new URL('../public/css/palettes.css', import.meta.url), 'utf8');
+  for (const id of SCHEMES) assert.ok(css.includes(`:root[data-scheme="${id}"]`), id + ' has a light block');
+  const init = fs.readFileSync(new URL('../public/js/theme-init.js', import.meta.url), 'utf8');
+  assert.ok(init.includes(`(${SCHEMES.join('|')})`), 'theme-init.js allows exactly these ids');
+  const list = fs.readFileSync(new URL('../src/partials/colors-list.html', import.meta.url), 'utf8');
+  const values = [...list.matchAll(/value="([a-z]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(values, ['navy', ...SCHEMES]);
 });
 test('a saved theme wins over the device setting', () => {
   assert.equal(effectiveTheme('light', true), 'light');
