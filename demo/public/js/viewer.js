@@ -158,7 +158,9 @@ function onClose() {
   document.documentElement.classList.remove('pv-open');
   const back = opener && opener.isConnected && opener.getClientRects().length ? opener : null;
   opener = null;
-  (back || document.querySelector('main'))?.focus?.({ preventScroll: true });
+  const m = document.querySelector('main');
+  if (!back && m && !m.hasAttribute('tabindex')) m.tabIndex = -1;
+  (back || m)?.focus?.({ preventScroll: true });
 }
 
 // ---- drag / swipe on the photo (mouse, touch, pen): the photo follows the pointer; far or fast enough goes to the next one ----

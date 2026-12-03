@@ -57,3 +57,9 @@ Found 1 minor, 0 failures. Contrast: `site-palettes.mjs` reports 0 fails (text p
 Fixed: colors panel now `role="group" aria-labelledby="colors-h"` (named for screen readers); rebuilt.
 Left open: header logo is the real blue (light) / white (dark) in every palette, so on Hi-Vis light it stays blue (fine, it is the brand mark; art director may judge); some brand masks (Advance Auto Parts, HomeSense, Paramount, Harbor Freight, wilder) render as solid blocks with knocked-out text because the source logos have opaque backgrounds (legible, brand-mask loop); job viewer backdrop lets very faint page text show through at the edges (viewer loop).
 Checks: node --test 93/93 pass; check-site on /, /about, /tour, /projects pending/see lead.
+
+## Loop 2: Photo slideshows and job photo viewer
+Found 2. Slideshow checked live (5+ photos per slot, e.g. "1 / 5", "1 / 6"; arrows, ArrowLeft/Right, Home/End, Pause/Play hidden under reduced motion with no auto-advance, Pointer Events drag, lazy `<template>` slides, width/height on images so no layout shift): no defects. Viewer checked: opens from slide Enter/click, Projects cards, tour panel photos; phase-ordered photos, Related work row, Tab wraps inside the dialog, Escape/Close returns focus to the opener.
+Fixed: (1) viewer backdrop and dialog are now fully opaque (`var(--band)`, was 92% so faint page text showed at the edges); (2) when the opener is gone or hidden (e.g. the home hero fallback removed once the 3D scene starts), focus returned to `<body>`; now falls back to `<main>` (given tabindex -1).
+Left open: nothing for this focus.
+Checks: node --test 93/93 pass; check-site PASS on /, /projects.html, /retail-build-outs.html.

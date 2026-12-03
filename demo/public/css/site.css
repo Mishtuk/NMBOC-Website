@@ -884,6 +884,8 @@ html:not(.js) .hv-hint { display: none; }
 
 /* ---------- job photo viewer (viewer.js): one dialog for every job photo ---------- */
 html.pv-open { overflow: hidden; }
+dialog.lb.pv { background: var(--band); }
+dialog.lb.pv::backdrop { background: var(--band); opacity: 1; }
 dialog.lb.pv[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: var(--s-2); padding: var(--s-3) var(--gutter); }
 .pv-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
 .pv-title { margin: 0; font-size: var(--step-1); line-height: 1.2; }
