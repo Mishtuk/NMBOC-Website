@@ -770,7 +770,7 @@ html:not(.js) .filter, html:not(.js) .count { display: none; }
 .where-grid .frame.fit { margin-top: var(--s-4); }
 @media (min-width: 820px) { .where-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } .where-photo, .where-photo .fig { display: flex; flex-direction: column; } .where-photo .fig { flex: 1; } .where-photo .frame { flex: 1; aspect-ratio: auto; min-height: 20rem; } .where-photo .frame picture, .where-photo .frame img { position: absolute; inset: 0; } }
 .head-stretch > div:first-child { display: flex; flex-direction: column; align-self: stretch; }
-.head-stretch .actions { margin-top: auto; }
+.head-stretch .actions { margin-top: var(--s-3); }
 .jump-m { display: block; }
 .menu-2 > div > section.rs { grid-template-columns: minmax(0, 1fr); padding-block: var(--s-4); }
 .menu-2 > div > section.rs:first-child { padding-top: var(--s-4); }
@@ -781,3 +781,4 @@ html:not(.js) .filter, html:not(.js) .count { display: none; }
 .menu-2 .sticky-nav { position: static; }
 @media (min-width: 900px) { .jump-m { display: none; } .menu-2 .sticky-nav { position: sticky; } .menu-2 > .side { align-self: stretch; } }
 .req .faq-sec .faq-wrap { margin-inline: 0; }
+@media (min-width: 820px) { .req .faq-sec .faq-wrap { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: var(--s-2) var(--s-5); align-items: start; max-width: none; } .req .faq-wrap > h2 { grid-row: span 4; margin: 0; } .req .faq-wrap > details { grid-column: 2; } }

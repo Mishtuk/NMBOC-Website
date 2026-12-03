@@ -248,7 +248,7 @@ Photos: ledger = buildout (phase 4-5), construction (phase 2), maintenance (phas
 
 ### Retail build-outs `retail-build-outs.html`: head *split with object* (still) · composition *label-column rows*
 Head: h1 + lede + `.btn` Request a bid left 3fr; framed still right 2fr (`.sig`), "Turn on 3D view" under it; stage locked to
-Strip-center store (tour.json `B`), phases 1, 3, 4, 5, 6, starts at 4. 390: still under the head text. At >=820 the head text column stretches to the still's height, so the Request a bid button sits on the baseline of "Turn on 3D view". At >=900 the body is `.menu-2`: a `14rem` left column holding a sticky jump list (`nav.sticky-nav`, 48px rows: What we do, What to expect, Open stores, Phases, Photos) inside a full-height `.side` cell, and every section in the right column; below 900 the same links show as an inline row under the head. Body: ruled `.rs` rows, each the h2 above its content: What we do, What to expect (5 ruled rows), Building inside an open store,
+Strip-center store (tour.json `B`), phases 1, 3, 4, 5, 6, starts at 4. 390: still under the head text. At >=820 the Request a bid button sits directly under the lede (`--s-3`), not pushed to the still's baseline. At >=900 the body is `.menu-2`: a `14rem` left column holding a sticky jump list (`nav.sticky-nav`, 48px rows: What we do, What to expect, Open stores, Phases, Photos) inside a full-height `.side` cell, and every section in the right column; below 900 the same links show as an inline row under the head. Body: ruled `.rs` rows, each the h2 above its content: What we do, What to expect (5 ruled rows), Building inside an open store,
 Phases in a build-out (bare accent numerals + name linking to the tour, no boxes), Build-out photos (3). Closer: next-step pair (Request a bid / See build-out photos).
 
 ### Commercial construction `commercial-construction.html`: head *photo band** · composition *About 2 timeline spine*
@@ -305,7 +305,7 @@ phase-7 maintenance photo (crop marks in `--band-accent`, caption "Phase 7 · On
 and call button are above the fold (390x844, phone action bar present). Then "In an emergency" (F2, `.steps-911`), full width with the 4 steps in 2 columns at >=820; then `.bid-grid` (3fr 2fr): the form on the left at the page gutter, 4 ruled fieldsets (Where, What, Who, Work order), and "Have this ready" (5 short ruled items) as the right column (`.svc-aside`, full height, its content sticky at top 8rem). Urgency "Emergency" reveals an inline call
 box (`aria-live="polite"`). **Prefill (F3):** `?issue=<id>` is looked up in the COPY hotspot map (exact match on a fixed list;
 anything else is ignored, never echoed); a hit preselects Type of problem and shows a note above the form with the hotspot label
-(set with `textContent`) and a "Clear" button. Then FAQ (F8). Closer: phone line (no CTA band).
+(set with `textContent`) and a "Clear" button. Then FAQ (F8) as a label column (16rem) plus the list to the right gutter at >=820, as on Careers. Closer: phone line (no CTA band).
 
 ### Request a bid `request-a-bid.html`: head *object* (drawing-sheet scene) · composition *Order 1 form beside summary*
 Head: h1 + lede 3fr, scene 2fr (`.asset`). Body: step form (F4, section 6: 4 steps + review; Review shows a check mark in the progress list) 3fr | sticky aside 2fr (unboxed,
