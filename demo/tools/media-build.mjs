@@ -70,7 +70,7 @@ for(const [i,slug,category,phase,alt,fy] of P){
  }
  out.push({slug,sizes:[480,960,1600],width:r.w,height:r.h,source:r.url,sourcePage:r.pages.join(','),category,phase,focal:{x:.5,y:fy},alt});
 }
-fs.writeFileSync('demo/public/data/media.json',JSON.stringify(out,null,1));
+fs.writeFileSync('demo/data/media.json',JSON.stringify(out,null,1));
 // check
 let bad=0;for(const m of out)for(const w of m.sizes)if(!fs.existsSync(`${O}${m.slug}-${w}.webp`)){bad++;console.log('missing',m.slug,w)}
 console.log(out.length,'photos, missing',bad);

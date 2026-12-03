@@ -17,7 +17,7 @@ const slugOk = (s) => /^[\w.-]+$/.test(s);
 
 export function loadMedia(root = ROOT) {
   let raw;
-  try { raw = JSON.parse(fs.readFileSync(path.join(root, 'data', 'media.json'), 'utf8')); } catch { return []; }
+  try { raw = JSON.parse(fs.readFileSync(path.join(root, '..', 'data', 'media.json'), 'utf8')); } catch { return []; }
   const list = Array.isArray(raw) ? raw : Array.isArray(raw?.photos) ? raw.photos
     : raw && typeof raw === 'object' ? Object.entries(raw).map(([slug, v]) => ({ slug, ...v })) : [];
   return list.filter((e) => e && typeof e.slug === 'string' && slugOk(e.slug));

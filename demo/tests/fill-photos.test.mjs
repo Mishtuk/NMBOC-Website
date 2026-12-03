@@ -6,11 +6,12 @@ import path from 'node:path';
 import { fillPhotos, loadMedia, parseMarker } from '../tools/fill-photos.mjs';
 
 function site(files, media) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'fp-'));
-  fs.mkdirSync(path.join(root, 'media'));
-  fs.mkdirSync(path.join(root, 'data'));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'fp-'));
+  const root = path.join(base, 'public');   // media.json lives beside public/, never inside it
+  fs.mkdirSync(path.join(root, 'media'), { recursive: true });
+  fs.mkdirSync(path.join(base, 'data'));
   for (const f of files) fs.writeFileSync(path.join(root, 'media', f), 'x');
-  if (media !== undefined) fs.writeFileSync(path.join(root, 'data', 'media.json'), JSON.stringify(media));
+  if (media !== undefined) fs.writeFileSync(path.join(base, 'data', 'media.json'), JSON.stringify(media));
   return root;
 }
 const tour = { buildings: [{ id: 'A', name: 'Anchor store' }], phases: [{}, {}, {}, { title: 'Close-in and finishes' }] };

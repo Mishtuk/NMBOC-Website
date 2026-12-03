@@ -45,3 +45,23 @@ test('the only tel: link is 888-340-6900 (911 is plain text)', () => {
     for (const m of read(f).matchAll(/tel:([^"'\s>]*)/g)) assert.equal(m[1], '+18883406900', `${f}: ${m[0]}`);
   }
 });
+
+test('X-Robots-Tag noindex on every response (media and data are not covered by the page meta)', () => {
+  assert.ok(/^\s+X-Robots-Tag: noindex, nofollow, noarchive$/m.test(headers));
+});
+
+test('serve.mjs: malformed or NUL URL gets 400 and the server stays up; media.json is not served', async () => {
+  const { spawn } = await import('node:child_process');
+  const port = 4390 + Math.floor(Math.random() * 90);
+  const p = spawn(process.execPath, ['tools/serve.mjs', String(port)], { cwd: new URL('..', import.meta.url), stdio: ['ignore', 'pipe', 'inherit'] });
+  try {
+    await new Promise((r) => p.stdout.once('data', r));
+    const get = (path) => new Promise((res, rej) => import('node:http').then(({ default: h }) => h.get({ host: '127.0.0.1', port, path }, (r) => { r.resume(); res(r); }).on('error', rej)));
+    assert.equal((await get('/%E0%A4%A')).statusCode, 400);
+    assert.equal((await get('/%00')).statusCode, 400);
+    const ok = await get('/index.html');
+    assert.equal(ok.statusCode, 200);
+    assert.equal(ok.headers['x-robots-tag'], 'noindex, nofollow, noarchive');
+    assert.equal((await get('/data/media.json')).statusCode, 404);
+  } finally { p.kill(); }
+});

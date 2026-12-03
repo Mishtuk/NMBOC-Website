@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { typeFromQuery, queryForType, matchesType, countLine, position, step, bandIndex, TYPES } from '../public/js/projects-core.js';
+import { typeFromQuery, queryForType, matchesType, countLine, position, step, bandIndex, INITIAL, moreLabel, TYPES } from '../public/js/projects-core.js';
 import { teamFromQuery, queryForTeam, cleanRoles, filterRoles, countLine as roleCount, roleId, PAY_LINE } from '../public/js/careers-core.js';
 import { eventTags, isPast } from '../public/js/dates.js';
 
@@ -17,11 +17,12 @@ test('projects: count line, lightbox position and ring, band slot', () => {
   assert.equal(countLine(1), 'Showing 1 photo'); assert.equal(countLine(24), 'Showing 24 photos'); assert.equal(countLine(0), 'Showing 0 photos');
   assert.equal(position(0, 24), '1 of 24');
   assert.equal(step(0, 5, -1), 4); assert.equal(step(4, 5, 1), 0);
-  assert.equal(bandIndex(56, true), 8); assert.equal(bandIndex(56, false), 56); assert.equal(bandIndex(5, true), 5);
+  assert.equal(bandIndex(16), 8); assert.equal(bandIndex(56), 8); assert.equal(bandIndex(5), 5);
+  assert.equal(countLine(16, 56), 'Showing 16 of 56 photos'); assert.equal(moreLabel(56), 'Show all 56 photos'); assert.equal(INITIAL, 16);
 });
 test('projects page: every media photo is in the grid, the 4 log rows only, no source comments or client names', () => {
   const html = read('public/projects.html');
-  const media = JSON.parse(read('public/data/media.json'));
+  const media = JSON.parse(read('data/media.json'));
   assert.equal((html.match(/<li data-cat=/g) || []).length, media.length);
   assert.equal((html.match(/class="phase-tag"/g) || []).length, 4);
   assert.ok(!/<!--\s*source:/i.test(html) && !/<!--[\s\S]*?(Middletown|Bridgeville|Brick|Cheektowaga|HomeGoods|Marshalls|Sierra)/.test(html));

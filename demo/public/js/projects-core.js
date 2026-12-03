@@ -12,7 +12,9 @@ export const queryForType = (t) => (t === 'all' || !TYPES.includes(t) ? '' : `?t
 
 export const matchesType = (type, cat) => type === 'all' || type === cat;
 
-export const countLine = (n) => `Showing ${n} ${n === 1 ? 'photo' : 'photos'}`;
+export const INITIAL = 16;   // photos shown before "Show all"
+export const countLine = (n, total = n) => (n === total ? `Showing ${n} ${n === 1 ? 'photo' : 'photos'}` : `Showing ${n} of ${total} photos`);
+export const moreLabel = (total) => `Show all ${total} photos`;
 
 /** "i of n" for the lightbox (i is 0-based). */
 export const position = (i, n) => `${i + 1} of ${n}`;
@@ -20,5 +22,5 @@ export const position = (i, n) => `${i + 1} of ${n}`;
 /** Previous / next index in a ring of n. */
 export const step = (i, n, d) => (i + d + n) % n;
 
-/** Where the Recent work band goes in a grid of `visible` photos: after the 8th at wide widths (when there are more than 8), else after the grid. */
-export const bandIndex = (visible, wide) => (wide && visible > 8 ? 8 : visible);
+/** Where the Recent work band goes in a grid of `visible` photos: after the 8th at every width (when there are more than 8), else after the grid. */
+export const bandIndex = (visible) => (visible > 8 ? 8 : visible);

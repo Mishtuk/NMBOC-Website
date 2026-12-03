@@ -32,6 +32,7 @@
   (56 photos in `demo/public/media/` + `data/media.json`, originals deleted); slice 1 coder done (CSP `_headers`, forms +
   27 tests, tour glue, 21 model stills, 404 + privacy; `npm run build`; lead rulings at end of `docs/review/coder-pause-1.md`).
   Slice 2 done, AD1 done (`docs/review/art-direction-1.md`). Slice 3 coder done: AD1 fixes + `retail-build-outs`, `commercial-construction`, `facility-maintenance`, `national-accounts` (stills with "Turn on 3D view"); shots `.work/shots/s3b/`. Log fact-check: 4 of 6 rows kept (`docs/review/factcheck-log.md`). Slice 4 done (Request service, Request a bid, form tests). Slice 5 done (last build slice): Projects (filter, lightbox, Recent work log), About, Careers (roles.json, apply form), About this concept; noscript lines on the 3 form pages; Home panel DOM order fixed; check-site green on every page, no stubs; shots `.work/shots/s5/`. Security review: 3 low FAILs (`docs/review/security-concept.md`). Final shots `.work/shots/final/` (33). Running: AD2. Next: one coder fix round (AD2 + security), DESIGN/COPY sync (rulings end of `docs/review/coder-pause-1.md`), AD re-score.
+- 2026-12-03 Desktop: final coder round done (AD2 blockers 1-3 + items 4-11 + nice 12-15, security 3 FAILs: serve.mjs 400 on bad URL, `X-Robots-Tag` in `_headers`, `media.json` moved to `demo/data/`); shots `.work/shots/final2/`. Next: AD re-score, DESIGN/COPY sync.
 - Run it: `cd demo`, `npm install`, `npm run vendor`, `npm run serve` -> http://127.0.0.1:4321/ (local only). Tour test page: `/tour-dev.html`.
 
 ### D15 state at pause

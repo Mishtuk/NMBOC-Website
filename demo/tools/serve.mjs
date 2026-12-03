@@ -17,7 +17,9 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
   '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png',
   '.avif': 'image/avif', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.txt': 'text/plain' };
 http.createServer((req, res) => {
-  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  let p;
+  try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { p = '\0'; }
+  if (p.includes('\0')) { res.writeHead(400, baseHeaders).end(); return; }
   if (p.endsWith('/')) p += 'index.html';
   let file = path.join(root, path.normalize(p));
   if (!file.startsWith(root)) { res.writeHead(403, baseHeaders).end(); return; }

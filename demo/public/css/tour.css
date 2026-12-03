@@ -138,7 +138,17 @@
 .tour-step input:disabled { cursor: not-allowed; }
 @media (min-width: 640px) { .tour-step-t { display: block; } }
 .tour-prevnext { display: flex; flex-wrap: wrap; gap: 8px; }
-@media (max-width: 639px) { .tour-prevnext .tour-btn { flex: 1 1 8rem; } }
+@media (max-width: 639px) {
+  .tour-prevnext .tour-btn { flex: 1 1 8rem; white-space: nowrap; font-size: 0.875rem; padding: 0 12px; }
+  /* seven equal cells with a gap; the string runs centre to centre (inset half a cell) and the per-phase ticks go */
+  .tour-rule { gap: 4px; }
+  .tour-step { padding: 0; }
+  .tour-step::before { left: -2px; right: -2px; }
+  .tour-step:first-child::before { left: 50%; }
+  .tour-step:last-child::before { right: 50%; }
+  .tour-step::after { display: none; }
+  .tour-step-n { width: 100%; max-width: 48px; }
+}
 
 /* info (the page shows its own panel, so the tour's own line stays out of sight) */
 .tour-info, .tour-desc { display: none; }
