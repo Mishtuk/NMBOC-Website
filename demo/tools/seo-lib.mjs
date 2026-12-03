@@ -1,0 +1,126 @@
+// Search-ready head fields, JSON-LD, sitemap and robots (refine-2 section 9). Pure functions: tests/seo.test.mjs.
+// ORIGIN is the ONE place the real domain is written; canonical, og:url, JSON-LD and the sitemap all read it.
+// The public GitHub Pages preview strips or overrides every output of this file (tools/build-pages.mjs, D17/D18).
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const ORIGIN = 'https://www.nmboc.com';
+export const SITE_NAME = 'NMBOC';
+export const ROBOTS_INDEX = 'index, follow, max-image-preview:large';
+export const ROBOTS_NOINDEX = 'noindex';
+export const DEFAULT_OG_IMAGE = '/media/facility-nmboc-building-1600.webp';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const DATA = path.resolve(here, '..', 'data');
+export const readData = (name) => JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8'));
+
+/** Escape for HTML text and attributes. "{" too, so generated pages can never hold a stamp field ("{{x}}"). */
+export const esc = (v) => String(v).replace(/[&<>"'{]/g, (c) => `&#${c.charCodeAt(0)};`);
+export const unesc = (s) => String(s).replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&');
+
+export const urlOf = (p) => `${ORIGIN}/${String(p).replace(/^\//, '')}`;
+export const orgRef = () => ({ '@id': `${ORIGIN}/#org` });
+
+/** A JSON-LD script. JSON.stringify output with "</" escaped, so no value can end the script early. */
+export const ldScript = (node) => `<script type="application/ld+json">${JSON.stringify(node).replace(/<\//g, '<\\/')}</script>`;
+
+/** The GeneralContractor node from data/org.json. `description` = the Home meta description, verbatim. */
+export function orgNode(org, description) {
+  const { logo, imagePath, ...rest } = org;
+  const node = {
+    '@context': rest['@context'], '@type': rest['@type'], '@id': `${ORIGIN}/#org`,
+    name: rest.name, legalName: rest.legalName, alternateName: rest.alternateName, url: `${ORIGIN}/`,
+    logo: { '@type': 'ImageObject', url: urlOf(logo.path), width: logo.width, height: logo.height },
+    image: urlOf(imagePath),
+  };
+  if (description) node.description = description;
+  for (const k of ['telephone', 'email', 'foundingDate', 'address', 'hasMap', 'areaServed', 'knowsAbout', 'contactPoint', 'sameAs']) node[k] = rest[k];
+  return node;
+}
+
+export const websiteNode = () => ({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${ORIGIN}/#website`, name: SITE_NAME, url: `${ORIGIN}/`, publisher: orgRef() });
+
+export const serviceNode = (serviceType, pagePath) => ({
+  '@context': 'https://schema.org', '@type': 'Service', serviceType, provider: orgRef(),
+  areaServed: { '@type': 'Country', name: 'United States' }, url: urlOf(pagePath),
+});
+
+/** trail: [{ name, path? }]; the last item has no path (it is the page itself). Home is added by the caller. */
+export const breadcrumbNode = (trail) => ({
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, ...(i < trail.length - 1 && t.path != null ? { item: urlOf(t.path) } : {}) })),
+});
+
+export function articleNode({ headline, pagePath, datePublished, images, town, state }) {
+  return {
+    '@context': 'https://schema.org', '@type': 'Article', headline, datePublished,
+    author: orgRef(), publisher: orgRef(), mainEntityOfPage: urlOf(pagePath),
+    image: images.map((i) => ({ '@type': 'ImageObject', contentUrl: urlOf(i.path), width: i.width, height: i.height, caption: i.alt, creditText: 'NMBOC', copyrightNotice: '© NMBOC' })),
+    contentLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: town, addressRegion: state, addressCountry: 'US' } },
+  };
+}
+
+/** Pages that are not job/state/news pages. noindex pages are also left out of the sitemap. */
+export const PAGES = {
+  '': { name: 'Home', org: 'full', website: true },
+  'about.html': { name: 'About', org: 'full' },
+  'retail-build-outs.html': { name: 'Retail build-outs', service: true },
+  'commercial-construction.html': { name: 'Retail construction', service: true },
+  'facility-maintenance.html': { name: 'Facility maintenance', service: true },
+  'national-accounts.html': { name: 'National accounts', service: true },
+  'tour.html': { name: 'Virtual tour' },
+  'projects.html': { name: 'Projects' },
+  'careers.html': { name: 'Careers' },
+  'request-service.html': { name: 'Request service' },
+  'request-a-bid.html': { name: 'Request a bid' },
+  '404.html': { noindex: true },
+  'features.html': { noindex: true },
+  'privacy.html': { noindex: true },
+  'tour-dev.html': { noindex: true },
+};
+
+/** The head block (robots, canonical, og, twitter). title/desc are already HTML-escaped (read from the stamped page). */
+export function headTags({ path: p, title, desc, robots, ogType = 'website', ogImage = DEFAULT_OG_IMAGE }) {
+  const url = urlOf(p);
+  if (robots === ROBOTS_NOINDEX) return `<meta name="robots" content="${robots}">`;   // no canonical on a noindex page: mixed signals
+  const tags = [`<meta name="robots" content="${robots}">`, `<link rel="canonical" href="${esc(url)}">`];
+  tags.push(
+    `<meta property="og:type" content="${ogType}">`, `<meta property="og:site_name" content="${SITE_NAME}">`, '<meta property="og:locale" content="en_US">',
+    `<meta property="og:title" content="${title}">`, `<meta property="og:description" content="${desc}">`,
+    `<meta property="og:url" content="${esc(url)}">`, `<meta property="og:image" content="${esc(urlOf(ogImage))}">`,
+    '<meta name="twitter:card" content="summary_large_image">',
+  );
+  return tags.join('\n');
+}
+
+const STRIP = [
+  /<meta\s+name=["']robots["'][^>]*>\s*/gi,
+  /<link\s+rel=["']canonical["'][^>]*>\s*/gi,
+  /<meta\s+(?:property|name)=["'](?:og|twitter):[^>]*>\s*/gi,
+  /<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi,
+];
+/** Replace every robots / canonical / og / twitter / ld+json in the head with `tags` and `nodes` (idempotent). */
+export function applyHead(html, tags, nodes = []) {
+  let s = html;
+  for (const re of STRIP) s = s.replace(re, '');
+  const block = `${tags}\n${nodes.map(ldScript).join('\n')}`.trim() + '\n';
+  if (!/<\/head>/i.test(s)) throw new Error('page has no </head>');
+  return s.replace(/<\/head>/i, `${block}</head>`);
+}
+
+/** entries: [{ path, lastmod?, images?: [absolute URL] }] -> sitemap.xml (images per the image sitemap extension). */
+export function sitemapXml(entries) {
+  const x = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const urls = entries.map((e) => `<url><loc>${x(urlOf(e.path))}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ''}${(e.images || []).map((i) => `<image:image><image:loc>${x(i)}</image:loc></image:image>`).join('')}</url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>\n`;
+}
+
+export const robotsTxt = () => `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`;
+
+/** The preview undoes the source's search-readiness (D17/D18): robots = noindex, no canonical, no og/twitter, no JSON-LD. */
+export function toPreview(html) {
+  let s = html;
+  for (const re of STRIP) s = s.replace(re, '');
+  return s.replace(/<head([^>]*)>/i, `<head$1><meta name="robots" content="${ROBOTS_NOINDEX}">`);
+}

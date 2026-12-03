@@ -1,0 +1,16 @@
+{
+  "_source": "docs/research/recent-work-2.md, rows marked CONFIRMED (brand, town, month). Quotes are word for word from NMBOC's own public Instagram posts. kind is only filled where a caption states it. month is the post month (YYYY-MM).",
+  "anchor-columbia-md": { "brand": "Burlington", "month": "2026-11", "post": "https://www.instagram.com/nmboc_/p/DgLGJ1Pm9fr/", "quote": "Work is moving along at our Burlington project in Columbia, MD." },
+  "anchor-howell-nj": { "brand": "Ross", "month": "2026-10", "post": "https://www.instagram.com/nmboc_/p/De9y6WlI4_O/", "quote": "Construction is ongoing at Ross in Howell, NJ, as NMBOC continues to make steady progress." },
+  "anchor-bridgeville-pa": { "brand": "Sierra", "month": "2026-10", "post": "https://www.instagram.com/nmboc_/p/De2ACsjG0D_/", "quote": "NMBOC has wrapped up construction at Sierra in Bridgeville, PA, and the store is now officially open!" },
+  "anchor-bridgeville-pa-2": { "brand": "HomeGoods", "month": "2026-08", "post": "https://www.instagram.com/nmboc_/p/Db8iyGVI5G0/", "quote": "Construction is progressing at the HomeGoods project in Bridgeville, PA." },
+  "anchor-sunnyside-ny": { "brand": "Ross", "month": "2026-09", "post": "https://www.instagram.com/nmboc_/p/DdmHVWOjsfH/", "quote": "Our Ross project in Sunnyside, NY is making steady progress." },
+  "anchor-montgomery-village-md": { "brand": "Burlington", "month": "2026-06", "post": "https://www.instagram.com/nmboc_/p/DZ-gFRpjujp/", "quote": "is officially complete and ready for its grand opening tomorrow!" },
+  "anchor-parsippany-nj": { "brand": "Ross", "month": "2026-06", "post": "https://www.instagram.com/nmboc_/p/DZxfRYIjqUQ/", "quote": "The Ross project in Parsippany, NJ continues to move forward on schedule." },
+  "anchor-buffalo-ny": { "brand": "Marshalls", "month": "2026-05", "post": "https://www.instagram.com/nmboc_/p/DYXjtisjmeU/", "quote": "Work is moving forward at the Marshalls project in Buffalo, NY." },
+  "anchor-somers-point-nj": { "brand": "Ross", "month": "2026-05", "post": "https://www.instagram.com/nmboc_/p/DYGW6FMDFR_/", "quote": "Work is underway at the Somers Point Ross location." },
+  "anchor-brick-nj": { "brand": "HomeGoods", "month": "2026-05", "post": "https://www.instagram.com/nmboc_/p/DYAf112Fjth/", "quote": "Officially kicking off our HomeGoods project in Brick, NJ" },
+  "anchor-cheektowaga-ny": { "brand": "Marshalls", "month": "2026-05", "post": "https://www.instagram.com/nmboc_/p/DYAbw0Plpnv/", "quote": "Proud to deliver a finished Marshalls location in Cheektowaga, NY!" },
+  "restaurant-ocean-city-nj": { "brand": null, "kind": "interior fit-out", "month": "2026-04", "post": "https://www.instagram.com/nmboc_/p/DXucAlrDvYG/", "quote": "NMBOC has successfully executed the latest phase of our Ocean City, New Jersey, project." },
+  "anchor-lake-grove-ny": { "brand": "Ross", "month": "2025-12", "post": "https://www.instagram.com/nmboc_/p/DR4_QKdDpBa/", "quote": "We are officially underway at our newest Ross project in Lake Grove, NY." }
+}

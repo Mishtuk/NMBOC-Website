@@ -1,0 +1,269 @@
+// Search pages generated from data (refine-2 section 9): one page per job (/projects/<slug>.html), state pages
+// (/where-we-build/<state>.html, 2+ jobs only) and news.html. Facts come only from data/job-meta.json, data/states.json,
+// data/news.json (all sourced from docs/research) and public/data/{jobs,photos,tour}.json. Every string is escaped.
+// build.mjs calls generate({ stamp }); tools/seo.mjs calls buildModels() to learn each generated page's head and sitemap data.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { esc, urlOf, readData, DEFAULT_OG_IMAGE } from './seo-lib.mjs';
+import { placeName } from '../public/js/viewer-core.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const PUBLIC = path.resolve(here, '..', 'public');
+const WORK = path.resolve(here, '..', '..', '.work', 'gen-pages');
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const monthName = (ym) => { const [y, m] = String(ym).split('-'); return `${MONTHS[+m - 1]} ${y}`; };
+const slugify = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const stateOf = (town) => (String(town).match(/,\s*([A-Z]{2})$/) || [])[1] || '';
+const townOf = (town) => String(town).replace(/,\s*[A-Z]{2}$/, '');
+const readPublic = (name) => JSON.parse(fs.readFileSync(path.join(PUBLIC, 'data', name), 'utf8'));
+
+/** Largest webp variant that exists on disk, with its real pixel size. */
+function bigVariant(photo, root = PUBLIC) {
+  const ws = (photo.w || []).filter((w) => fs.existsSync(path.join(root, 'media', `${photo.slug}-${w}.webp`))).sort((a, b) => a - b);
+  if (!ws.length) return null;
+  const w = ws[ws.length - 1], srcW = photo.width || w, srcH = photo.height || Math.round(w * 0.75);
+  const width = Math.min(w, srcW);
+  return { path: `/media/${photo.slug}-${w}.webp`, width, height: Math.round(width * srcH / srcW), alt: photo.alt || '', ws };
+}
+
+const phaseWord = (n, phases) => `Phase ${n} · ${phases[n - 1]?.short || ''}`.replace(/ · $/, '');
+
+/** Job / state / news models. Pure data in, plain objects out. */
+export function buildModels({ jobs = readPublic('jobs.json'), photos = readPublic('photos.json'), tour = readPublic('tour.json'), meta = readData('job-meta.json'), states = readData('states.json'), news = readData('news.json'), root = PUBLIC } = {}) {
+  const byPhoto = new Map(photos.map((p) => [p.slug, p]));
+  const used = new Set();
+  const jobModels = [];
+  for (const j of jobs) {
+    const m = meta[j.id];
+    if (!m || !m.month || !m.quote || !/^https:\/\/www\.instagram\.com\/nmboc_\/p\/[\w-]+\/$/.test(m.post || '')) continue;   // no CONFIRMED source row: no page
+    const town = townOf(j.town), st = stateOf(j.town);
+    let slug = m.brand ? slugify(`${m.brand}-${town}-${st}`) : slugify(j.id);
+    if (used.has(slug)) slug = slugify(j.id);
+    if (used.has(slug)) throw new Error(`duplicate job page slug ${slug}`);
+    used.add(slug);
+    const list = (j.photos || []).map((x) => ({ ...(byPhoto.get(x.slug) || {}), slug: x.slug, phase: Number(x.phase) || 0 }))
+      .filter((p) => bigVariant(p, root)).sort((a, b) => a.phase - b.phase);
+    if (!list.length) continue;
+    // Project type only where a caption states it (recent-work-2.md): never inferred, never the 3D building name ("Anchor store", "Pad building").
+    const kindName = m.kind ? m.kind[0].toUpperCase() + m.kind.slice(1) : '';
+    const name = m.brand ? `${m.brand}, ${town}, ${st}` : `${kindName || 'Retail project'}, ${town}, ${st}`;
+    const lead = m.brand ? `${m.brand} store project` : (kindName || 'Retail project');
+    const title = `${lead}, ${town}, ${st} | NMBOC`;
+    const desc = `${name}: ${list.length} ${list.length === 1 ? 'photo' : 'photos'} from ${monthName(m.month)}, by NMBOC, a family-owned retail contractor in Ivyland, PA, for national brands.`;
+    const images = list.map((p) => bigVariant(p, root));
+    jobModels.push({
+      kind: 'job', projectKind: m.kind || '', id: j.id, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, town, state: st, storeType: j.storeType,
+      building: j.building, month: m.month, post: m.post, quote: m.quote, title, desc, photos: list, images,
+      ogImage: images[0].path, lastmodFiles: ['data/job-meta.json', 'public/data/jobs.json'],
+      trail: [{ name: 'Home', path: '' }, { name: 'Projects', path: 'projects.html' }, { name: name }],
+    });
+  }
+  const stateModels = [];
+  const intros = new Set();
+  for (const [key, s] of Object.entries(states)) {
+    if (key.startsWith('_')) continue;
+    const abbr = key.toUpperCase();
+    const mine = jobModels.filter((j) => j.state === abbr);
+    if (mine.length < 2) continue;   // doorway-page rule: 2+ real jobs only
+    if (!s.intro || intros.has(s.intro)) throw new Error(`states.json: ${key} needs its own intro`);
+    if (s.intro.length > 155) throw new Error(`states.json: ${key} intro is over 155 characters`);
+    intros.add(s.intro);
+    for (const o of jobModels) if (o.state !== abbr && s.intro.includes(o.town) && !mine.some((j) => j.town === o.town)) throw new Error(`states.json: ${key} intro names ${o.town}, which is not one of its jobs`);
+    const slug = slugify(s.name);
+    stateModels.push({
+      kind: 'state', abbr, name: s.name, intro: s.intro, slug, path: `where-we-build/${slug}.html`, jobs: mine,
+      title: `Retail construction jobs in ${s.name} | NMBOC`, desc: s.intro, ogImage: mine[0].ogImage,
+      lastmodFiles: ['data/states.json', 'data/job-meta.json'],
+      trail: [{ name: 'Home', path: '' }, { name: 'Where we build', path: 'about.html' }, { name: s.name }],
+    });
+  }
+  const newsModel = {
+    kind: 'news', path: 'news.html', title: 'News: projects, events and team updates | NMBOC',
+    desc: 'Project updates, trade shows and team news from NMBOC in Ivyland, PA.', items: news, ogImage: DEFAULT_OG_IMAGE,
+    lastmodFiles: ['data/news.json'], trail: [{ name: 'Home', path: '' }, { name: 'News' }],
+  };
+  return { jobs: jobModels, states: stateModels, news: newsModel, tour, all: [...jobModels, ...stateModels, newsModel] };
+}
+
+// ---------- rendering (page SOURCE for the kit's stamp: header and footer markers, title/desc/path fields) ----------
+const field = (v) => String(v).replace(/-->|{{|}}/g, '');
+const head = (m) => `<!doctype html>
+<html lang="en" data-tier="flagship">
+<head>{{> head}}<link rel="stylesheet" href="/css/seo-pages.css"></head>
+<body class="sp">
+<!--@ title: ${field(m.title)} -->
+<!--@ desc: ${field(m.desc)} -->
+<!--@ path: ${field(m.path)} -->
+<!-- header -->
+<main id="main">
+`;
+const foot = `</main>
+<!-- footer -->
+</body>
+</html>
+`;
+const crumbs = (trail) => `<nav class="crumbs" aria-label="Breadcrumb"><ol>${trail.map((t, i) =>
+  i < trail.length - 1 ? `<li><a href="/${esc(t.path)}">${esc(t.name)}</a></li>` : `<li aria-current="page">${esc(t.name)}</li>`).join('')}</ol></nav>`;
+const nextPair = `<nav class="wrap next-pair tight" aria-label="Next steps">
+<h2>Where to next?</h2>
+<p class="actions"><a class="btn" href="/request-a-bid.html">Request a bid</a><a class="btn btn-2" href="/request-service.html">Request service</a></p>
+</nav>`;
+const ext = (href, text, about = '') => `<a class="arrow-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}<span class="vh">${about ? `: ${esc(about)}` : ''} (opens in a new tab)</span></a>`;
+const jobLine = (j) => [j.projectKind && j.projectKind[0].toUpperCase() + j.projectKind.slice(1), placeName(`${j.town}, ${j.state}`), monthName(j.month)].filter(Boolean).map(esc).join(' · ');
+
+function pic(p, sizes, alt) {
+  const ws = (p.w || []).filter((w) => fs.existsSync(path.join(PUBLIC, 'media', `${p.slug}-${w}.webp`))).sort((a, b) => a - b);
+  const mid = ws.includes(960) ? 960 : ws[ws.length - 1];
+  const w = Math.min(mid, p.width || mid), h = Math.round(w * (p.height || w * 0.75) / (p.width || w));
+  return `<picture><source type="image/webp" srcset="${ws.map((x) => `/media/${esc(p.slug)}-${x}.webp ${x}w`).join(', ')}" sizes="${esc(sizes)}"><img src="/media/${esc(p.slug)}-${mid}.webp" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async"></picture>`;
+}
+const cover = (j) => [...j.photos].sort((a, b) => b.phase - a.phase)[0];
+const GRID = '(min-width: 1100px) 22rem, (min-width: 640px) 33vw, 50vw';
+const card = (j) => `<li class="sp-card"><a href="/${esc(j.path)}"><span class="sp-card-img">${pic(cover(j), GRID, cover(j).alt)}</span><span class="sp-card-t">${esc(j.name)}</span><span class="label">${jobLine(j)}</span></a></li>`;
+
+export function renderJobPage(j, all) {
+  const phases = readPublic('tour.json').phases || [];
+  const groups = new Map();
+  for (const p of j.photos) { if (!groups.has(p.phase)) groups.set(p.phase, []); groups.get(p.phase).push(p); }
+  const sections = [...groups].map(([n, list], gi) => `<section class="sec${gi % 2 ? ' tint' : ''}" aria-labelledby="ph-${n}">
+<div class="wrap">
+<h2 id="ph-${n}">${esc(n ? phaseWord(n, phases) : 'Photos')}</h2>
+<ul class="sp-grid">
+${list.map((p) => `<li><button type="button" class="photo-open" data-slug="${esc(p.slug)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button></li>`).join('\n')}
+</ul>
+</div>
+</section>`).join('\n');
+  const lastPhase = Math.max(...j.photos.map((p) => p.phase), 1);
+  const others = all.jobs.filter((x) => x.id !== j.id);
+  const more = [...others.filter((x) => j.brand && x.brand === j.brand), ...others.filter((x) => x.state === j.state), ...others].filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
+  const st = all.states.find((s) => s.abbr === j.state);
+  return `${head(j)}<div class="wrap sp-head head-plain sig">
+${crumbs(j.trail)}
+<p class="label">${jobLine(j)}</p>
+<h1>${esc(j.name)}</h1>
+<blockquote class="sp-quote"><p>${esc(`“${j.quote}”`)}</p><p>${ext(j.post, 'From our post', j.name)}</p></blockquote>
+</div>
+${sections}
+<section class="sec" aria-labelledby="sp-3d">
+<div class="wrap">
+<h2 id="sp-3d">See a store like this in 3D</h2>
+<p class="sec-lede">Walk a 3D store from empty site to opening day.</p>
+<p><a class="arrow-link" href="/tour.html?building=${esc(j.building)}&amp;phase=${lastPhase}">Open the virtual tour</a></p>
+</div>
+</section>
+<section class="sec tint" aria-labelledby="sp-more">
+<div class="wrap">
+<h2 id="sp-more">More work</h2>
+<ul class="sp-cards">
+${more.map(card).join('\n')}
+</ul>
+<p class="sp-links"><a class="arrow-link" href="/projects.html">All projects</a>${st ? ` <a class="arrow-link" href="/${esc(st.path)}">More work in ${esc(st.name)}</a>` : ''}</p>
+</div>
+</section>
+${nextPair}
+${foot}`;
+}
+
+const yearRange = (ms) => { const ys = ms.map((m) => +m.slice(0, 4)); const a = Math.min(...ys), b = Math.max(...ys); return a === b ? String(a) : `${a} to ${b}`; };
+
+export function renderStatePage(s, all) {
+  const sorted = [...s.jobs].sort((a, b) => b.month.localeCompare(a.month));
+  const towns = new Set(sorted.map((j) => j.town));
+  const rows = sorted.map((j) => `<tr><th scope="row"><a href="/${esc(j.path)}">${esc(j.name)}</a></th><td>${esc(j.town)}, ${esc(j.state)}</td><td>${esc(monthName(j.month))}</td></tr>`).join('\n');
+  return `${head(s)}<div class="wrap sp-head head-plain sig">
+${crumbs(s.trail)}
+<p class="label">Where we build</p>
+<h1>Retail construction in ${esc(s.name)}</h1>
+<p class="lede">${esc(s.intro)}</p>
+<dl class="facts">
+<div><dt>Jobs on this site</dt><dd>${sorted.length}</dd></div>
+<div><dt>Towns</dt><dd>${towns.size}</dd></div>
+<div><dt>Posted</dt><dd class="word">${esc(yearRange(sorted.map((j) => j.month)))}</dd></div>
+</dl>
+</div>
+<section class="sec" aria-labelledby="st-log">
+<div class="wrap">
+<h2 id="st-log">Jobs in ${esc(s.name)}</h2>
+<div class="sp-table-wrap"><table class="sp-table">
+<thead><tr><th scope="col">Job</th><th scope="col">Town</th><th scope="col">Posted</th></tr></thead>
+<tbody>
+${rows}
+</tbody></table></div>
+</div>
+</section>
+<section class="sec tint" aria-labelledby="st-photos">
+<div class="wrap">
+<h2 id="st-photos">Photos from ${esc(s.name)}</h2>
+<ul class="sp-cards">
+${sorted.map(card).join('\n')}
+</ul>
+<p class="sp-links"><a class="arrow-link" href="/about.html">We work nationwide from Ivyland, PA</a>${all.states.filter((x) => x !== s).map((x) => ` <a class="arrow-link" href="/${esc(x.path)}">${esc(x.name)}</a>`).join('')}</p>
+</div>
+</section>
+${nextPair}
+${foot}`;
+}
+
+const TAG = { project: 'Project', event: 'Event', team: 'Team', holiday: 'Holiday', hiring: 'Hiring' };
+const HOSTS = /^https:\/\/www\.(instagram|linkedin|facebook)\.com\//;
+
+/** Month groups, newest first. Birthday posts collapse to one "Team birthdays" row a month (no names, ever). */
+export function newsGroups(items, jobs = []) {
+  const clean = items.filter((n) => /^\d{4}-\d\d-\d\d$/.test(n.date) && HOSTS.test(n.url || '') && TAG[n.type]).sort((a, b) => b.date.localeCompare(a.date));
+  const groups = new Map();
+  for (const n of clean) {
+    const ym = n.date.slice(0, 7);
+    if (!groups.has(ym)) groups.set(ym, []);
+    const rows = groups.get(ym);
+    if (n.group === 'birthday') {
+      const have = rows.find((r) => r.group === 'birthday');
+      if (have) { have.count++; continue; }
+      rows.push({ ...n, title: 'Team birthdays', count: 1 });
+      continue;
+    }
+    const job = n.job && jobs.find((j) => j.id === n.job);
+    rows.push({ ...n, jobPath: job ? job.path : null });
+  }
+  return [...groups].map(([ym, rows]) => ({ ym, label: monthName(ym), rows }));
+}
+
+export function renderNewsPage(n, all) {
+  const groups = newsGroups(n.items, all.jobs);
+  const body = groups.map((g) => `<section class="sec" aria-labelledby="n-${g.ym}">
+<div class="wrap">
+<h2 id="n-${g.ym}" class="label">${esc(g.label)}</h2>
+<ol class="sp-news">
+${g.rows.map((r) => {
+    const line = r.group === 'birthday' ? `<p>${r.count === 1 ? 'A team birthday post.' : `${r.count} team birthday posts.`}</p>` : '';
+    const link = r.jobPath ? `<a class="arrow-link" href="/${esc(r.jobPath)}">See the job</a> ` : '';
+    return `<li><p class="label"><time datetime="${esc(r.date)}">${esc(r.date)}</time> · ${esc(TAG[r.type])}</p><div><h3>${esc(r.title)}</h3>${line}</div><p>${link}${ext(r.url, r.group === 'birthday' && r.count > 1 ? 'See the latest post' : 'See the post', r.title)}</p></li>`;
+  }).join('\n')}
+</ol>
+</div>
+</section>`).join('\n');
+  return `${head(n)}<div class="wrap sp-head head-plain sig">
+${crumbs(n.trail)}
+<h1>News</h1>
+<p class="lede">Project updates, events and team news, from NMBOC's own Instagram posts.</p>
+</div>
+${groups.length ? body : '<div class="wrap"><p class="pg-empty">No news yet.</p></div>'}
+${nextPair}
+${foot}`;
+}
+
+/** Write the page sources to .work/gen-pages and stamp them into public/ (header, footer, head fields). */
+export function generate({ stamp, models = buildModels(), out = PUBLIC, work = WORK } = {}) {
+  fs.rmSync(path.join(out, 'projects'), { recursive: true, force: true });
+  fs.rmSync(path.join(out, 'where-we-build'), { recursive: true, force: true });
+  fs.rmSync(work, { recursive: true, force: true });
+  const writeSrc = (m, html) => { const f = path.join(work, m.path); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); };
+  const hasOwnNews = fs.existsSync(path.resolve(here, '..', 'src', 'pages', 'news.html'));   // another workstream's hand-made page wins
+  for (const j of models.jobs) writeSrc(j, renderJobPage(j, models));
+  for (const s of models.states) writeSrc(s, renderStatePage(s, models));
+  if (!hasOwnNews) writeSrc(models.news, renderNewsPage(models.news, models));
+  const done = stamp({ pages: work, out });
+  console.log(`generated ${done.length} search pages (${models.jobs.length} jobs, ${models.states.length} states${hasOwnNews ? '' : ', news'})`);
+  return done;
+}
