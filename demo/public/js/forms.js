@@ -44,7 +44,7 @@ function fieldsOf(form) {
     out.push({
       name, box, holder, group: !!group,
       rule: box.dataset.rule || c.dataset.rule || 'text',
-      required: group ? box.hasAttribute('data-required') : c.required,
+      get required() { return group ? box.hasAttribute('data-required') : c.required; },   // live: an "Other" box turns required on and off
       min: Number(box.dataset.min || c.dataset.min) || 0,
       message: box.dataset.err || c.dataset.err || 'Check this field.',
       err: holder.querySelector('.err'),
