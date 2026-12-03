@@ -52,8 +52,8 @@ on warm greys), the next two in the palette set. Nothing stores the scheme; ever
   --accent:#2B5A4A; --accent-ink:#FFFFFF; --focus:#2B5A4A; --band:#18231F; --band-text:#EEF2EF; --band-accent:#9CCBB7; --band-accent-ink:#0C1A14; }
 /* DARK: put each block below under BOTH selectors: inside @media (prefers-color-scheme: dark) as
    :root:not([data-theme="light"])[+scheme attr], and outside as :root[data-theme="dark"][+scheme attr]. All set color-scheme: dark. */
-/* A dark */ --bg:#0F1217; --surface:#181C23; --bg2:#1C2330; --text:#E9EDF2; --muted:#A6AFBC; --line:#2E3542; --field:#7A8496;
-  --accent:#A9C2E4; --accent-ink:#0B1626; --focus:#C6D6EC; --error:#FF9B8F; --band:#1B2433; --band-text:#E9EDF2; --band-accent:#A9C2E4; --band-accent-ink:#0B1626;
+/* A dark */ --bg:#0F1217; --surface:#181C23; --bg2:#161B23; --text:#E9EDF2; --muted:#A6AFBC; --line:#2E3542; --field:#7A8496;
+  --accent:#A9C2E4; --accent-ink:#0B1626; --focus:#C6D6EC; --error:#FF9B8F; --band:#22304A; --band-text:#E9EDF2; --band-accent:#A9C2E4; --band-accent-ink:#0B1626;
   --tour-sky:#0C0F14; --tour-ground:#232B37; --tour-wall:#8391A6; --tour-steel:#97A4B7; --tour-accent:#A9C2E4; --tour-glass:#27384D; --tour-line:#DCE3EC;
 /* B dark */ --bg:#101314; --surface:#191D1F; --bg2:#1E2427; --text:#E8ECEE; --muted:#A5AFB4; --line:#2F373B; --field:#7A858B;
   --accent:#A9C3D1; --accent-ink:#0F1A20; --focus:#C3D5DF; --error:#FF9B8F; --band:#1F272B; --band-text:#E8ECEE; --band-accent:#A9C3D1; --band-accent-ink:#0F1A20;

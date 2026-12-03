@@ -138,9 +138,11 @@
 .tour-step input:disabled { cursor: not-allowed; }
 @media (min-width: 640px) { .tour-step-t { display: block; } }
 .tour-prevnext { display: flex; flex-wrap: wrap; gap: 8px; }
+.tour-prevnext .tour-btn { position: relative; }   /* keeps the screen-reader-only " phase" inside its button */
 @media (max-width: 639px) {
   .tour-prevnext { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* Play all spans its own row, then Previous and Next side by side (DOM order kept: no focus-order mismatch) */
-  .tour-prevnext .tour-btn { white-space: nowrap; font-size: 0.875rem; padding: 0 12px; }
+  .tour-prevnext .tour-btn { white-space: nowrap; padding: 0 12px; }
+  .tour-prevnext [data-jump7] { grid-column: 1 / -1; white-space: normal; }
   .tour-prevnext [data-act=play] { grid-column: 1 / -1; }
   /* seven equal cells with a gap; the string runs centre to centre (inset half a cell) and the per-phase ticks go */
   .tour-rule { gap: 4px; }
