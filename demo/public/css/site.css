@@ -111,11 +111,13 @@ main h2::before { content: ""; display: block; width: 4.5rem; height: 12px; marg
 .theme-switch.big .seg button { min-height: 56px; min-width: 96px; font-size: var(--step-0); }
 .main-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); min-height: 64px; }
 .brand { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--text); text-decoration: none; min-height: 48px; flex: none; }
-.brand .logo { display: block; width: auto; height: 2.75rem; }   /* the real NMBOC logo: transparent, blue on the light header and white on the dark one, never on a box */
-.brand .logo-d { display: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand .logo-l { display: none; } :root:not([data-theme="light"]) .brand .logo-d { display: block; } }
-:root[data-theme="dark"] .brand .logo-l { display: none; } :root[data-theme="dark"] .brand .logo-d { display: block; }
-@media (min-width: 640px) { .brand .logo { height: 3.25rem; } }
+.brand .logo { display: block; width: auto; height: 3.25rem; }   /* phones: the NMBOC + compass mark (the small name line cleared); 640px up: the full logo, sized by width */
+.brand .logo-pic { display: block; }   /* the real NMBOC logo: transparent, blue on the light header and white on the dark one, never on a box */
+.brand .logo-pic.logo-d { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand .logo-pic.logo-l { display: none; } :root:not([data-theme="light"]) .brand .logo-pic.logo-d { display: block; } }
+:root[data-theme="dark"] .brand .logo-pic.logo-l { display: none; } :root[data-theme="dark"] .brand .logo-pic.logo-d { display: block; }
+@media (min-width: 640px) { .brand .logo { width: 9rem; height: auto; } }
+@media (min-width: 1100px) { .brand .logo { width: 10.5rem; } }
 .nav, .hbtns { display: none; }
 .menu-btn { margin-left: auto; }
 .colors-btn { display: inline-flex; align-items: center; gap: .5rem; min-height: var(--tap); padding: 0 .75rem; border: 2px solid var(--field); border-radius: var(--radius); background: var(--surface); color: var(--text); font: 700 var(--step--1)/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
@@ -223,7 +225,7 @@ main > .dark:last-child { padding-bottom: var(--s-5); }   /* a band closer sits 
 .foot-grid { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); }
 .foot h2, .foot legend { font: 700 var(--step-1)/1.2 var(--font-display); margin: 0 0 var(--s-2); padding: 0; }
 .foot-brand { display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-2); }
-.logo-foot { display: block; width: auto; height: 3.5rem; }
+.logo-foot { display: block; width: 13rem; max-width: 100%; height: auto; }
 .foot address { font-style: normal; margin-top: var(--s-2); }
 .foot address .flist a { flex-direction: column; align-items: flex-start; justify-content: center; }
 .foot address a { text-decoration: none; }

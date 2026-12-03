@@ -254,8 +254,8 @@ Phases in a build-out (bare accent numerals + name linking to the tour, no boxes
 ### Commercial construction `commercial-construction.html`: head *photo band** · composition *About 2 timeline spine*
 Head: full-bleed still (construction photo, phase 2), 21:9 at 1280, 4:3 at 390; h1 + lede + "Turn on 3D view" in a
 `--surface` panel overlapping the bottom-left edge by `--s-5` (on 390 and at <1100 the panel sits below the still); `.sig` on the
-frame. 3D view: **restaurant pad (building C)**, phases 1-6, starts at 2, replaces the still in the same frame; note "Showing
-phases 1 to 6 on a restaurant pad." The spine uses building C's texts, so the page shows one building. Body: intro, then the 7-phase
+frame. 3D view: **retail pad building (building C)**, phases 1-6, starts at 2, replaces the still in the same frame; note "Showing
+phases 1 to 6 on a retail pad building." The spine uses building C's texts, so the page shows one building. Body: intro, then the 7-phase
 **timeline spine** (numeral column | name + 2 lines + "See it in 3D" link), then "What you can expect" ruled list. Closer: pull quote.
 
 ### Facility maintenance `facility-maintenance.html`: head *index* · composition *Menu 3 two-page spread*

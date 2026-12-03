@@ -1,4 +1,4 @@
-// C. Ground-up quick-service restaurant pad with a drive-thru lane. Building 18 x 11 m (x -9..9, z -6..5),
+// C. Ground-up retail pad building with a drive-thru lane. Building 18 x 11 m (x -9..9, z -6..5),
 // front faces +z toward the road; the drive-thru lane wraps the rear and right side to a pickup window.
 import { rng, lotStripes, lightPole } from './common.js';
 

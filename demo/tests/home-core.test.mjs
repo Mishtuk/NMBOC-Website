@@ -7,8 +7,8 @@ const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 const tour = JSON.parse(read('public/data/tour.json'));
 
 test('covered by: 1-2 construction, 3-6 retail and construction, 7 maintenance', () => {
-  assert.deepEqual(coveredBy(2).map((c) => c.text), ['Commercial construction']);
-  assert.deepEqual(coveredBy(4).map((c) => c.text), ['Retail build-outs', 'Commercial construction']);
+  assert.deepEqual(coveredBy(2).map((c) => c.text), ['Retail construction']);
+  assert.deepEqual(coveredBy(4).map((c) => c.text), ['Retail build-outs', 'Retail construction']);
   assert.deepEqual(coveredBy(7).map((c) => c.text), ['Facility maintenance']);
 });
 

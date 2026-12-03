@@ -3,7 +3,7 @@
 import sharp from '../node_modules/sharp/lib/index.js';
 import fs from 'fs';
 const D='downloads/media/social/', O='demo/public/media/', IDX=JSON.parse(fs.readFileSync(D+'index.json'));
-const A='Anchor store',S='Strip-center store',R='Restaurant pad';
+const A='Anchor store',S='Strip-center store',R='Pad building';
 const J=[
 ['anchor-columbia-md',A,'A','Columbia, MD',[
  [0,1,'Retail storefront with a coming-soon banner and a scissor lift beside it before work begins'],

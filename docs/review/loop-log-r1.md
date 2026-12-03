@@ -9,3 +9,45 @@ Retail-only copy pass across COPY.md and every page (heads, ledes, service names
 National accounts, Careers, tour panel text, alt/captions): e.g. "commercial construction" -> ground-up retail
 construction; pads framed as retail pad buildings in shopping centers. Runs right after the job-features build.
 
+
+## Loop 0 (coder + writer): logo carry-in and retail-only copy pass
+
+**A. Logo.** Header: from 1100px the full real logo is 168px wide (was ~95px), 640 to 1099px it is 144px; the row has no extra
+padding (the logo art has no whitespace to trim, so the row grows from 64px to about 92px at 1280 only because the logo is taller).
+Phones (<640px): `nmboc-mark-{blue,white}.webp`, made by `demo/tools/brand-mark.mjs` with sharp from the same webp (small
+name line cleared to alpha 0, transparency and alpha-0 corners kept), 52px high. Why: the small line is ~7px tall at phone
+width, so the NMBOC + compass mark reads better than a tiny unreadable line. Header uses `<picture>` (full logo at >=640px).
+Footer logo: 208px wide on all sizes (was ~102px). Checked light + dark at 1280 and 390.
+
+**B. Retail-only copy (COPY.md first, then pages, partials, tour.json, alt text, tests).** File name
+`commercial-construction.html` kept (owner default).
+- Nav panel, menu, footer, 404, Home "Covered by" (`home-core.js`): "Commercial construction" -> "Retail construction";
+  panel line "Ground-up builds and major expansions." -> "New stores and pad buildings in shopping centers, built from the
+  ground up."; National accounts panel line -> "Build-outs, new stores and maintenance for multi-site retail brands, nationwide."
+- Home: title -> "Retail contractor for build-outs, new stores and 24/7 maintenance | NMBOC"; description -> "Retail contractor for
+  build-outs, ground-up retail construction and 24/7 facility maintenance for national retail brands..."; h1 "Commercial contractor
+  for national retail" -> "Retail contractor for national brands"; lede "ground-up commercial construction" -> "ground-up retail
+  construction"; service card "Ground-up commercial construction" -> "Ground-up retail construction" with "New stores and pad
+  buildings in shopping centers, from planning through completion, ..."; career teaser "career in construction" -> "retail construction".
+- Retail construction page: title/h1 -> "Ground-up retail construction"; description and lede name new retail stores, pad
+  buildings in shopping centers and major expansions; 3D note "on a restaurant pad" -> "on a retail pad building"; "Multi-site
+  construction management" -> "Multi-site retail construction management"; phase 6 "The restaurant is ready to open." -> "The building is ready to open."
+- National accounts: description "One commercial contractor..." -> "One retail contractor for build-outs, ground-up retail construction
+  ..."; lede adds "retail" twice; "Multi-site retail construction management".
+- Facility maintenance lede: "national portfolios" -> "national retail portfolios".
+- About: "Industries we serve" -> "Retail we serve"; dropped "Restaurants and hospitality", "Corporate and office facilities",
+  "Warehousing and distribution"; added "Restaurant chains on retail pads", "Shopping-center pad buildings"; "Property management
+  portfolios" -> "Retail property management portfolios"; Bill McCabe line "retail construction programs".
+- Careers: title, description and lede "construction and field operations" -> "retail construction and field operations". Job titles
+  from nmboc.com ("Lead Commercial Electrician", "Facility Maintenance & Commercial Construction Support", "Warehouse Worker /
+  Delivery Driver") are NMBOC's own posted titles and are left word for word; for NMBOC to confirm or retitle.
+- Projects: title and lede -> "retail build-outs, ground-up retail construction". Request a bid: description, lede ("Planning a
+  retail build-out, a new store or a maintenance program?"), project type "Ground-up retail construction", FAQ answer.
+- tour.json: building C "Restaurant pad" -> "Pad building" (also `jobs.json`/`jobs-build.mjs` store type); tagline -> "A ground-up
+  retail pad building with a drive-thru lane, on its own pad site in a shopping center."; phase 6 "The restaurant is ready to open." ->
+  "The building is ready to open."; c-kitchen "...a closed restaurant" -> "...can keep the store from opening."
+- Alt text (media.json, photos.json, media-build.mjs): "new commercial building" / "Large commercial building" -> "building";
+  "medical building" -> "building"; "freestanding restaurant building" -> "freestanding pad building".
+- Tests: `home-core.test.mjs` expects "Retail construction". DESIGN.md note and COPY.md updated to match.
+- Left as is: client name "Metro Commercial" (a client's own name), job-photo alts that describe a restaurant interior, form option
+  "Something else", pull quote "Facilities built for performance..." (NMBOC's own words), schema.org type GeneralContractor.

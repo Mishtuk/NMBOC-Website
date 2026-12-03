@@ -13,14 +13,14 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Skip link: Skip to content
 - Utility row: Call 24/7: 888-340-6900 · Emergency response · Apply for a job · Theme: Light / Dark
 - Wordmark: NMBOC + small line "National Maintenance & Build Out Company" (link label: "NMBOC, home")
-- Nav: Services (panel: **Retail build-outs**: Remodels and interior build-outs in open stores. **Commercial construction**:
-  Ground-up builds and major expansions. **Facility maintenance**: Preventive programs and 24/7 emergency response.
-  **National accounts**: Build-outs, construction and maintenance for multi-site brands, nationwide.) ·
+- Nav: Services (panel: **Retail build-outs**: Remodels and interior build-outs in open stores. **Retail construction**:
+  New stores and pad buildings in shopping centers, built from the ground up. **Facility maintenance**: Preventive programs and 24/7 emergency response.
+  **National accounts**: Build-outs, new stores and maintenance for multi-site retail brands, nationwide.) ·
   Virtual tour · Projects · About · Careers · buttons: Request a bid · Request service · phone menu: Menu / Close menu
 - Phone action bar: visible labels Call (tel:+18883406900) · Service · Bid · Apply, with full aria-labels "Call 24/7" · "Request service" · "Request a bid" · "Apply for a job"
 - Footer: col 1 wordmark, "National Maintenance & Build Out Company, LLC", "1044 Pulinski Road, Ivyland, PA 18974",
   "Phone 888-340-6900", "Sales sales@nmboc.com", "Service service@nmboc.com", "Careers employment@nmboc.com".
-  col 2 heading "Pages": Home, Retail build-outs, Commercial construction, Facility maintenance, National accounts, Virtual tour,
+  col 2 heading "Pages": Home, Retail build-outs, Retail construction, Facility maintenance, National accounts, Virtual tour,
   Projects, About, Careers, Request service, Request a bid. col 3 heading "More": Privacy note · About this
   concept. col 4 heading "Follow us": LinkedIn (https://www.linkedin.com/company/national-maintenance-&-build-out-company) ·
   Facebook (https://www.facebook.com/p/National-Maintenance-Build-Out-Company-100050520895835/) · Instagram (https://www.instagram.com/nmboc_/) ·
@@ -43,34 +43,34 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
   ({team}: "the service team" / "the sales team" / "the hiring team")
 
 ## Home (`index.html`)
-- Title: Commercial contractor for retail build-outs, construction and 24/7 maintenance | NMBOC
-- Description: Commercial contractor for retail build-outs, ground-up construction and 24/7 facility maintenance for multi-site brands. Ivyland, PA, 25 years.
+- Title: Retail contractor for build-outs, new stores and 24/7 maintenance | NMBOC
+- Description: Retail contractor for build-outs, ground-up retail construction and 24/7 facility maintenance for national retail brands. Ivyland, PA, 25 years.
 - Eyebrow: Celebrating 25 years · Ivyland, PA
-- h1: Commercial contractor for national retail
-- Lede: We build out and look after stores for national retail brands, franchise operators and landlords: retail build-outs, ground-up commercial construction and 24/7 facility maintenance.
+- h1: Retail contractor for national brands
+- Lede: We build out and look after stores for national retail brands, franchise operators and landlords: retail build-outs, ground-up retail construction and 24/7 facility maintenance.
 - Emergency line (after the three actions, at the panel foot): Fire, gas smell or someone hurt? Call 911 first. Store emergency? Call 888-340-6900, answered 24/7. (only the 888 number is a link)
 - Buttons: Request service · Request a bid · link: Apply for a job
 - Stage: aria-label from tour.json (`canvasLabel` + building name); hint = tour.json `hintCompact`; building picker label "Building type"
-  with Anchor store · Strip-center store · Restaurant pad; Pause rotation / Resume rotation; link "Open the full tour"
+  with Anchor store · Strip-center store · Pad building; Pause rotation / Resume rotation; link "Open the full tour"
 - h2 **From empty site to opening day, and every day after** · line: Every store goes through the same seven phases. Pick one
   to see it on the model and read about it below.
   Stepper (numeral + short name): 1 Site and demolition · 2 Structure and framing · 3 MEP rough-in · 4 Close-in and finishes ·
   5 Fixtures and storefront · 6 Opening day · 7 Ongoing care 24/7 · buttons "Previous phase" / "Next phase" · button
   "See phase 7, ongoing care"
   Phase panel: label "Phase {n} of 7" · h3 = tour.json phase title · text = the chosen building's phase text (tour.json) ·
-  label "Covered by" + links: phases 1-2 "Commercial construction" · phases 3-6 "Retail build-outs" and "Commercial construction" ·
+  label "Covered by" + links: phases 1-2 "Retail construction" · phases 3-6 "Retail build-outs" and "Retail construction" ·
   phase 7 "Facility maintenance" · phase 7 only: label "What we look after" + the building's phase-7 hotspot labels, each with
   "Request service for this" · link "See this phase in the full tour" (tour.html?phase={n}) · photo caption "Phase {n} · {short name}"
   or "3D model" for a model still
 - h2 **Three ways we work with you**
   - Retail build-outs: Remodels, tenant improvements and interior build-outs for national brands, done with as little disruption to the store as we can. → "Retail build-outs"
-  - Ground-up commercial construction: From planning through completion, built around schedule accountability, quality execution and operational readiness. → "Commercial construction"
+  - Ground-up retail construction: New stores and pad buildings in shopping centers, from planning through completion, built around schedule accountability, quality execution and operational readiness. → "Retail construction"
   - Facility maintenance, 24/7: Proactive maintenance programs that keep multi-site portfolios open, compliant and performing, from small cosmetic repairs to large plumbing jobs, with 24/7 emergency response. → "Facility maintenance"
 - h2 **Your big box retail specialist** facts: 25 · years in business | 24/7 · emergency response | 13-month · warranty on qualifying projects | Nationwide · project capabilities
 - h2 **Trusted by leading brands** · line: Some of the retail brands and landlords we work for.
   Names (text, alphabetical, from the current site's client wall): Advance Auto Parts · Allied · Burlington · CAVA · Chipotle · Club Champion · dd's DISCOUNTS · Federal Realty · Five Below · Hallmark · Harbor Freight · HomeGoods · HomeSense · Kimco Realty · Marshalls · Metro Commercial · Michaels · Paramount Realty · Petco · Pretium · Ross Dress for Less · Sierra · Starbucks · TJ Maxx · Ulta Beauty · Verizon · Wilder
   (Owner confirmed 2026-12-02: "Allied", "Pretium", "Wilder", "Sierra" are the full names as used.)
-- h2 **Build a career with us** · We welcome people starting or growing a career in construction and field operations. Applying takes about 2 minutes on a phone. → "See careers" · "Apply now" (careers.html#apply)
+- h2 **Build a career with us** · We welcome people starting or growing a career in retail construction and field operations. Applying takes about 2 minutes on a phone. → "See careers" · "Apply now" (careers.html#apply)
 - Closer band h2 **What do you need today?** · Something needs fixing → Request service · Planning a project → Request a bid · Looking for work → Apply · line: Or call 888-340-6900, answered 24/7 for emergencies.
 
 ## Retail build-outs (`retail-build-outs.html`)
@@ -87,19 +87,19 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - h2 **Build-out photos** · 3 framed photos · link "All build-out photos" (projects.html?type=buildout)
 - Closer h2 **Planning a remodel or a new store?** · Request a bid · See build-out photos
 
-## Commercial construction (`commercial-construction.html`)
-- Title: Ground-up commercial construction | NMBOC · Description: Full-service construction for new builds and major expansions: permitting, procurement, scheduling and trade coordination.
-- h1: Ground-up commercial construction · Lede: Full-service construction for new builds and major expansions, from planning through completion.
+## Ground-up retail construction (`commercial-construction.html`; file name kept, owner default: no URL change; nav/footer label "Retail construction")
+- Title: Ground-up retail construction | NMBOC · Description: Ground-up construction of new retail stores and pad buildings in shopping centers, plus major expansions: permitting, procurement, scheduling and trade coordination.
+- h1: Ground-up retail construction · Lede: Full-service construction for new retail stores, pad buildings in shopping centers and major expansions, from planning through completion.
 - Still caption: "Phase 2 · Structure and framing" (photo) or "3D model" · button "Turn on 3D view" · under the 3D view: "Showing
-  phases 1 to 6 on a restaurant pad."
+  phases 1 to 6 on a retail pad building."
 - Intro: Our team oversees permitting, procurement, scheduling, safety compliance and trade partner coordination, so the building is ready to open and built to last.
-- h2 **Seven phases, one schedule** · spine rows = tour.json phase titles + building C (ground-up restaurant) phase texts as edited in the Tour section + link "See it in 3D"
-- h2 **What you can expect**: Executive project oversight · Milestone tracking and schedule accountability · Cost control through value engineering · Quality assurance from start to finish · Multi-site construction management
+- h2 **Seven phases, one schedule** · spine rows = tour.json phase titles + building C (ground-up retail pad building) phase texts as edited in the Tour section + link "See it in 3D"
+- h2 **What you can expect**: Executive project oversight · Milestone tracking and schedule accountability · Cost control through value engineering · Quality assurance from start to finish · Multi-site retail construction management
 - Closer pull quote: "Facilities built for performance, longevity and operational readiness." · NMBOC
 
 ## Facility maintenance (`facility-maintenance.html`)
 - Title: 24/7 facility maintenance for multi-site retail | NMBOC · Description: Preventive maintenance and 24/7 emergency response for national retail portfolios. Call 888-340-6900.
-- h1: Facility maintenance, 24/7 · Lede: Maintenance programs for national portfolios that keep every location open, compliant and performing.
+- h1: Facility maintenance, 24/7 · Lede: Maintenance programs for national retail portfolios that keep every location open, compliant and performing.
 - Call block: Something broken right now? We answer 24/7. · button "Call 24/7: 888-340-6900" · Or email service@nmboc.com
 - Jump list: What we look after · When something breaks · Before it breaks · Work orders · Photos · What to expect (the section h2 reads "What to expect from us")
 - h2 **What we look after** · line: Phase 7 starts on opening day. These are the parts of a store we keep working once it's open.
@@ -114,11 +114,11 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Closer (phone line): Protecting uptime. Supporting growth. · Call 888-340-6900 · Email service@nmboc.com
 
 ## National accounts (`national-accounts.html`, F1, under Services)
-- Title: National accounts: multi-site build-outs and maintenance | NMBOC · Description: One commercial contractor for build-outs, ground-up construction and 24/7 maintenance across multi-site retail portfolios, nationwide.
-- h1: National accounts · Lede: Build-outs, ground-up construction and 24/7 maintenance for brands with many locations, nationwide across the United States.
+- Title: National accounts: multi-site build-outs and maintenance | NMBOC · Description: One retail contractor for build-outs, ground-up retail construction and 24/7 maintenance across multi-site retail portfolios, nationwide.
+- h1: National accounts · Lede: Build-outs, ground-up retail construction and 24/7 maintenance for retail brands with many locations, nationwide across the United States.
 - Facts: Nationwide · across the United States | 24/7 · emergency response | 25 years · in business | 13-month · warranty on qualifying projects
 - h2 **Built for multi-site programs** (ruled): Enterprise retail chains, multi-site and franchise operators, and retail landlords ·
-  Multi-site construction management · Maintenance programs that keep multi-site portfolios open, compliant and performing ·
+  Multi-site retail construction management · Maintenance programs that keep multi-site portfolios open, compliant and performing ·
   A vetted national trade partner network · Project managers and service professionals on our own team
 - h2 **Rollouts across many stores** · Our teams keep your brand standards consistent from one location to the next, with phased
   work in stores that stay open. · link "See a store go up in 3D" (tour.html)
@@ -134,13 +134,14 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 ## Virtual tour (`tour.html`) — also the words for `data/tour.json`
 - Title: Virtual tour: a store from site to opening day | NMBOC · Description: Walk through a store in 3D, phase by phase, from empty site to opening day and the care that follows.
 - h1: Virtual tour · Line: Walk through a store from empty site to opening day, then see what we look after once it's open.
-- Building names: Anchor store · Strip-center store (rename tour.json "Inline store") · Restaurant pad. Taglines, phase titles,
+- Building names: Anchor store · Strip-center store (rename tour.json "Inline store") · Pad building (was "Restaurant pad"). Taglines, phase titles,
   UI strings, per-building phase texts and hotspots: **keep `data/tour.json` as written** (US spelling), with these edits only:
   - A phase 6: "...ready for its first customers on the date it was promised." → "...ready for its first customers."
-  - C phase 6: "The restaurant opens on schedule." → "The restaurant is ready to open."
+  - C phase 6: "The restaurant opens on schedule." → "The building is ready to open."
+  - C name "Restaurant pad" → "Pad building"; C tagline → "A ground-up retail pad building with a drive-thru lane, on its own pad site in a shopping center."
   - a-site: "neighbouring" → "neighboring"
   - Phase index (first sentence shows, so phases 4 and 6 run 2-3 lines like the others): A phase 4 "The roof deck closes the building in, then the floor is finished and the stockroom, restrooms and offices take shape." · C phase 4 "Walls are clad and the roof is closed, the lot is paved and the curbs set, and the kitchen, restrooms and dining room are finished." · phase 6 of A, B and C starts "Final inspections and the punch list are done, the lights are on ..." (A: "... the lot is striped and the doors open."; B: "... and the doors open, with the shared lot restriped."; C: "... the lot is striped, the lights are on and the first cars are in the drive-thru lane."). The rest of each text is unchanged.
-  - c-kitchen: label "Kitchen" · text "Kitchen hoods, exhaust and the rooms around them kept in working order, because a down kitchen means a closed restaurant." (no claim to repair cooking equipment)
+  - c-kitchen: label "Kitchen" · text "Kitchen hoods, exhaust and the rooms around them kept in working order, because a down kitchen can keep the store from opening." (no claim to repair cooking equipment)
   - c-hvac: "...serviced on schedule and repaired fast when they fail." → "...serviced on a schedule, with help on the way when they fail."
   - b-fix: "set to the planogram" → "set to the brand's layout"
   - Every phase-7 hotspot card ends with the shared hotspot link "Request service for this" (tour UI adds it; not in tour.json).
@@ -152,8 +153,8 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Closer h2 **Like what you see?** · Request a bid · See real projects
 
 ## Projects (`projects.html`)
-- Title: Project photos: build-outs, construction, maintenance | NMBOC · Description: Photos from NMBOC job sites: retail build-outs, ground-up construction, maintenance and finished stores.
-- h1: Projects · Line: Photos from our job sites: build-outs, ground-up construction, maintenance and finished stores.
+- Title: Project photos: retail build-outs, new stores, maintenance | NMBOC · Description: Photos from NMBOC job sites: retail build-outs, ground-up retail construction, maintenance and finished stores.
+- h1: Projects · Line: Photos from our job sites: retail build-outs, ground-up retail construction, maintenance and finished stores.
 - Filter legend "Show": All · Build-outs · Construction · Maintenance · Completed · Team and office (only if media.json has team/facility photos)
 - Count: "Showing 16 of 56 photos" (first 16 of the current group; "Showing {n} photos" when all are shown) · button "Show all {N} photos" · Caption pattern: {Category} · Phase {n} {phase name} (omit phase part if none)
 - Empty filter: h3 No photos in this group yet · Try another group. · button "Show all"
@@ -209,11 +210,11 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Closer: Prefer to talk it through? Call 888-340-6900 or email service@nmboc.com.
 
 ## Request a bid (`request-a-bid.html`)
-- Title: Request a bid | NMBOC · Description: Planning a build-out, a ground-up project or a maintenance program? Tell us about it and our sales team will follow up.
-- h1: Request a bid · Lede: Planning a build-out, a new building or a maintenance program? A short description is enough to start.
+- Title: Request a bid | NMBOC · Description: Planning a retail build-out, a new store or a maintenance program? Tell us about it and our sales team will follow up.
+- h1: Request a bid · Lede: Planning a retail build-out, a new store or a maintenance program? A short description is enough to start.
 - h2 **Project details** (F4 step form; every step starts with the nothing-is-sent line from Site-wide)
   - Progress label "Steps" (Review shows a check mark instead of a number) · step heading pattern (legend): "Step {n} of 4: {name}" · buttons "Back" · "Next" · on step 4 "Review your request"
-  - Step 1 **Project**: Project type (required): Retail build-out or remodel · Ground-up construction · Facility maintenance program · Something else
+  - Step 1 **Project**: Project type (required): Retail build-out or remodel · Ground-up retail construction · Facility maintenance program · Something else
   - Step 2 **Where and how big**: Location (required), hint "City and state, or a list of sites" · Number of sites (optional; digits only, 1 to 5; error "Enter the number of sites as digits, like 12.") · Approximate size (optional), hint "Square feet, if you know it"
   - Step 3 **Timing and details**: When would you like to start? (optional): Within 3 months · 3 to 6 months · 6 to 12 months · Not sure yet · Tell us about the project (required)
   - Step 4 **Your details**: Company (required) · Your name (required) · Your role (optional) · Email (required) · Phone (required)
@@ -225,7 +226,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Aside h2 **Prefer to talk?** Email sales@nmboc.com or call 888-340-6900.
 - Aside h2 **What happens next** · Our sales team will follow up by email or phone.
 - h2 **Questions about bids** (F8, details):
-  - What kinds of projects do you take on? · Retail build-outs and remodels, ground-up commercial construction, and facility maintenance programs.
+  - What kinds of projects do you take on? · Retail build-outs and remodels, ground-up retail construction, and facility maintenance programs for retail stores.
   - Can you work while our store stays open? · Yes. We plan phased and off-hours work around store operations.
   - Do you work outside Pennsylvania? · Yes. We work nationwide across the United States, with crews based in Eastern Pennsylvania, New Jersey, Maryland and Delaware.
   - Do you offer a warranty? · Yes, a 13-month warranty on qualifying projects.
@@ -238,22 +239,23 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Head sig: the NMBOC mark (decorative); the 25th-anniversary badge was not supplied.
 - Statement: We do not just build structures. We help protect your brand, your business and your bottom line.
 - Facts: In business · 25 years | Headquarters · 1044 Pulinski Road, Ivyland, PA 18974 | Ownership · Family-owned | Our people · Project managers, service professionals and a vetted national trade partner network
-- h2 **Leadership team** (name · title · line): John Folz · President · Leads corporate strategy, national client partnerships and operational oversight. | Stephen Folz · Vice President · Oversees estimating, operational management and large-scale project execution. | Brian Folz · VP of Service Operations · Leads nationwide facility maintenance programs and multi-site service delivery. | Leslie Folz · CFO · Oversees financial management, budgeting and fiscal controls. | Scott Duretz · Director of Operations · Supports daily operations and successful project delivery across internal teams and field operations. | Bill McCabe · Project Manager · Oversees complex multi-location construction programs. | Joe Kornsey · Project Manager · Provides field leadership and project execution oversight. | Tom McQuiggan · Project Manager · Manages open-store remodels and ADA compliance upgrades.
+- h2 **Leadership team** (name · title · line): John Folz · President · Leads corporate strategy, national client partnerships and operational oversight. | Stephen Folz · Vice President · Oversees estimating, operational management and large-scale project execution. | Brian Folz · VP of Service Operations · Leads nationwide facility maintenance programs and multi-site service delivery. | Leslie Folz · CFO · Oversees financial management, budgeting and fiscal controls. | Scott Duretz · Director of Operations · Supports daily operations and successful project delivery across internal teams and field operations. | Bill McCabe · Project Manager · Oversees complex multi-location retail construction programs. | Joe Kornsey · Project Manager · Provides field leadership and project execution oversight. | Tom McQuiggan · Project Manager · Manages open-store remodels and ADA compliance upgrades.
 - h2 **Who we work for** · Enterprise retail chains, multi-site and franchise operators, and retail landlords, including: (same name list as Home)
-- h2 **Industries we serve**: Big box retail · National retail chains · Grocery and specialty retail · Restaurants and hospitality · Corporate and office facilities · Warehousing and distribution · Property management portfolios
+- h2 **Retail we serve**: Big box retail · National retail chains · Grocery and specialty retail · Restaurant chains on retail pads · Shopping-center pad buildings · Retail property management portfolios
 - h2 **Where we work** · Nationwide, across the United States, from our headquarters in Ivyland, PA. Crews based in Eastern Pennsylvania, New Jersey, Maryland and Delaware. · HQ photo caption "Headquarters · Ivyland, PA"
 - h2 **Where to meet us** (ruled rows, date label left): 9-10 December 2026 · ICSC New York, Javits Center, New York · 18 November 2026 · Philly Buildings Engineering & Facility Maintenance Show, Greater Philadelphia Expo Center, Oaks, PA: Booth #409 and refreshment sponsor
   (Coder: past events stay as "Recently"; label the first row "Next" while its date is in the future, computed at load.)
 - Closer (visit line): 1044 Pulinski Road, Ivyland, PA 18974 · 888-340-6900 · link "Get directions" (https://www.google.com/maps/search/?api=1&query=1044+Pulinski+Road+Ivyland+PA+18974, new tab, says "(opens Google Maps)")
 
 ## Careers (`careers.html`)
-- Title: Careers in construction and field operations | NMBOC · Description: Construction and field operations jobs at NMBOC in Ivyland, PA. Apply in about 2 minutes, no resume needed.
-- h1: Careers · Lede: We welcome people starting or growing a career in construction and field operations.
+- Title: Careers in retail construction and field operations | NMBOC · Description: Retail construction and field operations jobs at NMBOC in Ivyland, PA. Apply in about 2 minutes, no resume needed.
+- h1: Careers · Lede: We welcome people starting or growing a career in retail construction and field operations.
 - Ledger: Apply in · About 2 minutes | Resume · Optional | Based in · Ivyland, PA | Questions · employment@nmboc.com
 - h2 **Open roles** · line: Roles from our job links page.
   Filter (F9) legend "Show": All roles · Field · Office · count "Showing {n} roles" (1: "Showing 1 role")
   Ruled rows (title h3 · type label "Field" or "Office" · pay line "Pay: to be confirmed by NMBOC" · button "Apply" (visually
   hidden suffix ": {title}") preselecting the role), from `data/roles.json`:
+  (Job titles below are NMBOC's own posted titles, kept word for word; see Facts to confirm.)
   Field: Carpenter · Lead Commercial Electrician · Working Superintendent · Welder/Fabricator · Warehouse Worker / Delivery Driver
   Office: Facility Maintenance & Commercial Construction Support (Office Team Member) · Construction-Service Coordinator ·
   Administrative Assistant · Accounting & Bookkeeping Assistant · Project Manager Assistant
