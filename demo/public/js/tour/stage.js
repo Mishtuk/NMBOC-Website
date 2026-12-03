@@ -116,7 +116,13 @@ export class Stage {
     c.zoomSpeed = 0.8;
     c.addEventListener('change', () => { this.clampTarget(); this.dirty = true; this.kick(); });
     c.addEventListener('start', () => { this.tween = null; this.cancelReturn(); c.autoRotate = false; this.kick(); });
-    c.addEventListener('end', () => this.scheduleReturn());
+    // A drag glides back to the framing; a wheel/pinch zoom keeps the viewer's zoom and only resumes rotation.
+    canvas.addEventListener('pointerdown', () => { this.dragged = true; });
+    c.addEventListener('end', () => {
+      if (this.dragged) { this.dragged = false; this.scheduleReturn(); return; }
+      this.cancelReturn();
+      if (!this.reduced) this.retT = setTimeout(() => { this.retT = 0; this.setAutoRotate(this.autoRotate); }, RETURN_WAIT);
+    });
 
     this.bindWalk();
     this.ro = new ResizeObserver(() => this.resize());
