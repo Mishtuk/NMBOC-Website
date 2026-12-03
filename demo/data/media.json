@@ -1,2647 +1,2646 @@
 [
- {
-  "slug": "cons-demo-wall",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 480,
-  "height": 640,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/T1479-Hazleton-3.26.26-30-1.jpg",
-  "sourcePage": "gallery",
-  "category": "construction",
-  "phase": 1,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Wall opened down to the studs with broken drywall and plywood on the floor during demolition"
- },
- {
-  "slug": "cons-site-wood-frame",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1920,
-  "height": 2560,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Brandywine-5-17-4-scaled.jpg",
-  "sourcePage": "gallery",
-  "category": "construction",
-  "phase": 1,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Wood-framed retail building rising from bare graded ground on a sunny day"
- },
- {
-  "slug": "cons-site-gravel-facade",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1536,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/145631941_3659129797528128_5782068571149223120_n.jpg",
-  "sourcePage": "why-nmboc",
-  "category": "construction",
-  "phase": 1,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Long metal-framed building facade beside a gravel pad and open site"
- },
- {
-  "slug": "cons-steel-frame-lift",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1536,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/537023694_1289246516102699_1724042374989620953_n.jpg",
-  "sourcePage": "gallery",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Light-gauge steel framing across a storefront wall with a boom lift beside it"
- },
- {
-  "slug": "cons-steel-frame-two-story",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2560,
-  "height": 1920,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Pict-1-Commercial-Construction-scaled.jpg",
-  "sourcePage": "gallery",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Two-story steel stud framing of a new building with lifts on site"
- },
- {
-  "slug": "cons-steel-frame-corner",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1668,
-  "height": 2048,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/482302317_1162352435458775_8437265822612497146_n-1.jpg",
-  "sourcePage": "gallery",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.4
-  },
-  "alt": "Steel stud framing at a building corner against a blue sky"
- },
- {
-  "slug": "cons-framing-crew",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 640,
-  "height": 480,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/482196768_1160461298981222_4250880953888802627_n.jpg",
-  "sourcePage": "gallery",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Crew working on steel framing at the corner of a brick-clad building"
- },
- {
-  "slug": "cons-framing-banner",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1536,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/1755895310925-1.jpeg",
-  "sourcePage": "gallery",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Steel framed storefront behind a construction fence banner"
- },
- {
-  "slug": "build-reface-lift-blue",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2000,
-  "height": 1500,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/480609574_1156416619385690_2477166291411522672_n-1.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Boom lifts at an older storefront being opened up for a new facade"
- },
- {
-  "slug": "build-reface-lift-red",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2000,
-  "height": 1500,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/481043565_1156417076052311_6173072019403104795_n-1.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Two lifts and workers at a storefront being stripped back to the frame"
- },
- {
-  "slug": "cons-slab-heat-grid",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 960,
-  "height": 720,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/48394732_10212140683945025_6614336428539117568_n-1.jpg",
-  "sourcePage": "gallery",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Large open building shell with a red-gridded yellow floor layout"
- },
- {
-  "slug": "cons-roof-parapet",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1024,
-  "height": 768,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/National-Retail-Chains-1.jpg",
-  "sourcePage": "industries",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Steel parapet and roof edge going up on a retail building"
- },
- {
-  "slug": "build-sheathing-lift",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1280,
-  "height": 1707,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/1755895309957-1.jpeg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.4
-  },
-  "alt": "Storefront wall wrapped in sheathing with a lift reaching the top"
- },
- {
-  "slug": "build-green-wrap",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1920,
-  "height": 1440,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/785d61cd-3e85-4686-9bdb-cb0bbd0c6f86-1.jpg",
-  "sourcePage": "gallery,home",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Storefront entrance covered in green weather barrier with a lift above"
- },
- {
-  "slug": "build-blue-wrap",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1536,
-  "height": 2048,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/481828764_1162015595492459_4036160339660418365_n-1.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Building front with blue weather barrier and plywood sheathing"
- },
- {
-  "slug": "build-ceiling-conduit",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 338,
-  "height": 450,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/656689224_1460248289002520_4682284394207405048_n.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.4
-  },
-  "alt": "Exposed ceiling with conduit and ductwork in an unfinished store"
- },
- {
-  "slug": "build-ceiling-ducts",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 338,
-  "height": 450,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/656863055_1460248545669161_4136743378683677528_n.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.4
-  },
-  "alt": "Ductwork and wiring overhead in a store under construction"
- },
- {
-  "slug": "build-pipe-runs",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 338,
-  "height": 450,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/657671362_1460248209002528_2116906998807623716_n.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.4
-  },
-  "alt": "Pipes and conduit running along a freshly drywalled wall"
- },
- {
-  "slug": "build-ceiling-lights",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 338,
-  "height": 450,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/658830041_1460248665669149_6500151572270606616_n.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.4
-  },
-  "alt": "Long ceiling run with conduit and light fixtures in an open store"
- },
- {
-  "slug": "build-metal-stud-rooms",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1536,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/481228791_1155080086186010_1960878185684725522_n-1-1.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Metal studs and plywood-backed walls framing back rooms inside a store"
- },
- {
-  "slug": "build-stud-walls",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2560,
-  "height": 1441,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/20260512_070517-1-scaled.jpg",
-  "sourcePage": "why-nmboc",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Interior metal stud walls in a bright open space"
- },
- {
-  "slug": "build-stud-grid",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1024,
-  "height": 768,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Corporate-and-Office-Facilities-1.jpg",
-  "sourcePage": "industries",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Rows of steel studs ready for drywall in a retail interior"
- },
- {
-  "slug": "build-open-shell",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2560,
-  "height": 1441,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/20260512_070546-scaled.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Empty store shell with new ceiling and lighting"
- },
- {
-  "slug": "build-closing-in",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2000,
-  "height": 1500,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/481823175_1162015692159116_7150832626477369284_n-1.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Interior being closed in with plywood and a scissor lift"
- },
- {
-  "slug": "build-ceiling-work",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1536,
-  "height": 2048,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/687721977_1492824499078232_1234003708401975487_n-1.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker on a scissor lift finishing a ceiling in a store"
- },
- {
-  "slug": "build-shell-materials",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1153,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/595200294_1374220507605299_2314711574057666718_n-1.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Open store with ceiling lighting and stacked framing materials"
- },
- {
-  "slug": "build-ductwork-shell",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 960,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/465987394_8863191663702981_6302389633427329413_n-1.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Large store shell with ductwork waiting to be hung"
- },
- {
-  "slug": "build-slatwall",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1536,
-  "height": 2048,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/687965787_1492824429078239_4074857373600174136_n-1.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.4
-  },
-  "alt": "Worker installing white slatwall panels along a sales floor"
- },
- {
-  "slug": "build-shelving-install",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1536,
-  "height": 2048,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/690737239_1492824549078227_5285457945123196237_n-1.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.4
-  },
-  "alt": "Worker on a platform installing fixtures above shelves"
- },
- {
-  "slug": "build-wall-finish",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1920,
-  "height": 1440,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/944cd9c7-15c5-4503-a977-26b38665befd-1.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker finishing a sales-floor wall above a checkout counter"
- },
- {
-  "slug": "build-ladder-sign",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 480,
-  "height": 640,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/T1479-4.8-32-1.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Orange ladders under a lit store sign during fit-out"
- },
- {
-  "slug": "build-lift-red-wall",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 480,
-  "height": 640,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/T1479-4.8-38-1.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Scissor lift on a new sales floor beside a red accent wall"
- },
- {
-  "slug": "build-display-cases",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2560,
-  "height": 1920,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Build-Out-1-scaled.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Glass display cases set in a new store"
- },
- {
-  "slug": "build-fixtures-white",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1920,
-  "height": 1440,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/retail-build-outs.jpg",
-  "sourcePage": "home",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "White fixtures and tables staged in a bright store interior"
- },
- {
-  "slug": "build-storefront-glass",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1536,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/518372861_1257553892605295_9139413919713083453_n.jpg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Glass storefront and automatic doors installed at a building entrance"
- },
- {
-  "slug": "build-entry-vestibule",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1500,
-  "height": 2000,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/A6027128-4B9E-4B15-AEE4-9751BD30A914-1.jpeg",
-  "sourcePage": "gallery",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Finished glass entry vestibule with sunlight on the floor"
- },
- {
-  "slug": "comp-floor-glass",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 960,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/465731543_8863191683702979_108506925768635968_n-1.jpg",
-  "sourcePage": "gallery",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Finished open retail space with polished floor and a glass front"
- },
- {
-  "slug": "comp-homesense",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2560,
-  "height": 1920,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-3-scaled.jpeg",
-  "sourcePage": "gallery",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Completed HomeSense storefront under a blue sky"
- },
- {
-  "slug": "comp-ulta",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2560,
-  "height": 1920,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-6-scaled.jpeg",
-  "sourcePage": "gallery",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Completed Ulta Beauty storefront with orange awnings"
- },
- {
-  "slug": "comp-burlington",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2560,
-  "height": 1920,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-IMG_0580-scaled.jpeg",
-  "sourcePage": "gallery,why-nmboc",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Completed Burlington storefront with a dark wood facade"
- },
- {
-  "slug": "comp-mod-pizza",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2560,
-  "height": 1920,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Mod-Pizza-3.25.22-1-scaled.jpg",
-  "sourcePage": "gallery",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Completed Mod Pizza building with a snowy edge"
- },
- {
-  "slug": "comp-trader-joes",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2560,
-  "height": 1920,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-IMG_0578-scaled.jpeg",
-  "sourcePage": "gallery",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Completed Trader Joe's entrance with a timber canopy"
- },
- {
-  "slug": "comp-medical-retail",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2560,
-  "height": 1920,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Main-Line-Health-3-scaled.jpeg",
-  "sourcePage": "gallery",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Completed wood-clad building with a busy parking lot"
- },
- {
-  "slug": "comp-strip-center",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1365,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Middletown-Strip-Mall-5.25.22-1.jpg",
-  "sourcePage": "gallery",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Completed strip shopping center with brick and a tower element at dusk"
- },
- {
-  "slug": "comp-restaurant-pad",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1365,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Chuck-E-Cheese-5.25.22-1.jpg",
-  "sourcePage": "gallery",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Completed freestanding pad building with landscaping"
- },
- {
-  "slug": "comp-corner-building",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 640,
-  "height": 480,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Bensalem-5.25.22-1.jpg",
-  "sourcePage": "gallery",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Completed corner retail building with glass storefront"
- },
- {
-  "slug": "facility-nmboc-building",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2160,
-  "height": 1210,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/nmboc-building.jpg",
-  "sourcePage": "contact",
-  "category": "facility",
-  "phase": null,
-  "focal": {
-   "x": 0.6,
-   "y": 0.6
-  },
-  "alt": "Large building with a blue roof beyond an open grass field"
- },
- {
-  "slug": "maint-restroom-repair",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1920,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/07/IMG_3372.jpeg",
-  "sourcePage": "gallery",
-  "category": "maintenance",
-  "phase": 7,
-  "focal": {
-   "x": 0.5,
-   "y": 0.4
-  },
-  "alt": "Technician in an NMBOC shirt working under a restroom sink"
- },
- {
-  "slug": "maint-stair-rail",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1920,
-  "height": 2560,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/07/IMG_3529-scaled.jpeg",
-  "sourcePage": "gallery",
-  "category": "maintenance",
-  "phase": 7,
-  "focal": {
-   "x": 0.5,
-   "y": 0.4
-  },
-  "alt": "Technician in a hi-vis NMBOC shirt repairing a stair ramp edge"
- },
- {
-  "slug": "maint-ceiling-lift",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2000,
-  "height": 1500,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/07/IMG_7711.jpeg",
-  "sourcePage": "gallery",
-  "category": "maintenance",
-  "phase": 7,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker on a scissor lift servicing the ceiling of a store"
- },
- {
-  "slug": "maint-window-glass",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 923,
-  "height": 1586,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/07/IMG_7795.jpeg",
-  "sourcePage": "gallery",
-  "category": "maintenance",
-  "phase": 7,
-  "focal": {
-   "x": 0.5,
-   "y": 0.35
-  },
-  "alt": "Worker on a ladder servicing a storefront window"
- },
- {
-  "slug": "maint-window-service",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1790,
-  "height": 2159,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/07/Window-Maintenance.jpg",
-  "sourcePage": "gallery",
-  "category": "maintenance",
-  "phase": 7,
-  "focal": {
-   "x": 0.5,
-   "y": 0.4
-  },
-  "alt": "Worker handling a large storefront window pane in an empty store"
- },
- {
-  "slug": "maint-scaffold-repair",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1846,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/07/Wilmington-complettion-15.jpeg",
-  "sourcePage": "gallery",
-  "category": "maintenance",
-  "phase": 7,
-  "focal": {
-   "x": 0.5,
-   "y": 0.4
-  },
-  "alt": "Two workers on scaffolding repairing a wall inside a building"
- },
- {
-  "slug": "maint-cabinet-repair",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1268,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/75ea6f52-ef8d-4b5d-9ca1-0ce3cb12f78f93-1-1.jpg",
-  "sourcePage": "home",
-  "category": "maintenance",
-  "phase": 7,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Technician in an NMBOC shirt repairing a cabinet on a tile floor"
- },
- {
-  "slug": "team-field-measure",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 720,
-  "height": 960,
-  "source": "https://www.nmboc.com/wp-content/uploads/2026/06/employment-construction.jpg",
-  "sourcePage": "contact",
-  "category": "team",
-  "phase": null,
-  "focal": {
-   "x": 0.5,
-   "y": 0.35
-  },
-  "alt": "Field worker in a hard hat and hi-vis vest measuring a metal track"
- },
- {
-  "slug": "job-anchor-columbia-md-p1-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 3060,
-  "height": 4080,
-  "source": "instagram",
-  "sourcePage": "DgLGJ1Pm9fr",
-  "category": "construction",
-  "phase": 1,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Retail storefront with a coming-soon banner and a scissor lift beside it before work begins",
-  "job": "anchor-columbia-md"
- },
- {
-  "slug": "job-anchor-columbia-md-p1-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2295,
-  "height": 3060,
-  "source": "instagram",
-  "sourcePage": "DgLGJ1Pm9fr",
-  "category": "construction",
-  "phase": 1,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Skid steer and a worker beside scaffolding at a brick storefront being opened up",
-  "job": "anchor-columbia-md"
- },
- {
-  "slug": "job-anchor-columbia-md-p1-3",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2295,
-  "height": 3060,
-  "source": "instagram",
-  "sourcePage": "DgLGJ1Pm9fr",
-  "category": "construction",
-  "phase": 1,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Scaffolding along a long front wall with masonry partly removed and a skid steer below",
-  "job": "anchor-columbia-md"
- },
- {
-  "slug": "job-anchor-columbia-md-p1-4",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2295,
-  "height": 3060,
-  "source": "instagram",
-  "sourcePage": "DgLGJ1Pm9fr",
-  "category": "construction",
-  "phase": 1,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Scaffolding and a demolished wall section with rubble at the foot of the wall",
-  "job": "anchor-columbia-md"
- },
- {
-  "slug": "job-anchor-columbia-md-p1-5",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 3060,
-  "height": 4080,
-  "source": "instagram",
-  "sourcePage": "DgLGJ1Pm9fr",
-  "category": "construction",
-  "phase": 1,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Front wall under scaffolding with a skid steer and a lift parked on the pavement",
-  "job": "anchor-columbia-md"
- },
- {
-  "slug": "job-anchor-columbia-md-p2-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2295,
-  "height": 3060,
-  "source": "instagram",
-  "sourcePage": "DgLGJ1Pm9fr",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Large empty store interior with a high steel deck ceiling and stacked material",
-  "job": "anchor-columbia-md"
- },
- {
-  "slug": "job-anchor-columbia-md-p3-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2295,
-  "height": 3060,
-  "source": "instagram",
-  "sourcePage": "DgLGJ1Pm9fr",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Interior with metal stud walls, overhead ductwork and a scissor lift",
-  "job": "anchor-columbia-md"
- },
- {
-  "slug": "job-strip-middletown-pa-p4-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1080,
-  "source": "instagram",
-  "sourcePage": "Dfks_K-I4ab",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "New floor planks being laid across a bright empty retail space with windows at the front",
-  "job": "strip-middletown-pa"
- },
- {
-  "slug": "job-anchor-howell-nj-p2-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 4032,
-  "height": 3024,
-  "source": "instagram",
-  "sourcePage": "De9y6WlI4_O",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Wide empty store shell with steel studs, a lift and a worker cutting metal in the distance",
-  "job": "anchor-howell-nj"
- },
- {
-  "slug": "job-anchor-howell-nj-p2-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1290,
-  "height": 969,
-  "source": "instagram",
-  "sourcePage": "De9y6WlI4_O",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker cutting steel framing on a stand with sparks flying inside an open shell",
-  "job": "anchor-howell-nj"
- },
- {
-  "slug": "job-anchor-howell-nj-p3-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1447,
-  "height": 1087,
-  "source": "instagram",
-  "sourcePage": "De9y6WlI4_O",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Trench cut in the slab beside a plywood-backed stud wall, with an orange layout line on the floor",
-  "job": "anchor-howell-nj"
- },
- {
-  "slug": "job-anchor-bridgeville-pa-p5-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 4080,
-  "height": 2295,
-  "source": "instagram",
-  "sourcePage": "DdrLHODDpui",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Open sales floor with empty shelving runs, bright ceiling lights and a wall sign",
-  "job": "anchor-bridgeville-pa"
- },
- {
-  "slug": "job-anchor-bridgeville-pa-p6-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 817,
-  "source": "instagram",
-  "sourcePage": "De2ACsjG0D_",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Finished store entrance with an opening-day banner and an inflatable tube figure",
-  "job": "anchor-bridgeville-pa"
- },
- {
-  "slug": "job-anchor-bridgeville-pa-p6-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1125,
-  "height": 633,
-  "source": "instagram",
-  "sourcePage": "De2ACsjG0D_",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Checkout area of a finished store with an orange feature wall and stocked shelves",
-  "job": "anchor-bridgeville-pa"
- },
- {
-  "slug": "job-anchor-bridgeville-pa-p6-3",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1129,
-  "height": 637,
-  "source": "instagram",
-  "sourcePage": "De2ACsjG0D_",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Front windows and checkout counter inside a finished store with an orange wall",
-  "job": "anchor-bridgeville-pa"
- },
- {
-  "slug": "job-anchor-bridgeville-pa-p6-4",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1129,
-  "height": 637,
-  "source": "instagram",
-  "sourcePage": "De2ACsjG0D_",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Stocked sales floor with hanging department signs under a lit ceiling",
-  "job": "anchor-bridgeville-pa"
- },
- {
-  "slug": "job-anchor-bridgeville-pa-p6-5",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1129,
-  "height": 637,
-  "source": "instagram",
-  "sourcePage": "De2ACsjG0D_",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Wide view of racks and aisles in an open store with orange accents",
-  "job": "anchor-bridgeville-pa"
- },
- {
-  "slug": "job-anchor-bridgeville-pa-2-p1-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1080,
-  "source": "instagram",
-  "sourcePage": "Db8iyGVI5G0",
-  "category": "construction",
-  "phase": 1,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Strip of shops with a work truck, a forklift and traffic cones in the parking lot",
-  "job": "anchor-bridgeville-pa-2"
- },
- {
-  "slug": "job-anchor-bridgeville-pa-2-p3-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1085,
-  "source": "instagram",
-  "sourcePage": "Db8iyGVI5G0",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker on a ladder running cable through a plywood-covered wall opening",
-  "job": "anchor-bridgeville-pa-2"
- },
- {
-  "slug": "job-anchor-bridgeville-pa-2-p3-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1085,
-  "source": "instagram",
-  "sourcePage": "Db8iyGVI5G0",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Lifts under an open ceiling with ductwork and hanging wires",
-  "job": "anchor-bridgeville-pa-2"
- },
- {
-  "slug": "job-anchor-bridgeville-pa-2-p3-3",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1085,
-  "source": "instagram",
-  "sourcePage": "Db8iyGVI5G0",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Workers on a lift at the ceiling with a pallet of drywall boards below",
-  "job": "anchor-bridgeville-pa-2"
- },
- {
-  "slug": "job-anchor-bridgeville-pa-2-p3-4",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1080,
-  "source": "instagram",
-  "sourcePage": "Db8iyGVI5G0",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Drywalled store shell with a scissor lift and ductwork stacked on the floor",
-  "job": "anchor-bridgeville-pa-2"
- },
- {
-  "slug": "job-anchor-bridgeville-pa-2-p4-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1085,
-  "source": "instagram",
-  "sourcePage": "Db8iyGVI5G0",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Two workers on a scissor lift finishing the wall above a framed opening",
-  "job": "anchor-bridgeville-pa-2"
- },
- {
-  "slug": "job-anchor-bridgeville-pa-2-p4-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1085,
-  "source": "instagram",
-  "sourcePage": "Db8iyGVI5G0",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker seen from behind finishing a drywall wall beside plywood backing",
-  "job": "anchor-bridgeville-pa-2"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p1-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1125,
-  "height": 1500,
-  "source": "instagram",
-  "sourcePage": "DZspIleHfEL",
-  "category": "construction",
-  "phase": 1,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Gutted interior with wet slab, orange cones and lifts during demolition",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p2-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 3024,
-  "height": 4032,
-  "source": "instagram",
-  "sourcePage": "DZspIleHfEL",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker cutting steel at a security gate with a spray of sparks",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p3-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2000,
-  "height": 1500,
-  "source": "instagram",
-  "sourcePage": "DZspIleHfEL",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker on a scissor lift at the ceiling of an empty store with a large window",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p3-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1125,
-  "height": 1500,
-  "source": "instagram",
-  "sourcePage": "DZspIleHfEL",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker seen from behind on a ladder at an electrical panel with bundled conduit",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p5-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1080,
-  "source": "instagram",
-  "sourcePage": "DdmHVWOjsfH",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Brick storefront with new windows and opening-soon posters",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p5-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1080,
-  "source": "instagram",
-  "sourcePage": "DdmHVWOjsfH",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Storefront side view with new glass and a digital kiosk on the sidewalk",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p5-3",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1080,
-  "source": "instagram",
-  "sourcePage": "DdmHVWOjsfH",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Entrance of a new storefront with large lettering and glass doors",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p5-4",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1080,
-  "source": "instagram",
-  "sourcePage": "DdmHVWOjsfH",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Glass entry doors and shopping carts inside a new store",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p5-5",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1080,
-  "source": "instagram",
-  "sourcePage": "DdmHVWOjsfH",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Entry area with a wood-paneled wall and open boxes of supplies",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p5-6",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1080,
-  "source": "instagram",
-  "sourcePage": "DdmHVWOjsfH",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Open sales floor with empty clothing racks and stacked blue carts",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p5-7",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1080,
-  "source": "instagram",
-  "sourcePage": "DdmHVWOjsfH",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Aisle with new white shelving and signs overhead",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p5-8",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1080,
-  "source": "instagram",
-  "sourcePage": "DdmHVWOjsfH",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Wall of new shelving and a department sign beneath exposed ductwork",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p5-9",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1488,
-  "height": 2000,
-  "source": "instagram",
-  "sourcePage": "DZspIleHfEL",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Glass entry vestibule with a worker finishing the doors",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-sunnyside-ny-p5-10",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 3024,
-  "height": 4032,
-  "source": "instagram",
-  "sourcePage": "DZspIleHfEL",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker on a lift at the facade finishing the arched window above the entrance",
-  "job": "anchor-sunnyside-ny"
- },
- {
-  "slug": "job-anchor-montgomery-village-md-p6-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1448,
-  "height": 1086,
-  "source": "instagram",
-  "sourcePage": "DZ-gFRpjujp",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Finished storefront under a large red sign with a metal awning",
-  "job": "anchor-montgomery-village-md"
- },
- {
-  "slug": "job-anchor-montgomery-village-md-p6-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1536,
-  "source": "instagram",
-  "sourcePage": "DZ-gFRpjujp",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Wide sales floor with new lighting and stocked shelves",
-  "job": "anchor-montgomery-village-md"
- },
- {
-  "slug": "job-anchor-montgomery-village-md-p6-3",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1536,
-  "source": "instagram",
-  "sourcePage": "DZ-gFRpjujp",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Stocked aisle in a finished store with bright linear lights",
-  "job": "anchor-montgomery-village-md"
- },
- {
-  "slug": "job-anchor-montgomery-village-md-p6-4",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1536,
-  "source": "instagram",
-  "sourcePage": "DZ-gFRpjujp",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Clothing racks and department signs in a finished store",
-  "job": "anchor-montgomery-village-md"
- },
- {
-  "slug": "job-anchor-montgomery-village-md-p6-5",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1536,
-  "source": "instagram",
-  "sourcePage": "DZ-gFRpjujp",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Gift and accessory displays under a long ceiling light",
-  "job": "anchor-montgomery-village-md"
- },
- {
-  "slug": "job-anchor-montgomery-village-md-p6-6",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048,
-  "height": 1536,
-  "source": "instagram",
-  "sourcePage": "DZ-gFRpjujp",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Shoe and luggage displays in a finished store",
-  "job": "anchor-montgomery-village-md"
- },
- {
-  "slug": "job-anchor-parsippany-nj-p2-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 3024,
-  "height": 4032,
-  "source": "instagram",
-  "sourcePage": "DZxfRYIjqUQ",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Rows of steel studs with a ladder and open ceiling",
-  "job": "anchor-parsippany-nj"
- },
- {
-  "slug": "job-anchor-parsippany-nj-p3-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 4032,
-  "height": 3024,
-  "source": "instagram",
-  "sourcePage": "DZxfRYIjqUQ",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Metal stud walls with ductwork overhead and ladders in place",
-  "job": "anchor-parsippany-nj"
- },
- {
-  "slug": "job-anchor-parsippany-nj-p3-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 4032,
-  "height": 3024,
-  "source": "instagram",
-  "sourcePage": "DZxfRYIjqUQ",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker on a ladder at the ceiling and a trench in the floor inside a gutted store",
-  "job": "anchor-parsippany-nj"
- },
- {
-  "slug": "job-anchor-parsippany-nj-p3-3",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 4032,
-  "height": 3024,
-  "source": "instagram",
-  "sourcePage": "DZxfRYIjqUQ",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Crew in an open trench cut across a slab with piles of soil and fresh plumbing",
-  "job": "anchor-parsippany-nj"
- },
- {
-  "slug": "job-anchor-parsippany-nj-p4-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 3024,
-  "height": 4032,
-  "source": "instagram",
-  "sourcePage": "DZxfRYIjqUQ",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Workers wrapping steel columns inside a large empty store",
-  "job": "anchor-parsippany-nj"
- },
- {
-  "slug": "job-anchor-buffalo-ny-p4-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2014,
-  "height": 2014,
-  "source": "instagram",
-  "sourcePage": "DYXjtisjmeU",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker seen from behind reaching overhead wires above a wall in an operating store",
-  "job": "anchor-buffalo-ny"
- },
- {
-  "slug": "job-anchor-buffalo-ny-p4-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 4096,
-  "height": 4096,
-  "source": "instagram",
-  "sourcePage": "DYXjtisjmeU",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker on a ladder seen from behind setting a wall panel in a hallway",
-  "job": "anchor-buffalo-ny"
- },
- {
-  "slug": "job-anchor-buffalo-ny-p4-3",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 4096,
-  "height": 4096,
-  "source": "instagram",
-  "sourcePage": "DYXjtisjmeU",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker on a yellow scaffold finishing a wall seen from behind",
-  "job": "anchor-buffalo-ny"
- },
- {
-  "slug": "job-anchor-buffalo-ny-p5-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 4096,
-  "height": 4096,
-  "source": "instagram",
-  "sourcePage": "DYXjtisjmeU",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker seen from behind hanging a wall panel on a rolling rack",
-  "job": "anchor-buffalo-ny"
- },
- {
-  "slug": "job-anchor-buffalo-ny-p5-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 4096,
-  "height": 4096,
-  "source": "instagram",
-  "sourcePage": "DYXjtisjmeU",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Two workers seen from behind with stacked boxes and packing material on the floor",
-  "job": "anchor-buffalo-ny"
- },
- {
-  "slug": "job-anchor-somers-point-nj-p1-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 817,
-  "source": "instagram",
-  "sourcePage": "DYGW6FMDFR_",
-  "category": "construction",
-  "phase": 1,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Old loading dock door with a ladder and caution posts",
-  "job": "anchor-somers-point-nj"
- },
- {
-  "slug": "job-anchor-somers-point-nj-p2-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 810,
-  "source": "instagram",
-  "sourcePage": "DYGW6FMDFR_",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Empty store shell with new steel studs on a block wall and a yellow scaffold",
-  "job": "anchor-somers-point-nj"
- },
- {
-  "slug": "job-anchor-somers-point-nj-p2-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 817,
-  "source": "instagram",
-  "sourcePage": "DYGW6FMDFR_",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Steel stud wall on a masonry wall with a yellow scaffold tower",
-  "job": "anchor-somers-point-nj"
- },
- {
-  "slug": "job-anchor-somers-point-nj-p2-3",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 813,
-  "source": "instagram",
-  "sourcePage": "DYGW6FMDFR_",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Long stud wall beside an exit door with a worker in an orange vest and a plan table",
-  "job": "anchor-somers-point-nj"
- },
- {
-  "slug": "job-anchor-somers-point-nj-p2-4",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 813,
-  "source": "instagram",
-  "sourcePage": "DYGW6FMDFR_",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Large open shell with tall columns and a crew working far across the slab",
-  "job": "anchor-somers-point-nj"
- },
- {
-  "slug": "job-anchor-somers-point-nj-p2-5",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 813,
-  "source": "instagram",
-  "sourcePage": "DYGW6FMDFR_",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Open shell with new lights and a worker at a table in the distance",
-  "job": "anchor-somers-point-nj"
- },
- {
-  "slug": "job-anchor-somers-point-nj-p3-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 813,
-  "source": "instagram",
-  "sourcePage": "DYGW6FMDFR_",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Overhead ductwork and lights beneath a metal roof deck",
-  "job": "anchor-somers-point-nj"
- },
- {
-  "slug": "job-anchor-somers-point-nj-p3-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 813,
-  "source": "instagram",
-  "sourcePage": "DYGW6FMDFR_",
-  "category": "buildout",
-  "phase": 3,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Orange layout lines marked on a concrete slab in a large open store",
-  "job": "anchor-somers-point-nj"
- },
- {
-  "slug": "job-anchor-brick-nj-p4-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1920,
-  "source": "instagram",
-  "sourcePage": "DYAf112Fjth",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker on a scissor lift opening the ceiling above a sales area",
-  "job": "anchor-brick-nj"
- },
- {
-  "slug": "job-anchor-brick-nj-p4-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1920,
-  "source": "instagram",
-  "sourcePage": "DYAf112Fjth",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Worker on a shelf unit with folded linens in a store",
-  "job": "anchor-brick-nj"
- },
- {
-  "slug": "job-anchor-brick-nj-p5-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1920,
-  "source": "instagram",
-  "sourcePage": "DYAf112Fjth",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Two workers installing white slatwall shelving along a new wood-look floor",
-  "job": "anchor-brick-nj"
- },
- {
-  "slug": "job-anchor-cheektowaga-ny-p6-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1920,
-  "source": "instagram",
-  "sourcePage": "DYAbw0Plpnv",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Finished restroom with a marble-look counter and gray stall partitions",
-  "job": "anchor-cheektowaga-ny"
- },
- {
-  "slug": "job-anchor-cheektowaga-ny-p6-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1920,
-  "source": "instagram",
-  "sourcePage": "DYAbw0Plpnv",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Finished sales floor with a wood-look floor and a display table",
-  "job": "anchor-cheektowaga-ny"
- },
- {
-  "slug": "job-anchor-cheektowaga-ny-p6-3",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1920,
-  "source": "instagram",
-  "sourcePage": "DYAbw0Plpnv",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Wide aisle with clothing racks and a wood-look floor",
-  "job": "anchor-cheektowaga-ny"
- },
- {
-  "slug": "job-anchor-cheektowaga-ny-p6-4",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1920,
-  "source": "instagram",
-  "sourcePage": "DYAbw0Plpnv",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Central aisle with hats and accessories under a drop ceiling",
-  "job": "anchor-cheektowaga-ny"
- },
- {
-  "slug": "job-anchor-cheektowaga-ny-p6-5",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1920,
-  "source": "instagram",
-  "sourcePage": "DYAbw0Plpnv",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Long aisle of shelving with red and blue clothing",
-  "job": "anchor-cheektowaga-ny"
- },
- {
-  "slug": "job-anchor-cheektowaga-ny-p6-6",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1920,
-  "source": "instagram",
-  "sourcePage": "DYAbw0Plpnv",
-  "category": "completed",
-  "phase": 6,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Aisle of shoe shelving leading to the dressing room entrance",
-  "job": "anchor-cheektowaga-ny"
- },
- {
-  "slug": "job-restaurant-ocean-city-nj-p4-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1911,
-  "source": "instagram",
-  "sourcePage": "DXucAlrDvYG",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Crew at work tables laying out a dining room under drop cloths",
-  "job": "restaurant-ocean-city-nj"
- },
- {
-  "slug": "job-restaurant-ocean-city-nj-p4-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1911,
-  "source": "instagram",
-  "sourcePage": "DXucAlrDvYG",
-  "category": "buildout",
-  "phase": 4,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Dining room with pendant lights and a table being assembled on a drop cloth",
-  "job": "restaurant-ocean-city-nj"
- },
- {
-  "slug": "job-restaurant-ocean-city-nj-p5-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1911,
-  "source": "instagram",
-  "sourcePage": "DXucAlrDvYG",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Commercial kitchen with a hood, stacked boxes and ceiling vents",
-  "job": "restaurant-ocean-city-nj"
- },
- {
-  "slug": "job-restaurant-ocean-city-nj-p5-2",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1911,
-  "source": "instagram",
-  "sourcePage": "DXucAlrDvYG",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Service counter with a white countertop and ceiling vents in a restaurant",
-  "job": "restaurant-ocean-city-nj"
- },
- {
-  "slug": "job-restaurant-ocean-city-nj-p5-3",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1920,
-  "source": "instagram",
-  "sourcePage": "DXucAlrDvYG",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Tall dining space with rattan pendant lights above a tiled wall",
-  "job": "restaurant-ocean-city-nj"
- },
- {
-  "slug": "job-restaurant-ocean-city-nj-p5-4",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1920,
-  "source": "instagram",
-  "sourcePage": "DXucAlrDvYG",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Ladder under a skylight where a light fixture is being hung",
-  "job": "restaurant-ocean-city-nj"
- },
- {
-  "slug": "job-restaurant-ocean-city-nj-p5-5",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1920,
-  "source": "instagram",
-  "sourcePage": "DXucAlrDvYG",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Dining room with navy booths, marble-look tables and wooden chairs",
-  "job": "restaurant-ocean-city-nj"
- },
- {
-  "slug": "job-restaurant-ocean-city-nj-p5-6",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 1440,
-  "height": 1911,
-  "source": "instagram",
-  "sourcePage": "DXucAlrDvYG",
-  "category": "buildout",
-  "phase": 5,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Restroom with patterned wallpaper, dark tile and a ceiling light",
-  "job": "restaurant-ocean-city-nj"
- },
- {
-  "slug": "job-anchor-lake-grove-ny-p2-1",
-  "sizes": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2160,
-  "height": 1216,
-  "source": "instagram",
-  "sourcePage": "DR4_QKdDpBa",
-  "category": "construction",
-  "phase": 2,
-  "focal": {
-   "x": 0.5,
-   "y": 0.5
-  },
-  "alt": "Large empty store shell with new ceiling lights, steel framing stock and materials on the slab",
-  "job": "anchor-lake-grove-ny"
- }
+  {
+    "slug": "cons-demo-wall",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 480,
+    "height": 640,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/T1479-Hazleton-3.26.26-30-1.jpg",
+    "sourcePage": "gallery",
+    "category": "construction",
+    "phase": 1,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Wall opened down to the studs with broken drywall and plywood on the floor during demolition"
+  },
+  {
+    "slug": "cons-site-wood-frame",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1920,
+    "height": 2560,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Brandywine-5-17-4-scaled.jpg",
+    "sourcePage": "gallery",
+    "category": "construction",
+    "phase": 1,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Wood-framed retail building rising from bare graded ground on a sunny day"
+  },
+  {
+    "slug": "cons-site-gravel-facade",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1536,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/145631941_3659129797528128_5782068571149223120_n.jpg",
+    "sourcePage": "why-nmboc",
+    "category": "construction",
+    "phase": 1,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Long metal-framed building facade beside a gravel pad and open site"
+  },
+  {
+    "slug": "cons-steel-frame-lift",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1536,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/537023694_1289246516102699_1724042374989620953_n.jpg",
+    "sourcePage": "gallery",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Light-gauge steel framing across a storefront wall with a boom lift beside it"
+  },
+  {
+    "slug": "cons-steel-frame-two-story",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Pict-1-Commercial-Construction-scaled.jpg",
+    "sourcePage": "gallery",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Two-story steel stud framing of a new building with lifts on site"
+  },
+  {
+    "slug": "cons-steel-frame-corner",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1668,
+    "height": 2048,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/482302317_1162352435458775_8437265822612497146_n-1.jpg",
+    "sourcePage": "gallery",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "alt": "Steel stud framing at a building corner against a blue sky"
+  },
+  {
+    "slug": "cons-framing-crew",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 640,
+    "height": 480,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/482196768_1160461298981222_4250880953888802627_n.jpg",
+    "sourcePage": "gallery",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Crew working on steel framing at the corner of a brick-clad building"
+  },
+  {
+    "slug": "cons-framing-banner",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1536,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/1755895310925-1.jpeg",
+    "sourcePage": "gallery",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Steel framed storefront behind a construction fence banner"
+  },
+  {
+    "slug": "build-reface-lift-blue",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2000,
+    "height": 1500,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/480609574_1156416619385690_2477166291411522672_n-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Boom lifts at an older storefront being opened up for a new facade"
+  },
+  {
+    "slug": "build-reface-lift-red",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2000,
+    "height": 1500,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/481043565_1156417076052311_6173072019403104795_n-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Two lifts and workers at a storefront being stripped back to the frame"
+  },
+  {
+    "slug": "cons-slab-heat-grid",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 960,
+    "height": 720,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/48394732_10212140683945025_6614336428539117568_n-1.jpg",
+    "sourcePage": "gallery",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Large open building shell with a red-gridded yellow floor layout"
+  },
+  {
+    "slug": "cons-roof-parapet",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1024,
+    "height": 768,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/National-Retail-Chains-1.jpg",
+    "sourcePage": "industries",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Steel parapet and roof edge going up on a retail building"
+  },
+  {
+    "slug": "build-sheathing-lift",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1280,
+    "height": 1707,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/1755895309957-1.jpeg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "alt": "Storefront wall wrapped in sheathing with a lift reaching the top"
+  },
+  {
+    "slug": "build-green-wrap",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1920,
+    "height": 1440,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/785d61cd-3e85-4686-9bdb-cb0bbd0c6f86-1.jpg",
+    "sourcePage": "gallery,home",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Storefront entrance covered in green weather barrier with a lift above"
+  },
+  {
+    "slug": "build-blue-wrap",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1536,
+    "height": 2048,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/481828764_1162015595492459_4036160339660418365_n-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Building front with blue weather barrier and plywood sheathing"
+  },
+  {
+    "slug": "build-ceiling-conduit",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 338,
+    "height": 450,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/656689224_1460248289002520_4682284394207405048_n.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "alt": "Exposed ceiling with conduit and ductwork in an unfinished store"
+  },
+  {
+    "slug": "build-ceiling-ducts",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 338,
+    "height": 450,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/656863055_1460248545669161_4136743378683677528_n.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "alt": "Ductwork and wiring overhead in a store under construction"
+  },
+  {
+    "slug": "build-pipe-runs",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 338,
+    "height": 450,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/657671362_1460248209002528_2116906998807623716_n.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "alt": "Pipes and conduit running along a freshly drywalled wall"
+  },
+  {
+    "slug": "build-ceiling-lights",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 338,
+    "height": 450,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/658830041_1460248665669149_6500151572270606616_n.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "alt": "Long ceiling run with conduit and light fixtures in an open store"
+  },
+  {
+    "slug": "build-metal-stud-rooms",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1536,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/481228791_1155080086186010_1960878185684725522_n-1-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Metal studs and plywood-backed walls framing back rooms inside a store"
+  },
+  {
+    "slug": "build-stud-walls",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1441,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/20260512_070517-1-scaled.jpg",
+    "sourcePage": "why-nmboc",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Interior metal stud walls in a bright open space"
+  },
+  {
+    "slug": "build-stud-grid",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1024,
+    "height": 768,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Corporate-and-Office-Facilities-1.jpg",
+    "sourcePage": "industries",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Rows of steel studs ready for drywall in a retail interior"
+  },
+  {
+    "slug": "build-open-shell",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1441,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/20260512_070546-scaled.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Empty store shell with new ceiling and lighting"
+  },
+  {
+    "slug": "build-closing-in",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2000,
+    "height": 1500,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/481823175_1162015692159116_7150832626477369284_n-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Interior being closed in with plywood and a scissor lift"
+  },
+  {
+    "slug": "build-ceiling-work",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1536,
+    "height": 2048,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/687721977_1492824499078232_1234003708401975487_n-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker on a scissor lift finishing a ceiling in a store"
+  },
+  {
+    "slug": "build-shell-materials",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1153,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/595200294_1374220507605299_2314711574057666718_n-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Open store with ceiling lighting and stacked framing materials"
+  },
+  {
+    "slug": "build-ductwork-shell",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 960,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/465987394_8863191663702981_6302389633427329413_n-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Large store shell with ductwork waiting to be hung"
+  },
+  {
+    "slug": "build-slatwall",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1536,
+    "height": 2048,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/687965787_1492824429078239_4074857373600174136_n-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "alt": "Worker installing white slatwall panels along a sales floor"
+  },
+  {
+    "slug": "build-shelving-install",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1536,
+    "height": 2048,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/690737239_1492824549078227_5285457945123196237_n-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "alt": "Worker on a platform installing fixtures above shelves"
+  },
+  {
+    "slug": "build-wall-finish",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1920,
+    "height": 1440,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/944cd9c7-15c5-4503-a977-26b38665befd-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker finishing a sales-floor wall above a checkout counter"
+  },
+  {
+    "slug": "build-ladder-sign",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 480,
+    "height": 640,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/T1479-4.8-32-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Orange ladders under a lit store sign during fit-out"
+  },
+  {
+    "slug": "build-lift-red-wall",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 480,
+    "height": 640,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/T1479-4.8-38-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Scissor lift on a new sales floor beside a red accent wall"
+  },
+  {
+    "slug": "build-display-cases",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Build-Out-1-scaled.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Glass display cases set in a new store"
+  },
+  {
+    "slug": "build-fixtures-white",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1920,
+    "height": 1440,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/retail-build-outs.jpg",
+    "sourcePage": "home",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "White fixtures and tables staged in a bright store interior"
+  },
+  {
+    "slug": "build-storefront-glass",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1536,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/518372861_1257553892605295_9139413919713083453_n.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Glass storefront and automatic doors installed at a building entrance"
+  },
+  {
+    "slug": "build-entry-vestibule",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1500,
+    "height": 2000,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/A6027128-4B9E-4B15-AEE4-9751BD30A914-1.jpeg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Finished glass entry vestibule with sunlight on the floor"
+  },
+  {
+    "slug": "comp-floor-glass",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 960,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/465731543_8863191683702979_108506925768635968_n-1.jpg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Finished open retail space with polished floor and a glass front"
+  },
+  {
+    "slug": "comp-homesense",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-3-scaled.jpeg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Completed HomeSense storefront under a blue sky"
+  },
+  {
+    "slug": "comp-ulta",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-6-scaled.jpeg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Completed Ulta Beauty storefront with orange awnings"
+  },
+  {
+    "slug": "comp-burlington",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-IMG_0580-scaled.jpeg",
+    "sourcePage": "gallery,why-nmboc",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Completed Burlington storefront with a dark wood facade"
+  },
+  {
+    "slug": "comp-mod-pizza",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Mod-Pizza-3.25.22-1-scaled.jpg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Completed Mod Pizza building with a snowy edge"
+  },
+  {
+    "slug": "comp-trader-joes",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-IMG_0578-scaled.jpeg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Completed Trader Joe's entrance with a timber canopy"
+  },
+  {
+    "slug": "comp-medical-retail",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Main-Line-Health-3-scaled.jpeg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Completed wood-clad building with a busy parking lot"
+  },
+  {
+    "slug": "comp-strip-center",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1365,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Middletown-Strip-Mall-5.25.22-1.jpg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Completed strip shopping center with brick and a tower element at dusk"
+  },
+  {
+    "slug": "comp-restaurant-pad",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1365,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Chuck-E-Cheese-5.25.22-1.jpg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Completed freestanding pad building with landscaping"
+  },
+  {
+    "slug": "comp-corner-building",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 640,
+    "height": 480,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Bensalem-5.25.22-1.jpg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Completed corner retail building with glass storefront"
+  },
+  {
+    "slug": "facility-nmboc-building",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2160,
+    "height": 1210,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/nmboc-building.jpg",
+    "sourcePage": "contact",
+    "category": "facility",
+    "phase": null,
+    "focal": {
+      "x": 0.6,
+      "y": 0.6
+    },
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  {
+    "slug": "maint-restroom-repair",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/07/IMG_3372.jpeg",
+    "sourcePage": "gallery",
+    "category": "maintenance",
+    "phase": 7,
+    "focal": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "alt": "Technician in an NMBOC shirt working under a restroom sink"
+  },
+  {
+    "slug": "maint-stair-rail",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1920,
+    "height": 2560,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/07/IMG_3529-scaled.jpeg",
+    "sourcePage": "gallery",
+    "category": "maintenance",
+    "phase": 7,
+    "focal": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "alt": "Technician in a hi-vis NMBOC shirt repairing a stair ramp edge"
+  },
+  {
+    "slug": "maint-ceiling-lift",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2000,
+    "height": 1500,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/07/IMG_7711.jpeg",
+    "sourcePage": "gallery",
+    "category": "maintenance",
+    "phase": 7,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker on a scissor lift servicing the ceiling of a store"
+  },
+  {
+    "slug": "maint-window-glass",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 923,
+    "height": 1586,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/07/IMG_7795.jpeg",
+    "sourcePage": "gallery",
+    "category": "maintenance",
+    "phase": 7,
+    "focal": {
+      "x": 0.5,
+      "y": 0.35
+    },
+    "alt": "Worker on a ladder servicing a storefront window"
+  },
+  {
+    "slug": "maint-window-service",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1790,
+    "height": 2159,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/07/Window-Maintenance.jpg",
+    "sourcePage": "gallery",
+    "category": "maintenance",
+    "phase": 7,
+    "focal": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "alt": "Worker handling a large storefront window pane in an empty store"
+  },
+  {
+    "slug": "maint-scaffold-repair",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1846,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/07/Wilmington-complettion-15.jpeg",
+    "sourcePage": "gallery",
+    "category": "maintenance",
+    "phase": 7,
+    "focal": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "alt": "Two workers on scaffolding repairing a wall inside a building"
+  },
+  {
+    "slug": "maint-cabinet-repair",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1268,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/75ea6f52-ef8d-4b5d-9ca1-0ce3cb12f78f93-1-1.jpg",
+    "sourcePage": "home",
+    "category": "maintenance",
+    "phase": 7,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Technician in an NMBOC shirt repairing a cabinet on a tile floor"
+  },
+  {
+    "slug": "team-field-measure",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 720,
+    "height": 960,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/employment-construction.jpg",
+    "sourcePage": "contact",
+    "category": "team",
+    "phase": null,
+    "focal": {
+      "x": 0.5,
+      "y": 0.35
+    },
+    "alt": "Field worker in a hard hat and hi-vis vest measuring a metal track"
+  },
+  {
+    "slug": "job-anchor-columbia-md-p1-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 3060,
+    "height": 4080,
+    "source": "instagram",
+    "sourcePage": "DgLGJ1Pm9fr",
+    "category": "construction",
+    "phase": 1,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Retail storefront with a coming-soon banner and a scissor lift beside it before work begins",
+    "job": "anchor-columbia-md"
+  },
+  {
+    "slug": "job-anchor-columbia-md-p1-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2295,
+    "height": 3060,
+    "source": "instagram",
+    "sourcePage": "DgLGJ1Pm9fr",
+    "category": "construction",
+    "phase": 1,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Skid steer and a worker beside scaffolding at a brick storefront being opened up",
+    "job": "anchor-columbia-md"
+  },
+  {
+    "slug": "job-anchor-columbia-md-p1-3",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2295,
+    "height": 3060,
+    "source": "instagram",
+    "sourcePage": "DgLGJ1Pm9fr",
+    "category": "construction",
+    "phase": 1,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Scaffolding along a long front wall with masonry partly removed and a skid steer below",
+    "job": "anchor-columbia-md"
+  },
+  {
+    "slug": "job-anchor-columbia-md-p1-4",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2295,
+    "height": 3060,
+    "source": "instagram",
+    "sourcePage": "DgLGJ1Pm9fr",
+    "category": "construction",
+    "phase": 1,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Scaffolding and a demolished wall section with rubble at the foot of the wall",
+    "job": "anchor-columbia-md"
+  },
+  {
+    "slug": "job-anchor-columbia-md-p1-5",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 3060,
+    "height": 4080,
+    "source": "instagram",
+    "sourcePage": "DgLGJ1Pm9fr",
+    "category": "construction",
+    "phase": 1,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Front wall under scaffolding with a skid steer and a lift parked on the pavement",
+    "job": "anchor-columbia-md"
+  },
+  {
+    "slug": "job-anchor-columbia-md-p2-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2295,
+    "height": 3060,
+    "source": "instagram",
+    "sourcePage": "DgLGJ1Pm9fr",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Large empty store interior with a high steel deck ceiling and stacked material",
+    "job": "anchor-columbia-md"
+  },
+  {
+    "slug": "job-anchor-columbia-md-p3-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2295,
+    "height": 3060,
+    "source": "instagram",
+    "sourcePage": "DgLGJ1Pm9fr",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Interior with metal stud walls, overhead ductwork and a scissor lift",
+    "job": "anchor-columbia-md"
+  },
+  {
+    "slug": "job-strip-middletown-pa-p4-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "instagram",
+    "sourcePage": "Dfks_K-I4ab",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "New floor planks being laid across a bright empty retail space with windows at the front"
+  },
+  {
+    "slug": "job-anchor-howell-nj-p2-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 4032,
+    "height": 3024,
+    "source": "instagram",
+    "sourcePage": "De9y6WlI4_O",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Wide empty store shell with steel studs, a lift and a worker cutting metal in the distance",
+    "job": "anchor-howell-nj"
+  },
+  {
+    "slug": "job-anchor-howell-nj-p2-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1290,
+    "height": 969,
+    "source": "instagram",
+    "sourcePage": "De9y6WlI4_O",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker cutting steel framing on a stand with sparks flying inside an open shell",
+    "job": "anchor-howell-nj"
+  },
+  {
+    "slug": "job-anchor-howell-nj-p3-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1447,
+    "height": 1087,
+    "source": "instagram",
+    "sourcePage": "De9y6WlI4_O",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Trench cut in the slab beside a plywood-backed stud wall, with an orange layout line on the floor",
+    "job": "anchor-howell-nj"
+  },
+  {
+    "slug": "job-anchor-bridgeville-pa-p5-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 4080,
+    "height": 2295,
+    "source": "instagram",
+    "sourcePage": "DdrLHODDpui",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Open sales floor with empty shelving runs, bright ceiling lights and a wall sign",
+    "job": "anchor-bridgeville-pa"
+  },
+  {
+    "slug": "job-anchor-bridgeville-pa-p6-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 817,
+    "source": "instagram",
+    "sourcePage": "De2ACsjG0D_",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Finished store entrance with an opening-day banner and an inflatable tube figure",
+    "job": "anchor-bridgeville-pa"
+  },
+  {
+    "slug": "job-anchor-bridgeville-pa-p6-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1125,
+    "height": 633,
+    "source": "instagram",
+    "sourcePage": "De2ACsjG0D_",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Checkout area of a finished store with an orange feature wall and stocked shelves",
+    "job": "anchor-bridgeville-pa"
+  },
+  {
+    "slug": "job-anchor-bridgeville-pa-p6-3",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1129,
+    "height": 637,
+    "source": "instagram",
+    "sourcePage": "De2ACsjG0D_",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Front windows and checkout counter inside a finished store with an orange wall",
+    "job": "anchor-bridgeville-pa"
+  },
+  {
+    "slug": "job-anchor-bridgeville-pa-p6-4",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1129,
+    "height": 637,
+    "source": "instagram",
+    "sourcePage": "De2ACsjG0D_",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Stocked sales floor with hanging department signs under a lit ceiling",
+    "job": "anchor-bridgeville-pa"
+  },
+  {
+    "slug": "job-anchor-bridgeville-pa-p6-5",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1129,
+    "height": 637,
+    "source": "instagram",
+    "sourcePage": "De2ACsjG0D_",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Wide view of racks and aisles in an open store with orange accents",
+    "job": "anchor-bridgeville-pa"
+  },
+  {
+    "slug": "job-anchor-bridgeville-pa-2-p1-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "instagram",
+    "sourcePage": "Db8iyGVI5G0",
+    "category": "construction",
+    "phase": 1,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Strip of shops with a work truck, a forklift and traffic cones in the parking lot",
+    "job": "anchor-bridgeville-pa-2"
+  },
+  {
+    "slug": "job-anchor-bridgeville-pa-2-p3-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1085,
+    "source": "instagram",
+    "sourcePage": "Db8iyGVI5G0",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker on a ladder running cable through a plywood-covered wall opening",
+    "job": "anchor-bridgeville-pa-2"
+  },
+  {
+    "slug": "job-anchor-bridgeville-pa-2-p3-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1085,
+    "source": "instagram",
+    "sourcePage": "Db8iyGVI5G0",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Lifts under an open ceiling with ductwork and hanging wires",
+    "job": "anchor-bridgeville-pa-2"
+  },
+  {
+    "slug": "job-anchor-bridgeville-pa-2-p3-3",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1085,
+    "source": "instagram",
+    "sourcePage": "Db8iyGVI5G0",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Workers on a lift at the ceiling with a pallet of drywall boards below",
+    "job": "anchor-bridgeville-pa-2"
+  },
+  {
+    "slug": "job-anchor-bridgeville-pa-2-p3-4",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "instagram",
+    "sourcePage": "Db8iyGVI5G0",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Drywalled store shell with a scissor lift and ductwork stacked on the floor",
+    "job": "anchor-bridgeville-pa-2"
+  },
+  {
+    "slug": "job-anchor-bridgeville-pa-2-p4-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1085,
+    "source": "instagram",
+    "sourcePage": "Db8iyGVI5G0",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Two workers on a scissor lift finishing the wall above a framed opening",
+    "job": "anchor-bridgeville-pa-2"
+  },
+  {
+    "slug": "job-anchor-bridgeville-pa-2-p4-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1085,
+    "source": "instagram",
+    "sourcePage": "Db8iyGVI5G0",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker seen from behind finishing a drywall wall beside plywood backing",
+    "job": "anchor-bridgeville-pa-2"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p1-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1125,
+    "height": 1500,
+    "source": "instagram",
+    "sourcePage": "DZspIleHfEL",
+    "category": "construction",
+    "phase": 1,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Gutted interior with wet slab, orange cones and lifts during demolition",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p2-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 3024,
+    "height": 4032,
+    "source": "instagram",
+    "sourcePage": "DZspIleHfEL",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker cutting steel at a security gate with a spray of sparks",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p3-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2000,
+    "height": 1500,
+    "source": "instagram",
+    "sourcePage": "DZspIleHfEL",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker on a scissor lift at the ceiling of an empty store with a large window",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p3-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1125,
+    "height": 1500,
+    "source": "instagram",
+    "sourcePage": "DZspIleHfEL",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker seen from behind on a ladder at an electrical panel with bundled conduit",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p5-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "instagram",
+    "sourcePage": "DdmHVWOjsfH",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Brick storefront with new windows and opening-soon posters",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p5-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "instagram",
+    "sourcePage": "DdmHVWOjsfH",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Storefront side view with new glass and a digital kiosk on the sidewalk",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p5-3",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "instagram",
+    "sourcePage": "DdmHVWOjsfH",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Entrance of a new storefront with large lettering and glass doors",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p5-4",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "instagram",
+    "sourcePage": "DdmHVWOjsfH",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Glass entry doors and shopping carts inside a new store",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p5-5",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "instagram",
+    "sourcePage": "DdmHVWOjsfH",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Entry area with a wood-paneled wall and open boxes of supplies",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p5-6",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "instagram",
+    "sourcePage": "DdmHVWOjsfH",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Open sales floor with empty clothing racks and stacked blue carts",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p5-7",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "instagram",
+    "sourcePage": "DdmHVWOjsfH",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Aisle with new white shelving and signs overhead",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p5-8",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "instagram",
+    "sourcePage": "DdmHVWOjsfH",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Wall of new shelving and a department sign beneath exposed ductwork",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p5-9",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1488,
+    "height": 2000,
+    "source": "instagram",
+    "sourcePage": "DZspIleHfEL",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Glass entry vestibule with a worker finishing the doors",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-sunnyside-ny-p5-10",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 3024,
+    "height": 4032,
+    "source": "instagram",
+    "sourcePage": "DZspIleHfEL",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker on a lift at the facade finishing the arched window above the entrance",
+    "job": "anchor-sunnyside-ny"
+  },
+  {
+    "slug": "job-anchor-montgomery-village-md-p6-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1448,
+    "height": 1086,
+    "source": "instagram",
+    "sourcePage": "DZ-gFRpjujp",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Finished storefront under a large red sign with a metal awning",
+    "job": "anchor-montgomery-village-md"
+  },
+  {
+    "slug": "job-anchor-montgomery-village-md-p6-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1536,
+    "source": "instagram",
+    "sourcePage": "DZ-gFRpjujp",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Wide sales floor with new lighting and stocked shelves",
+    "job": "anchor-montgomery-village-md"
+  },
+  {
+    "slug": "job-anchor-montgomery-village-md-p6-3",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1536,
+    "source": "instagram",
+    "sourcePage": "DZ-gFRpjujp",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Stocked aisle in a finished store with bright linear lights",
+    "job": "anchor-montgomery-village-md"
+  },
+  {
+    "slug": "job-anchor-montgomery-village-md-p6-4",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1536,
+    "source": "instagram",
+    "sourcePage": "DZ-gFRpjujp",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Clothing racks and department signs in a finished store",
+    "job": "anchor-montgomery-village-md"
+  },
+  {
+    "slug": "job-anchor-montgomery-village-md-p6-5",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1536,
+    "source": "instagram",
+    "sourcePage": "DZ-gFRpjujp",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Gift and accessory displays under a long ceiling light",
+    "job": "anchor-montgomery-village-md"
+  },
+  {
+    "slug": "job-anchor-montgomery-village-md-p6-6",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1536,
+    "source": "instagram",
+    "sourcePage": "DZ-gFRpjujp",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Shoe and luggage displays in a finished store",
+    "job": "anchor-montgomery-village-md"
+  },
+  {
+    "slug": "job-anchor-parsippany-nj-p2-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 3024,
+    "height": 4032,
+    "source": "instagram",
+    "sourcePage": "DZxfRYIjqUQ",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Rows of steel studs with a ladder and open ceiling",
+    "job": "anchor-parsippany-nj"
+  },
+  {
+    "slug": "job-anchor-parsippany-nj-p3-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 4032,
+    "height": 3024,
+    "source": "instagram",
+    "sourcePage": "DZxfRYIjqUQ",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Metal stud walls with ductwork overhead and ladders in place",
+    "job": "anchor-parsippany-nj"
+  },
+  {
+    "slug": "job-anchor-parsippany-nj-p3-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 4032,
+    "height": 3024,
+    "source": "instagram",
+    "sourcePage": "DZxfRYIjqUQ",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker on a ladder at the ceiling and a trench in the floor inside a gutted store",
+    "job": "anchor-parsippany-nj"
+  },
+  {
+    "slug": "job-anchor-parsippany-nj-p3-3",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 4032,
+    "height": 3024,
+    "source": "instagram",
+    "sourcePage": "DZxfRYIjqUQ",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Crew in an open trench cut across a slab with piles of soil and fresh plumbing",
+    "job": "anchor-parsippany-nj"
+  },
+  {
+    "slug": "job-anchor-parsippany-nj-p4-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 3024,
+    "height": 4032,
+    "source": "instagram",
+    "sourcePage": "DZxfRYIjqUQ",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Workers wrapping steel columns inside a large empty store",
+    "job": "anchor-parsippany-nj"
+  },
+  {
+    "slug": "job-anchor-buffalo-ny-p4-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2014,
+    "height": 2014,
+    "source": "instagram",
+    "sourcePage": "DYXjtisjmeU",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker seen from behind reaching overhead wires above a wall in an operating store",
+    "job": "anchor-buffalo-ny"
+  },
+  {
+    "slug": "job-anchor-buffalo-ny-p4-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 4096,
+    "height": 4096,
+    "source": "instagram",
+    "sourcePage": "DYXjtisjmeU",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker on a ladder seen from behind setting a wall panel in a hallway",
+    "job": "anchor-buffalo-ny"
+  },
+  {
+    "slug": "job-anchor-buffalo-ny-p4-3",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 4096,
+    "height": 4096,
+    "source": "instagram",
+    "sourcePage": "DYXjtisjmeU",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker on a yellow scaffold finishing a wall seen from behind",
+    "job": "anchor-buffalo-ny"
+  },
+  {
+    "slug": "job-anchor-buffalo-ny-p5-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 4096,
+    "height": 4096,
+    "source": "instagram",
+    "sourcePage": "DYXjtisjmeU",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker seen from behind hanging a wall panel on a rolling rack",
+    "job": "anchor-buffalo-ny"
+  },
+  {
+    "slug": "job-anchor-buffalo-ny-p5-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 4096,
+    "height": 4096,
+    "source": "instagram",
+    "sourcePage": "DYXjtisjmeU",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Two workers seen from behind with stacked boxes and packing material on the floor",
+    "job": "anchor-buffalo-ny"
+  },
+  {
+    "slug": "job-anchor-somers-point-nj-p1-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 817,
+    "source": "instagram",
+    "sourcePage": "DYGW6FMDFR_",
+    "category": "construction",
+    "phase": 1,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Old loading dock door with a ladder and caution posts",
+    "job": "anchor-somers-point-nj"
+  },
+  {
+    "slug": "job-anchor-somers-point-nj-p2-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 810,
+    "source": "instagram",
+    "sourcePage": "DYGW6FMDFR_",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Empty store shell with new steel studs on a block wall and a yellow scaffold",
+    "job": "anchor-somers-point-nj"
+  },
+  {
+    "slug": "job-anchor-somers-point-nj-p2-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 817,
+    "source": "instagram",
+    "sourcePage": "DYGW6FMDFR_",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Steel stud wall on a masonry wall with a yellow scaffold tower",
+    "job": "anchor-somers-point-nj"
+  },
+  {
+    "slug": "job-anchor-somers-point-nj-p2-3",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 813,
+    "source": "instagram",
+    "sourcePage": "DYGW6FMDFR_",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Long stud wall beside an exit door with a worker in an orange vest and a plan table",
+    "job": "anchor-somers-point-nj"
+  },
+  {
+    "slug": "job-anchor-somers-point-nj-p2-4",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 813,
+    "source": "instagram",
+    "sourcePage": "DYGW6FMDFR_",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Large open shell with tall columns and a crew working far across the slab",
+    "job": "anchor-somers-point-nj"
+  },
+  {
+    "slug": "job-anchor-somers-point-nj-p2-5",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 813,
+    "source": "instagram",
+    "sourcePage": "DYGW6FMDFR_",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Open shell with new lights and a worker at a table in the distance",
+    "job": "anchor-somers-point-nj"
+  },
+  {
+    "slug": "job-anchor-somers-point-nj-p3-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 813,
+    "source": "instagram",
+    "sourcePage": "DYGW6FMDFR_",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Overhead ductwork and lights beneath a metal roof deck",
+    "job": "anchor-somers-point-nj"
+  },
+  {
+    "slug": "job-anchor-somers-point-nj-p3-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 813,
+    "source": "instagram",
+    "sourcePage": "DYGW6FMDFR_",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Orange layout lines marked on a concrete slab in a large open store",
+    "job": "anchor-somers-point-nj"
+  },
+  {
+    "slug": "job-anchor-brick-nj-p4-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "instagram",
+    "sourcePage": "DYAf112Fjth",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker on a scissor lift opening the ceiling above a sales area",
+    "job": "anchor-brick-nj"
+  },
+  {
+    "slug": "job-anchor-brick-nj-p4-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "instagram",
+    "sourcePage": "DYAf112Fjth",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Worker on a shelf unit with folded linens in a store",
+    "job": "anchor-brick-nj"
+  },
+  {
+    "slug": "job-anchor-brick-nj-p5-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "instagram",
+    "sourcePage": "DYAf112Fjth",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Two workers installing white slatwall shelving along a new wood-look floor",
+    "job": "anchor-brick-nj"
+  },
+  {
+    "slug": "job-anchor-cheektowaga-ny-p6-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "instagram",
+    "sourcePage": "DYAbw0Plpnv",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Finished restroom with a marble-look counter and gray stall partitions",
+    "job": "anchor-cheektowaga-ny"
+  },
+  {
+    "slug": "job-anchor-cheektowaga-ny-p6-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "instagram",
+    "sourcePage": "DYAbw0Plpnv",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Finished sales floor with a wood-look floor and a display table",
+    "job": "anchor-cheektowaga-ny"
+  },
+  {
+    "slug": "job-anchor-cheektowaga-ny-p6-3",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "instagram",
+    "sourcePage": "DYAbw0Plpnv",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Wide aisle with clothing racks and a wood-look floor",
+    "job": "anchor-cheektowaga-ny"
+  },
+  {
+    "slug": "job-anchor-cheektowaga-ny-p6-4",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "instagram",
+    "sourcePage": "DYAbw0Plpnv",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Central aisle with hats and accessories under a drop ceiling",
+    "job": "anchor-cheektowaga-ny"
+  },
+  {
+    "slug": "job-anchor-cheektowaga-ny-p6-5",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "instagram",
+    "sourcePage": "DYAbw0Plpnv",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Long aisle of shelving with red and blue clothing",
+    "job": "anchor-cheektowaga-ny"
+  },
+  {
+    "slug": "job-anchor-cheektowaga-ny-p6-6",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "instagram",
+    "sourcePage": "DYAbw0Plpnv",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Aisle of shoe shelving leading to the dressing room entrance",
+    "job": "anchor-cheektowaga-ny"
+  },
+  {
+    "slug": "job-restaurant-ocean-city-nj-p4-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1911,
+    "source": "instagram",
+    "sourcePage": "DXucAlrDvYG",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Crew at work tables laying out a dining room under drop cloths",
+    "job": "restaurant-ocean-city-nj"
+  },
+  {
+    "slug": "job-restaurant-ocean-city-nj-p4-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1911,
+    "source": "instagram",
+    "sourcePage": "DXucAlrDvYG",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Dining room with pendant lights and a table being assembled on a drop cloth",
+    "job": "restaurant-ocean-city-nj"
+  },
+  {
+    "slug": "job-restaurant-ocean-city-nj-p5-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1911,
+    "source": "instagram",
+    "sourcePage": "DXucAlrDvYG",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Commercial kitchen with a hood, stacked boxes and ceiling vents",
+    "job": "restaurant-ocean-city-nj"
+  },
+  {
+    "slug": "job-restaurant-ocean-city-nj-p5-2",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1911,
+    "source": "instagram",
+    "sourcePage": "DXucAlrDvYG",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Service counter with a white countertop and ceiling vents in a restaurant",
+    "job": "restaurant-ocean-city-nj"
+  },
+  {
+    "slug": "job-restaurant-ocean-city-nj-p5-3",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "instagram",
+    "sourcePage": "DXucAlrDvYG",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Tall dining space with rattan pendant lights above a tiled wall",
+    "job": "restaurant-ocean-city-nj"
+  },
+  {
+    "slug": "job-restaurant-ocean-city-nj-p5-4",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "instagram",
+    "sourcePage": "DXucAlrDvYG",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Ladder under a skylight where a light fixture is being hung",
+    "job": "restaurant-ocean-city-nj"
+  },
+  {
+    "slug": "job-restaurant-ocean-city-nj-p5-5",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "instagram",
+    "sourcePage": "DXucAlrDvYG",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Dining room with navy booths, marble-look tables and wooden chairs",
+    "job": "restaurant-ocean-city-nj"
+  },
+  {
+    "slug": "job-restaurant-ocean-city-nj-p5-6",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1440,
+    "height": 1911,
+    "source": "instagram",
+    "sourcePage": "DXucAlrDvYG",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Restroom with patterned wallpaper, dark tile and a ceiling light",
+    "job": "restaurant-ocean-city-nj"
+  },
+  {
+    "slug": "job-anchor-lake-grove-ny-p2-1",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2160,
+    "height": 1216,
+    "source": "instagram",
+    "sourcePage": "DR4_QKdDpBa",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Large empty store shell with new ceiling lights, steel framing stock and materials on the slab",
+    "job": "anchor-lake-grove-ny"
+  }
 ]

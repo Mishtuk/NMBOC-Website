@@ -90,6 +90,10 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   `docs/design/refine-1.md`. Then 20 check loops and a 20-juror vote on more (`docs/review/loop-plan-r1.md`).
   **Overrides** D16's "chooser only on About this concept" and DESIGN sections 7 and 9 (no autoplay carousels, no
   icon-only controls) for these items only. **Why:** owner's direct requests.
+- **D21** (2026-12-03, jury in the owner's place, `docs/review/jury-r1.md`): keep NMBOC's posted job titles plus "All our
+  work is in retail stores."; keep the warehouse role noted as supporting retail store crews; About stays retail-only;
+  drop the one-photo Middletown job; keep `commercial-construction.html`; keep Metro Commercial. Future juries: 5 lenses
+  in one Haiku call (owner, to save tokens).
 
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.

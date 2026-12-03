@@ -31,7 +31,7 @@ loops review only; the next loop fixes their list. Token rule: targeted reads, f
 | 19 | Regression: node --test, check-site all pages, published build under base path | Sonnet / medium |
 | 20 | Art director final review + fix | Opus / medium, then Sonnet / high |
 
-Jury: 20 Haiku / low jurors, each reads `loop-log-r1.md` + the final AD review and votes "more loops: yes/no" with one
+Jury (owner, to save tokens): ONE Haiku / low agent voting as 5 jurors; it reads `loop-log-r1.md` + the final AD review and votes "more loops: yes/no" with one
 reason; result in `docs/review/jury-r1.md`. Then publish the final build (`node demo/tools/build-pages.mjs`, push
 `.work/pages` to Mishtuk/am-concept-d15) and post on board issue #1.
 
