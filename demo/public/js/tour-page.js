@@ -36,7 +36,7 @@ function renderModels(host, jobs, data, open) {
     const list = document.createElement('ul');
     list.className = 'models-grid';
     const seen = new Map();
-    for (const job of mine) {
+    mine.forEach((job, i) => {
       const n = (seen.get(job.town) || 0) + 1;
       seen.set(job.town, n);
       const li = document.createElement('li');
@@ -47,7 +47,7 @@ function renderModels(host, jobs, data, open) {
       const frameEl = document.createElement('span');
       frameEl.className = 'model-frame';
       const img = document.createElement('img');   // black lines on clear: the theme recolours them (tour.css)
-      const base = `/media/model-line-${line[b.id]}`;
+      const base = `/media/model-line-${line[b.id]}-${(i % 4) + 1}`;   // 4 views per type: neighbours never repeat
       img.src = `${base}-480.webp`;
       img.srcset = `${base}-480.webp 480w, ${base}-960.webp 960w`;
       img.sizes = '(min-width: 1200px) 18rem, (min-width: 900px) 30vw, 45vw';
@@ -63,7 +63,7 @@ function renderModels(host, jobs, data, open) {
       btn.addEventListener('click', () => open(b.id));
       li.append(btn);
       list.append(li);
-    }
+    });
     const act = document.createElement('p');
     act.className = 'model-act';
     const openBtn = document.createElement('button');
@@ -98,17 +98,20 @@ if (frame && root && panel) {
   let photoKey = '';   // what the panel photo shows (job photos for a building + phase, or the nmboc.com photos for a phase): the same key keeps the slideshow where it is
 
   const covered = els.cover.closest('.covered');
+  const hqBox = $('[data-tp-hq]', panel);   // HQ selected: "See a store built" + the three store types (review 1 #4)
   function render({ building, phase, asBuilt }) {
     const b = data.buildings.find((x) => x.id === building);
     const ph = data.phases[phase - 1];
     panel.toggleAttribute('data-as-built', !!asBuilt);
+    if (hqBox) hqBox.hidden = true;
     if (covered) covered.hidden = !!asBuilt;
     if (asBuilt) {   // Ivyland HQ (refine-2 8.1): as built only, no phase, no photo, no hotspots
       els.kicker.textContent = '';   // the title already names it
       els.n.textContent = '';
       els.title.textContent = b.name;
-      els.text.textContent = '';   // the note sits under the stage, in the stepper's place
+      els.text.textContent = b.note || '';
       els.hot.hidden = true;
+      if (hqBox) hqBox.hidden = false;
       els.photo.textContent = '';
       photoKey = '';
       renderIndex(data.buildings.find((x) => !x.asBuilt), 0);
@@ -189,19 +192,22 @@ if (frame && root && panel) {
     opts: {
       phase: phaseFromQuery(location.search) ?? 6, playAll: true, autoRotate: true,
       building: buildingFromQuery(location.search, data),   // ?building=D opens the Ivyland HQ model
+      phaseBuilding: 'A',   // from HQ a phase press opens the Anchor store (call 4, both pages)
       slots: { picker: slot('picker'), card: slot('card') },
       onChange: render,
     },
   });
 
+  const openBuilding = (id) => {
+    const api = tour || root.__tour;
+    if (api) api.setBuilding(id);
+    frame.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' });
+    els.title.focus({ preventScroll: true });
+  };
+  for (const btn of panel.querySelectorAll('[data-open-b]')) btn.addEventListener('click', () => openBuilding(btn.dataset.openB));
   const models = $('[data-models]');
   if (models) {
     const jobList = await fetch('/data/jobs.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    renderModels(models, jobList, data, (id) => {
-      const api = tour || root.__tour;
-      if (api) api.setBuilding(id);
-      frame.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' });
-      els.title.focus({ preventScroll: true });
-    });
+    renderModels(models, jobList, data, openBuilding);
   }
 }

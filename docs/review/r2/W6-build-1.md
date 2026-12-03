@@ -30,3 +30,21 @@ refine-2 8.1-8.6 and jury calls 4 and 12.
 `demo/public/js/tour/{buildings/hq.js,index.js,kit.js,stage.js,transition.js,ui.js}`, `demo/public/js/{home.js,tour-page.js}`,
 `demo/public/css/tour.css` (new block at the end + poster switch), `demo/public/data/tour.json`, `demo/src/pages/{index,tour}.html`
 (+ built `demo/public/{index,tour}.html`), `demo/public/js/vendor/addons/environments/RoomEnvironment.js`, 12 new WebP stills in `demo/public/media/`.
+
+## Fix 1 (all 12 items of W6-review-1)
+| # | Fix |
+|---|---|
+| 1 Owner | Staged build: `LEAVE .5`, `ENTER .55`, `LEAD .3`, `STEP .14`, stagger by the ranks that change (`stagger()`), whole entry capped at 1.6 s; swaps unchanged. Landed groups glow in `--tour-accent` (rise .15 s, ease-out 1.2 s, peak .55 light / .7 dark), edges to the accent at .8 for the same time; the glow is mixed into each group's own material (no clones, same draw calls). On-model label "Phase N · name" under the band (centred over the model, right of the headline panel on Home), shown at the change, faded 0.2 s after everything settles. Reduced motion: instant, no glow, label at once and gone after 4 s. Tests: `stagger()` order and 1.6 s cap, glow curve (one peak, never above .7). |
+| 2 Owner | The one stepper is a band along the stage's top edge on Home, Tour and the service-page stills (`.tour-band`, legend visually hidden); Previous/Next (and Play all, See phase 7) stay under it. 7 cells of 48+ px, flush full-width under 700 px, names under the numbers when the stage is 620 px or wider (container query, 2 lines max). On Home from 1100 px the band starts right of the headline panel. Tour tools moved to bottom-left (card above them). The framing moves down by half the band (`stage.setInsets`, ResizeObserver). HQ on both pages: no step checked, caption "Ivyland HQ · as built. Pick a phase to see a store built." and a press opens the Anchor store at that phase. Home lede: "Pick a phase on the model above and read about it here." No glass blur (DESIGN 9 forbids it): a 90% surface instead. |
+| 3 | HQ phone framing: `fitW 46` + `targetCompact`; measured over a 12-step turn at 390: hall inside the frame at every angle (max NDC .97), centre 54-61% of the area under the band. |
+| 4 | Tour panel with HQ: note as body, mono label "See a store built", three full-width buttons (Anchor store, Strip center store, Pad building) that open that type. |
+| 5 | Line stills re-shot framed to each store's drawn pieces with an 8% margin, 4 azimuths: `model-line-{a,b,c}-{1..4}-{480,960}.webp` (old single views removed). Cards cycle the 4 views. Under 640 the cards are horizontal (drawing 40%, town right, min-height 96). |
+| 6 | `demo/tools/shoot-stills.mjs [posters|lines|all] [baseUrl]` committed; all posters and line stills in this round were made with it. |
+| 7 | No WebGL: hint hidden; the band leaves the hidden stage and sits above Previous/Next as a plain row, still switching the phase photos. |
+| 8 | HQ hall walls on `concrete` (mid tone), roof and parapet on `roof`. Posters re-shot. |
+| 9 | HQ trees on a new `foliage` tone (ground 70% + #6f8a72 30%). |
+| 10 | Plinth 120 x 96. |
+| 11 | Anchor after a press on Home: the target pose is right (distance 138 at 1280, stage shift and its own config); the tight look in shots is the 0.8 s swap tween caught mid-way under swiftshader (about 5 fps). No change; check on a real GPU. |
+| 12 | `text-wrap: pretty` on the Tour and Home panel text. |
+
+Checks: `node --test` 95 pass; check-site `/` and `/tour.html` PASS (exit 0); shots Home 1280 light/dark (phase 3 -> 4 mid-change: label on, 25 groups glowing), Home 390 HQ, Tour 1280 HQ, Tour 390 no-WebGL, Retail build-outs 3D still (band, numbers only). Zero console errors. Not done: a real-GPU recording of a 2 -> 3 change (headless only here).

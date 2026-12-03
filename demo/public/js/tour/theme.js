@@ -56,6 +56,7 @@ export function readPalette() {
     stripe: mix(base.wall, white, lift),
     light: mix(base.wall, white, lift),
     tree: mix(base.wall, base.ground, 0.4),
+    foliage: mix(base.ground, new THREE.Color('#6f8a72'), 0.3),   // HQ trees: muted green-grey, still a model
     duct: mix(base.steel, base.wall, 0.5),
     wood: mix(base.wall, base.accent, 0.28),
     warm: mix(base.accent, white, 0.55),

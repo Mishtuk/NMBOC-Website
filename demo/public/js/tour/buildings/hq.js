@@ -19,7 +19,8 @@ export const config = {
   yaw: YAW,
   target: rot(CENTRE),
   cam: rot(camLocal),
-  fitW: 38,
+  fitW: 46,               // phone: half-width kept in frame (whole hall, wing and lot at any turn; review 1 #3)
+  targetCompact: rot([0, 3, 10]),
   minD: 22,
   maxD: 190,
   spin: 1,                // auto-rotate speed: one turn per 60 s
@@ -34,10 +35,10 @@ export function build(b) {
   const hx = W / 2, hz = D / 2;
 
   // display board: a lawn plinth with drawn edges, like an architect's massing model
-  b.box({ p, m: 'ground', s: false, a: 'fade' }, 140, 0.3, 110, 0, -0.3, 15);
+  b.box({ p, m: 'ground', s: false, a: 'fade' }, 120, 0.3, 96, 0, -0.3, 22);
 
   // main hall, flat roof, parapet
-  b.box({ p, m: 'wall', solid: true }, W, H, D, 0, 0, 0);
+  b.box({ p, m: 'concrete', solid: true }, W, H, D, 0, 0, 0);   // mid-tone walls, so wall and roof part by tone in daylight
   b.box({ p, m: 'roof', e: false, s: false, a: 'drop' }, W - 0.4, 0.06, D - 0.4, 0, H, 0);
   const par = { p, m: 'roof', a: 'drop' };
   b.wall(par, -hx + 0.15, -hz + 0.15, hx - 0.15, -hz + 0.15, 0.6, 0.3, H).wall(par, -hx + 0.15, hz - 0.15, hx - 0.15, hz - 0.15, 0.6, 0.3, H);
@@ -63,7 +64,7 @@ export function build(b) {
   for (let i = 0; i < 5; i++) {
     for (const [x, z] of [[4 + i * 7, lz0 - 2], [-14 + i * 7, lz1 + 2]]) {
       b.cyl({ p, m: 'steel', e: false }, 0.16, 1.6, x, 0, z, 'y', 6);
-      b.ico({ p, m: 'tree' }, 2.2, x, 1.6 + 1.8, z);
+      b.ico({ p, m: 'foliage' }, 2.2, x, 1.6 + 1.8, z);
     }
   }
 

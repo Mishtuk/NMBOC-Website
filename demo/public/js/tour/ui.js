@@ -30,7 +30,8 @@ export const icon = (n) =>
   `<svg class="tour-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 
 // slots (all optional): elements the page gives the parts to, so a page can lay them out around the stage:
-//   picker (building fieldset) · pause (Pause rotation button) · under (hint + no-WebGL line) · phasebar (stepper, Previous/Next) · card (hotspot card)
+//   picker (building fieldset) · pause (Pause rotation button) · under (hint + no-WebGL line) · phasebar (Previous/Next row) · card (hotspot card)
+// The phase stepper itself is a band along the top edge of the stage (W6 review 1, owner: "more on the model").
 export function renderUI(root, data, { compact, playAll = false, lockBuilding = false, slots = {} }) {
   const id = `tour${++uid}`;
   const t = data.ui;
@@ -63,6 +64,11 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
   <div class="tour-stagebox">
   <div class="tour-stage">
     <canvas class="tour-canvas" tabindex="0" role="img" aria-label="" aria-describedby="${id}-keys"></canvas>
+    <div class="tour-band" data-band>
+      <fieldset class="tour-steps"><legend class="tour-vh">${esc(t.phase)}</legend><div class="tour-rule">${steps}</div></fieldset>
+      <p class="tour-band-hq" hidden>${esc(t.bandHq || '')}</p>
+    </div>
+    <p class="tour-phase-flag" aria-hidden="true"><span class="tour-phase-flag-n"></span> · <span class="tour-phase-flag-t"></span></p>
     <div class="tour-hotspots"></div>
     <div class="tour-card" id="${id}-card" role="group" aria-labelledby="${id}-card-t" tabindex="-1" hidden>
       <p class="tour-card-t" id="${id}-card-t"></p><p class="tour-card-b"></p>
@@ -94,8 +100,6 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
     <p class="tour-nogl" hidden>${esc(t.noWebgl)}</p>
   </div>
   <div class="tour-phasebar">
-    <fieldset class="tour-steps"><legend class="tour-legend">${esc(t.phase)}</legend><div class="tour-rule">${steps}</div></fieldset>
-    <p class="tour-asbuilt" hidden></p>
     <div class="tour-prevnext">
       ${playAll ? `<button type="button" class="tour-btn" data-act="play" aria-pressed="false" hidden>${icon('play')}<span>${esc(t.playAll)}</span></button>` : ''}
       <button type="button" class="tour-btn" data-act="prev">${icon('prev')}<span>${short(t.prev)}</span></button>
@@ -137,8 +141,14 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
     vRadios: [...root.querySelectorAll(`input[name="${id}-v"]`)],
     prev: q('[data-act="prev"]'),
     steps: q('.tour-steps'),
+    band: q('.tour-band'),
+    bandHq: q('.tour-band-hq'),
+    stageEl: q('.tour-stage'),
+    phasebar: q('.tour-phasebar'),
     prevnext: q('.tour-prevnext'),
-    asBuilt: q('.tour-asbuilt'),
+    flag: q('.tour-phase-flag'),
+    flagN: q('.tour-phase-flag-n'),
+    flagT: q('.tour-phase-flag-t'),
     next: q('[data-act="next"]'),
   };
   // every ref above is taken before the parts move to the page's slots

@@ -237,3 +237,72 @@
   :root:not([data-theme="light"]) .stage-poster .poster-light { display: none; }
   :root:not([data-theme="light"]) .stage-poster .poster-dark { display: contents; }
 }
+
+/* ---------- W6 review 1 ---------- */
+/* #2 the phase stepper is a band along the top edge of the stage (owner: "more on the model"); the hotspot card and the
+   walk pad keep the bottom edge. No glass blur (DESIGN 9): a 90% surface keeps the steps legible over the model. */
+.tour-band {
+  position: absolute; z-index: 5; top: 12px; left: calc(2 * var(--stage-shift-px, 0px) + 12px); right: 12px; padding: 4px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--line);
+}
+.tour-band[hidden] { display: none; }
+.tour-band .tour-rule { display: grid; grid-template-columns: repeat(7, minmax(48px, 1fr)); gap: 2px; }
+.tour-band .tour-step { min-height: 48px; padding: 2px 4px; justify-content: center; border-radius: var(--radius); }
+.tour-band .tour-step::before, .tour-band .tour-step::after { display: none; }
+.tour-band .tour-step-n { width: auto; max-width: none; height: auto; border: 0; background: none; font-size: 1.0625rem; }
+.tour-band .tour-step:hover { background: color-mix(in srgb, var(--surface) 82%, var(--text)); }
+.tour-band .tour-step:has(input:checked) { background: var(--accent); }
+.tour-band .tour-step:has(input:checked) .tour-step-n, .tour-band .tour-step:has(input:checked) .tour-step-t { color: var(--accent-ink); background: none; }
+.tour-band .tour-step:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: -3px; }
+.tour-band .tour-step input:focus-visible ~ .tour-step-n { outline: 0; }
+.tour-band .tour-step-t { display: none; }
+.tour-band-hq { margin: 4px 4px 2px; font-size: 0.8125rem; line-height: 1.3; color: var(--text); }
+.tour-stage { container-type: inline-size; }
+/* names join the numbers when the stage itself is wide enough (a small service-page stage keeps numbers only) */
+@container (min-width: 620px) {
+  .tour-band .tour-step { min-height: 56px; }
+  .tour-band .tour-step-t {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    margin-top: 2px; font-size: 0.8125rem; line-height: 1.2; color: var(--text);
+  }
+}
+@media (max-width: 699px) {
+  .tour-band { top: 0; left: 0; right: 0; padding: 2px; border-width: 0 0 1px; }
+  .tour-band .tour-rule { gap: 0; }
+}
+/* no WebGL: the band leaves the hidden stage and sits above Previous / Next as a plain row */
+.tour-band.is-flat { position: static; padding: 0; background: none; border: 0; }
+.tour-phasebar .tour-band.is-flat .tour-step { border: 1px solid var(--line); }
+/* Tour at 1100+: the tools move to the bottom-left so the band has the top; the hotspot card sits above them */
+@media (min-width: 1100px) {
+  .tour-tools { top: auto; bottom: 12px; left: 12px; }
+  .tour-stage .tour-card { bottom: 84px; }
+}
+
+/* #1 on-model label: "Phase N · name" under the band while a change builds */
+.tour-phase-flag {
+  position: absolute; z-index: 4; top: calc(var(--band-h, 0px) + 12px); left: calc(50% + var(--stage-shift-px, 0px));
+  transform: translateX(-50%); margin: 0; padding: 6px 12px; max-width: calc(100% - 24px);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+  background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--line); color: var(--text);
+  font-size: 0.875rem; font-weight: 600; line-height: 1.3; opacity: 0; transition: opacity 0.4s ease;
+}
+.tour-phase-flag.is-on { opacity: 1; transition-duration: 0.2s; }
+.tour-phase-flag-n { font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Consolas, monospace); }
+@media (prefers-reduced-motion: reduce) { .tour-phase-flag { transition: none; } }
+
+/* #4 HQ on the Tour page: the panel offers the three store types */
+.tp-hq { margin-top: var(--s-4, 1.5rem); }
+.tp-hq .label { color: var(--muted); font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Consolas, monospace); }
+.tp-hq-btns { display: grid; gap: var(--s-1, 0.5rem); margin-top: var(--s-1, 0.5rem); }
+.tp-hq-btns .btn { width: 100%; }
+
+/* #5 project cards go horizontal on phones: drawing left (40%), town right */
+@media (max-width: 639px) {
+  .models-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-1, 0.5rem); }
+  .model-card { flex-direction: row; align-items: center; min-height: 96px; }
+  .model-frame { flex: 0 0 40%; align-self: stretch; }
+}
+
+/* #12 */
+[data-tp-text], [data-pp-text], .tour-desc { text-wrap: pretty; }

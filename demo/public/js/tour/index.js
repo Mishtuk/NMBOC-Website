@@ -40,7 +40,7 @@ function parseHash() {
  *   onProgress(f)    0..1 while the stage is being made (drives the page's determinate loading bar)
  *   onChange(state)  called after every change with { building, phase, view, asBuilt }
  *   phaseBuilding    as-built buildings (Ivyland HQ) have no phases: a phase press switches to this building (default: the first with phases)
- *   asBuiltStepper   'hide' (default: the stepper gives way to a one-line note) | 'switch' (Home: stepper stays, shows no phase, a press switches)
+ *   (as built, the phase band stays on the model with no phase checked and a one-line caption; a press switches: call 4)
  */
 export async function mountTour(rootEl, opts = {}) {
   const data = opts.data || (await (await fetch(opts.dataUrl || '/data/tour.json')).json());
@@ -55,11 +55,10 @@ export async function mountTour(rootEl, opts = {}) {
     : [1, 2, 3, 4, 5, 6, 7];
   const nearest = (n) => allowed.reduce((best, p) => (Math.abs(p - n) < Math.abs(best - n) ? p : best), allowed[0]);
   ui.pRadios.forEach((r) => { r.disabled = !allowed.includes(Number(r.value)); });
-  if (allowed.length === 1) ui.prev.closest('.tour-phasebar').hidden = true;   // one phase to show (Facility maintenance): no stepper
+  if (allowed.length === 1) { ui.phasebar.hidden = true; ui.band.hidden = true; }   // one phase to show (Facility maintenance): no stepper
   const ids = data.buildings.map((b) => b.id);
   const isAsBuilt = (bid) => !!data.buildings.find((b) => b.id === bid)?.asBuilt;
   const phaseBuilding = ids.includes(opts.phaseBuilding) && !isAsBuilt(opts.phaseBuilding) ? opts.phaseBuilding : ids.find((x) => !isAsBuilt(x));
-  const stepperSwitch = opts.asBuiltStepper === 'switch';
   const init = { ...opts, ...(useHash ? parseHash() : {}) };
   const state = {
     building: ids.includes(init.building) ? init.building : ids[0],
@@ -82,6 +81,8 @@ export async function mountTour(rootEl, opts = {}) {
     stage = null;
     ui.stage.hidden = true;
     ui.nogl.hidden = false;
+    ui.hint.hidden = true;   // no model to drag (review 1 #7)
+    if (!ui.band.hidden) { ui.band.classList.add('is-flat'); ui.phasebar.prepend(ui.band); }   // the stepper leaves the hidden stage and still drives the photos
     if (ui.fallback) ui.fallback.hidden = false;
     rootEl.setAttribute('data-tour-mode', 'fallback');
     sync(false);
@@ -125,10 +126,7 @@ export async function mountTour(rootEl, opts = {}) {
       r.checked = !asBuilt && Number(r.value) === state.phase;   // as built: no phase is "current" (a press picks one)
       r.closest('label').toggleAttribute('data-done', !asBuilt && Number(r.value) < state.phase);
     });
-    const hideSteps = asBuilt && !stepperSwitch;
-    if (ui.steps) ui.steps.hidden = hideSteps;
-    if (ui.prevnext) ui.prevnext.hidden = hideSteps;
-    if (ui.asBuilt) { ui.asBuilt.hidden = !hideSteps; ui.asBuilt.textContent = hideSteps ? b.note || '' : ''; }
+    ui.bandHq.hidden = !asBuilt;   // HQ: no phase checked, one line under the steps; a press loads the phase building
     ui.vRadios.forEach((r) => (r.checked = r.value === state.view));
     ui.prev.setAttribute('aria-disabled', String(!asBuilt && state.phase === allowed[0]));
     ui.next.setAttribute('aria-disabled', String(!asBuilt && state.phase === allowed[allowed.length - 1]));
@@ -176,12 +174,35 @@ export async function mountTour(rootEl, opts = {}) {
     opts.onChange && opts.onChange({ ...state, asBuilt });
   }
 
+  // On-model label "Phase N · name" (review 1, owner: see the phases change). Shows when a change starts, holds until
+  // the build has settled, then fades. Reduced motion: shown at once, gone after 4 s or at the next change, no fade.
+  let flagT = 0, flagGen = 0;
+  function showFlag() {
+    const b = data.buildings.find((x) => x.id === state.building);
+    clearTimeout(flagT);
+    const gen = ++flagGen;
+    const f = ui.flag;
+    if (!stage || b.asBuilt) { f.classList.remove('is-on'); return; }
+    ui.flagN.textContent = t.phaseShort ? t.phaseShort.replace('{n}', state.phase) : `Phase ${state.phase}`;
+    ui.flagT.textContent = data.phases[state.phase - 1].short;
+    if (rm.matches) {
+      f.style.transition = 'none';
+      f.classList.add('is-on');
+      flagT = setTimeout(() => f.classList.remove('is-on'), 4000);
+      return;
+    }
+    f.style.transition = '';
+    f.classList.add('is-on');
+    stage.whenSettled(() => { if (gen === flagGen) flagT = setTimeout(() => f.classList.remove('is-on'), 200); });
+  }
+
   const api = {
     setBuilding(id) {
       if (!ids.includes(id) || id === state.building) return;
       state.building = id;
       if (stage) stage.setBuilding(id, state.phase);
       sync();
+      showFlag();
     },
     setPhase(n) {
       n = nearest(Math.min(7, Math.max(1, n)));
@@ -190,12 +211,14 @@ export async function mountTour(rootEl, opts = {}) {
         state.phase = n;
         if (stage) stage.setBuilding(phaseBuilding, n);
         sync();
+        showFlag();
         return;
       }
       if (n === state.phase) return;
       state.phase = n;
       if (stage) stage.setPhase(n);
       sync();
+      showFlag();
     },
     setView(v) {
       if (compact || !stage || v === state.view) return;
@@ -313,6 +336,17 @@ export async function mountTour(rootEl, opts = {}) {
     stage.controls.addEventListener('start', () => stopPlay());   // a drag on the model stops Play all phases
     on(rm, 'change', () => { stage.reduced = rm.matches; stage.controls.enableDamping = !rm.matches; if (rm.matches) stage.cancelReturn(); stage.setAutoRotate(stage.autoRotate); });
     cleanups.push(watchTheme((p) => stage && stage.applyPalette(p)));
+
+    // the band covers the top of the stage: tell the framing (and the label) how much
+    const fitBand = () => {
+      const hpx = ui.band.hidden || ui.band.classList.contains('is-flat') ? 0 : Math.round(ui.band.offsetTop + ui.band.offsetHeight);
+      ui.stageEl.style.setProperty('--band-h', `${hpx}px`);
+      if (stage) stage.setInsets({ top: hpx });
+    };
+    const bro = new ResizeObserver(fitBand);
+    bro.observe(ui.band);
+    bro.observe(ui.stageEl);
+    cleanups.push(() => bro.disconnect());
 
     let inView = false;
     const io = new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; stage && stage.setActive(inView && !document.hidden); }, { rootMargin: '120px' });

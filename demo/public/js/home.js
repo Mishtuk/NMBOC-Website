@@ -80,7 +80,7 @@ if (frame && root && panel) {
   tour = await bootStage({
     frame, root, data, text: $('[data-load-text]'),
     opts: {
-      compact: true, building: 'D', phase: 6, hash: false, autoRotate: true, phaseBuilding: PHASE_BUILDING, asBuiltStepper: 'switch',
+      compact: true, building: 'D', phase: 6, hash: false, autoRotate: true, phaseBuilding: PHASE_BUILDING,
       slots: { picker: slot('picker'), pause: slot('pause'), under: slot('under'), phasebar: slot('phasebar'), card: slot('card') },
       // the headline panel covers the stage's left side from 1100px: centre the model in the rest (AD1 ruling 1)
       stageShift: () => {

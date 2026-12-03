@@ -7,13 +7,13 @@ import * as anchor from './buildings/anchor.js';
 import * as inline from './buildings/inline.js';
 import * as pad from './buildings/pad.js';
 import * as hq from './buildings/hq.js';
-import { easeInOut, shownIn, enterDelay, stepToward, pose, ENTER, RETURN_WAIT, RETURN_DUR, lerpAngle } from './transition.js';
+import { easeInOut, shownIn, enterDelay, stepToward, pose, stagger, glowAt, ENTER, GLOW_PEAK, GLOW_RISE, GLOW_DUR, RETURN_WAIT, RETURN_DUR, lerpAngle } from './transition.js';
 
 export const BUILDINGS = { A: anchor, B: inline, C: pad, D: hq };
 
 const EYE = 1.65;
 // How strongly pieces new in the current phase are tinted toward the accent (big surfaces stay subtle).
-const HL = { ground: 0, accent: 0, wall: 0.2, floor: 0.12, roof: 0.14, concrete: 0.18, asphalt: 0.1, earth: 0, stripe: 0.3, tree: 0.2, steel: 0.72, line: 0.7, duct: 0.6, glass: 0.4, light: 0.5 };
+const HL = { ground: 0, accent: 0, wall: 0.2, floor: 0.12, roof: 0.14, concrete: 0.18, asphalt: 0.1, earth: 0, stripe: 0.3, tree: 0.2, foliage: 0.2, steel: 0.72, line: 0.7, duct: 0.6, glass: 0.4, light: 0.5 };
 const RADIUS = 0.3;
 // Camera framing knobs: phone (aspect < 0.9) and a stage with a page panel over its left side.
 const NARROW = { turn: 0.45, drop: 0.12, dist: 0.95, fitTilt: 0.15 };   // fitTilt: art review r1-2 S1, camera higher on a phone so the first screen shows roof and lot, not sky
@@ -67,6 +67,8 @@ export class Stage {
     this.litK = this.litTarget = 0;
     this.contactK = 1; this.contactDelay = 0;
     this.onSettle = null;       // called once when a transition has finished
+    this.settleFns = [];        // whenSettled() callbacks (the page's phase label)
+    this.insetTop = 0;          // px of the stage covered at the top (the phase band): the framing moves down by half
     this.ret = null; this.retT = 0;   // ease back to the framing a few seconds after the viewer lets go
     this.dirty = true;
     this.shadowDirty = true;
@@ -215,7 +217,7 @@ export class Stage {
   /** Take a building that has finished leaving (or is cut short) out of the scene, all pieces hidden. */
   drop(b) {
     this.leaving.delete(b);
-    for (const g of b.groups) { g.t = g.target = g.hl = g.hlTarget = 0; g.delay = 0; g.dir = 1; this.applyGroup(g); }
+    for (const g of b.groups) { g.t = g.target = g.hl = g.hlTarget = 0; g.delay = 0; g.dir = 1; g.glowArm = false; g.glowS = null; this.applyGroup(g); }
     this.scene.remove(b.root);
   }
 
@@ -259,13 +261,19 @@ export class Stage {
   // from where they are, so rapid clicks never stack, and the settled state equals the instant one.
   updateTargets(instant, swap = false) {
     if (!this.cur) return;
+    // W6 review 1: stagger by the ranks that actually change, so the build reads step by step with no empty pauses
+    const order = stagger(this.cur.groups.filter((g) => g.t === 0 && this.visibleFor(g)));
+    const glow = !instant && !swap && !this.reduced;   // reduced motion: instant swap, no highlight
     for (const g of this.cur.groups) {
       const tgt = this.visibleFor(g) ? 1 : 0;
       const hl = this.phase <= 5 && g.from === this.phase && g.from > 0 ? 1 : 0;
       if (tgt !== g.target || g.t !== tgt) {
         if (g.t === 0 || g.t === 1) g.dir = tgt ? 1 : -1;   // direction is fixed only from rest: reversals stay smooth
-        g.delay = tgt && g.t === 0 ? enterDelay(g.mat, swap) : 0;
+        g.delay = tgt && g.t === 0 ? enterDelay(g.mat, swap, order) : 0;
+        g.glowArm = glow && tgt === 1 && g.t < 1 && g.from > 0;   // glows once it has landed
+        if (!tgt) g.glowS = null;
       }
+      if (instant || this.reduced) { g.glowArm = false; g.glowS = null; }
       g.target = tgt;
       g.hlTarget = hl;
       if (instant) { g.t = tgt; g.hl = hl; g.delay = 0; }
@@ -288,23 +296,54 @@ export class Stage {
     if (g.material.transparent !== mid) { g.material.transparent = mid; g.material.needsUpdate = true; }
     g.material.opacity = k;
     g.material.depthWrite = !mid || k > 0.6;
-    if (g.lines) g.lines.material.opacity = (this.palette && this.palette.dark ? 0.4 : 0.5) * k;   // --tour-line edges: drawn-model look
+    const gk = this.glowK(g);   // 0..1 share of the new-piece highlight
+    if (g.lines && !this.lineArt) {   // --tour-line edges: drawn-model look; a landing group's edges take the accent briefly
+      g.lines.material.opacity = Math.max((this.palette && this.palette.dark ? 0.4 : 0.5), 0.8 * gk) * k;
+      if (this.palette) g.lines.material.color.copy(this.palette.line).lerp(this.palette.accent, gk);
+    }
     g.mesh.scale.y = mid ? ps.scaleY : 1;
     g.mesh.position.y = mid ? ps.y : 0;
     if (this.palette) {
       const base = this.palette[g.mat] || this.palette.wall;
       g.material.color.copy(base).lerp(this.palette.accent, (HL[g.mat] ?? 0.42) * g.hl);
+      this.applyEmissive(g);
     }
+  }
+
+  glowK(g) {
+    if (g.glowS == null || !this.palette) return 0;
+    const peak = this.palette.dark ? GLOW_PEAK.dark : GLOW_PEAK.light;
+    return glowAt(g.glowS, peak) / peak;
+  }
+
+  // Emissive = the phase-6 lights / dusk windows plus the new-piece glow, mixed into one colour (no jumps between them).
+  applyEmissive(g) {
+    const p = this.palette;
+    const m = g.material;
+    let r = 0, gg = 0, bb = 0;
+    const add = (c, i) => { r += c.r * i; gg += c.g * i; bb += c.b * i; };
+    if (g.mat === 'light') add(p.warm, 0.9 * easeInOut(this.litK));
+    if (g.mat === 'glass' && p.dark) add(p.accent, 0.35);   // dusk (dark theme): lit windows in the accent; daylight: none
+    if (g.glowS != null) add(p.accent, glowAt(g.glowS, p.dark ? GLOW_PEAK.dark : GLOW_PEAK.light));
+    m.emissive.setRGB(r, gg, bb);
+    m.emissiveIntensity = 1;
   }
 
   stepAnim(dt) {
     if (!this.anim || !this.cur) return false;
     let busy = false;
     const step = (g) => {
+      if (g.glowS != null) {   // the landed group's accent glow: one rise, one ease-out
+        g.glowS += dt;
+        if (g.glowS >= GLOW_RISE + GLOW_DUR) g.glowS = null;
+        this.applyGroup(g);
+        busy = true;
+      }
       if (g.t === g.target && g.hl === g.hlTarget) return;
       busy = true;
       if (g.delay > 0) { g.delay -= dt; return; }
       g.t = stepToward(g.t, g.target, dt);
+      if (g.t === 1 && g.glowArm) { g.glowArm = false; g.glowS = 0; }
       g.hl = g.hlTarget > g.hl ? Math.min(g.hlTarget, g.hl + dt / ENTER) : Math.max(g.hlTarget, g.hl - dt / ENTER);   // slow tint, never a flash
       this.applyGroup(g);
     };
@@ -345,7 +384,7 @@ export class Stage {
     this.applyContact();
     this.applyAmbient();
     for (const c of this.cache.values()) for (const g of c.groups) {
-      if (g.lines) g.lines.material.color.copy(p.line);
+      if (g.lines && !this.lineArt) g.lines.material.color.copy(p.line);
       this.applyGroup(g);
     }
     this.applyLit();
@@ -361,13 +400,7 @@ export class Stage {
   applyLit() {
     if (!this.cur || !this.palette) return;
     const k = easeInOut(this.litK);   // phase 6+ lights come up gently with the transition
-    for (const g of this.cur.groups) {
-      if (g.mat === 'light') { g.material.emissive.copy(this.palette.warm); g.material.emissiveIntensity = 0.9 * k; }
-      if (g.mat === 'glass') {   // dusk (dark theme): lit windows in the accent; daylight: none
-        g.material.emissive.copy(this.palette.dark ? this.palette.accent : this.palette.warm);
-        g.material.emissiveIntensity = this.palette.dark ? 0.35 : 0;
-      }
-    }
+    for (const g of this.cur.groups) if (g.mat === 'light' || g.mat === 'glass') this.applyEmissive(g);
     this.dirty = true;
   }
 
@@ -378,13 +411,25 @@ export class Stage {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     const s = this.shift ? this.shift() : 0;
-    if (s) this.camera.setViewOffset(w, h, -w * s, 0, w, h); else this.camera.clearViewOffset();
+    const oy = -Math.round(this.insetTop / 2);   // the phase band covers the top: frame the model in the rest
+    if (s || oy) this.camera.setViewOffset(w, h, -w * s, oy, w, h); else this.camera.clearViewOffset();
+    this.canvas.parentElement?.style.setProperty('--stage-shift-px', `${Math.round(w * s)}px`);   // the page's band and label follow the model
     this.camera.updateProjectionMatrix();
     // art review r1-2 S1: the stage can be posed before it has a size (aspect 1); once it is a phone-shaped stage, pose it again
     if (this.cur && this.mode !== 'walk' && this.poseNarrow !== undefined && this.poseNarrow !== (this.camera.aspect < 0.9)) this.resetView(true);
     this.dirty = true;
     this.kick();
   }
+
+  /** Part of the stage covered by page UI (px). top: the phase band. */
+  setInsets({ top = 0 } = {}) {
+    if (top === this.insetTop) return;
+    this.insetTop = top;
+    this.resize();
+  }
+
+  /** fn runs once when nothing is moving any more (pieces, glow, camera). */
+  whenSettled(fn) { this.settleFns.push(fn); this.kick(); }
 
   clampTarget() {
     if (!this.cur) return;
@@ -399,6 +444,7 @@ export class Stage {
     this.poseNarrow = narrow;
     const pos = new THREE.Vector3(...cf.cam);
     const tgt = new THREE.Vector3(...cf.target);
+    if (narrow && cf.targetCompact) tgt.set(...cf.targetCompact);   // HQ on a phone: aim nearer the hall so the model sits mid-frame
     if (narrow) {   // phone: swing toward the storefront, drop lower and come closer so the store fills the frame
       const s = new THREE.Spherical().setFromVector3(pos.clone().sub(tgt));
       s.theta *= NARROW.turn; s.phi = Math.min(s.phi + NARROW.drop, 1.3); s.radius *= NARROW.dist;
@@ -666,6 +712,7 @@ export class Stage {
     if (this.controls.autoRotate) busy = true;
     if (this.dirty) this.render();
     if (!this.busy() && this.onSettle) { const f = this.onSettle; this.onSettle = null; f(); }
+    if (!this.busy() && this.settleFns.length) { const fs = this.settleFns; this.settleFns = []; fs.forEach((f) => f()); }
     this.lastBusy = busy;
     if ((busy || this.dirty) && !this.raf) this.raf = requestAnimationFrame(this.tick);   // one frame queued at most; idle: the loop stops; input and changes kick() it
   }
