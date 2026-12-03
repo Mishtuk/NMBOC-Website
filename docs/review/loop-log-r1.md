@@ -112,3 +112,12 @@ Rendered check (`.work/loop8-audit.mjs`, headless CDP, canvas-normalized colors,
 Looked at: Home and Projects (Navy dark), Tour and Request a bid (Hi-vis dark): bands, footer, cards, form, logo wall (masked in --text), slideshow, 3D scene all read well. A first audit run gave false positives from `color-mix()`/`color(srgb)` computed values parsed as 0-255; fixed in the script, not the site.
 Left open: nothing for this focus. Not re-shot: viewer overlay in dark (uses the same tokens; loop 7 checked its focus/controls).
 Checks: node --test green; no markup/CSS touched.
+
+## Loop 9: Performance
+Measured (`.work/loop9.mjs`, headless CDP: layout-shift + LCP observers, Network transfer sizes, WebGL draw-call counter; Home, Projects, Tour, Commercial construction at 1280 and true 390 dpr 2; before/after in `.work/loop9-before.json`, `loop9-after.json`). Found 2, fixed 2.
+- CLS 0 to 0.011 on every page (limit 0.1); the only shifts are 0.002-0.006 at ~100 ms (util nav, one wrap). All imgs have width/height or aspect-ratio; no hero/logo/slideshow shift. Fonts: 3 woff2 (53 KB), hero font preloaded.
+- Transfer (KB, 1280 / 390): Home 1950 / 1657, Projects 892 / 839, Tour 1321 / 1985 (all photos scrolled in), Commercial 540 / 393. Three.js 676 KB is the bulk of Home/Tour JS, loaded by dynamic import only when WebGL2 works; site CSS+JS on a no-3D page is about 160 KB. No oversized webp is served: 960 at 390 dpr 2, 1600 only at 1280 hero; biggest single image 160 KB (Home hero).
+- 3D: pixel ratio capped (2 desktop, 1.5 under 820 px; canvas 537x672 on 358x448 at dpr 2). Draw calls per frame: Home max 91, Tour max 35; shadow map 1024 on phones. Fine.
+- Fixed 1: Projects first row (4 cards) was `loading=lazy` above the fold; `fill-photos.mjs` `renderGallery` now makes the first 4 eager (only the first keeps fetchpriority high). Fixed 2: Tour panel first slide / single photo was lazy; `job-slides.js` makes it eager (slides 2+ stay in templates).
+- Left open (not safe or not needed): header logos are 640 px wide shown at 95-208 px (blue 37 KB, mark 36 KB; a 2x-size re-encode would save ~15-20 KB per page, touches brand-masks); build warns 3 slideshow photos are smaller than their slot (cons-demo-wall 480, build-ceiling-ducts 338, team-field-measure 720: need larger source photos). Three.js could be trimmed with a custom build (big job).
+- Checks: node --test 93/93 pass; check-site result below.

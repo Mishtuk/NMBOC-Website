@@ -50,11 +50,11 @@ export const variants = (root, e) => {
 };
 const srcset = (base, ws) => ws.map((w) => `/media/${base}-${w}.webp ${w}w`).join(', ');
 
-function picture(base, ws, alt, { w, h, sizes, first }) {
+function picture(base, ws, alt, { w, h, sizes, first, eager }) {
   if (!ws.length) return '';
   const mid = ws.includes(960) ? 960 : ws[ws.length - 1];
   return `<picture><source type="image/webp" srcset="${srcset(base, ws)}" sizes="${esc(sizes)}">`
-    + `<img src="/media/${base}-${mid}.webp" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async"${first ? ' fetchpriority="high"' : ' loading="lazy"'}></picture>`;
+    + `<img src="/media/${base}-${mid}.webp" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async"${first ? ' fetchpriority="high"' : eager ? '' : ' loading="lazy"'}></picture>`;
 }
 
 export function renderMarker(body, { root = ROOT, media = loadMedia(root), tour = null } = {}) {
@@ -111,7 +111,7 @@ export function renderGallery({ root, media, tour, jobs = [] }) {
     const capHtml = job ? `${esc(nbh(placeName(job.town)).replace(/ [A-Z]{2}$/, ''))}${/ [A-Z]{2}$/.test(placeName(job.town)) ? `<span class="cap-st"> ${esc(placeName(job.town).slice(-2))}</span>` : ''}<span class="cap-name">${job.count} ${job.count === 1 ? 'photo' : 'photos'}</span>` : esc(nbh(capText));   // a job card: town, then the count on its own line
     const capTitle = job ? `${jobLine(job)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : ph ? `${capText}, phase ${ph}${name ? `: ${name}` : ''}` : capText;
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
-    const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes, first: i === 0 });
+    const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes, first: i === 0, eager: i < 4 });   // the first row (4 across) is above the fold: not lazy
     const jobAttrs = job ? ` data-job="${esc(job.id)}"` : '';
     const aria = job ? ` aria-label="${esc(`${jobLine(job)}, ${job.count} ${job.count === 1 ? 'photo' : 'photos'}: open the photo viewer`)}"` : '';
     return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${jobAttrs}><figure class="fig"><a class="thumb"${aria} href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption title="${esc(capTitle)}"><span class="tag">${capHtml}</span></figcaption></figure></li>`;

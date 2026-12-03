@@ -40,7 +40,7 @@ export function jobPhotoNode(index, building, phase) {
     b.dataset.slug = list[0].slug;
     b.setAttribute('aria-label', `Open the photo viewer: ${capOf(list[0])}`);
     b.setAttribute('style', focusVars(list[0]));
-    b.append(picture(list[0], false));
+    b.append(picture(list[0], true));
     return { node: b, caption: capOf(list[0]), count: 1 };
   }
   const root = el('div', 'slides slides-bare');
@@ -66,7 +66,7 @@ export function jobPhotoNode(index, building, phase) {
       const t = document.createElement('template');
       t.content.append(picture(p, false));
       li.append(t);
-    } else li.append(picture(p, false));
+    } else li.append(picture(p, true));
     track.append(li);
   });
   const mk = (dir) => { const b = el('button', `slides-${dir}`); b.type = 'button'; b.hidden = true; b.setAttribute('aria-label', dir === 'prev' ? 'Previous photo' : 'Next photo'); b.append(svg(ICON[dir])); return b; };
