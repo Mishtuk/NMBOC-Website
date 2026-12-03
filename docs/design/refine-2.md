@@ -2,7 +2,10 @@
 
 Designer, 2026-12-03. Source: `docs/design/owner-requests-r2.md` (items 1-24). This file wins over DESIGN.md and refine-1.md
 where they differ. Build in section order. Copy that is not given here goes to the writer (COPY.md) first; the coder never
-writes copy. Section 10 lists the open calls for the Haiku jury. **Until the jury rules, build each call's recommended option.**
+writes copy. Section 10 lists the calls; **D18: the jury ruled all 15 as recommended** (r2-amend).
+Peer ideas from `docs/research/competitors-r2.md` and `design-inspiration-r2.md` are folded in where they fit, marked
+"(r2-amend)". The owner's requests win any conflict: the bottom-right spot is the theme button's, so there is **no floating
+Request a bid button** (A F Alber's), and nothing from the research's "Don't overdo it" list is used.
 
 Rules this round replaces (the boss logs them as one DECISIONS entry):
 - DESIGN 2, 4: fonts (section 1 here). DESIGN 6 "Header" and refine-1 1.1: the header layout and the theme switch (2, 3).
@@ -101,8 +104,8 @@ Never type them. Replace every CSS `content: "\2192"`, `"\2190"`, `"\2715"` with
 ### 2.1 Layout
 | Width | Row A (scrolls away) | Row B (sticky) | Total at load / after scroll |
 |---|---|---|---|
-| **≥1100 (1280)** | **Top strip**, `--band` bg, `--band-text`, 40 px visual, items 48 px hit (see 2.4). Left: "Concept site, not the official NMBOC website." + link "About this concept". Right: `24/7 888-340-6900` (tel) · "Apply for a job" · Colors (2.5) | 72 px, `--surface`, 1px `--line` bottom. `[logo 10.5rem] [gap 2.5rem] [nav] [margin-left:auto] [Request a bid] [8px] [Request service]` | 120 / 72 |
-| **820-1099 (1024)** | Concept bar (as now, `--surface`). Then strip: left `24/7 888-340-6900`, right "Apply for a job" | 64 px: `[logo 9rem] [auto] [Request service] [8px] [Colors] [8px] [Menu]` | 37 + 48 + 64 / 64 |
+| **≥1100 (1280)** | **Top strip**, `--band` bg, `--band-text`, 40 px visual, items 48 px hit (see 2.4). Left: "Concept site, not the official NMBOC website." + link "About this concept". Right (routing, 2.8, r2-amend): `Emergency? Call 888-340-6900` (tel) · "Apply for a job" · Colors (2.5) | 72 px, `--surface`, 1px `--line` bottom. `[logo 10.5rem] [gap 2.5rem] [nav] [margin-left:auto] [Request a bid] [8px] [Request service]` | 120 / 72 |
+| **820-1099 (1024)** | Concept bar (as now, `--surface`). Then strip: left `Emergency? Call 888-340-6900` (r2-amend), right "Apply for a job" | 64 px: `[logo 9rem] [auto] [Request service] [8px] [Colors] [8px] [Menu]` | 37 + 48 + 64 / 64 |
 | **<820 (390)** | Concept bar only (no strip: Call is in the action bar) | 64 px: `[logo mark 3.25rem tall] [auto] [Colors] [8px] [Menu]` | 37 + 64 / 64 |
 
 - Sticky trick (all widths): `.site-head { top: calc(-1 * var(--strip-h, 0px)); }`; site.js sets `--strip-h` to the strip's
@@ -152,6 +155,27 @@ Request a bid (`.btn-2`), then a text link "Apply for a job". Fade 150 ms as now
 
 ### 2.7 Remove
 `{{> theme-switch}}` from `header.html`; `.util-*` rules replaced by `.strip-*`; `.colors-btn` uppercase.
+
+### 2.8 Routing: service vs emergency, phone by the forms (r2-amend; Rycon, TrueSource, DPR/Turner)
+Three paths, never mixed. Rycon split its forms but left the phone number off the emergency one; NMBOC puts the number
+wherever an emergency could be typed into a form.
+| Path | Where | Exact treatment |
+|---|---|---|
+| **Emergency** (phone only, never a form) | Strip, every page ≥820: `Emergency? Call <a href="tel:+18883406900">888-340-6900</a>`; "Emergency?" in 400, number in 600 `tabular-nums`. Phone action bar (<820): the Call cell's visible label becomes "Emergency", `aria-label="Emergency line, call 888-340-6900, answered 24/7"`. | The only header item that is a `tel:` link. |
+| **Service** (non-emergency, form) | Header button `Request service` (solid, the one primary). | Goes to the form, never to `tel:`. |
+| **Bid** (new work) | Header button `Request a bid` (secondary). | No floating copy of it (theme button owns bottom-right). |
+| **Jobs** | Strip "Apply for a job" (utility routing, as DPR/Turner keep audiences out of the main nav); Careers also stays in the main nav (owner's nav). | |
+| Vendors / subcontractors | **Not added**: NMBOC has no public vendor page; a link to nothing is worse than none. Add when one exists. | |
+
+**Phone by the forms** (`.form-call`, a new partial `partials/form-call.html`, placed as the first child of each form, before
+the "Nothing is sent" line):
+| Form | Text (writer confirms) | Style |
+|---|---|---|
+| Request service | "Emergency? Don't use this form. Call 888-340-6900, answered 24/7." Fire, gas smell or someone hurt: the existing "Call 911 first" line stays above it. | `--bg2`, `border-left: 3px solid var(--error)`, padding `var(--s-2) var(--s-3)`, number as a 48 px `tel:` link 600 `tabular-nums`, nowrap |
+| Request a bid | "Prefer to talk? Call 888-340-6900." | same box, `border-left` colour `var(--accent)` |
+| Careers apply | none (no emergency case; the aside already has the email) | |
+At ≥820 on Request service, the `.svc-aside` "Have this ready" column also ends with the same call line (sticky with it), so
+the number stays in view the whole way down the form.
 
 ---
 
@@ -315,11 +339,28 @@ Everything else that reads `--section` shrinks with it. Expected: Home about 430
 ## 6. Brands (items 11-13)
 
 ### 6.1 Colour logo wall
-- Assets: original colour logos. The originals were deleted 2026-12-03 (`brand-masks.mjs` header). Re-fetch from nmboc.com
-  (fetcher, Haiku, **one request per 10 s**, hard rule 9a; file names in `tools/brands-list.json`) into `downloads/logos/`.
-  Use `downloads/logos/*.svg` where present (9 brands). New `tools/brand-color.mjs`: trim, fit 320 × 120, keep the white
-  background, write `public/media/brands/color/<slug>.webp` (+ `@2x` at 640 × 240). Masks stay for nothing else; delete
-  the mask files once colour files exist for all 27.
+- Assets (r2-amend, corrected): colour logos are in `downloads/logos/` (22 of 27, listed in `index.json` with source and
+  licence). **Check each against the mark NMBOC shows before use.** From the index's source names, 8 of the 22 are the wrong
+  brand or an old mark and must not ship:
+  | Slug | File in index is | Action |
+  |---|---|---|
+  | burlington | Burlington Northern **Railroad** logo, 1970 | replace |
+  | club-champion | AEK **Basketball Club** logo | replace |
+  | metro-commercial | **Tehran Metro** logo | replace |
+  | hallmark | Hallmark **Channel** logo | replace (the stores' crown mark) |
+  | allied | Allied **Moving Services** logo | replace only if NMBOC's "Allied" is a different company (it is a landlord/client name per CONTEXT); confirm against nmboc.com's tile |
+  | verizon | Verizon Wireless logo, 2000-2015 | replace with the current mark |
+  | starbucks | Starbucks **Reserve** logo | replace with the main siren mark |
+  | sierra | Sierra **former** logo | replace with the current mark |
+  Usable as is (14): advance-auto-parts, federal-realty, five-below, homesense, marshalls, michaels, petco, tj-maxx,
+  ulta-beauty, harbor-freight, homegoods, kimco-realty, chipotle, pretium.
+  **13 to get** (the 8 above + the missing cava, paramount-realty, wilder, dds-discounts, ross-dress-for-less): in Chrome,
+  from each brand's own site (header or press/brand page, one visit per site), saved to `downloads/logos/` and added to
+  `index.json` with `source_url`. If Chrome gives no clean file, use the tile NMBOC itself shows on nmboc.com (file names in
+  `tools/brands-list.json`; one request per 10 s, hard rule 9a). Never guess a mark.
+  New `tools/brand-color.mjs`: SVG rasterised (or PNG/JPG trimmed), fit 320 × 120 with 8 px padding, flattened on white,
+  written to `public/media/brands/color/<slug>.webp` (+ `@2x` 640 × 240). No recolouring, stretching or effects. Delete the
+  mask files and `brand-masks.mjs` once all 27 colour files exist.
 - Tile: every logo sits on a white tile in both themes (call 9). `:root { --logo-tile: #FFFFFF; }` (outside palette blocks,
   like `--on-photo`).
 ```css
@@ -334,6 +375,9 @@ Everything else that reads `--section` shrinks with it. Expected: Home about 430
   The area rule (`--ar`, `--boost`) is dropped; the tile height evens them out.
 - Markup from `[[brands]]`: `<li><button type="button" class="logo-btn" data-brand="burlington" aria-haspopup="dialog" aria-label="Burlington: our work and their website"><img src="/media/brands/color/burlington.webp" srcset="… 2x" alt="" width="320" height="120" loading="lazy" decoding="async"></button></li>`.
   No JS: the button is inert-looking but harmless; add `html:not(.js) .logo-btn { cursor: default; }`.
+  (r2-amend) A brand **with a program page** (6.4) renders as `<a class="logo-btn" href="/brands/<slug>.html" data-brand="<slug>">`
+  instead of a button (crawlable; no JS goes to the page). JS intercepts a plain click (no modifier keys) and opens the
+  viewer; Ctrl/Cmd-click and middle-click open the page as normal. Image `alt=""` stays, the `aria-label` names the target.
 
 ### 6.2 Brand viewer (`js/brand-viewer.js`, one `<dialog class="bv">` per page, built on first open)
 | Part | Spec |
@@ -347,8 +391,30 @@ Everything else that reads `--section` shrinks with it. Expected: Home about 430
 | Escaping | Every string set with `textContent`; `url` must match `^https://` or the link is not rendered. Test: `tests/brand-viewer.test.mjs` (bad URL dropped, name escaped). |
 | Size | `width: min(56rem, 100% - 2 * var(--gutter)); max-height: 90dvh; overflow-y: auto;` `--surface`, 1px `--line`, radius 6px, backdrop `--band` 80%. |
 
+The viewer's top row gains (r2-amend) an `arrow-link` "Open the {Brand} page" when the brand has a program page.
+
 ### 6.3 About "Who we work for"
 Replace `ul.names` with `[[brands]]`: the same wall and viewer as Home. Keep the h2 and the `sec-lede`.
+
+### 6.4 Brand program pages (r2-amend; A F Alber's per-program pages, facts we have only)
+`/brands/<slug>.html`, generated by `tools/brand-pages.mjs` (run after `job-pages.mjs`), template `src/templates/brand.html`.
+**Only for brands with at least 1 CONFIRMED job** (jobs.json `brand`); others get no page (thin pages hurt, research Part 3).
+Today that is about 6 brands (Burlington, Ross, Sierra, HomeGoods and the rest confirmed in `recent-work-2.md`).
+
+| # | Section | Content (every value computed from jobs.json / brands.json / news.json; nothing typed by hand) |
+|---|---|---|
+| 1 | Breadcrumb | Home › Projects › {Brand} |
+| 2 | Head (`head-split`) | Left: mono label "Client", h1 `Our work for {Brand}`, one line (writer, from NMBOC's own posts only). Right: logo tile 320 × 120 + `Visit {Brand}'s site` (`rel="noopener noreferrer"`, new tab, vh note). |
+| 3 | Facts (`dl.facts`, 3 items max) | `Jobs on this site` = count of confirmed jobs · `States` = distinct states, e.g. "NJ, NY" · `Posted` = year range of the post dates, e.g. "2026" or "2025-2026". **Never** store counts, "since" years, square feet, durations or contract values (A F Alber shows these; NMBOC has no source). Label the row `Jobs on this site`, not "Stores", so it never reads as a total. |
+| 4 | Job table | Same component as the Job log (7.7), filtered to this brand. |
+| 5 | Photos | All job photos of the brand, grid 2 / 3 / 4 cols, hover class, each captioned `{Brand}, {Town}, {ST}` in mono; `alt` = media alt (descriptive) and the caption carries the brand + town (A F Alber's "name the photo"). Click opens the photo viewer. |
+| 6 | From our posts | Up to 3 quotes (≤ 20 words each) from that brand's job posts, each with date + "See the post". Only if a caption names the brand. |
+| 7 | Other clients | Up to 6 other brand tiles that have pages (logo wall component). |
+| 8 | Closer | next-step pair: Request a bid / Request service. |
+Title `Our work for {Brand}: {n} retail jobs in {states} | NMBOC` (≤ 60; drop the states if too long). Description template:
+`Photos and dates from NMBOC's {Brand} jobs in {towns}, from our own project posts.` JSON-LD: BreadcrumbList + the `#org`
+reference only (no Review, no endorsement wording). Copy never says "partner" or "trusted by" (research W4: implied
+endorsement); the Home h2 "Trusted by leading brands" is the owner's and stays, flagged for NMBOC sign-off before anything public.
 
 ---
 
@@ -364,7 +430,8 @@ Replace `ul.names` with `[[brands]]`: the same wall and viewer as Home. Keep the
 | 5 | Trusted by leading brands | Colour wall + viewer (6.1, 6.2). |
 | 6 | **News from NMBOC** (new, item 24, `tint`) | h2 "News from NMBOC" (writer may change), `sec-lede` one line. 3 latest items from `data/news.json` as cards in a row (1 col at 390, 3 at ≥820). Card: mono date + type tag (`Project`, `Event`, `Team`, `Holiday`, `Hiring`), h3 title, one line, link "See the post" (external, `rel="noopener noreferrer"`, vh "(opens in a new tab)") or, for `Project` items, the job page. A Project card shows the job's photo (4:3, hover class); others show a 4:3 `--bg2` panel with the NMBOC mark at 15% (no invented photo). Below: `arrow-link` "All news" → `/news.html`. |
 | 7 | Careers teaser | As now (loop). |
-| 8 | **What do you need today?** (item 21) | Band stays. Three cards in a row at ≥820 (stacked at 390): each `1px var(--band-line)` border, radius 4px, padding `var(--s-4)`; top: 16:9 hover slideshow (service: maintenance P7 bank; bid: build-out P5 bank; apply: people-at-work bank); then h3 (`Something needs fixing` / `Planning a project` / `Looking for work`); one line from existing COPY (service: "Emergency line answered 24/7."; bid: "Remodels, build-outs and new stores for national brands."; apply: "Applying takes about 2 minutes on a phone."); then the button (full width in the card). Under the cards: the phone line (as now). Writer confirms the lines. |
+| 7b | **Job log** (r2-amend) | After "Three ways": h2 "Job log", the 7.7 table, latest **6** rows, then `arrow-link` "See every job" → `/projects.html#job-log`. |
+| 8 | **What do you need today?** (item 21) | (r2-amend) **Self-triage chips first** (Lessen's "Start here", without its software framing): mono label "Start here", then a wrapping row of link chips, then the cards below. Chips (writer confirms words; targets fixed): `Store emergency right now` → `tel:+18883406900` · `Something is broken` → `/request-service.html#form` · `Plan a remodel or build-out` → `/request-a-bid.html#form` · `New store or pad building` → `/commercial-construction.html` · `Maintenance for many stores` → `/facility-maintenance.html` · `Looking for work` → `/careers.html#apply`. Prefill `?issue=` only with an id already in the COPY hotspot map; never a new query param. Chip CSS: `display:inline-flex; align-items:center; min-height:48px; padding:0 1rem; border:1px solid var(--band-line); border-radius:4px; color:var(--band-text); font:600 .9375rem/1.2 var(--font-body); text-decoration:none; white-space:nowrap;` hover `background: color-mix(in srgb, var(--band-text) 10%, var(--band))`; the emergency chip adds `border-left: 3px solid var(--band-accent)`. Row: `display:flex; flex-wrap:wrap; gap: var(--s-1); margin: var(--s-2) 0 var(--s-4)`. Then: Band stays. Three cards in a row at ≥820 (stacked at 390): each `1px var(--band-line)` border, radius 4px, padding `var(--s-4)`; top: 16:9 hover slideshow (service: maintenance P7 bank; bid: build-out P5 bank; apply: people-at-work bank); then h3 (`Something needs fixing` / `Planning a project` / `Looking for work`); one line from existing COPY (service: "Emergency line answered 24/7."; bid: "Remodels, build-outs and new stores for national brands."; apply: "Applying takes about 2 minutes on a phone."); then the button (full width in the card). Under the cards: the phone line (as now). Writer confirms the lines. |
 
 `data/news.json`: `[{ "date": "2026-11-30", "type": "event", "title": "…", "text": "…", "url": "https://www.instagram.com/nmboc_/p/…/", "job": null }]`.
 Rendered at build time by a `[[news n=3]]` marker (fill-photos.mjs), escaped. Source: `docs/research/news-posts.md`,
@@ -382,7 +449,8 @@ Empty state `.pg-empty`. No JSON-LD beyond BreadcrumbList (9.3).
 | 3 | Leadership team | 4 cols ≥1100, 2 cols ≥640, 1 col below. Card: **stand-in** 4:5 frame (`--bg2`, mark tiled at 15% `--accent`, initials centred in display 600 `--step-3` `--muted`, caption mono "Photo to come"), h3 name, mono label title, one line. Call 14. |
 | 4 | Who we work for | 6.3. |
 | 5 | Retail we serve | Type-led list (below). |
-| 6 | Where we work | As now, plus under the map: `arrow-link` "See our headquarters in 3D" → `/tour.html?building=D`. |
+| 5b | **Safety** (r2-amend, lead ruling) | h2 "Safety", one line (writer; no claims). Then a 3-col grid (1 col at 390) of **stand-in cards**, one per slot: `Safety record (EMR)`, `Certifications`, `Crew training`. Card: `--bg2`, `1px dashed var(--field)`, radius 4px, padding `var(--s-3)`; mono label = slot name; h3-size text **"To confirm with NMBOC"** in `--muted`; one line saying what goes there (e.g. "Experience modification rate from the insurer's letter"). **No numbers, no badges, no logos** until NMBOC supplies the paperwork (research Part 3). Add the same three items to `features.html` "Facts to confirm with NMBOC". |
+| 6 | Where we work | As now, plus under the map: `arrow-link` "See our headquarters in 3D" → `/tour.html?building=D`. (r2-amend) Under the nationwide line, a **"Where we build" table** (A F Alber's Areas table), built from jobs.json only: columns `State` (link to its state page, 9.7) · `Jobs on this site` · `Towns`. Today: NJ 5 (Howell, Parsippany, Somers Point, Brick, Ocean City) · NY 4 (Sunnyside, Buffalo, Cheektowaga, Lake Grove) · MD 2 (Columbia, Montgomery Village) · PA 2 (Bridgeville). Rows sorted by count, then name. `<caption>`: "Jobs with photos on this site, not a full count. We work nationwide." Same table CSS as 7.7. |
 | 7 | Where to meet us, line-end | As now. |
 
 **Retail we serve** (item 19):
@@ -423,6 +491,36 @@ Markup: `<ol class="serve"><li><span>Big box retail</span></li>…</ol>` (same 6
 | Links | job page · "See the post" (external) · "Phase N in 3D" | |
 Town comes from jobs.json, never from a caption with a typo (recent-work-2 notes "Montgomery Village, PA" in a caption: use MD).
 Max 6 rows. The fact-checker signs off each row against the post before build.
+(r2-amend) On Projects the Recent work band becomes the full Job log (7.7, `id="job-log"`, every job); the naming above
+feeds its Client and Town cells. The quote moves to the job page.
+
+### 7.7 Job log table (r2-amend; A F Alber's dated table)
+A F Alber heads theirs "Built since 2024". NMBOC's confirmed post dates are all 2026, so a "since" heading would undersell;
+the h2 is **"Job log"** with the line "Dated from our own project posts, newest first." Generated at build (`[[joblog n=6]]`
+marker in fill-photos.mjs; `n` omitted = all), escaped.
+| Column | Value | Example |
+|---|---|---|
+| Date | post month, `<time datetime="2026-11">Nov 2026</time>`, mono | Nov 2026 |
+| Client | brand (links to its page, 6.4) where confirmed, else store type | Burlington |
+| Town | `{Town}, {ST}` | Columbia, MD |
+| Work | kind if the caption states it, else "Store project" | Store project |
+| Status | `In construction` / `Open` / `Kickoff`, from the caption; mono label | In construction |
+| Job | `arrow-link` "Photos" → job page | |
+```css
+.joblog { width: 100%; border-collapse: collapse; margin-top: var(--s-3); font-variant-numeric: tabular-nums lining-nums; }
+.joblog caption { caption-side: bottom; text-align: left; padding-top: var(--s-2); color: var(--muted); font-size: var(--step--1); }
+.joblog th { text-align: left; font: 500 var(--label)/1.3 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 0 var(--s-3) var(--s-1) 0; border-bottom: 2px solid var(--text); }
+.joblog td { padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.joblog td:first-child { font: 500 var(--label)/1.3 var(--font-mono); white-space: nowrap; }
+@media (max-width: 639px) {   /* stacked rows: each cell labelled */
+  .joblog thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .joblog tr { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s-2); padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
+  .joblog td { display: block; padding: 0; border: 0; }
+  .joblog td:nth-child(2) { grid-column: 1; font-weight: 600; } .joblog td:nth-child(3), .joblog td:nth-child(4) { grid-column: 1; }
+  .joblog td:first-child, .joblog td:nth-child(5), .joblog td:last-child { grid-column: 2; text-align: right; } }
+```
+`<table class="joblog">` with real `<thead>`/`<th scope="col">`; caption "Jobs with photos on this site." The same component
+serves Home (6 rows), Projects (all), brand pages (6.4) and state pages (9.7).
 
 ---
 
@@ -532,6 +630,41 @@ Facts in descriptions must already be in COPY.md or research (2001, 888-340-6900
 | Careers | none extra (JobPosting only when NMBOC's real postings with pay back each role). |
 | News | BreadcrumbList only (items live off-site). |
 `ORIGIN` = one constant in `build.mjs` (`https://www.nmboc.com`), used for canonical, og:url, JSON-LD and sitemap.
+
+**GeneralContractor, exact (r2-amend; A F Alber's filled-in set, minus anything we cannot source).** One data file,
+`data/org.json`, feeds this node, the footer and About, so they cannot drift (research W7):
+```json
+{ "@context": "https://schema.org", "@type": "GeneralContractor", "@id": "{ORIGIN}/#org",
+  "name": "National Maintenance & Build Out Company", "legalName": "National Maintenance & Build Out Company, LLC", "alternateName": "NMBOC",
+  "url": "{ORIGIN}/", "logo": { "@type": "ImageObject", "url": "{ORIGIN}/media/brand/nmboc-logo-blue.webp", "width": 640, "height": 351 },
+  "image": "{ORIGIN}/media/facility-nmboc-building-1600.webp",
+  "description": "{Home meta description, verbatim}",
+  "telephone": "+1-888-340-6900", "email": "sales@nmboc.com", "foundingDate": "2001",
+  "address": { "@type": "PostalAddress", "streetAddress": "1044 Pulinski Road", "addressLocality": "Ivyland", "addressRegion": "PA", "postalCode": "18974", "addressCountry": "US" },
+  "hasMap": "https://www.google.com/maps/search/?api=1&query=1044+Pulinski+Road+Ivyland+PA+18974",
+  "areaServed": { "@type": "Country", "name": "United States" },
+  "knowsAbout": ["Retail build-outs", "Ground-up retail construction", "Retail facility maintenance"],
+  "contactPoint": [
+    { "@type": "ContactPoint", "contactType": "emergency service", "telephone": "+1-888-340-6900", "areaServed": "US",
+      "hoursAvailable": { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "00:00", "closes": "23:59" } },
+    { "@type": "ContactPoint", "contactType": "sales", "email": "sales@nmboc.com" },
+    { "@type": "ContactPoint", "contactType": "customer service", "email": "service@nmboc.com" } ],
+  "sameAs": ["{the 4 social URLs in the footer}"] }
+```
+Left out on purpose: `geo` (no confirmed coordinates), `openingHoursSpecification` for the office (hours not public),
+`priceRange`, `aggregateRating`, `numberOfEmployees`, `hasCertification` (until the Safety stand-ins are confirmed, 7.3).
+Each `knowsAbout` term must appear as visible text on the page.
+
+**BreadcrumbList, exact** (every page except Home; names = the visible breadcrumb text; last item has no `item`):
+```json
+{ "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+  { "@type": "ListItem", "position": 1, "name": "Home", "item": "{ORIGIN}/" },
+  { "@type": "ListItem", "position": 2, "name": "Projects", "item": "{ORIGIN}/projects.html" },
+  { "@type": "ListItem", "position": 3, "name": "Burlington, Columbia, MD" } ] }
+```
+Trails: service pages Home › Services › {page}; job pages Home › Projects › {job}; brand pages Home › Projects › {Brand};
+state pages Home › Where we build › {State}; others Home › {page}. Visible breadcrumb: `<nav aria-label="Breadcrumb"><ol>`,
+mono label size, separator = a 10 px chevron CSS mask (path `M9 5l7 7-7 7`, same recipe as 1.5; no typed `›`), last item `aria-current="page"`.
 JSON-LD is written with `JSON.stringify` and `</` escaped as `<\/`.
 
 ### 9.4 Head tags (head.html)
@@ -558,9 +691,26 @@ the HQ model still), `twitter:card` "summary_large_image".
 | `og:*`, `twitter:*` metas | remove (no NMBOC photos in link previews) |
 | `sitemap.xml` | do not copy |
 | `robots.txt` | write the current `Disallow: /` file (note: a robots.txt under a project path is ignored by crawlers; `noindex` is the guard) |
-| Job pages, news.html | copied, noindexed like every page |
+| Job, brand (6.4), state (9.7) pages, news.html | copied, noindexed like every page (r2-amend) |
 Test `tests/pages-preview.test.mjs`: run the build into a temp dir; for every `.html` assert robots = `noindex`, 0 ld+json, 0
 canonical, 0 `og:`; assert no `sitemap.xml`. Fails the publish step if any assertion fails.
+
+### 9.7 State pages (r2-amend, lead ruling)
+`/where-we-build/<state>.html` (`new-jersey`, `new-york`, `maryland`, `pennsylvania`), generated by `tools/state-pages.mjs`
+from jobs.json. **Only for states with at least 2 real jobs**; the generator skips the rest and the About table (7.3) links
+only states that have a page. No page for a state without jobs, no town pages, no "near me" variants (doorway pages).
+| # | Section | Content |
+|---|---|---|
+| 1 | Breadcrumb | Home › Where we build › {State} |
+| 2 | Head | h1 `Retail construction in {State}`; **unique intro line per state**, written by the writer from that state's jobs only (towns, brands named in posts, kinds of work), never a template with the name swapped; stored in `data/states.json` `{ "nj": { "name": "New Jersey", "intro": "…" } }`. The build fails if two intros match or one is missing. |
+| 3 | Facts | `Jobs on this site` · `Towns` (count) · `Posted` (year range). No other numbers. |
+| 4 | Job table | 7.7 filtered to the state, every row links to its job page. |
+| 5 | Photos | one hover-class card per job (lead photo, caption `{Client}, {Town}`), → job page. |
+| 6 | Links | "We work nationwide from Ivyland, PA" → About; the other state pages; Request a bid / Request service pair. |
+Title `Retail construction jobs in {State} | NMBOC`; description: the intro line (≤155). JSON-LD: BreadcrumbList + `#org`
+reference. Linked from About "Where we build", each job page ("More work in {State}"), the footer "Pages" column
+(one "Where we build" link → About#where), and the sitemap.
+Sitemap (9.5) also lists brand and state pages (r2-amend).
 
 ---
 
@@ -592,3 +742,23 @@ canonical, 0 `og:`; assert no `sitemap.xml`. Fails the publish step if any asser
 - `tests/` green, plus: pages-preview, brand-viewer, projects types (new `kind` filter), slides constants (6500 / 2500).
 - Header: no wrap at 1100, 1280, 1600; 48 px targets; one popover at a time.
 - Art director reviews against this file; the 5-lens jury rules section 10 before the coder starts calls that differ from Rec.
+
+---
+
+## Skipped (r2-amend)
+Peer ideas left out on purpose (lead ruling, owner: "do whatever you think is best"):
+- **Coverage map:** every job on file is in the Northeast (NJ, NY, MD, PA), so a map would undersell "nationwide"; the state table says it in text.
+- **Video hero (MYCON):** the 3D model is the hero, and the motion rules (reduced motion, pause over 5 s) apply.
+- **Gated case studies (Graycor, MYCON):** the story goes on the page as plain HTML, where search can read it.
+- **"AI platform" framing (Lessen):** NMBOC sells crews and trucks; only Lessen's self-triage chips are borrowed (7.1).
+- **One-word "Menu" on desktop (DPR):** a firm that wants to be found keeps visible nav labels, phone and request buttons.
+- **Floating Request a bid button (A F Alber):** the theme button owns bottom-right (owner item 6); Request a bid stays in the header.
+- Also not borrowed: hero stat strips with unconfirmed numbers, size/duration tables (no source), billing-transparency lines (no source), a vendors link (no page exists).
+
+## W1 review notes (r2-amend; sections 1 and 5 are being built by W1, so not changed)
+1. Research suggests U+2011 for "Ground-up"; section 1 rightly avoids it (not in either font subset). Keep `.nobr` (5.3).
+2. Research: "no fluid type that grows past 1280". `--section` (max at about 1450 px) and `--step-0` still grow a little past
+   1280. Optional: set `--section` max to `3.8rem` so it stops at 1280. Type steps already cap at 1280.
+3. Research's compact padding target `clamp(2rem, 4vw, 3.5rem)` (56 px at 1280) is close to 5.1's 61 px; no change needed.
+4. Two families (Instrument Sans + Plex Mono) meets the kit's "two at most"; Geist Mono (research shortlist A) is not needed.
+5. Research: H1 weight ≥600 in dark mode; section 1 uses 640. No change.
