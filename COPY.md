@@ -301,10 +301,10 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 ## Privacy note (`privacy.html`, F11, footer only)
 - Title: Privacy note | NMBOC · Description: What each form on this site asks for and why. On this concept site, nothing is sent.
 - h1: Privacy note · Lede: What each form asks for, and why we'd need it.
-- h2 **Request service** · What it asks: your store and address, the problem and how urgent it is, your name, phone and email,
+- h2 **Service request form** · What it asks: your store and address, the problem and how urgent it is, your name, phone and email,
   and your work order number. Photos are optional. · Why: so the service team can find the store, send the right person and
   reach you with updates.
-- h2 **Request a bid** · What it asks: your company, name, email and phone, the project type, location and a short description.
+- h2 **Bid request form** · What it asks: your company, name, email and phone, the project type, location and a short description.
   Size, number of sites and timing are optional. · Why: so the sales team can understand the project and follow up.
 - h2 **Apply for a job** · What it asks: your name, phone, email, the role, your city or ZIP code, your experience, and two
   yes-or-no questions. Pay, licenses and a resume are optional. · Why: so the hiring team can match you to a role and call you.

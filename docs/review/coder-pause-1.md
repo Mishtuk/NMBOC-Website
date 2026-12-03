@@ -26,3 +26,10 @@ Foundation only; nothing half-written.
 - Tour: `renderUI` replaces root innerHTML except `[data-tour-fallback]`; pages include 7 `<figure data-phase>`
   fallbacks; Home teaser CSS shows phase-6 figure before mount. Hotspot card "Report a problem" link not wired.
 - Lead: apply COPY.md's 6 tour.json word edits (A phase 6, C phase 6, a-site "neighboring", c-kitchen, c-hvac, b-fix).
+
+## Lead rulings after slice 1 (2026-12-03, Desktop)
+1. Privacy page h2s renamed in COPY to "Service request form" / "Bid request form" (no repeated h2s across pages).
+2. 404 description = its first line (OK).
+3. COPY wins on words: the Home stepper and tour.json short phase names follow COPY.md (update tour.json in slice 2).
+4. Slice 2 adds the 2px determinate loading bar and restyles tour.css to DESIGN §9 (no blur, shadow, pills).
+5. Until all pages exist, check-site runs with temporary stubs for unbuilt pages; stubs are never committed.
