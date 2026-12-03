@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { checkField, validate, isEmail, isPhone, isZip, photosOk, issueFromSearch, ISSUE_TYPES, MAX_PHOTOS, MAX_PHOTO_BYTES } from '../public/js/forms-core.js';
+import { checkField, validate, isEmail, isPhone, isZip, isCount, photosOk, issueFromSearch, ISSUE_TYPES, MAX_PHOTOS, MAX_PHOTO_BYTES, BID_STEPS, REVIEW, stepTitle, stepErrors, advance, goBack, canGo, firstBadStep } from '../public/js/forms-core.js';
 
 const spec = (rule, o = {}) => ({ name: 'x', rule, required: true, message: 'MSG', ...o });
 
@@ -66,4 +66,114 @@ test('inert input: forms.js and the tour never write typed or URL text as HTML',
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/.test(src), `${f} uses an HTML sink`);
   }
   assert.ok(/issueFromSearch/.test(fs.readFileSync(new URL('../public/js/forms.js', import.meta.url), 'utf8')));
+});
+
+test('count: digits only, up to 5', () => {
+  for (const ok of ['1', '12', '99999']) assert.ok(isCount(ok), ok);
+  for (const bad of ['', '0x1', '1.5', '-3', '100000', '12 sites', '<b>']) assert.ok(!isCount(bad), bad);
+});
+
+// ---- step form: pure navigation ----
+const S = (name, rule, step, o = {}) => ({ name, rule, step, required: true, message: name + '!', ...o });
+const bidSpecs = [S('type', 'choice', 1), S('loc', 'text', 2), S('sites', 'count', 2, { required: false }), S('about', 'text', 3, { min: 10 }), S('email', 'email', 4)];
+test('steps: titles, bounds and Back', () => {
+  assert.equal(stepTitle(2, 'Where and how big'), 'Step 2 of 4: Where and how big');
+  assert.equal(REVIEW, BID_STEPS + 1);
+  assert.equal(goBack(3), 2); assert.equal(goBack(1), 1);
+});
+test('steps: Next validates only its own step and never passes the review', () => {
+  const v = { type: '', loc: '', sites: 'x', about: 'short', email: 'nope' };
+  assert.deepEqual(stepErrors(bidSpecs, v, 1), { type: 'type!' });
+  assert.deepEqual(stepErrors(bidSpecs, v, 2), { loc: 'loc!', sites: 'sites!' });
+  assert.deepEqual(stepErrors(bidSpecs, v, 3), { about: 'about!' });
+  assert.deepEqual(stepErrors(bidSpecs, v, REVIEW), {});
+  assert.equal(advance(1, { type: 'x' }), 1);
+  assert.equal(advance(1, {}), 2);
+  assert.equal(advance(4, {}), REVIEW);
+  assert.equal(advance(REVIEW, {}), REVIEW);
+  assert.equal(advance(2, {}, true), REVIEW, 'after Change on the review, Next goes straight back');
+  assert.equal(advance(2, { loc: 'x' }, true), 2, 'but not past an error');
+});
+test('steps: only earlier steps are reachable', () => {
+  assert.ok(canGo(1, 3) && canGo(2, 3));
+  for (const bad of [3, 4, 0, -1, 1.5, NaN, '1', undefined]) assert.ok(!canGo(bad, 3), String(bad));
+});
+test('steps: the send check finds the first failing step, 0 when all pass', () => {
+  const good = { type: 'a', loc: 'x', sites: '', about: 'ten chars!!', email: 'a@b.co' };
+  assert.equal(firstBadStep(bidSpecs, good), 0);
+  assert.equal(firstBadStep(bidSpecs, { ...good, email: '' }), 4);
+  assert.equal(firstBadStep(bidSpecs, { ...good, about: '', loc: '' }), 2);
+});
+
+// ---- the two pages: every control validated by its own markup ----
+const page = (n) => fs.readFileSync(new URL(`../src/pages/${n}.html`, import.meta.url), 'utf8');
+const attr = (tag, a) => (tag.match(new RegExp(`\\s${a}(?:="([^"]*)")?(?=[\\s>/])`)) || [])[1] ?? (new RegExp(`\\s${a}(?=[\\s>/])`).test(tag) ? '' : undefined);
+const unesc = (m) => m.replace(/&rsquo;/g, '\u2019');
+/** Every [data-rule] control of a page -> spec (the same way forms.js reads it), plus what its markup must carry. */
+function controls(html) {
+  const out = [];
+  for (const m of html.matchAll(/<(input|select|textarea|fieldset)\b[^>]*>/g)) {
+    const tag = m[0];
+    if (attr(tag, 'data-rule') === undefined) continue;
+    const group = attr(tag, 'data-group');
+    out.push({ tag, el: m[1], id: attr(tag, 'id'), name: group || attr(tag, 'name'), rule: attr(tag, 'data-rule'), min: Number(attr(tag, 'data-min')) || 0,
+      required: group ? attr(tag, 'data-required') !== undefined : attr(tag, 'required') !== undefined, message: unesc(attr(tag, 'data-err') ?? ''), group: !!group });
+  }
+  return out;
+}
+const SAMPLES = {   // [a value that passes, a value that fails] per rule (text uses min: ok is long enough)
+  text: ['Acme Retail', ' '], email: ['name@example.com', 'name@'], phone: ['(888) 340-6900', '340-6900'], zip: ['18974', '1897'],
+  count: ['12', 'twelve'], choice: ['x', ''], files: [[], new Array(MAX_PHOTOS + 1).fill({ name: 'a.jpg', type: 'image/jpeg', size: 1 })],
+};
+for (const [file, count] of [['request-service', 17], ['request-a-bid', 11]]) {
+  test(`${file}: every field validates and is wired for errors and labels`, () => {
+    const html = page(file);
+    const cs = controls(html);
+    assert.equal(cs.length, count);
+    for (const c of cs) {
+      const [good, bad] = SAMPLES[c.rule];
+      const spec = { name: c.name, rule: c.rule, required: c.required, min: c.min, message: c.message };
+      const ok = c.rule === 'text' && c.min ? 'x'.repeat(c.min) : good;
+      assert.equal(checkField(spec, ok), '', `${c.name} accepts a good value`);
+      assert.equal(checkField(spec, c.rule === 'files' ? [] : ''), c.required ? c.message : '', `${c.name} empty`);
+      if (c.rule === 'text' && !c.min) continue;   // free text has no bad non-empty value
+      if (c.rule === 'choice') continue;           // a choice is bad only when empty (above)
+      assert.equal(checkField(spec, bad), c.message || '', `${c.name} rejects a bad value`);
+      if (c.required || c.rule !== 'files') assert.ok(c.message, `${c.name} has an error message`);
+    }
+    for (const c of cs) {
+      assert.ok(new RegExp(`id="${c.group ? c.name : c.id}-err"`).test(html), `${c.name} has its error element`);
+      if (c.group) assert.ok(new RegExp(`data-group="${c.name}"[^>]*>\\s*<legend>`).test(html), `${c.name} group has a legend`);
+      else assert.ok(new RegExp(`<label for="${c.id}">`).test(html), `${c.name} has a label`);
+      if (c.el === 'input' && !c.group && c.rule !== 'files') assert.ok(attr(c.tag, 'autocomplete') !== undefined, `${c.name} has an autocomplete token`);
+      if (c.rule === 'phone') assert.ok(/inputmode="tel"/.test(c.tag) && /type="tel"/.test(c.tag), 'phone: tel + inputmode');
+      if (c.rule === 'email') assert.ok(/inputmode="email"/.test(c.tag) && /type="email"/.test(c.tag));
+      if (c.rule === 'zip' || c.rule === 'count') assert.ok(/inputmode="numeric"/.test(c.tag), `${c.name}: numeric keyboard`);
+    }
+  });
+  test(`${file}: nothing leaves the page, no inline script or handlers, 911 is never a link`, () => {
+    const html = page(file);
+    const form = html.match(/<form\b[^>]*>/)[0];
+    assert.ok(/method="dialog"/.test(form) && !/\saction=/.test(form) && /novalidate/.test(form), 'form has no action and no native validation');
+    assert.ok(!/<script(?![^>]*\ssrc=)/i.test(html) && !/\son[a-z]+=/i.test(html) && !/javascript:/i.test(html));
+    assert.ok(!/tel:[^"]*911/.test(html) && !/<a\b[^>]*>[^<]*911/.test(html), '911 is plain text');
+    assert.ok(/class="hp"/.test(html), 'honeypot');
+    assert.ok(/Nothing is sent: this is a concept site\. What you type stays in this browser tab\./.test(html));
+    for (const n of html.match(/\sname="([^"]+)"/g).map((x) => x.slice(7, -1))) assert.ok(!/^(submit|action|method|length|reset|elements|target|encoding|enctype|acceptCharset|noValidate)$/.test(n), n);
+  });
+}
+test('request-a-bid: the nothing-is-sent line is on every step, and there are 4 steps plus a review', () => {
+  const html = page('request-a-bid');
+  const steps = html.split('<fieldset class="step"').slice(1);
+  assert.equal(steps.length, REVIEW);
+  for (const st of steps) assert.ok(st.includes('class="nothing"'));
+  for (let n = 1; n <= BID_STEPS; n++) assert.ok(html.includes(`<h3 tabindex="-1">${stepTitle(n, html.match(new RegExp(`Step ${n} of 4: ([^<]+)<`))[1])}</h3>`));
+  assert.ok(html.includes('Review your request') && html.includes('Send bid request') && html.includes('Check your answers'));
+});
+test('request-service: every hotspot type in the map is an option of the problem select', () => {
+  const html = page('request-service');
+  const sel = html.match(/<select id="f-problem"[\s\S]*?<\/select>/)[0];
+  const opts = [...sel.matchAll(/<option value="[^"]+">([^<]+)<\/option>/g)].map((m) => m[1]);
+  for (const t of new Set(Object.values(ISSUE_TYPES))) assert.ok(opts.includes(t), t);
+  assert.equal(opts.length, 9);
 });

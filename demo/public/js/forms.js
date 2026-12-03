@@ -1,14 +1,18 @@
 // Concept-site forms: validate in the browser, then show the "not sent" panel. Nothing leaves the page.
 // Everything typed is written with textContent only, never innerHTML. Markup contract (pages):
 //   <form class="form-form" data-form="service" data-team="the service team" novalidate>
-//     <div class="err-summary" role="alert" hidden><h2 tabindex="-1"></h2><ul></ul></div>
+//     <div class="err-summary" role="alert" hidden><p class="err-title" tabindex="-1"></p><ul></ul></div>
 //     <div class="field"><label for="f-x">Label <span class="req">(required)</span></label>
 //       <input id="f-x" name="x" data-rule="text|email|phone|zip|choice|files" data-min="10" data-err="Message." required>
 //       <p class="err" id="f-x-err" hidden></p></div>
 //     radio group: <fieldset class="field" role="radiogroup" data-group="urgency" data-rule="choice" data-err="..." data-required> ... <p class="err" hidden>
 //     honeypot: <input class="hp" name="website" tabindex="-1" autocomplete="off">
 //   </form>
-import { checkField, issueFromSearch } from './forms-core.js';
+// Optional pieces: <div data-emergency hidden> (shown while the "urgency" radio is "emergency"), <p data-issue-note hidden> (?issue= note).
+// Step form (the bid): <form data-form="bid" ...> holds <nav data-progress hidden><ol><li><button data-goto="n">..</button></li>..</ol></nav>,
+//   fieldsets <fieldset data-step="1..5"> (5 = review: <dl data-review>), each with <legend><h3 tabindex="-1">..</h3></legend>;
+//   Back = [data-back] (type=button), Next / Send = type=submit ([data-next] / [data-send]). Without JS every step shows as one long form.
+import { checkField, issueFromSearch, REVIEW, stepErrors, advance, goBack, canGo, firstBadStep } from './forms-core.js';
 
 const SUMMARY = 'Please fix these before sending:';
 const NOT_SENT = 'Not sent: this is a concept site';
@@ -44,6 +48,8 @@ function fieldsOf(form) {
       min: Number(box.dataset.min || c.dataset.min) || 0,
       message: box.dataset.err || c.dataset.err || 'Check this field.',
       err: holder.querySelector('.err'),
+      step: Number(box.closest('[data-step]')?.dataset.step) || 0,
+      base: box.getAttribute('aria-describedby') || '',   // the hint's id, kept next to the error's
       first: group ? form.querySelector(`input[name="${CSS.escape(name)}"]`) : c,
     });
   }
@@ -60,7 +66,8 @@ function shown(f, form) {   // what the visitor sees, for the summary (never the
   if (f.rule === 'files') return [...(f.box.files || [])].map((x) => x.name).join(', ');
   if (f.group) {
     const r = form.querySelector(`input[name="${CSS.escape(f.name)}"]:checked`);
-    return r ? txt(r.closest('label') || r, r.value) : '';
+    const l = r?.closest('label');
+    return r ? (l?.querySelector('b') || { textContent: '' }).textContent.trim() || txt(l || r, r.value) : '';
   }
   if (f.box.tagName === 'SELECT') return f.box.value ? f.box.selectedOptions[0].textContent.trim() : '';
   return f.box.value.trim();
@@ -72,12 +79,12 @@ function setError(f, msg) {
     f.err.textContent = `Error: ${msg}`;
     f.err.hidden = false;
     ctl.setAttribute('aria-invalid', 'true');
-    ctl.setAttribute('aria-describedby', f.err.id || (f.err.id = `${f.name}-err`));
+    ctl.setAttribute('aria-describedby', `${f.err.id || (f.err.id = `${f.name}-err`)} ${f.base}`.trim());
   } else {
     f.err.textContent = '';
     f.err.hidden = true;
     ctl.removeAttribute('aria-invalid');
-    ctl.removeAttribute('aria-describedby');
+    if (f.base) ctl.setAttribute('aria-describedby', f.base); else ctl.removeAttribute('aria-describedby');
   }
 }
 
@@ -95,7 +102,7 @@ function initForm(form) {
   });
 
   function showSummary(bad) {
-    summary.querySelector('h2').textContent = SUMMARY;
+    summary.querySelector('.err-title').textContent = SUMMARY;
     const ul = summary.querySelector('ul');
     ul.textContent = '';
     for (const f of bad) {
@@ -107,7 +114,7 @@ function initForm(form) {
       ul.append(li);
     }
     summary.hidden = false;
-    summary.querySelector('h2').focus();
+    summary.querySelector('.err-title').focus();
   }
 
   function showSent() {
@@ -131,18 +138,100 @@ function initForm(form) {
     help.append(tel, '.');
     const back = el('button', 'Edit the form', 'btn btn-2');
     back.type = 'button';
-    back.addEventListener('click', () => { panel.remove(); panel = null; form.hidden = false; (fields[0]?.first || form).focus(); });
+    back.addEventListener('click', () => {
+      panel.remove(); panel = null; form.hidden = false;
+      if (steps) steps.show(REVIEW, true); else (fields[0]?.first || form).focus();
+    });
     panel.append(h, el('p', `On the live site, this would go straight to ${team}. Nothing has left your browser. Here is what you entered:`), dl, back, help);
     form.hidden = true;
     form.after(panel);
     h.focus();
   }
 
+  const values = () => Object.fromEntries(fields.map((f) => [f.name, valueOf(f, form)]));
+
+  // Step form: one fieldset visible at a time; all stay in the page, so Back/Next never lose what was typed.
+  function initSteps() {
+    const panes = [...form.querySelectorAll('[data-step]')];
+    const goto = [...form.querySelectorAll('[data-goto]')];
+    let cur = 1;
+    let toReview = false;   // after "Change" on the review, Next returns straight to it
+    form.classList.add('is-stepped');
+    form.querySelector('[data-progress]').hidden = false;
+
+    const renderReview = () => {
+      const dl = form.querySelector('[data-review]');
+      dl.textContent = '';
+      for (const f of fields) {
+        const lab = f.group ? f.holder.querySelector('legend') : form.querySelector(`label[for="${CSS.escape(f.box.id)}"]`);
+        const name = lab ? txt(lab, f.name) : f.name;
+        const change = el('button', 'Change', 'btn btn-2');
+        change.type = 'button';
+        change.append(el('span', `: ${name}`, 'vh'));
+        change.addEventListener('click', () => { toReview = true; show(f.step, true); });
+        const row = el('div');
+        const v = shown(f, form);
+        const dd = el('dd', v || 'Not given', v ? '' : 'none');
+        row.append(el('dt', name), dd, el('dd', undefined, 'chg'));
+        row.lastChild.append(change);
+        dl.append(row);
+      }
+    };
+
+    function show(n, focus) {
+      cur = n;
+      panes.forEach((p) => { p.hidden = Number(p.dataset.step) !== n; });
+      goto.forEach((b) => {
+        const i = Number(b.dataset.goto);
+        b.disabled = !(i < n);
+        if (i === n) { b.disabled = false; b.setAttribute('aria-current', 'step'); } else b.removeAttribute('aria-current');
+      });
+      if (n === REVIEW) renderReview();
+      summary.hidden = true;
+      if (focus) panes[n - 1].querySelector('legend h3').focus();
+    }
+    goto.forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.goto); if (canGo(i, cur)) { toReview = false; show(i, true); } }));
+    form.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { toReview = false; show(goBack(cur), true); }));
+    show(1, false);
+
+    return {
+      show,
+      next() {   // Next (or Enter in a field): validate this step only
+        tried = true;
+        const errs = stepErrors(fields, values(), cur);
+        fields.filter((f) => f.step === cur).forEach(run);
+        const bad = fields.filter((f) => errs[f.name]);
+        if (bad.length) { showSummary(bad); return; }
+        const to = advance(cur, errs, toReview);
+        if (to === REVIEW) toReview = false;
+        show(to, true);
+      },
+      get onReview() { return cur === REVIEW; },
+      recheck() {   // the safety net before sending: a step that no longer passes
+        const s = firstBadStep(fields, values());
+        if (!s) return true;
+        show(s, false);
+        const here = fields.filter((f) => f.step === s);
+        showSummary(here.filter((f) => run(f)));
+        return false;
+      },
+    };
+  }
+  const steps = form.querySelector('[data-step]') ? initSteps() : null;
+
+  const emergency = form.querySelector('[data-emergency]');
+  if (emergency) form.addEventListener('change', (e) => { if (e.target.name === 'urgency') emergency.hidden = e.target.value !== 'emergency'; });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    tried = true;
-    const bad = fields.filter((f) => run(f));
-    if (bad.length) { showSummary(bad); return; }
+    if (steps) {
+      if (!steps.onReview) { steps.next(); return; }
+      if (!steps.recheck()) return;
+    } else {
+      tried = true;
+      const bad = fields.filter((f) => run(f));
+      if (bad.length) { showSummary(bad); return; }
+    }
     summary.hidden = true;
     if (form.querySelector('.hp')?.value) return;   // honeypot: a bot filled it; show nothing, send nothing
     showSent();
