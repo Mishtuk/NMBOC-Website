@@ -28,7 +28,7 @@
   (Opus/medium). Pipeline: W2 until PASS (3+ rounds) -> W3 -> W4 -> W5 -> close-out L12-20 -> jury -> extra loops.
   Desktop has an hourly heartbeat that restarts the next step if idle. PREVIEW (owner 2026-12-04): publish to
   am-concept-d15 every 5 finished loops (build/fix/review = 1 loop) from a committed tests-green state, plus the last loop.
-  Loop counter (round 2, Desktop): 30 done (close-out L12-L20 DONE, L20 fix 9d2aeb4; AD final 4.8/5); last preview = round 2 loop 30 (96f1651). Running Haiku jury "more loops?" (docs/review/jury-r2-more-loops.md). Open for owner: real-phone check, larger originals for 2 thin photos, header wordmark asset. NOTE: check-site all pages in ONE run.
+  Loop counter (round 2, Desktop): 32 done. ROUND 2 COMPLETE: W1-W7 PASS, close-out L12-L20 done, AD final 4.8 -> V1 fixes (68f43a0) for ~4.9; jury r2 "more loops?" = B (5-0): stop until owner content. Final preview = 5694f94. WAITING ON OWNER: real-phone check (iOS keyboard, tour idle return), larger originals for cons-demo-wall + team-field-measure, header wordmark asset, real 3D models; Home phase strip overlap at 200% text still open (docs/review/r2/close-out.md).
 - **2026-12-04 07:00 EST, Laptop -> Desktop: handover done. Desktop owns demo/, DESIGN.md, COPY.md (board 11:51Z).** Round 2: W1 PASS, W6 3D PASS (merged), W2 header
   build 1 + review 1 (FIX: 2 Blocker, 6 Should, 3 Nice) + **fix 1 done and committed** (all 11 items; see
   `docs/review/r2/W2-build-1.md` "fix 1"; demo `node --test` 123/123, check-site PASS on all pages in `.work/w2/`).
