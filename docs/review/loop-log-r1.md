@@ -189,3 +189,11 @@ CDP touch emulation (390x844 / 360x740 dpr 3, 844x390 landscape; taps via Input.
 - Forms (Request service / Request a bid / Careers): every text field 16.06px (no iOS zoom), 48px tall; types and autocomplete right (tel/email/inputmode numeric for zip and sites, name, organization, address parts); honeypot 6px and off-screen; radios and checkboxes sit in 48px labels; `scroll-padding-bottom` clears the fixed bar so a focused field/submit is not hidden by it.
 - Touch behaviour: loop slideshows' controls are always shown (hover gating only under `(hover:hover)`); hover-class images never cycle on touch (`canHoverCycle` excludes touch) and the 1.06 zoom is static, so nothing sticks zoomed; tour canvas `touch-action: pan-y` (page still scrolls), drag then idle return handled by stage 'end' to scheduleReturn. Only `:hover` rule outside a hover gate is the tour hotspot label (also focus/aria-expanded), harmless.
 - Fixed: nothing needed. Not re-run: node --test / check-site (no files changed). Left open: could not truly measure the tour idle-return timing with synthetic touch (code read only); real-device iOS keyboard check.
+
+## Loop 19 (round 2 close-out): regression
+- Clean rebuild: demo/public unchanged (in sync); node --test 138/138 green.
+- check-site on 15 main pages: EXIT=0. Generated pages (13 projects, 4 where-we-build, 5 brands) plus the two request pages: EXIT=0.
+- Found 1 real regression: home chips linked /request-service.html#form and /request-a-bid.html#form but neither page had id="form". Fixed: id="form" on the form element in both src pages, rebuilt.
+- Base-path build (.work/regress-pages, served at /am-concept-d15/ on 4330, stopped): 37 pages in headless Chrome, no 4xx for css/js/media/fonts/tour assets, no root-absolute links escaping the base, all noindex + concept bar, tour canvas loads. One status-0 lazy image on tour (build-display-cases-960.webp) exists and serves 200: not a 404.
+- Link check, all pages in public and base build (~3.3k links each): 0 missing files; the only unmatched anchors are 12 tour.html?phase=N#b=..&p=.. state hashes (app-state, not ids). /projects.html#job-log resolves.
+- Left open: nothing.
