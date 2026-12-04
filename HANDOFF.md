@@ -28,7 +28,7 @@
   (Opus/medium). Pipeline: W2 until PASS (3+ rounds) -> W3 -> W4 -> W5 -> close-out L12-20 -> jury -> extra loops.
   Desktop has an hourly heartbeat that restarts the next step if idle. PREVIEW (owner 2026-12-04): publish to
   am-concept-d15 every 5 finished loops (build/fix/review = 1 loop) from a committed tests-green state, plus the last loop.
-  Loop counter (round 2, Desktop): 27 done (close-out L18 phones clean); last preview = round 2 loop 25 (4cd4954). Running close-out L19 regression; then L20 AD final + fix, jury. Open for owner: real-phone check (iOS keyboard, tour idle return). NOTE: check-site all pages in ONE run.
+  Loop counter (round 2, Desktop): 28 done (close-out L19 regression 1a669fa); last preview = round 2 loop 25 (4cd4954). Running close-out L20 AD final review; then fix, jury "more loops?". Open for owner: real-phone check (iOS keyboard, tour idle return), larger originals for 2 thin photos. NOTE: check-site all pages in ONE run.
 - **2026-12-04 07:00 EST, Laptop -> Desktop: handover done. Desktop owns demo/, DESIGN.md, COPY.md (board 11:51Z).** Round 2: W1 PASS, W6 3D PASS (merged), W2 header
   build 1 + review 1 (FIX: 2 Blocker, 6 Should, 3 Nice) + **fix 1 done and committed** (all 11 items; see
   `docs/review/r2/W2-build-1.md` "fix 1"; demo `node --test` 123/123, check-site PASS on all pages in `.work/w2/`).
