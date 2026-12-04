@@ -2,7 +2,7 @@
 //   node demo/tools/qa/r2w4.mjs          shots go to .work/shots/r2w4/ (scaled down)
 import { launch } from './cdp.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
-const dir = '.work/shots/r2w4'; mkdirSync(dir, { recursive: true });
+const dir = '.work/shots/r2w4f1'; mkdirSync(dir, { recursive: true });
 const b = await launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const U = 'http://127.0.0.1:4321';
 let fails = 0;
@@ -24,13 +24,14 @@ for (const [W, dark] of [[1280, false], [1280, true], [390, false], [390, true]]
   await b.goto(U + '/', { width: W, height: W === 1280 ? 900 : 844, dark });
   await b.sleep(1500); await lazyAll();
   const wall = await b.ev(`(()=>{const l=[...document.querySelectorAll('.logos .logo-btn')]; const r=l.map(x=>x.getBoundingClientRect()); const cols=new Set(r.map(x=>Math.round(x.y))).size; const first=new Set(r.map(x=>Math.round(x.y))); const perRow=r.filter(x=>Math.round(x.y)===Math.round(r[0].y)).length;
-    return {n:l.length, perRow, rows:cols, bg:getComputedStyle(l[0]).backgroundColor, scrollW:document.documentElement.scrollWidth, innerW:innerWidth, broken:[...document.querySelectorAll('.logos img')].filter(i=>!i.naturalWidth).length, minH:Math.min(...r.map(x=>x.height))}})()`);
+    return {n:l.length, perRow, rows:cols, bg:getComputedStyle(l[0]).backgroundColor, scrollW:document.documentElement.scrollWidth, innerW:innerWidth, broken:[...document.querySelectorAll('.logos img')].filter(i=>!i.naturalWidth).length, minH:Math.min(...r.map(x=>x.height)), minLogoH:Math.min(...[...document.querySelectorAll('.logos .logo-btn img')].map(i=>i.getBoundingClientRect().height))}})()`);
   console.log(tag, JSON.stringify(wall));
   ok(wall.n === 27, `${tag}: 27 tiles`);
   ok(wall.bg === 'rgb(255, 255, 255)', `${tag}: tile is white`);
   ok(wall.broken === 0, `${tag}: no broken logo`);
   ok(wall.scrollW <= wall.innerW, `${tag}: no horizontal scroll`);
   ok(wall.perRow === (W === 1280 ? 6 : 3), `${tag}: ${W === 1280 ? 6 : 3} per row`);
+  console.log(tag, 'smallest logo height', wall.minLogoH);
   await shotEl('.logos', `wall-${tag}`, W === 1280 ? 0.5 : 0.8, 8);
   if (tag === '1280-light' || tag === '390-dark') {
     // mouse: a brand with no page (empty), then one with a page
@@ -43,6 +44,7 @@ for (const [W, dark] of [[1280, false], [1280, true], [390, false], [390, true]]
     const e = await b.ev(`({open:!!document.querySelector('dialog.bv[open]'), h2:document.querySelector('.bv-title').textContent, focus:document.activeElement.className, empty:document.querySelector('.pg-empty')?.textContent, visit:document.querySelector('.bv-foot a').href, hidden:document.querySelector('.bv-foot a').hidden})`);
     console.log(tag, JSON.stringify(e));
     ok(e.open && e.h2 === 'CAVA' && e.focus === 'bv-title' && /No job photos for CAVA/.test(e.empty), `${tag}: empty brand opens with focus on the h2`);
+    ok(await b.ev(`getComputedStyle(document.querySelector('.bv-page')).display === 'none'`), `${tag}: hidden "Open the page" link is display:none for a brand with no page`);
     await shotView(`viewer-empty-${tag}`, 0.6);
     await key('Escape'); await b.sleep(400);
     const back = await b.ev(`({open:!!document.querySelector('dialog.bv[open]'), at:document.activeElement.dataset.brand, locked:document.documentElement.classList.contains('bv-open')})`);

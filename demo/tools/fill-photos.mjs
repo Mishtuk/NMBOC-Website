@@ -219,7 +219,7 @@ ${lis}
 /** One logo tile as <li>: a link to the brand's page when it has one, else a button. brand-viewer.js opens the brand's work on either. */
 export function brandTile(b, page) {
   const label = `${esc(b.name)}: our work${b.url ? ' and their website' : ''}`;
-  const img = `<img src="/${esc(b.file)}" alt="${esc(b.name)}" width="${+b.width}" height="${+b.height}" loading="lazy" decoding="async">${b.nameLabel ? `<span class="logo-name">${esc(b.name)}</span>` : ''}`;
+  const img = `<img src="/${esc(b.file)}" alt="${esc(b.name)}" width="${+b.width}" height="${+b.height}"${b.nameLabel ? '' : ` style="--lw:${Math.round(50 * Math.sqrt(b.width / b.height))}px"`} loading="lazy" decoding="async">${b.nameLabel ? `<span class="logo-name">${esc(b.name)}</span>` : ''}`;
   const link = !!page && /^\/brands\/[a-z0-9-]+\.html$/.test(page);
   const open = link
     ? `<a class="logo-btn" href="${esc(page)}" data-brand="${esc(b.slug)}" aria-label="${label}">`

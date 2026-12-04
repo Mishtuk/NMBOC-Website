@@ -87,12 +87,12 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     const mine = jobModels.filter((j) => j.brandSlug === b.slug).sort((x, y) => y.month.localeCompare(x.month) || x.name.localeCompare(y.name));
     if (!mine.length) continue;
     const states = [...new Set(mine.map((j) => j.state))].sort();
-    const towns = [...new Set(mine.map((j) => placeName(`${j.town}, ${j.state}`)))];
+    const towns = [...new Set(mine.map((j) => `${j.town}, ${j.state}`))];
     const jobsWord = `${mine.length} retail ${mine.length === 1 ? 'job' : 'jobs'}`;
     const long = `Our work for ${b.name}: ${jobsWord} in ${states.join(', ')} | NMBOC`;
     const title = long.length <= 60 ? long : `Our work for ${b.name}: ${jobsWord} | NMBOC`;
     const shown = towns.slice(0, 3), more = towns.length - shown.length;
-    const list = shown.join(', ') + (more > 0 ? ` and ${more} more` : '');
+    const list = townList(shown, more);
     const desc = `Photos and dates from NMBOC's ${b.name} jobs in ${list}, from our own project posts.`;
     brandModels.push({
       kind: 'brand', slug: b.slug, name: b.name, brand: b, path: `brands/${b.slug}.html`, jobs: mine, states, towns, title, desc,
@@ -132,6 +132,10 @@ const nextPair = `<nav class="wrap next-pair tight" aria-label="Next steps">
 <p class="actions"><a class="btn" href="/request-a-bid.html">Request a bid</a><a class="btn btn-2" href="/request-service.html">Request service</a></p>
 </nav>`;
 const ext = (href, text, about = '') => `<a class="arrow-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}<span class="vh">${about ? `: ${esc(about)}` : ''} (opens in a new tab)</span></a>`;
+/** "A, MD" / "A, MD and B, MD" / "A, MD; B, MD and C, MD"; extra towns end as "and N more". */
+const townList = (t, more = 0) => { const a = more > 0 ? [...t, `${more} more`] : t; return a.length < 3 ? a.join(' and ') : a.slice(0, -1).join('; ') + ' and ' + a[a.length - 1]; };
+/** A quote cut mid-sentence starts lowercase: show the cut with an ellipsis. */
+const q = (s) => /^[a-z]/.test(s) ? `…${s}` : s;
 const jobLine = (j) => [j.projectKind && j.projectKind[0].toUpperCase() + j.projectKind.slice(1), placeName(`${j.town}, ${j.state}`), monthName(j.month)].filter(Boolean).map((t) => `<span class="nobr">${esc(t)}</span>`).join(' · ');
 
 function pic(p, sizes, alt) {
@@ -164,7 +168,7 @@ ${list.map((p) => `<li><button type="button" class="photo-open" data-slug="${esc
 ${crumbs(j.trail)}
 <p class="label">${jobLine(j)}</p>
 <h1>${esc(j.name)}</h1>
-<blockquote class="sp-quote"><p>${esc(`“${j.quote}”`)}</p><p>${ext(j.post, 'From our post', j.name)}</p></blockquote>
+<blockquote class="sp-quote"><p>${esc(`“${q(j.quote)}”`)}</p><p>${ext(j.post, 'From our post', j.name)}</p></blockquote>
 </div>
 ${sections}
 <section class="sec" aria-labelledby="sp-3d">
@@ -251,8 +255,8 @@ export function renderBrandPage(b, all) {
   const rows = jobs.map((j) => `<tr><th scope="row"><a href="/${esc(j.path)}">${esc(j.name)}</a></th><td>${esc(j.town)},&nbsp;${esc(j.state)}</td><td>${esc(monthName(j.month))}</td></tr>`).join('\n');
   const quotes = jobs.filter((j) => j.quote && wordCount(j.quote) <= 20).slice(0, 3);
   const others = all.brands.filter((x) => x !== b).slice(0, 6);
-  const visit = /^https:\/\//.test(br.url || '') ? `<p class="bp-visit"><a class="btn btn-2" href="${esc(br.url)}" target="_blank" rel="noopener noreferrer">Visit ${esc(br.name)}'s site<span class="vh"> (opens in a new tab)</span></a></p>` : '';
-  const lede = `From NMBOC's own project posts: ${jobs.length} ${jobs.length === 1 ? 'job' : 'jobs'} in ${b.towns.length <= 3 ? b.towns.join(', ') : `${b.towns.length} towns`}.`;
+  const visit = /^https:\/\//.test(br.url || '') ? `<p class="bp-visit"><a class="btn btn-2" href="${esc(br.url)}" target="_blank" rel="noopener noreferrer">Visit the ${esc(br.name)} website<span class="vh"> (opens in a new tab)</span></a></p>` : '';
+  const lede = `From NMBOC's own project posts: ${jobs.length} ${jobs.length === 1 ? 'job' : 'jobs'} in ${b.towns.length <= 3 ? townList(b.towns) : `${b.towns.length} towns`}.`;
   return `${head(b)}<div class="wrap head-split sp-head sig">
 <div>
 ${crumbs(b.trail)}
@@ -293,7 +297,7 @@ ${quotes.length ? `<section class="sec" aria-labelledby="bp-posts">
 <div class="wrap">
 <h2 id="bp-posts">From our ${esc(br.name)} posts</h2>
 <ul class="bp-quotes">
-${quotes.map((j) => `<li><blockquote class="sp-quote"><p>${esc(`“${j.quote}”`)}</p><p class="label">${esc(j.name)} · ${esc(monthName(j.month))}</p><p>${ext(j.post, 'See the post', j.name)}</p></blockquote></li>`).join('\n')}
+${quotes.map((j) => `<li><blockquote class="sp-quote"><p>${esc(`“${q(j.quote)}”`)}</p><p class="label">${esc(j.name)} · ${esc(monthName(j.month))}</p><p>${ext(j.post, 'See the post', j.name)}</p></blockquote></li>`).join('\n')}
 </ul>
 </div>
 </section>` : ''}
