@@ -64,3 +64,19 @@ Strip "Emergency? Call"; action bar "Emergency"; service form-call "Emergency? D
 | 11 | Nice: logo crowds the 72px row | 60px at >=68.75em. |
 
 Results: `node --test` 123 pass, 0 fail; check-site result lines in `.work/w2/final.log` (all 14 pages + news, one job, one state page, see below). Shots: `.work/shots/r2w2fix/`. The 200% hero phase-strip overlap the reviewer listed under "Not W2" is untouched.
+
+## fix 3
+All edits in `demo/public/css/site.css` (no markup change, no rebuild). Verified with `.work/shots/r2w2f3/` (390 true, 768, 1024, 1280, light + dark; Services dropdown, Colors panel, Menu dialog open).
+
+| # | Item | Change (site.css line) | Verified |
+|---|---|---|---|
+| 1 | Should: dropdown seat | `.svc-panel` (217): `left:-11px`, `top:calc(100% + 12px)`, `border-radius:0 0 6px 6px`, `box-shadow:0 18px 36px -18px rgb(0 0 0/.28)` | 1280 light/dark: panel sits on the header line, titles line up under "Services" |
+| 2 | Should: control label sizes | after the 22.5em rule (167): `.main-row .colors-btn, .menu-btn { font-size:.9375rem }` | 1024/768/390: Request service, Colors, Menu all 15px |
+| 3 | Should: orphan palette card | (206) `@media (min-width:340px) { .colors-panel .colors-list { grid-template-columns: repeat(2,...) } }` | 1280 dark: 5 even rows; 339px single column rule kept |
+| 4 | Should: Menu top row width | `.menu-top` (237): `max-width:36rem` | 768: logo and Close share the nav column edges; 390 unchanged |
+| 5 | Nice: dropdown motion | (218-220) `dd-in` 140ms, off under `prefers-reduced-motion` | CSS read; reduced-motion block after the rule |
+| 6 | Nice: sticky-row shadow | (109-110) `@supports (animation-timeline: scroll())` `head-lift` shadow over 0-160px; plus `animation:none` under reduced motion | scrolled shots 1280/1024 light/dark |
+| 7 | Nice: widows | `.svc-panel a > span` (223): `text-wrap: balance` | 1280 dropdown: no one-word last lines |
+| 8 | Nice: Colors Close border | `.colors-close` (~189): `1px solid var(--field)` | Colors panel shots |
+
+Results: `node --test` green; check-site exit 0 on all 14 pages (logs `.work/r2w2f3-*.log`).
