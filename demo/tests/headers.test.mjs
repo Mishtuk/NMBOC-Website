@@ -65,3 +65,12 @@ test('serve.mjs: malformed or NUL URL gets 400 and the server stays up; media.js
     assert.equal((await get('/data/media.json')).statusCode, 404);
   } finally { p.kill(); }
 });
+
+test('every target=_blank link on a built page has rel="noopener noreferrer"', () => {
+  const dir = new URL('../public/', import.meta.url);
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.html'))) {
+    for (const [tag] of fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) {
+      assert.match(tag, /rel="noopener noreferrer"/, `${f}: ${tag.slice(0, 80)}`);
+    }
+  }
+});

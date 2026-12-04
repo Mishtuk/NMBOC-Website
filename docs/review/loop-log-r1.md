@@ -158,3 +158,9 @@ Probed all 15 pages plus a job, state and brand page at 320, 768 and 1600 (true 
 - Edge (EdgeCore 158, path in brief does not exist on this machine; used C:\Program Files (x86)\Microsoft\EdgeCore\158.0.4370.45\msedge.exe) vs Chrome at 1280 on Home, About, Projects, News, Careers: byte-identical PNGs except Projects (0.1% size difference, image decode only; looked same). No font, @starting-style, color-mix, svh or text-wrap differences.
 - Fixed: nothing needed. Left open: nothing new. Shots in .work/shots/loop13r2/.
 - Checks: node --test 137/137. check-site not run (no files changed).
+
+## Loop 14 (round 2 close-out): security
+- Checked: CSP (_headers: self only, one importmap hash, no new inline script/outside origin), client JS (brand-viewer/slides/viewer/projects use textContent or validated hrefs; tour innerHTML is esc()'d; all fetch same-origin), seo-pages/seo-lib/fill-photos (all values esc()'d incl. `{`; JSON-LD `</` escaped; news/post links allowlisted to instagram/linkedin/facebook; brand urls https-only), forms (no real submit), build-pages preview (37 pages all noindex; no canonical/og/JSON-LD/sitemap; robots Disallow: /).
+- Found 1: footer/projects/about/404 external links had rel="noopener" only. Fixed to "noopener noreferrer" (src, rebuilt); added a test in tests/headers.test.mjs covering every built page.
+- Left open: footer linktr.ee link is not on the social allowlist (owner's own link hub; intentional?); brand site URLs in brands.json are https-only but not host-pinned (data is build-time, trusted).
+- Results: node --test 138/138 green; check-site on all 15 pages PASS, EXIT=0.
