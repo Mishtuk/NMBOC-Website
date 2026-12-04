@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
-export const PHRASES = /(?<![\w-])(ground-up|build-outs?|close-in|24\/7|phase\s\d+|Ivyland, PA|Ivyland HQ|strip center|pad buildings?|888-340-6900|13-month)(?![\w-])/gi;
+export const PHRASES = /(?<![\w-])(ground-up|build-outs?|close-in|24\/7|phase\s\d+|Ivyland, PA|Ivyland HQ|strip center|pad buildings?|888-340-6900|13-month|multi-site|multi-location|shopping-center|open-store)(?![\w-])/gi;
 const SKIP = new Set(['button', 'head', 'script', 'style', 'title', 'textarea', 'svg', 'noscript', 'option', 'select', 'template']);
 // Elements whose CSS already sets white-space: nowrap (site.css 5.3); a wrapper inside them would pick up their own span/pill rules
 const NOWRAP_CLASS = /(^|\s)(sub-btn|filter|tour-seg|label|tag|phase-tag|when|colors-btn|menu-dialog|strip|nav|numeral)(?=\s|$)/;
