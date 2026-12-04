@@ -1171,7 +1171,7 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .careers .head-photo { margin-bottom: var(--s-3); }
 .careers .head-photo .frame { aspect-ratio: 16 / 10; }
 @media (min-width: 820px) and (max-width: 1099px) { .careers .head-photo .frame { aspect-ratio: 21 / 9; } }
-@media (min-width: 1100px) { .careers .head-photo { margin-bottom: 0; } }
+@media (min-width: 1100px) { .careers .head-photo { margin-bottom: 0; } .careers .head-photo .frame { aspect-ratio: 4 / 3; } }
 /* Careers: sticky aside = loop slideshow + "Before you apply" */
 .apply-aside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); min-width: 0; }
 .apply-aside .frame { aspect-ratio: 4 / 5; }
