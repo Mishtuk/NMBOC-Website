@@ -96,3 +96,19 @@ Build: `cd demo && KIT=V:/BaseWebsiteTemplate node tools/build.mjs`. Tests: `cd 
 - check-site exit 0 (PASS) on `/ /about.html /careers.html /commercial-construction.html /facility-maintenance.html /features.html /national-accounts.html /privacy.html /projects.html /request-a-bid.html /request-service.html /retail-build-outs.html /tour.html /404.html /news.html`. First runs found and fixed: 200% text overflow on About (team text wrapping needs `overflow-wrap`) and Careers (grid item column auto-sized by the email line: `grid-template-columns: minmax(0,1fr)` on the aside), repeated text (Photo to come x8, Finished/In progress, Ross x5, May 2026 x4), card fill on the stand-in frames.
 - True 390 and 1280, light and dark, `node demo/tools/qa/shots.mjs`; scaled copies in `.work/shots/r2w5b/` (about 1280 light/dark/where-we-work, about 390 dark, careers 1280 and 390, projects 1280 grid and job log, projects 390 dark). Stand-ins read as frames (no faces), Safety cards dashed, Careers 390 starts with the photo then h1, Job log table at 1280.
 - Not re-measured by CDP: sticky offset behaviour of the aside while scrolling (full-page shots do not scroll), hover cycle of the new Projects tags.
+
+## fix 2 (review 2: 1 Blocker, 5 Should, 2 Nice)
+| # | Fix | Where | Verified |
+|---|---|---|---|
+| 1 | Home h2 "Job log" -> "Latest jobs" (id kept) | `demo/src/pages/index.html:79` | single-run check-site on all 15 pages (see below) |
+| 2 | Leadership 4 cols from 820; horizontal card below 820 | `site.css:1131`, `:1139` | About shots 1024 (4x2 grid) and 390 in `.work/shots/r2w5f2/` |
+| 3 | Even rows in horizontal team cards | `site.css:1140` (`grid-template-rows: auto auto auto 1fr`), `:1141` (`grid-row: 1 / -1`) | `about-390-team.jpg`: name/title gap even |
+| 4 | Sticky aside fits short viewports | `site.css:1178` (frame `max-height: calc(100svh - 72px - 2*s-4 - 14rem)`, `min-height: 12rem`, plus `width: 100%` so the clamped frame still fills the column) | CDP probe at mid-grid scroll: aside bottom <= innerHeight at 1280x900 (852), 1280x720 (672), 1366x657 (609), 1024x768 (747); `careers-1280x720-aside.jpg` |
+| 5 | Maintenance (phase 7) no "In progress" | `demo/tools/fill-photos.mjs:114` (`ph >= 1 && ph <= 5`); test `demo/tests/fill-photos.test.mjs:203` | node --test |
+| 6 | Careers top image 4:3 at 1100+ | `site.css:1173` (21/9 only 820-1099) | `careers-1280-head.jpg`: photo beside h1/ledger |
+| 7 | "Photo to come" caption inset + backing | `site.css:1142` | `about-390-team.jpg` |
+| 8 | No tag on loose completed photos (job cards keep it) | `fill-photos.mjs:114` (same line as 5); same test | node --test |
+
+Note: `site.css:1178` replaced the old `max-height: 820px` 1:1 rule (the review's line 1178). Dead 1:1 rule gone.
+Tests: `cd demo && node --test` 137 pass (+1). Shots: `.work/shots/r2w5f2/` (script `.work/r2w5f2-shots.mjs`).
+check-site: ONE run on all 15 pages -> PASS (about 4 min; started just before the aside `width: 100%` tweak, which is one declaration). node --test 137 pass.
