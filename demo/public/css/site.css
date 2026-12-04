@@ -156,7 +156,7 @@ main h2::before { content: ""; display: block; width: 4.5rem; height: 12px; marg
 /* the Colors text button in the strip (1100 and up): three dots and a word on the band, no box */
 .strip .colors-btn { min-height: 48px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--band-text); font: 500 .8125rem/1 var(--font-body); text-underline-offset: .2em; }
 .strip .colors-btn:hover, .strip .colors-btn[aria-expanded="true"] { background: none; text-decoration: underline; }
-.strip .cur-sw i { border-color: var(--band-line); }
+.strip .cur-sw i, .foot-colors .cur-sw i { border-color: color-mix(in srgb, var(--band-text) 60%, transparent); }
 .strip .colors-btn-d { display: none; }
 @media (min-width: 68.75em) { .strip .colors-btn-d { display: inline-flex; } .colors-btn-m { display: none; } }
 /* below 1100 the logo, Colors and Menu share one row; on phones the concept bar scrolls away and only the 64px main row stays stuck */
@@ -297,7 +297,6 @@ main > .dark:last-child { padding-bottom: var(--s-5); }   /* a band closer sits 
 .foot-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-1) var(--s-4); margin-top: var(--s-5); padding-top: var(--s-3); border-top: 1px solid var(--line); color: var(--muted); }
 .foot-colors { min-height: var(--tap); padding: 0; border: 0; border-radius: 0; background: none; color: var(--band-text); font: 500 var(--step--1)/1 var(--font-body); text-underline-offset: .2em; }
 .foot-colors:hover, .foot-colors[aria-expanded="true"] { background: none; text-decoration: underline; }
-.foot-colors .cur-sw i { border-color: var(--band-line); }
 .foot-legal a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--band-text); }
 @media (min-width: 820px) { .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .foot-grid { grid-template-columns: 1.3fr 1fr 1.3fr 1fr; } }
