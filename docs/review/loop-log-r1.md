@@ -143,3 +143,11 @@ Checks: node --test 93/93 pass. check-site: first run caught a regression of min
 ## Close-out list (refine round 2), lead 2026-12-04
 - W6 Nice: HQ trees touch frame at 390; corner marks above band at 390; real-GPU timing check; no-WebGL Tour photo small at 1280.
 - W1 Nice: narrow "Home" crumb on job/state pages; Tour step names wrap at 1280. (Header label voice -> W2.)
+
+## Loop 12 (round 2 close-out): copy
+Read built text of all 14 pages + news + 13 job, 4 state, 5 brand pages (grep on demo/public). Found 1 real problem, fixed 1.
+- Clean: no "The ..." headings, no exclamation marks outside NMBOC's own quoted posts, no marketing filler, no criticism, no staff names in news (names only in About leadership), no visible "n / N" counters (the "1 of 6" strings are dot button labels), no <br> inside headings.
+- Fixed: the 13 job pages shared "More work" and "See a store like this in 3D" (lead's W7 open note). `tools/seo-pages.mjs` now writes "Tour a store like <job name> in 3D" and "More work beyond <job name>"; all unique (rebuilt).
+- Left open: job quotes keep NMBOC's own "!" (verbatim, intended). Header logo small line (already in close-out list).
+- Checks: check-site PASS, exit 0, all 15 pages in one run; node --test printed no summary line (re-run unconfirmed).
+- Results (lead): node --test 137/137; check-site all 15 pages one run EXIT=0. Lead reworded "More work beyond X" to "More work like X".

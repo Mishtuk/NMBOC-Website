@@ -174,14 +174,14 @@ ${crumbs(j.trail)}
 ${sections}
 <section class="sec" aria-labelledby="sp-3d">
 <div class="wrap">
-<h2 id="sp-3d">See a store like this in 3D</h2>
+<h2 id="sp-3d">Tour a store like ${esc(j.name)} in 3D</h2>
 <p class="sec-lede">Walk a 3D store from empty site to opening day.</p>
 <p><a class="arrow-link" href="/tour.html?building=${esc(j.building)}&amp;phase=${lastPhase}">Open the virtual tour</a></p>
 </div>
 </section>
 <section class="sec tint" aria-labelledby="sp-more">
 <div class="wrap">
-<h2 id="sp-more">More work</h2>
+<h2 id="sp-more">More work like ${esc(j.name)}</h2>
 <ul class="sp-cards">
 ${more.map(card).join('\n')}
 </ul>
