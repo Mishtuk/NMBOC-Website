@@ -189,8 +189,12 @@
 .tour-asbuilt { margin: 0; padding: 12px 16px; background: var(--bg2, var(--surface)); border-left: 2px solid var(--accent); color: var(--text); max-width: 70ch; }
 .tour-panel[data-as-built] .numeral { display: none; }
 
-/* 8.4 tour page: the stage leaves the centred column (gutter only); Seven phases and Project models stay in .wrap */
-.tour-wide { width: 100%; padding-inline: var(--gutter); }
+/* 8.4 / round 3 B9: the canvas runs edge to edge; the phase panel is a card over its right side (cols 9-12), the building picker sits top-left on it. Seven phases and Project models stay in .wrap */
+.tour-wide { width: 100%; padding-inline: 0; position: relative; --stage-h: min(72svh, 760px); }
+.tour-page .tour-stagebox > :not(.tour-stage) { margin-inline: var(--bleed, var(--gutter)); }
+.tour-picker { padding-inline: var(--gutter); }
+.js .tour-wide .tour-panel { margin-inline: var(--gutter); }
+.tour-page .tour-stage::after { display: none; }
 @media (min-width: 700px) and (max-width: 1099px) {
   .tour-page .tour-stage, .tour-page .tour-loading { aspect-ratio: 16 / 10; height: auto; }
   .js .tour-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-5, 2.25rem); align-items: start; }
@@ -198,9 +202,12 @@
   .tour-panel > .fig { grid-column: 2; grid-row: 1 / span 9; margin-top: 0; }
 }
 @media (min-width: 1100px) {
-  .tour-layout.tour-wide { grid-template-columns: minmax(0, 1fr) clamp(20rem, 24vw, 27rem); gap: var(--s-4, 1.5rem); }
-  .tour-page .tour-stage, .tour-page .tour-loading { height: clamp(32rem, 100svh - 72px - 9rem, 56rem); }
-  .tour-layout.tour-wide .tour-panel { top: calc(72px + var(--s-3, 1rem)); }
+  .tour-layout.tour-wide { display: block; }
+  .tour-page .tour-stage, .tour-page .tour-loading { height: var(--stage-h); }
+  .tour-picker { position: absolute; top: 4.5rem; left: var(--bleed); z-index: 6; padding: var(--s-1) var(--s-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .tour-picker:empty { display: none; }
+  .tour-layout.tour-wide .tour-panel { position: absolute; top: 4.5rem; right: var(--bleed); margin: 0; z-index: 6; width: clamp(20rem, 31vw, 26rem); max-height: calc(var(--stage-h) - 4.5rem - var(--s-3)); overflow-y: auto; overscroll-behavior: contain; padding: var(--s-3); background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--accent); border-radius: var(--radius); }
+  .tour-layout.tour-wide .tour-panel .numeral { font-size: 2.5rem; }
 }
 
 /* 8.6 project models: per store type, one placeholder card per job (line drawing of the type + town); a card opens the type */
