@@ -151,3 +151,10 @@ Read built text of all 14 pages + news + 13 job, 4 state, 5 brand pages (grep on
 - Left open: job quotes keep NMBOC's own "!" (verbatim, intended). Header logo small line (already in close-out list).
 - Checks: check-site PASS, exit 0, all 15 pages in one run; node --test printed no summary line (re-run unconfirmed).
 - Results (lead): node --test 137/137; check-site all 15 pages one run EXIT=0. Lead reworded "More work beyond X" to "More work like X".
+
+## Loop 13 (round 2 close-out): widths + Edge
+Probed all 15 pages plus a job, state and brand page at 320, 768 and 1600 (true widths via CDP, script .work/probe13.mjs): 0 horizontal scroll, 0 elements past the viewport, 0 tables wider than their wrapper, no orphan problems seen in the numbers. Line length peaks ~36 chars at 320, ~86 at 768, ~83-101 at 1600 (About 101 and News 100 are the longest; acceptable, not changed).
+- Sticky: header only (65px at 320/768, 121px at 1600 with the top bar); aside/nav/panel stickies at 1600 fit under the header (tallest: Careers aside 780px).
+- Edge (EdgeCore 158, path in brief does not exist on this machine; used C:\Program Files (x86)\Microsoft\EdgeCore\158.0.4370.45\msedge.exe) vs Chrome at 1280 on Home, About, Projects, News, Careers: byte-identical PNGs except Projects (0.1% size difference, image decode only; looked same). No font, @starting-style, color-mix, svh or text-wrap differences.
+- Fixed: nothing needed. Left open: nothing new. Shots in .work/shots/loop13r2/.
+- Checks: node --test 137/137. check-site not run (no files changed).
