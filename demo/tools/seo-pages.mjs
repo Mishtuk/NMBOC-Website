@@ -152,14 +152,15 @@ export function renderJobPage(j, all) {
   const phases = readPublic('tour.json').phases || [];
   const groups = new Map();
   for (const p of j.photos) { if (!groups.has(p.phase)) groups.set(p.phase, []); groups.get(p.phase).push(p); }
-  const sections = [...groups].map(([n, list], gi) => `<section class="sec${gi % 2 ? ' tint' : ''}" aria-labelledby="ph-${n}">
+  const sections = `<section class="sec" aria-labelledby="sp-photos">
 <div class="wrap">
-<h2 id="ph-${n}">${n ? phaseWord(n, phases) : 'Photos'}</h2>
+<h2 id="sp-photos">Photos from ${esc(j.name)}</h2>
+${[...groups].map(([n, list]) => `<h3 class="label">${n ? phaseWord(n, phases) : 'Photos'}</h3>
 <ul class="sp-grid">
 ${list.map((p) => `<li><button type="button" class="photo-open" data-slug="${esc(p.slug)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button></li>`).join('\n')}
-</ul>
+</ul>`).join('\n')}
 </div>
-</section>`).join('\n');
+</section>`;
   const lastPhase = Math.max(...j.photos.map((p) => p.phase), 1);
   const others = all.jobs.filter((x) => x.id !== j.id);
   const more = [...others.filter((x) => j.brand && x.brand === j.brand), ...others.filter((x) => x.state === j.state), ...others].filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
