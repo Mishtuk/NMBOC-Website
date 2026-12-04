@@ -37,6 +37,9 @@
   .offset--r > .offset-text { grid-column: 1 / span 5; }
 }
 
+/* wide text variant: text cols 1-7, photo cols 8-12 bleeding right (About, Careers heads) */
+@media (min-width: 1100px) { .offset--r.offset--wide > .offset-text { grid-column: 1 / span 7; } .offset--r.offset--wide > .offset-fig { grid-column: 8 / -1; } }
+
 /* P4 split header */
 @media (min-width: 820px) {
   .split-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-4); align-items: end; }

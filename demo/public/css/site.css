@@ -1100,43 +1100,6 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 }
 
 /* ---------- refine-2 round 2, part B: About, Careers, Projects ---------- */
-/* About: statement + facts beside a loop slideshow; below 820 the photo follows the facts */
-.about-intro { display: grid; gap: var(--s-4) var(--s-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
-.about-intro .statement { margin-bottom: var(--s-4); }
-.about-intro .facts { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); }   /* whole facts wrap, never "Family-" / "owned" */
-.about-intro .facts dd { white-space: nowrap; }
-@media (min-width: 820px) { .about-intro { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
-/* Leadership stand-ins: a clearly labelled frame (initials, "Photo to come"), never a face */
-.team { display: grid; gap: var(--s-4) var(--s-4); grid-template-columns: minmax(0, 1fr); margin-top: var(--s-3); }
-@media (min-width: 640px) { .team { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 820px) { .team { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.team li { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s-1); min-width: 0; overflow-wrap: anywhere; }
-.team h3 { margin: 0; }
-.team .tag { color: var(--muted); white-space: normal; }
-.tm-frame { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; background: var(--bg2); border: 1px solid var(--line); margin-bottom: var(--s-1); }
-.tm-mark { position: absolute; inset: 0; background: var(--accent); opacity: .3; -webkit-mask: url(/media/brand/nmboc-mark-blue.webp) center top var(--s-3) / 2.5rem auto no-repeat; mask: url(/media/brand/nmboc-mark-blue.webp) center top var(--s-3) / 2.5rem auto no-repeat; }   /* one small mark at the top; the initials carry the tile (AD r2-3 S4) */
-.tm-ini { position: relative; font: 600 var(--step-3)/1 var(--font-display); letter-spacing: -.01em; color: var(--muted); }
-.tm-cap { position: absolute; inset-inline: var(--s-1); bottom: var(--s-2); text-align: center; color: var(--muted); }
-@media (min-width: 820px) { .tm-frame { aspect-ratio: 1; } }   /* AD r2-final N4: shorter leadership tiles; initials stay centred */
-@media (max-width: 819px) {   /* a small frame beside the text keeps eight people from filling the phone */
-  .team li { grid-template-columns: min(6.5rem, 30%) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: var(--s-3); align-items: start; }
-  .team .tm-frame { grid-row: 1 / -1; margin-bottom: 0; }
-  .team .tm-cap { bottom: var(--s-1); font-size: .6875rem; inset-inline: 2px; background: var(--bg2); padding: 1px 2px; }
-}
-/* Retail we serve: a type-led list */
-.serve { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--s-5); counter-reset: serve; margin-top: var(--s-3); }
-@media (min-width: 820px) { .serve { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .serve { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.serve li { counter-increment: serve; display: grid; gap: var(--s-1); padding: var(--s-3) 0 var(--s-4); border-top: 1px solid var(--line); }
-.serve li::before { content: counter(serve, decimal-leading-zero); font: 500 var(--label)/1 var(--font-mono); letter-spacing: .04em; color: var(--muted); }
-.serve span { font: 600 var(--step-2)/1.1 var(--font-display); letter-spacing: -.015em; text-wrap: balance; }
-/* Safety: stand-in cards until NMBOC supplies the paperwork (no numbers, badges or logos) */
-.safety { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr); margin-top: var(--s-3); }
-@media (min-width: 820px) { .safety { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.safety li { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; align-content: start; gap: var(--s-1); min-width: 0; padding: var(--s-3); background: var(--bg2); border: 1px dashed var(--field); border-radius: 4px; }
-.safety h3, .safety p { margin: 0; }
-.safety .label { color: var(--muted); }
-.safety .safe-t { font: 600 var(--step-1)/1.2 var(--font-display); color: var(--muted); }
 /* Where we work: 3D link under the map, and the Where we build table */
 .where-3d { margin-top: var(--s-1); }
 .where-build { grid-column: 1 / -1; }
@@ -1186,3 +1149,37 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .facts-band .facts dd.word { font-size: calc(var(--numeral) * .5); line-height: 1.9; }
 .offset-text h2 { margin-bottom: var(--s-3); }
 .split-head .sec-lede .arrow-link { display: flex; margin-top: var(--s-1); }
+
+/* ---------- round 3: About (audit B4, S5) ---------- */
+.about-hero { padding-block: 0; }
+.about-hero .offset-text { padding-block: var(--head-top) var(--s-5); }
+.about-hero .statement { margin: var(--s-4) 0 var(--s-2); font-size: var(--step-2); max-width: 28ch; }
+.about-hero .sec-lede { margin: 0; }
+.about-hero .facts { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); margin-top: var(--s-4); }
+.about-hero .facts dd { white-space: nowrap; }
+.about-hero .offset-fig { align-self: stretch; margin-bottom: 0; }
+@media (min-width: 820px) { .about-hero .offset-fig .fig, .about-hero .offset-fig .frame { height: 100%; } .about-hero .offset-fig .frame { aspect-ratio: auto; min-height: 26rem; } }
+.about-hero .frame::before { display: none; }
+@media (max-width: 819px) { .about-hero .offset-fig { order: 2; margin-top: 0; } .about-hero .offset-text { padding-bottom: var(--s-4); } }
+/* Leadership: compact rows, a 64px initials frame beside name, role and one line (stand-ins are labelled, never a face) */
+.team { display: grid; gap: var(--s-3) var(--s-5); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .team { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.team li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); column-gap: var(--s-3); align-content: start; align-items: start; min-width: 0; padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.team .tm-frame { grid-row: 1 / span 3; width: 4rem; height: 4rem; aspect-ratio: 1; }
+.team h3 { margin: 0; }
+.team .tag { color: var(--muted); white-space: normal; }
+.team li > p { margin-top: .125rem; }
+.tm-frame { position: relative; display: grid; place-items: center; overflow: hidden; background: var(--bg2); border: 1px solid var(--line); }
+.tm-mark { position: absolute; inset: 0; background: var(--accent); opacity: .22; -webkit-mask: url(/media/brand/nmboc-mark-blue.webp) center / 70% no-repeat; mask: url(/media/brand/nmboc-mark-blue.webp) center / 70% no-repeat; }
+.tm-ini { position: relative; font: 600 var(--step-1)/1 var(--font-display); letter-spacing: -.01em; color: var(--muted); }
+.tm-cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* "Photo to come" stays in the markup for the record, not on screen */
+/* Retail we serve: image tiles with the label under each */
+.serve { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3) var(--s-3); }
+@media (min-width: 640px) { .serve { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4) var(--s-3); } }
+.serve li { display: grid; gap: var(--s-1); align-content: start; min-width: 0; }
+.serve .fig { margin: 0; }
+.serve .frame::before { display: none; }
+.serve li > span { font: 600 var(--step-0)/1.3 var(--font-body); letter-spacing: 0; text-wrap: balance; }
+/* Safety: one sentence and three hairline tags */
+.tags { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-2); }
+.tags li { padding: .25rem .75rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: var(--step--1); font-weight: 600; white-space: nowrap; }
