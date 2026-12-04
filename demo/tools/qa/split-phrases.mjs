@@ -11,6 +11,8 @@ for (const w of [320, 390, 1280]) for (const p of paths) {
   await b.goto('http://127.0.0.1:4321' + p, { width: w, height: 844 });
   await b.sleep(900);
   const r = await b.ev(probe(w));
+  const tw = await b.ev("[...document.querySelectorAll('.sp-table-wrap')].filter((e) => e.scrollWidth > e.clientWidth).length");
+  if (tw > 0) { bad++; console.log(`${w} ${p}  table scrolls sideways inside its box (a cell is cut off)`); }
   const ow = await b.ev('document.documentElement.scrollWidth - innerWidth');
   if (ow > 0) { bad++; console.log(`${w} ${p}  horizontal overflow: ${ow}px`); }
   for (const x of r) { bad++; console.log(`${w} ${p}  ${x}`); }

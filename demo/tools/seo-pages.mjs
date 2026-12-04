@@ -167,7 +167,7 @@ ${nextPair}
 ${foot}`;
 }
 
-const yearRange = (ms) => { const ys = ms.map((m) => +m.slice(0, 4)); const a = Math.min(...ys), b = Math.max(...ys); return a === b ? String(a) : `${a} to ${b}`; };
+const yearRange = (ms) => { const ys = ms.map((m) => +m.slice(0, 4)); const a = Math.min(...ys), b = Math.max(...ys); return a === b ? String(a) : `${a}–${String(b).slice(2)}`; };
 
 export function renderStatePage(s, all) {
   const sorted = [...s.jobs].sort((a, b) => b.month.localeCompare(a.month));

@@ -38,3 +38,8 @@ test('buttons and labels are left alone (css already nowrap); other parents get 
   // a flex <li> must still see one item, so the spaces around the phrase survive
   assert.equal(nobr('<li>Ground-up retail</li>'), `<li><span>${w('Ground-up')} retail</span></li>`);
 });
+
+test('a call button gets a nowrap number; a plain tel link stays untouched', () => {
+  assert.equal(nobr('<a class="btn btn-call" href="tel:+18883406900">Call 24/7: 888-340-6900</a>'), `<a class="btn btn-call" href="tel:+18883406900"><span>Call ${w('24/7')}: ${w('888-340-6900')}</span></a>`);
+  assert.equal(nobr('<a href="tel:+18883406900">888-340-6900</a>'), '<a href="tel:+18883406900">888-340-6900</a>');
+});

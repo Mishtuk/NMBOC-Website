@@ -1,6 +1,6 @@
 // Wraps short phrases that must never split across lines in <span class="nobr"> (refine-2 5.3). Run last in build.mjs.
 //   node tools/nobr.mjs [dir=public]
-// Text nodes only: never attributes, <button>, <head>, <script>, <style>, <title>, <textarea>, <svg>, <noscript>, <option>, tel links, or text already in .nobr.
+// Text nodes only: never attributes, <button>, <head>, <script>, <style>, <title>, <textarea>, <svg>, <noscript>, <option>, tel links (except call buttons, which wrap and so get a nowrap number), or text already in .nobr.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,7 +33,7 @@ export function nobr(html) {
     if (close) { for (let i = stack.length - 1; i >= 0; i--) if (stack[i].name === name) { stack.length = i; break; } continue; }
     if (VOID.has(name) || /\/\s*$/.test(attrs) && name !== 'svg') continue;
     const cls = attrs.match(/class\s*=\s*"([^"]*)"/)?.[1] || '';
-    const skip = SKIP.has(name) || NOWRAP_CLASS.test(cls) || (name === 'span' && /(^|\s)nobr(\s|$)/.test(cls)) || (name === 'a' && /href="tel:/.test(attrs));
+    const skip = SKIP.has(name) || NOWRAP_CLASS.test(cls) || (name === 'span' && /(^|\s)nobr(\s|$)/.test(cls)) || (name === 'a' && /href="tel:/.test(attrs) && !/(^|\s)btn(\s|$)/.test(cls));   // a call button may wrap, so its number gets its own nowrap span
     stack.push({ name, skip });
   }
   return out.join('');
