@@ -4,7 +4,7 @@
 import { renderUI, icon } from './ui.js';
 import { readPalette, watchTheme } from './theme.js';
 import { Hotspots } from './hotspots.js';
-import { phaseFromHash } from '../home-core.js';
+import { phaseFromHash, asBuilt, phasedBuilding } from '../home-core.js';
 
 function webglOK() {
   try {
@@ -27,7 +27,7 @@ function parseHash() {
  * @param {HTMLElement} rootEl  container; may hold a [data-tour-fallback] element with <figure data-phase="N"> children
  * @param {object} [opts]
  *   data / dataUrl   tour content (default fetch '/data/tour.json')
- *   building 'A'|'B'|'C', phase 1-7, view 'orbit'|'walk'   initial state (a #b=A&p=7&v=walk hash wins when hash !== false)
+ *   building 'A'|'B'|'C'|'D', phase 1-7, view 'orbit'|'walk'   initial state (a #b=A&p=7&v=walk hash wins when hash !== false)
  *   phases           [n, ...] lock the stage to these phases (the others are disabled; Previous/Next skip them)
  *   lockBuilding     hide the building picker (the page picks the building)
  *   playAll          add "Play all phases" (user-started, Stop, one step per PLAY_MS, none under reduced motion)
@@ -112,22 +112,24 @@ export async function mountTour(rootEl, opts = {}) {
   function sync(announce = true) {
     const b = data.buildings.find((x) => x.id === state.building);
     const ph = data.phases[state.phase - 1];
+    const built = asBuilt(b);   // Ivyland HQ: as built only (call 12); no phase is checked, so any press loads a phased building
     ui.bRadios.forEach((r) => (r.checked = r.value === state.building));
     ui.pRadios.forEach((r) => {
-      r.checked = Number(r.value) === state.phase;
-      r.closest('label').toggleAttribute('data-done', Number(r.value) < state.phase);
+      r.checked = !built && Number(r.value) === state.phase;
+      r.closest('label').toggleAttribute('data-done', !built && Number(r.value) < state.phase);
     });
+    if (ui.asbuilt) { ui.asbuilt.hidden = !built; ui.phasebar.hidden = built || allowed.length === 1; }   // Tour: the note takes the stepper's place
     ui.vRadios.forEach((r) => (r.checked = r.value === state.view));
     ui.prev.setAttribute('aria-disabled', String(state.phase === allowed[0]));
     ui.next.setAttribute('aria-disabled', String(state.phase === allowed[allowed.length - 1]));
     if (ui.play) ui.play.hidden = !stage || rm.matches;   // under reduced motion the Next phase button does the job
     const kicker = t.phaseOf.replace('{n}', state.phase).replace('{total}', data.phases.length);
-    ui.kicker.textContent = `${b.name} · ${kicker}`;
-    ui.title.textContent = ph.title;
-    const desc = b.phases[String(state.phase)] || '';
+    ui.kicker.textContent = built ? t.hqKicker : `${b.name} · ${kicker}`;
+    ui.title.textContent = built ? b.name : ph.title;
+    const desc = built ? t.hqNote : b.phases[String(state.phase)] || '';
     if (ui.desc) ui.desc.textContent = desc;
-    ui.canvas.setAttribute('aria-label', `${t.canvasLabel} ${b.name}, ${kicker}: ${ph.title}. ${desc}`);
-    if (announce) ui.live.textContent = `${b.name}. ${kicker}: ${ph.title}.`;
+    ui.canvas.setAttribute('aria-label', built ? `${t.canvasLabel} ${b.name}. ${desc}` : `${t.canvasLabel} ${b.name}, ${kicker}: ${ph.title}. ${desc}`);
+    if (announce) ui.live.textContent = built ? `${b.name}. ${desc}` : `${b.name}. ${kicker}: ${ph.title}.`;
     setHint();
     if (ui.pad) ui.pad.hidden = state.view !== 'walk';
     rootEl.setAttribute('data-view', state.view);
@@ -165,6 +167,14 @@ export async function mountTour(rootEl, opts = {}) {
     },
     setPhase(n) {
       n = nearest(Math.min(7, Math.max(1, n)));
+      const to = asBuilt(data.buildings.find((x) => x.id === state.building)) && phasedBuilding(data.buildings);
+      if (to) {   // a phase press on the HQ loads the first phased building (Anchor store) at that phase
+        state.building = to.id;
+        state.phase = n;
+        if (stage) stage.setBuilding(to.id, n);
+        sync();
+        return;
+      }
       if (n === state.phase) return;
       state.phase = n;
       if (stage) stage.setPhase(n);
@@ -184,6 +194,7 @@ export async function mountTour(rootEl, opts = {}) {
     stopPlay,
     getState: () => ({ ...state }),
     stats: () => (stage ? stage.stats() : null),
+    stage: () => stage,   // shoot tools (stills, line stills) and checks reach the renderer through this
     destroy() {
       clearInterval(playT);
       cleanups.forEach((f) => f());

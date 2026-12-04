@@ -3,6 +3,7 @@ import { bootStage } from './stage-boot.js';
 import { fillCover, fillCare } from './panel.js';
 import { resetSlides, initSlides } from './slides.js';
 import { loadJobData } from './job-data.js';
+import { asBuilt, phasedBuilding } from './home-core.js';
 import { jobPhotoNode, openHint } from './job-slides.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -55,7 +56,8 @@ if (frame && root && panel) {
   let tour = null;
 
   function render({ building, phase }) {
-    const b = data.buildings.find((x) => x.id === building);
+    let b = data.buildings.find((x) => x.id === building);
+    if (asBuilt(b)) { b = phasedBuilding(data.buildings); building = b.id; }   // the stage opens on the HQ; the phases section is about the Anchor store (call 4)
     const ph = data.phases[phase - 1];
     els.kicker.textContent = data.ui.phaseOf.replace('{n}', phase).replace('{total}', data.phases.length);
     els.n.textContent = String(phase);
@@ -76,7 +78,7 @@ if (frame && root && panel) {
   tour = await bootStage({
     frame, root, data, text: $('[data-load-text]'),
     opts: {
-      compact: true, building: 'A', phase: 6, hash: false, autoRotate: true,
+      compact: true, building: 'D', phase: 6, hash: false, autoRotate: true,   // refine-2 8.2: Home opens on the Ivyland HQ
       slots: { picker: slot('picker'), pause: slot('pause'), under: slot('under'), phasebar: slot('phasebar'), card: slot('card') },
       // the headline panel covers the stage's left side from 1100px: centre the model in the rest (AD1 ruling 1)
       stageShift: () => {

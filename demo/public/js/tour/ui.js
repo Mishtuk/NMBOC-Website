@@ -16,6 +16,16 @@ const ICON = {
   play: '<path d="M7 5l12 7-12 7z"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
+// 16px outline glyphs for the building picker (8.3): HQ long box + low front box, Anchor wide box with a taller centre
+// bay, Strip center three joined boxes, Pad a small box. Decorative: the radio's name comes from its label.
+const GLYPH = {
+  D: '<path d="M3.75 11.25h-2v-6.5h12.5v6.5h-4.5"/><path d="M3.75 13.25v-4.5h6v4.5z"/>',
+  A: '<path d="M1.75 13.25v-6.5h4v-2.5h4.5v2.5h4v6.5z"/>',
+  B: '<path d="M1.75 13.25v-6h12.5v6z"/><path d="M5.9 7.25v6M10.1 7.25v6"/>',
+  C: '<path d="M4.75 13.25v-5.5h6.5v5.5z"/>',
+};
+const glyph = (id) => (GLYPH[id] ? `<svg class="tour-glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${GLYPH[id]}</svg>` : '');
+
 export const icon = (n) =>
   `<svg class="tour-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 
@@ -28,7 +38,7 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
   if (fallback) fallback.remove();
 
   const buildings = data.buildings
-    .map((b) => `<label class="tour-seg"><input type="radio" name="${id}-b" value="${esc(b.id)}"><span>${esc(b.name)}</span></label>`)
+    .map((b) => `<label class="tour-seg"><input type="radio" name="${id}-b" value="${esc(b.id)}"${b.short && b.short !== b.name ? ` aria-label="${esc(b.name)}"` : ''}><span>${glyph(b.id)}${esc(b.short || b.name)}</span></label>`)
     .join('');
   const steps = data.phases
     .map((p) => `<label class="tour-step"><input type="radio" name="${id}-p" value="${p.n}"><span class="tour-step-n" aria-hidden="true">${String(p.n).padStart(2, '0')}</span><span class="tour-step-t">${esc(p.short)}</span><span class="tour-vh">, ${esc(p.title)}</span></label>`)
@@ -74,6 +84,7 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
     <p class="tour-hint" id="${id}-keys"></p>
     <p class="tour-nogl" hidden>${esc(t.noWebgl)}</p>
   </div>
+  ${compact ? '' : `<p class="tour-asbuilt" hidden>${esc(t.hqNote || '')}</p>`}
   <div class="tour-phasebar">
     <fieldset class="tour-steps"><legend class="tour-legend">${esc(t.phase)}</legend><div class="tour-rule">${steps}</div></fieldset>
     <div class="tour-prevnext">
@@ -116,6 +127,8 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
     pRadios: [...root.querySelectorAll(`input[name="${id}-p"]`)],
     vRadios: [...root.querySelectorAll(`input[name="${id}-v"]`)],
     prev: q('[data-act="prev"]'),
+    asbuilt: q('.tour-asbuilt'),
+    phasebar: q('.tour-phasebar'),
     next: q('[data-act="next"]'),
   };
   // every ref above is taken before the parts move to the page's slots

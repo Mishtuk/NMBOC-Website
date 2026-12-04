@@ -1,13 +1,24 @@
 // Renderer, scene, lights, camera, orbit + walk controls and the phase build-up animation.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Builder } from './kit.js';
 import * as anchor from './buildings/anchor.js';
 import * as inline from './buildings/inline.js';
 import * as pad from './buildings/pad.js';
-import { easeInOut, shownIn, enterDelay, stepToward, pose, ENTER, RETURN_WAIT, RETURN_DUR, lerpAngle } from './transition.js';
+import * as hq from './buildings/hq.js';
+import { easeInOut, shownIn, enterDelay, stepToward, pose, ENTER, RETURN_WAIT, RETURN_DUR, lerpAngle, FrameBudget } from './transition.js';
 
-export const BUILDINGS = { A: anchor, B: inline, C: pad };
+export const BUILDINGS = { A: anchor, B: inline, C: pad, D: hq };
+
+// refine-2 8.5: physically based surfaces (roughness, metalness) per palette material; everything else is matte.
+const SURFACE = { glass: [0.15, 0.1], steel: [0.45, 0.6], duct: [0.45, 0.6] };
+const surface = (mat) => SURFACE[mat] || [0.85, 0];
+// Sun: elevation 32 degrees, azimuth 225 (from -z, the back, turning toward +x), so fronts (+z) are lit from the front-left.
+const SUN_EL = (32 * Math.PI) / 180, SUN_AZ = (225 * Math.PI) / 180;
+const SUN_DIR = new THREE.Vector3(Math.sin(SUN_AZ) * Math.cos(SUN_EL), Math.sin(SUN_EL), -Math.cos(SUN_AZ) * Math.cos(SUN_EL));
+const SUN_DAY = new THREE.Color(0xfff4e5), SUN_DUSK = new THREE.Color(0xc9d6ea);
+const Y = new THREE.Vector3(0, 1, 0);
 
 const EYE = 1.65;
 // How strongly pieces new in the current phase are tinted toward the accent (big surfaces stay subtle).
@@ -83,7 +94,7 @@ export class Stage {
 
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 2.1);
     this.sun = new THREE.DirectionalLight(0xffffff, 2.5);
-    const sm = Math.min(canvas.clientWidth || 800, 1400) < 700 ? 1024 : 2048;
+    const sm = window.innerWidth >= 820 ? 2048 : 1024;   // 8.5: 2048 from 820px, 1024 below
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(sm, sm);
     this.sun.shadow.bias = -0.0004;
@@ -91,9 +102,18 @@ export class Stage {
     this.sun.shadow.radius = 3;
     this.amb = new THREE.AmbientLight(0xffffff, 0.35);
     this.scene.add(this.hemi, this.sun, this.sun.target, this.amb);
+    // soft studio reflections so glass and steel read as materials (8.5); one small PMREM, made once
+    const pm = new THREE.PMREMGenerator(r);
+    const room = new RoomEnvironment();
+    this.envTex = pm.fromScene(room, 0.04).texture;
+    room.traverse((o) => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); });
+    pm.dispose();
+    this.scene.environment = this.envTex;
+    this.scene.environmentIntensity = 0.35;
+    this.budget = new FrameBudget();
 
-    this.groundMat = new THREE.MeshLambertMaterial();
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), this.groundMat);
+    this.groundMat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
+    const ground = (this.ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), this.groundMat));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.02;
     ground.receiveShadow = true;
@@ -140,8 +160,10 @@ export class Stage {
       mod.build(b);
       const res = b.finish();
       const root = new THREE.Group();
+      root.rotation.y = mod.config.yaw || 0;   // HQ: yawed off every axis (8.1); the other buildings sit square
       for (const g of res.groups) {
-        g.material = new THREE.MeshLambertMaterial();
+        const [roughness, metalness] = surface(g.mat);
+        g.material = new THREE.MeshStandardMaterial({ roughness, metalness });
         g.mesh.material = g.material;
         if (g.lines) g.lines.material = new THREE.LineBasicMaterial({ transparent: true, depthWrite: false });
         g.t = 0; g.target = 0; g.hl = 0; g.hlTarget = 0; g.delay = 0; g.dir = 1;
@@ -169,8 +191,8 @@ export class Stage {
     this.contactDelay = instant ? 0 : 0.25;
     const cf = this.cur.config;
     const s = this.sun;
-    s.position.set(cf.shadow.cx - 0.55 * cf.shadow.r * 1.6, cf.shadow.r * 1.5, cf.shadow.cz + 0.7 * cf.shadow.r * 1.6);
-    s.target.position.set(cf.shadow.cx, 0, cf.shadow.cz);
+    s.target.position.copy(this.toWorld(cf.shadow.cx, 0, cf.shadow.cz));
+    s.position.copy(SUN_DIR).multiplyScalar(cf.shadow.r * 2).add(s.target.position);
     const sc = s.shadow.camera;
     sc.left = sc.bottom = -cf.shadow.r;
     sc.right = sc.top = cf.shadow.r;
@@ -179,6 +201,7 @@ export class Stage {
     sc.updateProjectionMatrix();
     this.scene.fog.near = cf.maxD * 1.1;
     this.scene.fog.far = cf.maxD * 3.2;
+    this.controls.autoRotateSpeed = cf.spin || 0.55;
     this.controls.minDistance = cf.minD;
     this.controls.maxDistance = cf.maxD;
     this.phase = phase;
@@ -195,6 +218,12 @@ export class Stage {
     this.leaving.delete(b);
     for (const g of b.groups) { g.t = g.target = g.hl = g.hlTarget = 0; g.delay = 0; g.dir = 1; this.applyGroup(g); }
     this.scene.remove(b.root);
+  }
+
+  /** Model-space point of the current building to world space (the HQ is yawed). */
+  toWorld(x, y, z, cf = this.cur.config) {
+    const v = new THREE.Vector3(x, y, z);
+    return cf.yaw ? v.applyAxisAngle(Y, cf.yaw) : v;
   }
 
   setPhase(n, instant = false) {
@@ -215,8 +244,10 @@ export class Stage {
     if (!tex && on.length) cur.contactTex.set(key, (tex = bakeContact(cur.config.bounds, on)));
     const [x0, x1, z0, z1] = cur.config.bounds;
     this.contact.scale.set(x1 - x0 + 2 * PAD, 1, z1 - z0 + 2 * PAD);
-    this.contact.position.x = (x0 + x1) / 2;
-    this.contact.position.z = (z0 + z1) / 2;
+    const c = this.toWorld((x0 + x1) / 2, 0, (z0 + z1) / 2);
+    this.contact.position.x = c.x;
+    this.contact.position.z = c.z;
+    this.contact.rotation.y = cur.config.yaw || 0;
     if (this.contactMat.map !== tex) { this.contactMat.map = tex || null; this.contactMat.needsUpdate = true; }
     this.contact.visible = !!tex;
     this.applyContact();
@@ -247,7 +278,7 @@ export class Stage {
       if (instant) { g.t = tgt; g.hl = hl; g.delay = 0; }
       this.applyGroup(g);
     }
-    this.litTarget = this.phase >= 6 ? 1 : 0;
+    this.litTarget = this.phase >= 6 || this.cur.config.asBuilt ? 1 : 0;
     if (instant) { this.litK = this.litTarget; this.contactK = 1; this.contactDelay = 0; }
     this.updateContact();
     this.applyLit();
@@ -264,7 +295,7 @@ export class Stage {
     if (g.material.transparent !== mid) { g.material.transparent = mid; g.material.needsUpdate = true; }
     g.material.opacity = k;
     g.material.depthWrite = !mid || k > 0.6;
-    if (g.lines) g.lines.material.opacity = (this.palette && this.palette.dark ? 0.4 : 0.5) * k;   // --tour-line edges: drawn-model look
+    if (g.lines) g.lines.material.opacity = (this.lines ? 1 : this.palette && this.palette.dark ? 0.4 : 0.5) * k;   // --tour-line edges: drawn-model look
     g.mesh.scale.y = mid ? ps.scaleY : 1;
     g.mesh.position.y = mid ? ps.y : 0;
     if (this.palette) {
@@ -315,8 +346,9 @@ export class Stage {
     this.groundMat.color.copy(p.ground);
     this.hemi.color.copy(p.sky).lerp(new THREE.Color(1, 1, 1), 0.6);
     this.hemi.groundColor.copy(p.ground).multiplyScalar(0.85);
-    this.hemi.intensity = p.dark ? 2.1 : 1.8;
-    this.sun.intensity = p.dark ? 2.6 : 2.8;
+    this.hemi.intensity = p.dark ? 1.2 : 0.95;
+    this.sun.color.copy(p.dark ? SUN_DUSK : SUN_DAY);   // 8.5: warm day sun; a cool, low "dusk" in the dark theme
+    this.sun.intensity = p.dark ? 0.9 : 2.6;
     this.applyContact();
     this.applyAmbient();
     for (const c of this.cache.values()) for (const g of c.groups) {
@@ -330,7 +362,7 @@ export class Stage {
 
   applyAmbient() {
     const d = this.palette && this.palette.dark;
-    this.amb.intensity = (d ? 0.25 : 0.35) + (this.mode === 'walk' ? (d ? 0.5 : 0.9) : 0);
+    this.amb.intensity = (d ? 0.25 : 0.15) + (this.mode === 'walk' ? (d ? 0.5 : 0.9) : 0);
   }
 
   applyLit() {
@@ -338,7 +370,7 @@ export class Stage {
     const k = easeInOut(this.litK);   // phase 6+ lights come up gently with the transition
     for (const g of this.cur.groups) {
       if (g.mat === 'light') { g.material.emissive.copy(this.palette.warm); g.material.emissiveIntensity = 0.9 * k; }
-      if (g.mat === 'glass') { g.material.emissive.copy(this.palette.warm); g.material.emissiveIntensity = 0.28 * k; }
+      if (g.mat === 'glass') { g.material.emissive.copy(this.palette.accent); g.material.emissiveIntensity = this.palette.dark ? 0.35 : 0; }   // 8.5: lit windows at dusk only
     }
     this.dirty = true;
   }
@@ -369,8 +401,8 @@ export class Stage {
     const cf = this.cur.config;
     const narrow = this.camera.aspect < 0.9;
     this.poseNarrow = narrow;
-    const pos = new THREE.Vector3(...cf.cam);
-    const tgt = new THREE.Vector3(...cf.target);
+    const pos = this.toWorld(...cf.cam);
+    const tgt = this.toWorld(...cf.target);
     if (narrow) {   // phone: swing toward the storefront, drop lower and come closer so the store fills the frame
       const s = new THREE.Spherical().setFromVector3(pos.clone().sub(tgt));
       s.theta *= NARROW.turn; s.phi = Math.min(s.phi + NARROW.drop, 1.3); s.radius *= NARROW.dist;
@@ -495,8 +527,8 @@ export class Stage {
 
   enterWalk(instant) {
     const w = this.cur.config.walk;
-    this.look.yaw = w.yaw; this.look.pitch = -0.04;
-    this.walkPos = new THREE.Vector3(w.x, EYE, w.z);
+    this.look.yaw = w.yaw + (this.cur.config.yaw || 0); this.look.pitch = -0.04;
+    this.walkPos = this.toWorld(w.x, EYE, w.z);
     const fwd = new THREE.Vector3(-Math.sin(w.yaw), Math.sin(this.look.pitch), -Math.cos(w.yaw));
     this.flyTo(this.walkPos.clone(), this.walkPos.clone().add(fwd), this.camera.aspect < 1 ? 80 : 64, () => this.applyLook(), instant);
   }
@@ -514,7 +546,7 @@ export class Stage {
   setAutoRotate(on) {
     this.autoRotate = on;
     this.controls.autoRotate = on && !this.reduced && !this.paused && this.mode === 'orbit' && !this.ret;
-    this.controls.autoRotateSpeed = 0.55;
+    this.controls.autoRotateSpeed = this.cur?.config.spin || 0.55;   // 1 = one turn a minute (OrbitControls with a time step); never under 40 s
     this.dirty = true;
     this.kick();
   }
@@ -558,6 +590,8 @@ export class Stage {
   }
 
   collides(x, z) {
+    const yaw = this.cur.config.yaw;
+    if (yaw) { const v = new THREE.Vector3(x, 0, z).applyAxisAngle(Y, -yaw); x = v.x; z = v.z; }   // colliders are in model space
     for (const c of this.cur.colliders) {
       if (c.from > this.phase || c.to < this.phase) continue;
       if (c.v && c.v !== this.mode) continue;
@@ -633,8 +667,36 @@ export class Stage {
     if (this.controls.enabled && this.controls.update(dt)) busy = this.dirty = true;
     if (this.controls.autoRotate) busy = true;
     if (this.dirty) this.render();
+    if (busy && this.ranOn && this.budget.add(dt)) this.degrade();   // only back-to-back frames count (an idle gap is not a slow frame)
+    this.ranOn = busy;
     if (!this.busy() && this.onSettle) { const f = this.onSettle; this.onSettle = null; f(); }
     if ((busy || this.dirty) && !this.raf) this.raf = requestAnimationFrame(this.tick);   // one frame queued at most; idle: the loop stops; input and changes kick() it
+  }
+
+  /** 8.5 budget: frames over 20 ms on average: smaller shadow map, pixel ratio 1 (once). */
+  degrade() {
+    this.renderer.setPixelRatio(1);
+    const sh = this.sun.shadow;
+    if (sh.mapSize.x > 1024) { sh.mapSize.set(1024, 1024); sh.map?.dispose(); sh.map = null; }
+    this.shadowDirty = true;
+    this.resize();
+  }
+
+  /** Line still (8.6 project cards): fills off, only the --tour-line edges, hidden lines removed, on a flat background. */
+  setLines(on, bg) {
+    this.lines = on;
+    for (const c of this.cache.values()) for (const g of c.groups) {
+      g.material.colorWrite = !on;   // faces still write depth, so edges behind them stay hidden
+      g.material.polygonOffset = on; g.material.polygonOffsetFactor = 1; g.material.polygonOffsetUnits = 1;
+      g.material.needsUpdate = true;
+      if (g.lines) g.lines.material.opacity = on ? 1 : (this.palette?.dark ? 0.4 : 0.5);
+    }
+    this.ground.visible = !on;
+    this.contact.visible = !on && !!this.contactMat.map;
+    this.scene.background = on ? new THREE.Color(bg) : this.palette.sky.clone();
+    this.scene.fog.color.copy(this.scene.background);
+    this.dirty = true;
+    this.kick();
   }
 
   render() {
@@ -664,7 +726,7 @@ export class Stage {
       c.root.traverse((o) => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); });
       for (const t of c.contactTex.values()) t.dispose();
     }
-    this.contact.geometry.dispose(); this.contactMat.dispose();
+    this.contact.geometry.dispose(); this.contactMat.dispose(); this.envTex.dispose();
     this.renderer.domElement.removeEventListener('webglcontextlost', this.onLost);
     this.renderer.dispose();
     this.renderer.forceContextLoss();   // one WebGL context per page: free it when the stage goes away

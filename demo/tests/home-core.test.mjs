@@ -29,7 +29,7 @@ test('tour.json stepper names follow COPY', () => {
 });
 
 test('no-JS words in the pages match tour.json (phase 6 panel on Home, 7 figures on the tour page)', () => {
-  const A = tour.buildings[0];
+  const A = tour.buildings.find((b) => b.id === 'A');
   const home = read('src/pages/index.html');
   assert.ok(home.includes(`<p data-pp-text>${A.phases['6']}</p>`));
   assert.ok(home.includes(`<h3 data-pp-title tabindex="-1" aria-live="polite">${tour.phases[5].title}</h3>`));

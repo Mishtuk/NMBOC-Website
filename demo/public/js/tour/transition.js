@@ -9,7 +9,7 @@ export const LEAD = 0.05;       // s before the first group enters on a phase ch
 export const SWAP_LEAD = 0.2;   // s before the new building starts rising (the old one is mostly gone)
 export const SWAP_STEP = 0.04;
 
-const RANK = { earth: 0, asphalt: 0, concrete: 0, stripe: 0, floor: 0, steel: 1, line: 1, wall: 2, ghost: 2, wood: 2, tree: 2,
+const RANK = { earth: 0, asphalt: 0, concrete: 0, stripe: 0, floor: 0, lawn: 0, steel: 1, line: 1, wall: 2, ghost: 2, wood: 2, wing: 2, tree: 2, trunk: 2, crown: 2,
   roof: 3, duct: 3, accent: 3, glass: 4, ghostGlass: 4, light: 5 };
 export const rank = (mat) => RANK[mat] ?? 5;
 
@@ -59,4 +59,19 @@ export function lerpAngle(a, b, k) {
   if (d > Math.PI) d -= 2 * Math.PI;
   else if (d < -Math.PI) d += 2 * Math.PI;
   return a + d * k;
+}
+
+// Frame budget (refine-2 8.5): over `n` running frames, an average above `ms` means the device is struggling.
+// add(dt in s) returns true once, the first time that happens; the stage then drops its shadow map and pixel ratio.
+export class FrameBudget {
+  constructor(n = 60, ms = 20) { this.n = n; this.limit = ms / 1000; this.sum = 0; this.count = 0; this.tripped = false; }
+  add(dt) {
+    if (this.tripped || !(dt > 0)) return false;
+    this.sum += dt;
+    if (++this.count < this.n) return false;
+    const over = this.sum / this.count > this.limit;
+    this.sum = 0; this.count = 0;
+    if (over) this.tripped = true;
+    return over;
+  }
 }

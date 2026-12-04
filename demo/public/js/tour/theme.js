@@ -56,6 +56,10 @@ export function readPalette() {
     stripe: mix(base.wall, white, lift),
     light: mix(base.wall, white, lift),
     tree: mix(base.wall, base.ground, 0.4),
+    trunk: mix(base.ground, base.line, 0.45),
+    crown: dark ? mix(base.accent, base.ground, 0.55) : mix(base.accent, base.ground, 0.3),   // HQ trees and wing: the palette's colour on a white model
+    wing: dark ? mix(base.wall, base.accent, 0.35) : mix(base.wall, base.accent, 0.6),
+    lawn: dark ? mix(base.ground, base.wall, 0.1) : mix(base.ground, base.wall, 0.3),   // the HQ's own lawn reads a step off the open ground
     duct: mix(base.steel, base.wall, 0.5),
     wood: mix(base.wall, base.accent, 0.28),
     warm: mix(base.accent, white, 0.55),

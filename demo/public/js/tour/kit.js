@@ -130,6 +130,12 @@ export class Builder {
     return this;
   }
 
+  /** Low-poly crown: icosahedron radius r centred at (x,y,z), flat facets. */
+  ico(o, r, x, y, z) {
+    this.push(o, place(new THREE.IcosahedronGeometry(r, 0), x, y, z));
+    return this;
+  }
+
   anchor(id, x, y, z) {
     this.anchors[id] = new THREE.Vector3(x, y, z);
     return this;
@@ -139,7 +145,10 @@ export class Builder {
   finish() {
     const out = [];
     for (const g of this.groups.values()) {
-      const geo = mergeGeometries(g.geos, false);
+      // a group mixing indexed (box, cylinder) and non-indexed (icosahedron) pieces merges as non-indexed
+      const geos = g.geos.some((x) => !x.index) ? g.geos.map((x) => (x.index ? x.toNonIndexed() : x)) : g.geos;
+      const geo = mergeGeometries(geos, false);
+      if (geos !== g.geos) geos.forEach((x) => x.dispose());
       g.geos.forEach((x) => x.dispose());
       geo.computeBoundingSphere();
       const mesh = new THREE.Mesh(geo);
