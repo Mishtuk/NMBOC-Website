@@ -7,14 +7,14 @@
 <!--@ path: tour.html -->
 <!-- header -->
 <main id="main">
-<div class="wrap head-tour sig">
+<div class="head-tour tour-wide sig">
 <div>
 <h1>Virtual tour</h1>
 <p class="lede">Walk through a store from empty site to opening day, then see what we look after once it's open.</p>
 </div>
 <div data-slot="picker"></div>
 </div>
-<div class="wrap tour-layout" data-stage>
+<div class="tour-layout tour-wide" data-stage>
 <div class="tour-main">
 <div class="tour-loading frame is-empty idea"><p role="status" data-load-text>Loading the 3D model</p><div class="loadbar"><i></i></div></div>
 <div class="tour" data-tour-root>
@@ -36,6 +36,10 @@
 <p data-tp-text></p>
 <p class="covered"><span class="label">Covered by</span> <span data-tp-cover></span></p>
 <div class="pp-hot" data-tp-hot hidden><p class="label">What we look after</p><ul class="rules wide" data-tp-hotlist></ul></div>
+<div class="tp-hq" data-tp-hq hidden>
+<p class="label">See a store built</p>
+<p class="tp-hq-btns"><button type="button" class="btn btn-2" data-open-b="A">Anchor store</button><button type="button" class="btn btn-2" data-open-b="B">Strip center store</button><button type="button" class="btn btn-2" data-open-b="C">Pad building</button></p>
+</div>
 <div data-slot="card"></div>
 <figure class="fig" data-tp-photo></figure>
 </aside>
@@ -44,6 +48,14 @@
 <div class="wrap">
 <h2 id="pi-h">Seven phases</h2>
 <ol class="pi-list" data-pi-list></ol>
+</div>
+</section>
+<section class="sec models" data-models aria-labelledby="models-h" hidden>
+<div class="wrap">
+<h2 id="models-h">Project models</h2>
+<p class="sec-lede">3D models of our real jobs are coming. Until then, each job opens the model of its store type.</p>
+<p class="model-chip">Model to come</p>
+<div class="model-groups" data-models-list></div>
 </div>
 </section>
 <nav class="wrap next-pair" aria-label="Next steps">
