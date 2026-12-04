@@ -136,18 +136,23 @@ test('slides: alt text is escaped and a low-resolution photo in a wide slot is w
   assert.doesNotMatch(html, /<b>x/);
   assert.match(w.join('|'), /only 480px wide but the slot is 40vw/);
 });
-test('brands: a logo grid from brands.json, names escaped, missing files skipped', () => {
+test('brands: colour logo tiles on brands.json, names escaped, missing files skipped, link only for a brand with a page', () => {
   const root = site([]);
-  fs.mkdirSync(path.join(root, 'media', 'brands'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'media', 'brands-color'), { recursive: true });
   fs.mkdirSync(path.join(root, 'data'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'media', 'brands', 'a.webp'), 'x');
+  for (const f of ['a', 'b']) fs.writeFileSync(path.join(root, 'media', 'brands-color', f + '.webp'), 'x');
   fs.writeFileSync(path.join(root, 'data', 'brands.json'), JSON.stringify([
-    { name: 'Dee "D" <b>', slug: 'a', file: 'media/brands/a.webp', width: 200, height: 50 },
-    { name: 'Ghost', slug: 'g', file: 'media/brands/g.webp', width: 1, height: 1 },
+    { name: 'Dee "D" <b>', slug: 'a', file: 'media/brands-color/a.webp', width: 200, height: 50, url: 'https://a.example/' },
+    { name: 'Icon', slug: 'b', file: 'media/brands-color/b.webp', width: 50, height: 50, nameLabel: true },
+    { name: 'Ghost', slug: 'g', file: 'media/brands-color/g.webp', width: 1, height: 1 },
   ]));
+  fs.writeFileSync(path.join(root, 'data', 'brand-work.json'), JSON.stringify({ b: { page: '/brands/b.html', jobs: [] }, a: { page: 'javascript:alert(1)', jobs: [] } }));
   const html = fillPhotos('[[brands more]]', { root, tour, warn: warns().warn });
-  assert.match(html, /^<ul class="logos logos-row">/);
-  assert.match(html, /role="img" aria-label="Dee &#34;D&#34; &#60;b&#62;" style="--logo:url\(\/media\/brands\/a\.webp\)"/);
-  assert.doesNotMatch(html, /Ghost/);
+  assert.match(html, /^<ul class="logos">/);
+  assert.ok(html.includes('<button type="button" class="logo-btn" data-brand="a" aria-haspopup="dialog" aria-label="Dee &#34;D&#34; &#60;b&#62;: our work and their website"><img src="/media/brands-color/a.webp" alt="Dee &#34;D&#34; &#60;b&#62;"'));
+  assert.ok(html.includes('<a class="logo-btn" href="/brands/b.html" data-brand="b" aria-label="Icon: our work"><img '));
+  assert.ok(html.includes('<span class="logo-name">Icon</span></a>'));   // icon-only mark: the name shows
+  assert.doesNotMatch(html, /javascript:|Ghost|<b>/);   // a bad page path never becomes a link
   assert.match(html, /and more/);
 });
+

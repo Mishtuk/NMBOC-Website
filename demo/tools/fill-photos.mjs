@@ -216,20 +216,33 @@ ${lis}
   return `<figure class="fig ${cls}" data-slides data-play="${play}"><div class="frame" style="--ratio:${ratio}">${vp}</div>${cap0 ? `<figcaption data-slides-cap>${esc(nbh(cap0))}</figcaption>` : ''}</figure>`;
 }
 
-// [[brands]] / [[brands slugs="tj-maxx,..." more]] -> a static logo grid from data/brands.json (mask-image logos: one colour, any palette or theme).
-// Each logo is a span with role="img" and the brand name as its label; nothing loads from script.
+/** One logo tile as <li>: a link to the brand's page when it has one, else a button. brand-viewer.js opens the brand's work on either. */
+export function brandTile(b, page) {
+  const label = `${esc(b.name)}: our work${b.url ? ' and their website' : ''}`;
+  const img = `<img src="/${esc(b.file)}" alt="${esc(b.name)}" width="${+b.width}" height="${+b.height}" loading="lazy" decoding="async">${b.nameLabel ? `<span class="logo-name">${esc(b.name)}</span>` : ''}`;
+  const link = !!page && /^\/brands\/[a-z0-9-]+\.html$/.test(page);
+  const open = link
+    ? `<a class="logo-btn" href="${esc(page)}" data-brand="${esc(b.slug)}" aria-label="${label}">`
+    : `<button type="button" class="logo-btn" data-brand="${esc(b.slug)}" aria-haspopup="dialog" aria-label="${label}">`;
+  return `<li>${open}${img}${link ? '</a>' : '</button>'}</li>`;
+}
+
+// [[brands]] / [[brands slugs="tj-maxx,..." more]] -> the colour logo wall from data/brands.json (refine-2 6.1): every logo on a white tile.
+// A brand with a program page (data/brand-work.json, written by build.mjs before this runs) is a link to it; the others are buttons.
+// brand-viewer.js opens the brand's work on either one. Icon-only marks (nameLabel) show the brand name under the mark.
 export function renderBrands(body, { root, warn }) {
   const a = parseMarker(body);
-  let list = [];
+  let list = [], work = {};
   try { list = JSON.parse(fs.readFileSync(path.join(root, 'data', 'brands.json'), 'utf8')); } catch { warn('brands: data/brands.json missing'); return ''; }
+  try { work = JSON.parse(fs.readFileSync(path.join(root, 'data', 'brand-work.json'), 'utf8')); } catch { /* no brand pages yet: every logo is a button */ }
   list = list.filter((b) => b && slugOk(String(b.slug)) && typeof b.name === 'string' && fs.existsSync(path.join(root, String(b.file))));
   if (typeof a.slugs === 'string') {
     const by = new Map(list.map((b) => [b.slug, b]));
     list = a.slugs.split(',').map((s) => s.trim()).map((s) => { if (!by.has(s)) warn(`brands: unknown slug "${s}"`); return by.get(s); }).filter(Boolean);
   }
-  const lis = list.map((b) => `<li style="--ar:${b.width}/${b.height}${b.width / b.height < 1.1 ? ';--boost:1.3' : ''}"><span role="img" aria-label="${esc(b.name)}" style="--logo:url(/${esc(b.file)})"></span></li>`);
+  const lis = list.map((b) => brandTile(b, work[b.slug]?.page));
   if (a.more === true) lis.push('<li class="logos-more">and more</li>');
-  return `<ul class="logos${a.more === true ? ' logos-row' : ''}">${lis.join('')}</ul>`;
+  return `<ul class="logos">${lis.join('')}</ul>`;
 }
 
 export function fillPhotos(html, opts = {}) {

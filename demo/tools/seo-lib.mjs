@@ -52,6 +52,9 @@ export const breadcrumbNode = (trail) => ({
   itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, ...(i < trail.length - 1 && t.path != null ? { item: urlOf(t.path) } : {}) })),
 });
 
+/** A brand program page: only a name, its address and the #org reference (no Review, no endorsement wording). */
+export const webPageNode = ({ name, pagePath }) => ({ '@context': 'https://schema.org', '@type': 'WebPage', name, url: urlOf(pagePath), publisher: orgRef() });
+
 export function articleNode({ headline, pagePath, datePublished, images, town, state }) {
   return {
     '@context': 'https://schema.org', '@type': 'Article', headline, datePublished,

@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, urlOf, readData, DEFAULT_OG_IMAGE } from './seo-lib.mjs';
 import { placeName } from '../public/js/viewer-core.js';
+import { brandTile } from './fill-photos.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const PUBLIC = path.resolve(here, '..', 'public');
@@ -32,7 +33,7 @@ const SEP = '<span class="sep" aria-hidden="true">·</span>';
 const phaseWord = (n, phases) => `Phase ${n}${phases[n - 1]?.short ? ` ${SEP} ${esc(phases[n - 1].short)}` : ''}`;
 
 /** Job / state / news models. Pure data in, plain objects out. */
-export function buildModels({ jobs = readPublic('jobs.json'), photos = readPublic('photos.json'), tour = readPublic('tour.json'), meta = readData('job-meta.json'), states = readData('states.json'), news = readData('news.json'), root = PUBLIC } = {}) {
+export function buildModels({ jobs = readPublic('jobs.json'), photos = readPublic('photos.json'), tour = readPublic('tour.json'), brands = readPublic('brands.json'), meta = readData('job-meta.json'), states = readData('states.json'), news = readData('news.json'), root = PUBLIC } = {}) {
   const byPhoto = new Map(photos.map((p) => [p.slug, p]));
   const used = new Set();
   const jobModels = [];
@@ -55,7 +56,7 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     const desc = `${name}: ${list.length} ${list.length === 1 ? 'photo' : 'photos'} from ${monthName(m.month)}, by NMBOC, a family-owned retail contractor in Ivyland, PA, for national brands.`;
     const images = list.map((p) => bigVariant(p, root));
     jobModels.push({
-      kind: 'job', projectKind: m.kind || '', id: j.id, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, town, state: st, storeType: j.storeType,
+      kind: 'job', projectKind: m.kind || '', id: j.id, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, brandSlug: m.brandSlug || null, town, state: st, storeType: j.storeType,
       building: j.building, month: m.month, post: m.post, quote: m.quote, title, desc, photos: list, images,
       ogImage: images[0].path, lastmodFiles: ['data/job-meta.json', 'public/data/jobs.json'],
       trail: [{ name: 'Home', path: '' }, { name: 'Projects', path: 'projects.html' }, { name: name }],
@@ -80,12 +81,31 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
       trail: [{ name: 'Home', path: '' }, { name: 'Where we build', path: 'about.html' }, { name: s.name }],
     });
   }
+  // Brand program pages (refine-2 6.4): only brands with at least one CONFIRMED job. Every value is computed from the job models and brands.json.
+  const brandModels = [];
+  for (const b of brands) {
+    const mine = jobModels.filter((j) => j.brandSlug === b.slug).sort((x, y) => y.month.localeCompare(x.month) || x.name.localeCompare(y.name));
+    if (!mine.length) continue;
+    const states = [...new Set(mine.map((j) => j.state))].sort();
+    const towns = [...new Set(mine.map((j) => placeName(`${j.town}, ${j.state}`)))];
+    const jobsWord = `${mine.length} retail ${mine.length === 1 ? 'job' : 'jobs'}`;
+    const long = `Our work for ${b.name}: ${jobsWord} in ${states.join(', ')} | NMBOC`;
+    const title = long.length <= 60 ? long : `Our work for ${b.name}: ${jobsWord} | NMBOC`;
+    const shown = towns.slice(0, 3), more = towns.length - shown.length;
+    const list = shown.join(', ') + (more > 0 ? ` and ${more} more` : '');
+    const desc = `Photos and dates from NMBOC's ${b.name} jobs in ${list}, from our own project posts.`;
+    brandModels.push({
+      kind: 'brand', slug: b.slug, name: b.name, brand: b, path: `brands/${b.slug}.html`, jobs: mine, states, towns, title, desc,
+      ogImage: mine[0].ogImage, lastmodFiles: ['data/job-meta.json', 'public/data/brands.json'],
+      trail: [{ name: 'Home', path: '' }, { name: 'Projects', path: 'projects.html' }, { name: b.name }],
+    });
+  }
   const newsModel = {
     kind: 'news', path: 'news.html', title: 'News: projects, events and team updates | NMBOC',
     desc: 'Project updates, trade shows and team news from NMBOC in Ivyland, PA.', items: news, ogImage: DEFAULT_OG_IMAGE,
     lastmodFiles: ['data/news.json'], trail: [{ name: 'Home', path: '' }, { name: 'News' }],
   };
-  return { jobs: jobModels, states: stateModels, news: newsModel, tour, all: [...jobModels, ...stateModels, newsModel] };
+  return { jobs: jobModels, states: stateModels, brands: brandModels, news: newsModel, tour, all: [...jobModels, ...stateModels, ...brandModels, newsModel] };
 }
 
 // ---------- rendering (page SOURCE for the kit's stamp: header and footer markers, title/desc/path fields) ----------
@@ -207,6 +227,86 @@ ${nextPair}
 ${foot}`;
 }
 
+/** brand-work.json: per brand with a page, its confirmed jobs (newest first, cover photo first). Read by fill-photos (tile = link) and brand-viewer.js. */
+export function brandWork(models) {
+  const out = {};
+  for (const b of models.brands) {
+    out[b.slug] = {
+      page: `/${b.path}`,
+      jobs: b.jobs.map((j) => ({ id: j.id, name: j.name, path: `/${j.path}`, month: j.month, photos: [cover(j), ...j.photos.filter((p) => p !== cover(j))].map((p) => p.slug) })),
+    };
+  }
+  return out;
+}
+export function writeBrandWork(models = buildModels(), out = PUBLIC) {
+  fs.mkdirSync(path.join(out, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(out, 'data', 'brand-work.json'), JSON.stringify(brandWork(models), null, 1) + '\n');
+}
+
+const wordCount = (s) => String(s).trim().split(/\s+/).length;
+
+export function renderBrandPage(b, all) {
+  const br = b.brand, jobs = b.jobs;
+  const years = yearRange(jobs.map((j) => j.month));
+  const rows = jobs.map((j) => `<tr><th scope="row"><a href="/${esc(j.path)}">${esc(j.name)}</a></th><td>${esc(j.town)},&nbsp;${esc(j.state)}</td><td>${esc(monthName(j.month))}</td></tr>`).join('\n');
+  const quotes = jobs.filter((j) => j.quote && wordCount(j.quote) <= 20).slice(0, 3);
+  const others = all.brands.filter((x) => x !== b).slice(0, 6);
+  const visit = /^https:\/\//.test(br.url || '') ? `<p class="bp-visit"><a class="btn btn-2" href="${esc(br.url)}" target="_blank" rel="noopener noreferrer">Visit ${esc(br.name)}'s site<span class="vh"> (opens in a new tab)</span></a></p>` : '';
+  const lede = `From NMBOC's own project posts: ${jobs.length} ${jobs.length === 1 ? 'job' : 'jobs'} in ${b.towns.length <= 3 ? b.towns.join(', ') : `${b.towns.length} towns`}.`;
+  return `${head(b)}<div class="wrap head-split sp-head sig">
+<div>
+${crumbs(b.trail)}
+<p class="label">Client</p>
+<h1>Our work for ${esc(br.name)}</h1>
+<p class="lede">${esc(lede)}</p>
+<dl class="facts">
+<div><dt>Jobs on this site</dt><dd>${jobs.length}</dd></div>
+<div><dt>${b.states.length === 1 ? 'State' : 'States'}</dt><dd class="word">${esc(b.states.join(', '))}</dd></div>
+<div><dt>Posted</dt><dd class="word">${esc(years)}</dd></div>
+</dl>
+</div>
+<div class="bp-side">
+<span class="bp-logo"><img src="/${esc(br.file)}" alt="${esc(br.name)}" width="${+br.width}" height="${+br.height}">${br.nameLabel ? `<span class="logo-name">${esc(br.name)}</span>` : ''}</span>
+${visit}
+</div>
+</div>
+<section class="sec" aria-labelledby="bp-log">
+<div class="wrap">
+<h2 id="bp-log">Jobs for ${esc(br.name)}</h2>
+<div class="sp-table-wrap"><table class="sp-table">
+<thead><tr><th scope="col">Job</th><th scope="col">Town</th><th scope="col">Posted</th></tr></thead>
+<tbody>
+${rows}
+</tbody></table></div>
+</div>
+</section>
+<section class="sec tint" aria-labelledby="bp-photos">
+<div class="wrap">
+<h2 id="bp-photos">Photos from ${esc(br.name)} jobs</h2>
+${jobs.map((j) => `<h3 class="label bp-cap">${esc(j.name)}</h3>
+<ul class="sp-grid bp-grid">
+${[...j.photos].sort((x, y) => y.phase - x.phase).map((p) => `<li><button type="button" class="photo-open" data-slug="${esc(p.slug)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button></li>`).join('\n')}
+</ul>`).join('\n')}
+</div>
+</section>
+${quotes.length ? `<section class="sec" aria-labelledby="bp-posts">
+<div class="wrap">
+<h2 id="bp-posts">From our ${esc(br.name)} posts</h2>
+<ul class="bp-quotes">
+${quotes.map((j) => `<li><blockquote class="sp-quote"><p>${esc(`“${j.quote}”`)}</p><p class="label">${esc(j.name)} · ${esc(monthName(j.month))}</p><p>${ext(j.post, 'See the post', j.name)}</p></blockquote></li>`).join('\n')}
+</ul>
+</div>
+</section>` : ''}
+${others.length ? `<section class="sec tint" aria-labelledby="bp-other">
+<div class="wrap">
+<h2 id="bp-other">Clients besides ${esc(br.name)}</h2>
+<ul class="logos">${others.map((o) => brandTile(o.brand, `/${o.path}`)).join('')}</ul>
+</div>
+</section>` : ''}
+${nextPair}
+${foot}`;
+}
+
 const TAG = { project: 'Project', event: 'Event', team: 'Team', holiday: 'Holiday', hiring: 'Hiring' };
 const HOSTS = /^https:\/\/www\.(instagram|linkedin|facebook)\.com\//;
 
@@ -258,13 +358,15 @@ ${foot}`;
 export function generate({ stamp, models = buildModels(), out = PUBLIC, work = WORK } = {}) {
   fs.rmSync(path.join(out, 'projects'), { recursive: true, force: true });
   fs.rmSync(path.join(out, 'where-we-build'), { recursive: true, force: true });
+  fs.rmSync(path.join(out, 'brands'), { recursive: true, force: true });
   fs.rmSync(work, { recursive: true, force: true });
   const writeSrc = (m, html) => { const f = path.join(work, m.path); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); };
   const hasOwnNews = fs.existsSync(path.resolve(here, '..', 'src', 'pages', 'news.html'));   // another workstream's hand-made page wins
   for (const j of models.jobs) writeSrc(j, renderJobPage(j, models));
   for (const s of models.states) writeSrc(s, renderStatePage(s, models));
+  for (const b of models.brands) writeSrc(b, renderBrandPage(b, models));
   if (!hasOwnNews) writeSrc(models.news, renderNewsPage(models.news, models));
   const done = stamp({ pages: work, out });
-  console.log(`generated ${done.length} search pages (${models.jobs.length} jobs, ${models.states.length} states${hasOwnNews ? '' : ', news'})`);
+  console.log(`generated ${done.length} search pages (${models.jobs.length} jobs, ${models.states.length} states, ${models.brands.length} brands${hasOwnNews ? '' : ', news'})`);
   return done;
 }

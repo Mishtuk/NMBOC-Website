@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   PAGES, ROBOTS_INDEX, ROBOTS_NOINDEX, DEFAULT_OG_IMAGE, readData, unesc, urlOf, headTags, applyHead,
-  orgNode, orgRef, websiteNode, serviceNode, breadcrumbNode, articleNode, sitemapXml, robotsTxt,
+  orgNode, orgRef, websiteNode, serviceNode, breadcrumbNode, articleNode, webPageNode, sitemapXml, robotsTxt,
 } from './seo-lib.mjs';
 import { buildModels, PUBLIC } from './seo-pages.mjs';
 
@@ -48,6 +48,7 @@ export function seoPage(rel, html, { models, org, homeDesc }) {
     if (model) {
       ogImage = model.ogImage; mod = model.lastmodFiles;
       nodes.push(breadcrumbNode(model.trail));
+      if (model.kind === 'brand') nodes.push(webPageNode({ name: unesc(h1), pagePath: rel }));
       if (model.kind === 'job') {
         ogType = 'article';
         images = model.images.map((i) => urlOf(i.path));
