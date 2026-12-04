@@ -258,9 +258,10 @@ export function renderJobLog(body, { root, warn }) {
 }
 const placeCell = (r) => `${esc(r.town)},&nbsp;${esc(r.state)}`;
 export function jobLogTable(rows) {
-  const th = ['Date', 'Client', 'Town', 'Work', 'Status', 'Job'].map((h) => `<th scope="col" role="columnheader">${h}</th>`).join('');
-  const tr = rows.map((r) => `<tr role="row"><td role="cell"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time></td><td role="cell">${r.clientPage ? `<a href="/${esc(r.clientPage)}">${esc(r.client)}</a>` : esc(r.client)}</td><td role="cell">${placeCell(r)}</td><td role="cell"><span class="status">${esc(r.work)}</span></td><td role="cell"><span class="status jl-status">${esc(r.status)}</span></td><td role="cell"><a class="arrow-link" href="/${esc(r.path)}">Photos<span class="vh"> for ${esc(r.name)}</span></a></td></tr>`).join('\n');
-  return `<div class="joblog-wrap"><table class="joblog" role="table"><caption>Jobs with photos on this site.</caption><thead role="rowgroup"><tr role="row">${th}</tr></thead><tbody role="rowgroup">
+  const oneWork = new Set(rows.map((r) => r.work)).size < 2;   // every row the same: hide the Work column (css .no-work)
+  const th = ['Date', 'Client', 'Town', 'Work', 'Status', 'Job'].map((h) => `<th scope="col" role="columnheader"${h === 'Work' ? ' class="jl-work"' : ''}>${h}</th>`).join('');
+  const tr = rows.map((r) => `<tr role="row"><td role="cell"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time></td><td role="cell">${r.clientPage ? `<a href="/${esc(r.clientPage)}">${esc(r.client)}</a>` : esc(r.client)}</td><td role="cell">${placeCell(r)}</td><td role="cell" class="jl-work"><span class="status">${esc(r.work)}</span></td><td role="cell"><span class="status jl-status">${esc(r.status)}</span></td><td role="cell"><a class="arrow-link" href="/${esc(r.path)}">Photos<span class="vh"> for ${esc(r.name)}</span></a></td></tr>`).join('\n');
+  return `<div class="joblog-wrap"><table class="joblog${oneWork ? ' no-work' : ''}" role="table"><caption>Jobs with photos on this site.</caption><thead role="rowgroup"><tr role="row">${th}</tr></thead><tbody role="rowgroup">
 ${tr}
 </tbody></table></div>`;
 }

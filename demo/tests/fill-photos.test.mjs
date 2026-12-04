@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fillPhotos, loadMedia, parseMarker } from '../tools/fill-photos.mjs';
+import { fillPhotos, loadMedia, parseMarker, jobLogTable } from '../tools/fill-photos.mjs';
 
 function site(files, media) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'fp-'));
@@ -163,7 +163,7 @@ test('[[joblog]] is a real table (caption, th scope, time) and escapes every cel
   const row = (i, client) => ({ id: 'j' + i, month: `2026-0${i}`, client, clientPage: i === 1 ? 'brands/a.html' : null, town: 'Ivyland', state: 'PA', work: 'Store project', status: 'Open', path: `projects/j${i}.html`, name: client });
   fs.writeFileSync(path.join(root, 'data', 'joblog.json'), JSON.stringify({ rows: [row(3, '<img src=x onerror=1>'), row(2, 'B'), row(1, 'A')], pages: {} }));
   const out = fillPhotos('<p>[[joblog n=2]]</p>', { root, warn() {} });
-  assert.match(out, /<table class="joblog"[^>]*><caption>Jobs with photos on this site\.<\/caption>/);
+  assert.match(out, /<table class="joblog[^"]*"[^>]*><caption>Jobs with photos on this site\.<\/caption>/);
   assert.equal((out.match(/<th scope="col"/g) || []).length, 6);
   assert.equal((out.match(/<tr role="row"><td/g) || []).length, 2);
   assert.ok(!out.includes('<img src=x') && out.includes('&#60;img'));
@@ -184,4 +184,10 @@ test('[[news]] shows the newest valid posts, escaped; external links get rel and
   assert.equal((out.match(/target="_blank" rel="noopener noreferrer"/g) || []).length, 2);
   assert.equal((out.match(/\(opens in a new tab\)/g) || []).length, 2);
   assert.equal((out.match(/class="nc-ph"/g) || []).length, 2);   // no job photo: the panel, never an invented photo
+});
+
+test('job log hides the Work column (class no-work) only when every row has the same Work value', () => {
+  const row = (work) => ({ month: '2026-01', client: 'A', town: 'T', state: 'PA', work, status: 'Open', path: 'p.html', name: 'N' });
+  assert.match(jobLogTable([row('Store project'), row('Store project')]), /class="joblog no-work"/);
+  assert.doesNotMatch(jobLogTable([row('Store project'), row('Interior fit-out')]), /no-work/);
 });

@@ -45,3 +45,13 @@ Part B (About, Careers, Projects) not touched, except the one-word McCabe fix be
 - `jobLogTable` is exported for state and brand pages (6.4, 9.7) if the lead wants them on one component.
 - Fact-checker: status words in `job-meta.json` (esp. Lake Grove "Kickoff", Ocean City "In construction", Sunnyside "In construction") against the posts.
 - Chips at 1280 wrap to a second row ("Looking for work" alone); spec padding kept.
+
+## fix 1
+1. Chips grid: `demo/public/css/site.css:472-475` (2 cols, 3 at >=820; `.chip` display:flex + padding-block .5rem; nowrap rule deleted; `a.chip[href^="tel:"]` normal at every width). Verified by true-390 and 1280 shots (3 rows at 390, 2 rows of 3 at 1280, no overflow; probe scrollW unchanged).
+2. News panels hidden under 820: `site.css:1109` (`.nc-media:has(.nc-ph)`). Verified in the 390 news-strip shot (text-only cards, no logo panel).
+3. Work column hidden when all rows equal: `demo/tools/fill-photos.mjs:261-264` (`oneWork`, `jl-work` on th/td, `no-work` class), CSS `site.css:1120` (`.joblog.no-work .jl-work`). Test added at the end of `demo/tests/fill-photos.test.mjs` (same Work -> `no-work`, mixed -> not); old regex at line ~165 relaxed for the extra class. Home job log shot at 1280 shows no Work column; `node --test` 134 pass.
+4. Footer News link: `demo/src/partials/footer.html:21` (after Projects). Verified in 1280 and 390 footer shots.
+5. Client "Restaurant": `demo/data/job-meta.json:14` (`"client"`), `demo/tools/seo-pages.mjs:59` (`client: m.client || null`), `:254` (`j.brand || j.client || 'Not named'`).
+6. Lake Grove: `demo/data/job-meta.json:15` now month 2026-03, status Open, post DVtm3BHDlON, quote word for word. To keep the Dec 2025 start post on the job page, added `startPost`/`startQuote` to that row and `seo-pages.mjs` (model fields at :59-60, a second "From our start-of-job post" blockquote on the job page at ~:171, only when `startPost` is set). The seo test (quote in the research row of its own post) passes for both.
+Verified: `cd demo && node --test` 134 pass / 0 fail after rebuild; check-site: see report. Shots: `.work/shots/r2w5f1/`.
+Follow-up in fix 1: the first check-site run failed `/` at 200% text (21px overflow): the `.nobr` span "pad building" inside a chip. Fixed at `site.css:475` (`.chip .nobr, a.chip[href^="tel:"] { white-space: normal; }`) plus `overflow-wrap: anywhere` on `.chip` (`:474`). Final: `node --test` 134 pass; check-site exit 0 on the 14 loop-brief pages + /news.html.

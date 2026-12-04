@@ -469,10 +469,10 @@ main > .head + .sec, main > .head-split + .sec, main > .head-ledger + .sec, main
 .closer h2 { font-size: var(--step-3); }
 /* Home "What do you need today?" (refine-2 7.1 row 8): Start here chips, then three cards with hover slideshows */
 .start-label { margin: var(--s-2) 0 0; color: var(--muted); }
-.chips { display: flex; flex-wrap: wrap; gap: var(--s-1); margin: var(--s-1) 0 var(--s-2); padding: 0; list-style: none; }
-.chip { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1rem; border: 1px solid var(--band-line); border-radius: 4px; color: var(--band-text); font: 600 .9375rem/1.2 var(--font-body); text-decoration: none; }
-@media (min-width: 520px) { .chip { white-space: nowrap; } }
-@media (max-width: 519px) { a.chip[href^="tel:"] { white-space: normal; } }   /* beats the tel: nowrap rule (line 52) */   /* phones: a long chip may wrap rather than overflow at 200% text */
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1); margin: var(--s-1) 0 var(--s-2); padding: 0; list-style: none; }
+@media (min-width: 820px) { .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.chip { display: flex; overflow-wrap: anywhere; align-items: center; min-height: 48px; padding: .5rem 1rem; border: 1px solid var(--band-line); border-radius: 4px; color: var(--band-text); font: 600 .9375rem/1.2 var(--font-body); text-decoration: none; }
+.chip .nobr, a.chip[href^="tel:"] { white-space: normal; }   /* beats the tel: nowrap rule (line 52): a long chip wraps rather than overflowing at 200% text */
 .chip:hover { background: color-mix(in srgb, var(--band-text) 10%, var(--band)); }
 .chip-emerg { border-left: 3px solid var(--band-accent); }
 .start-911 { margin: 0 0 var(--s-4); color: var(--muted); font-size: var(--step--1); }
@@ -1106,6 +1106,7 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 @media (min-width: 820px) { .news-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); } }
 .nc { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
 .nc-media .fig { margin: 0; }
+@media (max-width: 819px) { .nc-media:has(.nc-ph) { display: none; } }   /* phones: no empty logo panel above a text-only card */
 .nc-ph { position: relative; aspect-ratio: 4 / 3; background: var(--bg2); }
 .nc-ph::after { content: ""; position: absolute; inset: 0; background: var(--text); opacity: .15; -webkit-mask: url(/media/brand/nmboc-mark-blue.webp) center / 55% auto no-repeat; mask: url(/media/brand/nmboc-mark-blue.webp) center / 55% auto no-repeat; }
 .nc-body { display: flex; flex: 1; flex-direction: column; gap: var(--s-1); padding: var(--s-3); }
@@ -1116,6 +1117,7 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 
 /* Job log table (refine-2 7.7): Home 6 rows, Projects all; one component */
 .joblog { width: 100%; border-collapse: collapse; margin-top: var(--s-3); font-variant-numeric: tabular-nums lining-nums; }
+.joblog.no-work .jl-work { display: none; }   /* every row says the same Work: the column carries nothing (hidden, not removed, so the stacked nth-child rules hold) */
 .joblog caption { caption-side: bottom; text-align: left; padding-top: var(--s-2); color: var(--muted); font-size: var(--step--1); }
 .joblog th { text-align: left; font: 500 var(--label)/1.3 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 0 var(--s-3) var(--s-1) 0; border-bottom: 2px solid var(--text); }
 .joblog td { padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }

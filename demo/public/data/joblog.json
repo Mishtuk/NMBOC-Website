@@ -135,7 +135,7 @@
   {
    "id": "restaurant-ocean-city-nj",
    "month": "2026-04",
-   "client": "Not named",
+   "client": "Restaurant",
    "clientPage": null,
    "town": "Ocean City",
    "state": "NJ",
@@ -146,13 +146,13 @@
   },
   {
    "id": "anchor-lake-grove-ny",
-   "month": "2025-12",
+   "month": "2026-03",
    "client": "Ross",
    "clientPage": "brands/ross-dress-for-less.html",
    "town": "Lake Grove",
    "state": "NY",
    "work": "Store project",
-   "status": "Kickoff",
+   "status": "Open",
    "path": "projects/ross-lake-grove-ny.html",
    "name": "Ross, Lake Grove, NY"
   }

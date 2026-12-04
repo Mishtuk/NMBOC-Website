@@ -56,7 +56,7 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     const desc = `${name}: ${list.length} ${list.length === 1 ? 'photo' : 'photos'} from ${monthName(m.month)}, by NMBOC, a family-owned retail contractor in Ivyland, PA, for national brands.`;
     const images = list.map((p) => bigVariant(p, root));
     jobModels.push({
-      kind: 'job', projectKind: m.kind || '', status: m.status || '', id: j.id, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, brandSlug: m.brandSlug || null, town, state: st, storeType: j.storeType,
+      kind: 'job', projectKind: m.kind || '', status: m.status || '', startPost: m.startPost || null, startQuote: m.startQuote || null, id: j.id, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, client: m.client || null, brandSlug: m.brandSlug || null, town, state: st, storeType: j.storeType,
       building: j.building, month: m.month, post: m.post, quote: m.quote, title, desc, photos: list, images,
       ogImage: images[0].path, lastmodFiles: ['data/job-meta.json', 'public/data/jobs.json'],
       trail: [{ name: 'Home', path: '' }, { name: 'Projects', path: 'projects.html' }, { name: name }],
@@ -168,7 +168,8 @@ ${list.map((p) => `<li><button type="button" class="photo-open" data-slug="${esc
 ${crumbs(j.trail)}
 <p class="label">${jobLine(j)}</p>
 <h1>${esc(j.name)}</h1>
-<blockquote class="sp-quote"><p>${esc(`“${q(j.quote)}”`)}</p><p>${ext(j.post, 'From our post', j.name)}</p></blockquote>
+<blockquote class="sp-quote"><p>${esc(`“${q(j.quote)}”`)}</p><p>${ext(j.post, 'From our post', j.name)}</p></blockquote>${j.startPost ? `
+<blockquote class="sp-quote"><p>${esc(`“${q(j.startQuote)}”`)}</p><p>${ext(j.startPost, 'From our start-of-job post', j.name)}</p></blockquote>` : ''}
 </div>
 ${sections}
 <section class="sec" aria-labelledby="sp-3d">
@@ -251,7 +252,7 @@ export function writeBrandWork(models = buildModels(), out = PUBLIC) {
 export function jobLogData(models = buildModels()) {
   const rows = [...models.jobs].sort((a, b) => b.month.localeCompare(a.month)).map((j) => {
     const bm = j.brandSlug && models.brands.find((b) => b.slug === j.brandSlug);
-    return { id: j.id, month: j.month, client: j.brand || 'Not named', clientPage: bm ? bm.path : null, town: j.town, state: j.state,
+    return { id: j.id, month: j.month, client: j.brand || j.client || 'Not named', clientPage: bm ? bm.path : null, town: j.town, state: j.state,
       work: j.projectKind ? j.projectKind[0].toUpperCase() + j.projectKind.slice(1) : 'Store project', status: j.status || '', path: j.path, name: j.name };
   });
   return { rows, pages: Object.fromEntries(models.jobs.map((j) => [j.id, j.path])) };
