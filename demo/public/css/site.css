@@ -129,7 +129,7 @@ main h2::before { content: ""; display: block; width: 4.5rem; height: 12px; marg
 .theme-switch.big .seg button { min-height: 56px; min-width: 96px; font-size: var(--step-0); }
 .main-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-height: 64px; }
 .brand { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--text); text-decoration: none; min-height: 48px; flex: none; }
-.brand .logo { display: block; width: auto; height: 3.25rem; }   /* phones: the NMBOC + compass mark (the small name line cleared); 640px up: the full logo, sized by width */
+.brand .logo { display: block; width: auto; height: 52px; }   /* phones: the NMBOC + compass mark (the small name line cleared); 640px up: the full logo, sized by width */
 .brand .logo-pic { display: block; }   /* the real NMBOC logo: transparent, blue on the light header and white on the dark one, never on a box */
 .brand .logo-pic.logo-d { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand .logo-pic.logo-l { display: none; } :root:not([data-theme="light"]) .brand .logo-pic.logo-d { display: block; } }
@@ -139,8 +139,8 @@ main h2::before { content: ""; display: block; width: 4.5rem; height: 12px; marg
 :root[data-scheme="slate"] .brand .logo-pic.logo-l img, :root[data-scheme="spruce"] .brand .logo-pic.logo-l img, :root[data-scheme="teal"] .brand .logo-pic.logo-l img, :root[data-scheme="olive"] .brand .logo-pic.logo-l img, :root[data-scheme="terracotta"] .brand .logo-pic.logo-l img, :root[data-scheme="graphite"] .brand .logo-pic.logo-l img, :root[data-scheme="hivis"] .brand .logo-pic.logo-l img { visibility: hidden; }
 :root[data-scheme="slate"] .brand .logo-pic.logo-l::after, :root[data-scheme="spruce"] .brand .logo-pic.logo-l::after, :root[data-scheme="teal"] .brand .logo-pic.logo-l::after, :root[data-scheme="olive"] .brand .logo-pic.logo-l::after, :root[data-scheme="terracotta"] .brand .logo-pic.logo-l::after, :root[data-scheme="graphite"] .brand .logo-pic.logo-l::after, :root[data-scheme="hivis"] .brand .logo-pic.logo-l::after { content: ""; position: absolute; inset: 0; background: var(--text); -webkit-mask: url(/media/brand/nmboc-mark-white.webp) left center / contain no-repeat; mask: url(/media/brand/nmboc-mark-white.webp) left center / contain no-repeat; }
 @media (min-width: 640px) { :root[data-scheme="slate"] .brand .logo-pic.logo-l::after, :root[data-scheme="spruce"] .brand .logo-pic.logo-l::after, :root[data-scheme="teal"] .brand .logo-pic.logo-l::after, :root[data-scheme="olive"] .brand .logo-pic.logo-l::after, :root[data-scheme="terracotta"] .brand .logo-pic.logo-l::after, :root[data-scheme="graphite"] .brand .logo-pic.logo-l::after, :root[data-scheme="hivis"] .brand .logo-pic.logo-l::after { -webkit-mask-image: url(/media/brand/nmboc-logo-white.webp); mask-image: url(/media/brand/nmboc-logo-white.webp); } }
-@media (min-width: 640px) { .brand .logo { width: auto; height: 3.5rem; } }   /* the full logo is 640 by 351: sized by height so the 64 and 72px header rows hold it (refine-2 2.1) */
-@media (min-width: 68.75em) { .brand .logo { height: 4rem; } }
+@media (min-width: 640px) { .brand .logo { width: auto; height: 56px; } }   /* the full logo is 640 by 351: sized by height so the 64 and 72px header rows hold it (refine-2 2.1) */
+@media (min-width: 68.75em) { .brand .logo { height: 60px; } }
 .nav, .hbtns { display: none; }
 .menu-btn { margin-left: 0; }
 .colors-btn { display: inline-flex; align-items: center; gap: .5rem; min-height: var(--tap); padding: 0 .75rem; border: 1px solid var(--field); border-radius: var(--radius); background: var(--surface); color: var(--text); font: 600 var(--step--1)/1 var(--font-body); cursor: pointer; }
@@ -161,13 +161,17 @@ main h2::before { content: ""; display: block; width: 4.5rem; height: 12px; marg
 @media (min-width: 68.75em) { .strip .colors-btn-d { display: inline-flex; } .colors-btn-m { display: none; } }
 /* below 1100 the logo, Colors and Menu share one row; on phones the concept bar scrolls away and only the 64px main row stays stuck */
 @media (max-width: 399px) { .colors-btn-m { margin-right: 0; } .main-row { gap: var(--s-1); } }
-@media (max-width: 359px) { .brand .logo { height: 2.75rem; } .colors-btn .cur-sw { display: none; } .colors-btn { padding: 0 .5rem; } }   /* wrapping stays allowed (200% text) */
+@media (max-width: 359px) { .brand .logo { height: 44px; } }
+/* narrow or large-text phones (22.5em = 360px at the default size): the Colors word hides, the dots and the accessible name stay */
+@media (max-width: 22.5em) { .main-row .colors-lbl { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .main-row .colors-btn { padding: 0 .625rem; } }   /* wrapping stays allowed (200% text) */
 
 .colors-panel { position: absolute; top: 100%; right: max(var(--gutter), calc((100% - var(--max)) / 2)); z-index: 41;
   width: min(34rem, 100% - 2 * var(--gutter)); max-height: calc(100dvh - var(--hdr, 9rem) - var(--bar-pad) - var(--s-3));
   overflow-y: auto; overscroll-behavior: contain; padding: var(--s-3); background: var(--surface); color: var(--text);
   border: 1px solid var(--line); border-radius: 6px; }
 .colors-panel[hidden] { display: none; }
+.colors-panel.is-foot { position: fixed; top: auto; bottom: calc(var(--bar-pad) + 8px); right: max(var(--gutter), 8px); max-height: calc(100dvh - var(--bar-pad) - 24px); }
+@media (min-width: 51.25em) { .colors-panel.is-foot { bottom: 80px; max-height: calc(100dvh - 96px); } }
 .other-field[hidden] { display: none; }
 .colors-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
 .colors-h { font: 600 var(--step-1)/1.2 var(--font-display); font-stretch: 88%; }
@@ -215,24 +219,29 @@ main h2::before { content: ""; display: block; width: 4.5rem; height: 12px; marg
 .svc-panel a:hover strong, .svc-panel a:focus-visible strong { color: var(--accent); }
 .svc-panel a[aria-current] strong::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: .5em; border-radius: 50%; background: var(--accent); vertical-align: .15em; }
 .hbtns { gap: var(--s-1); }
-.hbtns .btn { padding-inline: 1rem; font-size: .9375rem; }
+.hbtns .btn { position: relative; padding-inline: 1rem; font-size: .9375rem; }
+.hbtns .btn[aria-current]::after { content: ""; position: absolute; left: 1rem; right: 1rem; bottom: 8px; height: 2px; background: var(--accent-ink); }
+.hbtns .btn-2[aria-current]::after { background: var(--accent); }
 .menu-dialog { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0 var(--gutter) var(--s-5); border: 0; background: var(--surface); color: var(--text); overflow-y: auto; }
 .menu-dialog::backdrop { background: var(--band); }
 .menu-dialog[open] { display: block; animation: fade 150ms ease-out; }
 @keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .menu-dialog[open] { animation: none; } }
-.menu-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); min-height: 64px; max-width: var(--max); margin-inline: auto; }
+.menu-top { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: .5rem; min-height: 64px; max-width: var(--max); margin-inline: auto; }
+.menu-brand { flex: 0 1 auto; min-width: 0; }
+.menu-close { flex: none; }
 .menu-close::before { content: ""; flex: none; width: .95em; height: .95em; background: currentColor; -webkit-mask: var(--i-x) center/contain no-repeat; mask: var(--i-x) center/contain no-repeat; }
 .menu-dialog nav { max-width: 36rem; margin-inline: auto; }
 .menu-dialog nav > ul > li > a, .menu-group > span { display: flex; align-items: center; min-height: 56px; border-bottom: 1px solid var(--line); font: 600 var(--step-1)/1.2 var(--font-body); text-decoration: none; color: var(--text); }
 .menu-group > span { color: var(--muted); font: 500 var(--label)/1.3 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
 .menu-group ul a { display: flex; align-items: center; min-height: var(--tap); padding-left: var(--s-3); border-bottom: 1px solid var(--line); text-decoration: none; color: var(--text); font-weight: 600; }
-.menu-dialog a[aria-current] { box-shadow: inset 4px 0 0 var(--accent); padding-left: var(--s-3); }
-.menu-dialog .btn[aria-current] { box-shadow: none; padding-left: 1.125rem; }
+.menu-dialog a[aria-current] { position: relative; }
+.menu-dialog a[aria-current]:not(.btn)::before { content: ""; position: absolute; left: -16px; top: 12px; bottom: 12px; width: 3px; background: var(--accent); }
+.menu-dialog .btn[aria-current] { box-shadow: none; }
 .menu-actions { display: grid; gap: var(--s-1); margin-top: var(--s-4); }
 .menu-apply { display: flex; align-items: center; justify-content: center; min-height: var(--tap); color: var(--text); font-weight: 600; text-underline-offset: .22em; }
 
-.actionbar { position: fixed; inset: auto 0 0 0; z-index: 25; display: flex; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.actionbar { position: fixed; inset: auto 0 0 0; z-index: 25; display: flex; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-right: calc(56px + env(safe-area-inset-right, 0px)); }   /* the last 56px column is the theme button's (it never covers anything) */
 .actionbar a { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; justify-content: center; min-height: var(--bar-h); padding: 0 4px; font-size: .9375rem; font-weight: 600; text-align: center; text-decoration: none; color: var(--text); border-radius: 0; border: 0; }
 .actionbar a:first-child { flex-grow: 1.35; }
 .actionbar a + a { border-left: 1px solid var(--line); }
@@ -252,19 +261,23 @@ main h2::before { content: ""; display: block; width: 4.5rem; height: 12px; marg
   .colors-btn-m { margin-left: var(--s-1); }
   .strip-apply { margin-left: auto; }
 }
-@media (min-width: 68.75em) {
+@media (min-width: 60em) {
   .concept-bar { display: none; }
+  .strip .strip-concept { display: inline-flex; margin-right: auto; }
+  .strip-apply { margin-left: 0; }
+  .strip-apply::before, .strip .colors-btn::before { content: ""; flex: none; width: 1px; height: 16px; margin-right: 1rem; background: var(--band-line); }
+}
+@media (min-width: 68.75em) {
   .main-row { min-height: 72px; gap: 2.5rem; }
   .nav { display: flex; }
   .hbtns .btn-2 { display: inline-flex; }
   .menu-btn, .colors-btn-m { display: none; }
-  .strip .strip-concept { display: inline-flex; margin-right: auto; }
-  .strip-apply { margin-left: 0; }
-  .strip-apply::before, .strip .colors-btn::before { content: ""; flex: none; width: 1px; height: 16px; margin-right: 1rem; background: var(--band-line); }
   .strip .colors-btn { display: inline-flex; }
 }
 /* 200% text: the viewport is under 16em wide, so the bar wraps to two rows instead of overflowing (em media queries follow the text size) */
-@media (max-width: 16em) { .actionbar a:first-child { flex-grow: 1; } .actionbar { flex-wrap: wrap; } .actionbar a { flex: 1 1 50%; min-height: 56px; } .actionbar a:nth-child(3) { border-left: 0; } :root { --bar-pad: calc(112px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 16em) { .actionbar a:first-child { flex-grow: 1; } .actionbar { flex-wrap: wrap; } .actionbar a { flex: 1 1 50%; min-height: 48px; font-size: .875rem; } .actionbar a:nth-child(3) { border-left: 0; } :root { --bar-pad: calc(96px + env(safe-area-inset-bottom, 0px)); } }
+/* large text or a landscape phone (34em = 544px at the default size): the header scrolls away instead of eating the screen */
+@media (max-height: 34em) { .site-head { position: static; } }
 @media print { .actionbar { display: none; } body { padding-bottom: 0; } }
 
 /* ---------- footer ---------- */
@@ -282,6 +295,9 @@ main > .dark:last-child { padding-bottom: var(--s-5); }   /* a band closer sits 
 .flist a, .foot address a { overflow-wrap: anywhere; display: inline-flex; align-items: center; min-height: var(--tap); color: var(--band-text); text-underline-offset: .2em; }
 .flist a:hover { color: var(--accent); }
 .foot-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-1) var(--s-4); margin-top: var(--s-5); padding-top: var(--s-3); border-top: 1px solid var(--line); color: var(--muted); }
+.foot-colors { min-height: var(--tap); padding: 0; border: 0; border-radius: 0; background: none; color: var(--band-text); font: 500 var(--step--1)/1 var(--font-body); text-underline-offset: .2em; }
+.foot-colors:hover, .foot-colors[aria-expanded="true"] { background: none; text-decoration: underline; }
+.foot-colors .cur-sw i { border-color: var(--band-line); }
 .foot-legal a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--band-text); }
 @media (min-width: 820px) { .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .foot-grid { grid-template-columns: 1.3fr 1fr 1.3fr 1fr; } }
@@ -1002,7 +1018,7 @@ dialog.lb.pv[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
 .btn-call { padding-inline: min(1.375rem, 4vw); }   /* a call button holds a number that never splits (no-break): tighter side padding so it fits at 200% text */
 
 /* ---------- theme button (refine-2 3): one round icon button, fixed bottom-right ---------- */
-.theme-fab { position: fixed; z-index: 35; right: 12px; bottom: calc(var(--bar-pad) + 12px); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--field); border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer; transition: border-color 120ms; }
+.theme-fab { position: fixed; z-index: 35; right: calc(4px + env(safe-area-inset-right, 0px)); bottom: calc(4px + env(safe-area-inset-bottom, 0px)); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--field); border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer; transition: border-color 120ms; }
 .theme-fab:hover { border-color: var(--text); }
 .theme-fab:active { transform: translateY(1px); }
 .theme-fab svg { display: block; width: 20px; height: 20px; }
@@ -1013,7 +1029,7 @@ html:not(.js) .theme-fab { display: none; }
 @media (min-width: 51.25em) {
   .theme-fab { right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
   .foot-legal { padding-right: 72px; }
-  .colors-panel { max-height: calc(100dvh - var(--hdr, 9rem) - var(--s-3) - 72px); }   /* never reaches down under the theme button */
+  .colors-panel:not(.is-foot) { max-height: calc(100dvh - var(--hdr, 9rem) - var(--s-3) - 72px); }   /* never reaches down under the theme button */
 }
 @media (prefers-reduced-motion: reduce) { .theme-fab { transition: none; } }
 @media print { .theme-fab { display: none; } }
@@ -1021,7 +1037,8 @@ html:not(.js) .theme-fab { display: none; }
 /* ---------- phone by the forms (refine-2 2.8): the number sits wherever an emergency could be typed into a form ---------- */
 .form-call { display: flex; flex-wrap: wrap; align-items: center; column-gap: .4em; margin: 0 0 var(--s-2); padding: var(--s-2) var(--s-3); background: var(--bg2); border-left: 3px solid var(--error); }
 .form-call-bid { border-left-color: var(--accent); }
-.form-call .fc-num { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: .3em; }
-.form-call a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.form-call > span:first-child { flex-basis: 100%; }
+.form-call .fc-num { display: inline; }
+.form-call a { display: inline-block; padding-block: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .svc-aside .form-call { display: none; }
 @media (min-width: 820px) { .svc-aside .form-call { display: flex; margin: var(--s-3) 0 0; } }

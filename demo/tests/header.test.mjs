@@ -58,3 +58,16 @@ test('css: theme button spec and no text arrows in the header', () => {
   assert.ok(/@media print \{ \.theme-fab \{ display: none; \} \}/.test(css));
   assert.ok(!/\.util-/.test(css), 'no util rules left');
 });
+
+test('fix 1: Colors trigger in the footer on every page; theme button docked into the action bar column; logo sized in px', () => {
+  for (const f of pages) {
+    const html = read(`public/${f}`);
+    assert.ok(/<button type="button" class="colors-btn foot-colors" data-colors-open aria-expanded="false" aria-controls="colors-panel">/.test(html), `${f}: footer Colors`);
+  }
+  const css = read('public/css/site.css');
+  assert.ok(/\.actionbar \{[^}]*padding-right: calc\(56px/.test(css), 'reserved 56px column');
+  assert.ok(/\.theme-fab \{[^}]*right: calc\(4px[^}]*bottom: calc\(4px/.test(css), 'docked in the bar below 51.25em');
+  assert.ok(/\.brand \.logo \{ display: block; width: auto; height: 52px; \}/.test(css) && /min-width: 68\.75em\) \{ \.brand \.logo \{ height: 60px/.test(css), 'logo px heights');
+  assert.ok(/@media \(min-width: 60em\) \{\s*\.concept-bar \{ display: none; \}/.test(css), 'merged strip from 60em');
+  assert.ok(/@media \(max-height: 34em\) \{ \.site-head \{ position: static; \} \}/.test(css));
+});

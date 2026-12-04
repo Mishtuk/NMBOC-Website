@@ -47,3 +47,20 @@ Strip "Emergency? Call"; action bar "Emergency"; service form-call "Emergency? D
 - Colors is not in the footer (see deviation 9).
 - The old `.theme-switch`/`.seg` rules stay for the big switch on features.html.
 - `demo/tools/qa/w2-shots.mjs` is new (header QA shots); on Git Bash run it with `MSYS_NO_PATHCONV=1` when passing a path.
+
+## fix 1 (review `W2-review-1.md`, all 11 items)
+| # | Item | What changed |
+|---|---|---|
+| 1 | Blocker: theme button covered tour controls at 390 | Below 51.25em the button is docked in a reserved 56px column of the action bar (`.actionbar { padding-right: calc(56px + safe-area) }`, button `right/bottom: 4px`), so it sits over nothing and over no content. Same 48px circle. Probed on `/tour.html` at 390 across four scroll positions: it overlaps only the bar itself. At >=51.25em unchanged (floating 16px). |
+| 2 | Blocker: 200% text at 390, Close off screen, 193px head | Logo heights are px (52 / 56 / 60 at <640 / >=640 / >=68.75em, 44 under 360), so they no longer scale with text. Menu dialog top row: `nowrap`, `gap .5rem`, logo `flex 0 1 auto; min-width 0`, Close `flex none`. The Colors word hides below 22.5em (dots and accessible name stay; the old rule hid the dots, now it does not). Measured with `Page.setFontSizes` 32px: head 73px (one row), Close fully inside 390, no horizontal overflow. |
+| 3 | Should: current page in Menu read as a sub-item | Text keeps its indent; the marker is a 3px bar in the gutter (`left:-16px`); service sub-links keep their own indent. |
+| 4 | Should: stray space before the comma | `.fc-num` is inline, the number link is `inline-block` with 13px block padding (48px hit). |
+| 5 | Should: Colors in the footer | New `.foot-colors` trigger in the footer legal row (dots + "Colors", 48px) on every page. It opens the same single panel as a fixed popover above the theme button (`.is-foot`); focus returns to whichever trigger opened it (`lastTrigger`). Checked at 1280 and 390: panel clears the theme button and the action bar. |
+| 6 | Should: large text eats the phone | `@media (max-height: 34em) { .site-head { position: static } }`; the 16em wrapped bar is now 96px (cells 48px, 14px type). Measured at 200%: bar 97px, head static. |
+| 7 | Should: three tiers at 1024 | Merged strip layout moved to 60em: concept link left, Emergency + Apply right; Colors stays in the main row until 68.75em. 1024 head is now 48 + 64. 820-959 keeps the concept bar + strip. |
+| 8 | Should: no current-page sign on header buttons | `.hbtns .btn[aria-current]` gets a 2px underline 8px from the bottom (ink on the solid button, accent on the outline one). |
+| 9 | Nice: form-call layout differed by place | Two lines everywhere (first span `flex-basis:100%`). |
+| 10 | Nice: dropdown orphan | "Ground-up stores and pad buildings in shopping centers." (the review's approved copy). |
+| 11 | Nice: logo crowds the 72px row | 60px at >=68.75em. |
+
+Results: `node --test` 123 pass, 0 fail; check-site result lines in `.work/w2/final.log` (all 14 pages + news, one job, one state page, see below). Shots: `.work/shots/r2w2fix/`. The 200% hero phase-strip overlap the reviewer listed under "Not W2" is untouched.

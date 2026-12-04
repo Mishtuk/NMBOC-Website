@@ -68,22 +68,26 @@ const siteHead = document.querySelector('.site-head');
 const strip = document.querySelector('.site-head .strip');
 if (siteHead && strip && 'ResizeObserver' in window) new ResizeObserver(() => siteHead.style.setProperty('--strip-h', `${strip.offsetHeight}px`)).observe(strip);
 let closeSvc = () => {};   // set by the Services panel below, so only one header popover is open at a time
+let lastTrigger = null;   // the button that opened the panel (header or footer): focus returns there
 const closeColors = (back = true) => {
   if (!cPanel || cPanel.hidden) return;
   const had = cPanel.contains(document.activeElement);
   cPanel.hidden = true;
   for (const b of cBtns) b.setAttribute('aria-expanded', 'false');
-  if (back && had) (cBtns.find((b) => b.offsetParent) || cBtns[0])?.focus();
+  cPanel.classList.remove('is-foot');
+  if (back && had) (lastTrigger && lastTrigger.offsetParent ? lastTrigger : cBtns.find((b) => b.offsetParent) || cBtns[0])?.focus();
 };
 if (cPanel && cBtns.length) {
-  const openColors = () => {
+  const openColors = (trigger) => {
     closeSvc();
+    lastTrigger = trigger;
+    cPanel.classList.toggle('is-foot', !!trigger?.closest('.foot'));   // from the footer the panel is a fixed popover above the theme button
     cPanel.style.setProperty('--hdr', `${Math.round(siteHead.getBoundingClientRect().bottom)}px`);
     cPanel.hidden = false;
     for (const b of cBtns) b.setAttribute('aria-expanded', 'true');
     (cPanel.querySelector('input:checked') || cPanel.querySelector('input'))?.focus();
   };
-  for (const b of cBtns) b.addEventListener('click', () => (cPanel.hidden ? openColors() : closeColors()));
+  for (const b of cBtns) b.addEventListener('click', () => (cPanel.hidden ? openColors(b) : closeColors()));
   cPanel.querySelector('[data-colors-close]').addEventListener('click', () => closeColors());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !cPanel.hidden) closeColors(); });
   document.addEventListener('click', (e) => { if (!cPanel.hidden && !cPanel.contains(e.target) && !e.target.closest('[data-colors-open]')) closeColors(false); });
