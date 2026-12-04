@@ -28,7 +28,7 @@
   (Opus/medium). Pipeline: W2 until PASS (3+ rounds) -> W3 -> W4 -> W5 -> close-out L12-20 -> jury -> extra loops.
   Desktop has an hourly heartbeat that restarts the next step if idle. PREVIEW (owner 2026-12-04): publish to
   am-concept-d15 every 5 finished loops (build/fix/review = 1 loop) from a committed tests-green state, plus the last loop.
-  Loop counter (round 2, Desktop): 6 done (W3 build 1 38bdabf); last preview = round 2 loop 5 (6803ff2). Running W3 review 1.
+  Loop counter (round 2, Desktop): 8 done (W3 review 1 FIX, fix 1 0c89fb7); last preview = round 2 loop 5 (6803ff2). Running W3 review 2.
 - **2026-12-04 07:00 EST, Laptop -> Desktop: handover done. Desktop owns demo/, DESIGN.md, COPY.md (board 11:51Z).** Round 2: W1 PASS, W6 3D PASS (merged), W2 header
   build 1 + review 1 (FIX: 2 Blocker, 6 Should, 3 Nice) + **fix 1 done and committed** (all 11 items; see
   `docs/review/r2/W2-build-1.md` "fix 1"; demo `node --test` 123/123, check-site PASS on all pages in `.work/w2/`).
