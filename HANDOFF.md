@@ -23,6 +23,13 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
+- **2026-12-04 07:00 EST, Laptop -> Desktop: status for pickup.** Round 2: W1 PASS, W6 3D PASS (merged), W2 header
+  build 1 + review 1 (FIX: 2 Blocker, 6 Should, 3 Nice) + **fix 1 done and committed** (all 11 items; see
+  `docs/review/r2/W2-build-1.md` "fix 1"; demo `node --test` 123/123, check-site PASS on all pages in `.work/w2/`).
+  **NEXT: W2 review 2** (art director, `docs/review/r2/W2-review-2.md`), then W3 images -> W4 brands -> W5 pages.
+  W7 search-ready status: check its worktree (`.claude/worktrees/`, untracked, Laptop only). Run tests from `demo/`
+  (root `node --test` fails on a path). Live https://mishtuk.github.io/am-concept-d15/ = refine-1 L10 progress build
+  (2026-12-03 21:20 UTC); no round-2 work published yet; publishing stays the owner's call.
 - **2026-12-03 22:25 UTC, Laptop: continuing Desktop's refine round 2 (owner).** Desktop (15:54-17:04 local) did
   refine-1 loops 7-11 (L10 published a progress build to am-concept-d15; L10 art review 4.4/5, L11 fixed all 21),
   then round 2 planning: owner's 24 items (`docs/design/owner-requests-r2.md`), plan `docs/review/loop-plan-r2.md`
