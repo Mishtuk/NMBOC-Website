@@ -5,14 +5,16 @@ import fs from 'node:fs';
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const pages = fs.readdirSync(new URL('../public/', import.meta.url)).filter((n) => n.endsWith('.html') && n !== 'tour-dev.html');
 
-test('every page: one strip with the emergency tel link, apply link and Colors; no theme switch in the header', () => {
+test('every page: one header row, the emergency tel link in it once, no strip, no Colors or Apply in the header; no theme switch', () => {
   for (const f of pages) {
     const html = read(`public/${f}`);
     const head = /<header class="site-head">[\s\S]*?<\/header>/.exec(html)?.[0];
     assert.ok(head, `${f}: header`);
-    assert.equal((head.match(/class="strip dark"/g) || []).length, 1, `${f}: one strip`);
-    assert.ok(/<p class="strip-emerg"><span class="strip-q">Emergency\?<\/span> Call <a href="tel:\+18883406900">888-340-6900<\/a><\/p>/.test(head), `${f}: emergency line`);
-    assert.equal((head.match(/href="tel:/g) || []).length, 1, `${f}: the strip holds the only tel link in the header`);
+    assert.ok(!/class="strip/.test(head), `${f}: the strip is gone`);
+    assert.ok(/<a class="hdr-emerg" href="tel:\+18883406900">/.test(head), `${f}: emergency link in the main row`);
+    assert.ok(!/colors-btn colors-btn-[dm]/.test(head) && !head.split('<dialog')[0].includes('Apply for a job'), `${f}: no Apply or Colors button in the header row`);
+    assert.ok(/alt="NMBOC home"/.test(head) && /nmboc-wordmark-blue\.svg/.test(head) && /nmboc-wordmark-white\.svg/.test(head), `${f}: wordmark logo with alt`);
+    assert.equal((head.match(/href="tel:/g) || []).length, 1, `${f}: one tel link in the header`);
     assert.ok(!/data-theme-set|data-theme-switch|theme-lbl/.test(head), `${f}: no theme switch in the header`);
     assert.ok(head.includes('class="chev"'), `${f}: Services chevron is an svg`);
     assert.ok(head.includes('>Close</button>') && !head.includes('Close menu'), `${f}: Menu dialog Close`);
@@ -45,9 +47,9 @@ test('phone by the forms: service (form + aside) and bid carry the number; caree
   assert.ok(!/form-call/.test(read('public/careers.html')));
 });
 
-test('site.js: strip height drives the sticky offset; the theme button uses a view transition only when motion is allowed', () => {
+test('site.js: a sentinel observer toggles the header shadow; the theme button uses a view transition only when motion is allowed', () => {
   const js = read('public/js/site.js');
-  assert.ok(js.includes("'--strip-h'") && !js.includes('--util-h'));
+  assert.ok(js.includes('head-sentinel') && js.includes('is-scrolled') && !js.includes('--util-h'));
   assert.ok(/startViewTransition\(\(\) => setTheme\(next\)\)/.test(js) && /!reduced\.matches/.test(js));
 });
 
@@ -68,6 +70,6 @@ test('fix 1: Colors trigger in the footer on every page; theme button docked int
   assert.ok(/\.actionbar \{[^}]*padding-right: calc\(56px/.test(css), 'reserved 56px column');
   assert.ok(/\.theme-fab \{[^}]*right: calc\(4px[^}]*bottom: calc\(4px/.test(css), 'docked in the bar below 51.25em');
   assert.ok(/\.brand \.logo \{ display: block; width: auto; height: 52px; \}/.test(css) && /min-width: 68\.75em\) \{ \.brand \.logo \{ height: 60px/.test(css), 'logo px heights');
-  assert.ok(/@media \(min-width: 60em\) \{\s*\.concept-bar \{ display: none; \}/.test(css), 'merged strip from 60em');
+  assert.ok(!/.concept-bar { display: none; }/.test(css), 'the concept bar shows at every width');
   assert.ok(/@media \(max-height: 34em\) \{ \.site-head \{ position: static; \} \}/.test(css));
 });
