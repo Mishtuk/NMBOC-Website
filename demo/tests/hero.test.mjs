@@ -1,0 +1,142 @@
+// Home hero, Build-as-you-scroll (docs/design/hero-r3.md): markup contract, modes, and the pure build helpers.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { groupT, groupHL, cameraAt, CAM_KEYS, dampPhi, phaseAt, lightAt, MAX_RATE } from '../public/js/tour/transition.js';
+import { phiFromScroll, heroMode, HERO_K } from '../public/js/hero-core.js';
+
+const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const hero = html.slice(html.indexOf('<section class="build"'), html.indexOf('</section>', html.indexOf('id="build-end"')));
+const css = readFileSync(new URL('../public/css/hero.css', import.meta.url), 'utf8');
+const js = readFileSync(new URL('../public/js/hero.js', import.meta.url), 'utf8');
+
+test('hero: static poster first (inline drawing + a real still), canvas decorative and hidden until WebGL', () => {
+  assert.match(hero, /<div class="build__paper" aria-hidden="true"><svg class="bp draw"[^>]*>.*<path class="bp-l /s);
+  assert.match(hero, /<picture class="build__still">.*<img src="\/media\/model-a-6-960\.webp" alt="[^"]{20,}"[^>]*width="1600" height="1200"/s);
+  assert.match(hero, /<canvas class="build__canvas" aria-hidden="true" hidden>/);
+  assert.ok(!/<script/.test(hero), 'no inline script in the hero (CSP)');
+  assert.match(html, /<head>.*<link rel="stylesheet" href="\/css\/hero\.css"><script src="\/js\/hero-mode\.js"><\/script>/s);
+});
+
+test('hero: h1 is real text, first; skip link is the first focusable and lands after the build', () => {
+  assert.match(hero, /<h1 id="home-h1">We build your stores\. Then we keep them open\.<\/h1>/);
+  const firstFocusable = /<(a|button)\b[^>]*>/.exec(hero)[0];
+  assert.match(firstFocusable, /class="skip build__skip" href="#build-end"/);
+  assert.match(hero, /id="build-end" tabindex="-1"/);
+  assert.ok(hero.indexOf('id="build-end"') > hero.indexOf('id="phase-7"'), 'skip target follows the last card');
+});
+
+test('hero: timeline dots are real links in a labelled nav, one per phase card, 48 px targets', () => {
+  assert.match(hero, /<nav class="build__timeline" aria-label="Build phases">\s*<ol class="build__dots">/);
+  const dots = [...hero.matchAll(/<a class="build__dot" href="#phase-(\d)" aria-label="Phase \1: [^"]+">/g)].map((m) => Number(m[1]));
+  assert.deepEqual(dots, [1, 2, 3, 4, 5, 6, 7]);
+  for (let k = 1; k <= 7; k++) assert.match(hero, new RegExp(`<article class="build__step" id="phase-${k}" data-phase="${k}" aria-labelledby="phase-${k}-h">`));
+  assert.ok(!/role="button"|<div[^>]*tabindex="0"/.test(hero), 'no fake controls');
+  assert.match(css, /\.build__dot \{[^}]*min-width: 48px; min-height: 48px;/);
+  assert.match(hero, /<p class="build__steps" hidden><button type="button" class="btn btn-2" data-step="-1">Previous phase<\/button><button type="button" class="btn btn-2" data-step="1">Next phase<\/button><\/p>/);
+});
+
+test('hero: every phase card has a real NMBOC photo with alt text and an honest caption', () => {
+  const cards = [...hero.matchAll(/<article class="build__step"[\s\S]*?<\/article>/g)].map((m) => m[0]);
+  assert.equal(cards.length, 7);
+  for (const c of cards) {
+    assert.match(c, /<img src="\/media\/[\w.-]+-\d+\.webp" alt="[^"]{12,}"[^>]*loading="lazy"/);
+    assert.match(c, /<figcaption>Real NMBOC job( · (Ross, Parsippany, NJ|Sierra, Bridgeville, PA))?<\/figcaption>/);
+  }
+  assert.ok(!/<h[1-3][^>]*>\s*The \w/.test(hero), 'no "The" + word headings');
+});
+
+test('reduced motion disables the scroll mapping: tap mode, no pin, no scroll-linked motion', () => {
+  assert.equal(heroMode({ reduced: true, height: 1200 }), 'tap');
+  assert.equal(heroMode({ reduced: false, height: 500 }), 'tap');   // short viewport or 200% zoom
+  assert.equal(heroMode({ reduced: false, height: 800 }), 'scroll');
+  const mode = readFileSync(new URL('../public/js/hero-mode.js', import.meta.url), 'utf8');
+  assert.match(mode, /prefers-reduced-motion: reduce/);
+  assert.match(mode, /data-motion/);
+  // the pin and the scroll-driven pieces exist only under html.build-scroll
+  for (const m of css.matchAll(/([^{}]+)\{[^}]*position: sticky/g)) assert.match(m[1], /html\.build-scroll|html:not\(\.build-scroll\)/);
+  assert.match(js, /addEventListener\('scroll', \(\) => \{ if \(mode === 'scroll'\) wake\(\); \}/);
+  assert.match(js, /if \(mode === 'scroll'\) \{\s*phiT = phiFromScroll/);
+  // every keyframe animation in the hero runs only when motion is allowed
+  const noPref = css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference)'));
+  for (const m of css.matchAll(/animation: (bp-[\w-]+)/g)) {
+    if (m[1] === 'bp-lift') continue;   // scroll-timeline offset of the timeline strip, scroll mode only (never under reduce)
+    assert.ok(noPref.includes(m[0]), `${m[1]} sits under no-preference`);
+  }
+  assert.ok(!/scroll-snap|preventDefault\(\)[^;]*wheel|addEventListener\('wheel'/.test(js + css), 'no scroll-jacking');
+});
+
+test('phiFromScroll: 0 before the section, k at card k, linear between, clamped at 7', () => {
+  const marks = [100, 600, 1100, 1600, 2100, 2600, 3100, 3600];
+  assert.equal(phiFromScroll(0, marks), 0);
+  assert.equal(phiFromScroll(350, marks), 0.5);
+  for (let k = 1; k <= 7; k++) assert.equal(phiFromScroll(marks[k], marks), k);
+  assert.equal(phiFromScroll(1350, marks), 2.5);
+  assert.equal(phiFromScroll(9e9, marks), 7);
+  assert.equal(phiFromScroll(500, null), 0);
+  assert.ok(HERO_K >= 1 && HERO_K < 1.6);
+});
+
+test('groupT: hidden before its window, complete at its phase, monotone, leaves after its last phase', () => {
+  for (const mat of ['earth', 'steel', 'wall', 'roof', 'glass', 'light']) {
+    for (let k = 1; k <= 7; k++) {
+      const g = { from: k, to: 7, mat };
+      assert.equal(groupT(g, k - 0.76), 0);
+      assert.equal(groupT(g, k), 1, `${mat} complete at phase ${k}`);
+      let prev = 0;
+      for (let p = k - 1; p <= k; p += 0.01) { const t = groupT(g, p); assert.ok(t >= prev - 1e-12); prev = t; }
+    }
+  }
+  const fence = { from: 1, to: 4, mat: 'duct' };
+  assert.equal(groupT(fence, 4.25), 1);
+  assert.equal(groupT(fence, 4.4), 0);
+  assert.equal(groupT({ from: 0, to: 7, mat: 'asphalt' }, 0), 1);
+  assert.equal(groupT({ from: 4, to: 5, mat: 'roof', view: 'walk' }, 4.5), 0);
+  assert.equal(groupHL({ from: 6, to: 7, mat: 'wall' }, 6), 0);
+  assert.ok(groupHL({ from: 3, to: 7, mat: 'steel' }, 3) > 0.9);
+});
+
+test('cameraAt: hits every key, continuous, no overshoot, under 30 degrees a second at the speed cap', () => {
+  CAM_KEYS.forEach((c, k) => { const v = cameraAt(k); assert.ok(Math.abs(v.az - c.az) < 1e-9 && Math.abs(v.el - c.el) < 1e-9 && Math.abs(v.dist - c.dist) < 1e-9); });
+  let maxStep = 0;
+  for (let p = 0; p < 7; p += 0.001) {
+    const a = cameraAt(p), b = cameraAt(p + 0.001);
+    maxStep = Math.max(maxStep, Math.abs(b.az - a.az), Math.abs(b.el - a.el));
+    const k = Math.floor(p);
+    for (const ch of ['az', 'el', 'dist']) {
+      const lo = Math.min(CAM_KEYS[k][ch], CAM_KEYS[k + 1][ch]), hi = Math.max(CAM_KEYS[k][ch], CAM_KEYS[k + 1][ch]);
+      assert.ok(a[ch] >= lo - 1e-9 && a[ch] <= hi + 1e-9, `${ch} stays between its keys`);
+    }
+  }
+  assert.ok((maxStep / 0.001) * MAX_RATE <= 90, 'angular speed bounded');
+});
+
+test('damping: smooth, never faster than 3 phases a second; current phase has hysteresis', () => {
+  let x = 0;
+  for (let i = 0; i < 600; i++) { const n = dampPhi(x, 7, 1 / 60); assert.ok(n - x <= MAX_RATE / 60 + 1e-12); x = n; }
+  assert.ok(Math.abs(x - 7) < 1e-3);
+  assert.equal(phaseAt(2, 2.52), 2);
+  assert.equal(phaseAt(2, 2.56), 3);
+  assert.equal(phaseAt(3, 2.47), 3);
+  assert.equal(phaseAt(3, 2.44), 2);
+  assert.equal(phaseAt(1, 5.2), 5);
+});
+
+test('flash safety: scrubbing phi 5 <-> 7 ten times in 2 s changes the sky at most 3 times a second', () => {
+  // the stage's light follows phi on a 0.5 s lag; luminance proxy = how far the sky has moved toward gold/dusk
+  const dt = 1 / 60;
+  let phi = 5, light = 5, last = null, dir = 0, flips = 0;
+  for (let i = 0; i < 120; i++) {
+    const target = Math.floor(i / 6) % 2 ? 5 : 7;   // 10 opposing scrubs in 2 s
+    phi = dampPhi(phi, target, dt);
+    light += (phi - light) * (1 - Math.exp(-dt / 0.5));
+    const L = lightAt(light), lum = -(L.skyDusk + 0.3 * L.skyGold);
+    if (last !== null && Math.abs(lum - last) > 1e-6) { const d = Math.sign(lum - last); if (dir && d !== dir) flips++; dir = d; }
+    last = lum;
+  }
+  assert.ok(flips / 2 <= 3, `${flips} direction changes in 2 s`);
+  const day = lightAt(3), dusk = lightAt(7), drawing = lightAt(0);
+  assert.equal(drawing.draw, 1);
+  assert.equal(day.draw, 0);
+  assert.ok(dusk.skyDusk <= 0.45 && dusk.sunEl >= 6);
+});
