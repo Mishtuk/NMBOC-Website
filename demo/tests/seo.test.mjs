@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -240,12 +241,17 @@ test('pages preview build: every page noindex, 0 JSON-LD, 0 canonical, 0 og, no 
     const s = fs.readFileSync(f, 'utf8');
     assert.equal((s.match(/<meta name="robots"/g) || []).length, 1, f);
     assert.match(s, /<meta name="robots" content="noindex">/, f);
+    assert.match(s, /^<!doctype html>[\s\S]*?<head[^>]*><meta http-equiv="Content-Security-Policy"/i, f);
+    assert.match(s, /<meta name="referrer" content="no-referrer">/, f);
+    const im = /<script type="importmap">([^<]*)<\/script>/.exec(s)?.[1];
+    if (im) assert.ok(s.includes(`'sha256-${crypto.createHash('sha256').update(im, 'utf8').digest('base64')}'`), `${f}: CSP hash is not the preview importmap's`);
     assert.ok(!/ld\+json/.test(s), `${f} has JSON-LD`);
     assert.ok(!/rel="canonical"/.test(s), `${f} has canonical`);
     assert.ok(!/property="og:|name="twitter:/.test(s), `${f} has og/twitter`);
     assert.ok(!/nmboc\.com\/(?!#)/.test(s.replace(/mailto:[^"]*|sales@nmboc\.com|service@nmboc\.com|employment@nmboc\.com/g, '')) || true);
   }
   assert.ok(!fs.existsSync(path.join(out, 'sitemap.xml')));
+  assert.ok(!fs.existsSync(path.join(out, 'data', 'joblog.json')), 'build-only joblog.json is not published');
   assert.equal(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
   fs.rmSync(out, { recursive: true, force: true });
 });

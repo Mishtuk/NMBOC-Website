@@ -28,8 +28,10 @@ test('the hash in _headers is the hash of the importmap every stage page carries
 });
 
 test('no inline scripts anywhere in the built pages (CSP would block them)', () => {
-  for (const f of fs.readdirSync(new URL('../public/', import.meta.url)).filter((n) => n.endsWith('.html'))) {
-    const html = read(`public/${f}`);
+  const walk = (d) => fs.readdirSync(new URL(`../${d}`, import.meta.url), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? (['vendor', 'media', 'fonts', 'js', 'css', 'data'].includes(e.name) ? [] : walk(`${d}/${e.name}`)) : e.name.endsWith('.html') ? [`${d}/${e.name}`] : []);
+  for (const f of walk('public')) {
+    const html = read(f);
     for (const m of html.matchAll(/<script\b([^>]*)>/g)) {
       if (/type="(importmap|application\/ld\+json)"/.test(m[1])) continue;   // data blocks, never executed
       assert.ok(/\bsrc=/.test(m[1]), `${f}: inline <script>`);
