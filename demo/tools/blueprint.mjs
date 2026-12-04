@@ -105,6 +105,6 @@ const pathD = (list) => {
   return d.replace(/l(-?\d+) (-?\d+)/g, (m, x, y) => `l${x}${y.startsWith('-') ? '' : ' '}${y}`);
 };
 const paths = ORDER.filter((k) => byCls.get(k).length).map((k) => `<path class="bp-l ${k}" pathLength="1" d="${pathD(byCls.get(k))}"/>`).join('');
-const svg = `<svg class="bp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true">${paths}</svg>`;
+const svg = `<svg class="bp draw" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true">${paths}</svg>`;
 writeFileSync(OUT, svg);
 console.log(`blueprint: ${segs.out.length} segments, ${seen.size} kept, ${Math.round(svg.length / 1024)} KB -> ${path.relative(process.cwd(), OUT)}`);

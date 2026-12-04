@@ -14,7 +14,7 @@ function init(root) {
   const dots = [...root.querySelectorAll('.build__dot')];
   const steps = [...root.querySelectorAll('.build__step')];
   const cards = steps.map((s) => s.querySelector('.build__card'));
-  const names = dots.map((d) => d.querySelector('.build__lbl').textContent);
+  const names = dots.map((d) => d.getAttribute('aria-label').replace(/^Phase \d: /, ''));
   const now = $('.build__now'), stepBtns = $('.build__steps'), inset = $('.build__inset');
   const head = document.querySelector('.site-head');
   const rmq = matchMedia('(prefers-reduced-motion: reduce)');

@@ -407,7 +407,7 @@ export class Stage {
     const cur = this.cur;
     for (const g of cur.groups) {
       g.glowArm = false; g.glowS = null; g.delay = 0;
-      if (g.lines && shownIn(g, 6, 'orbit')) {   // the finished store as a drawing: each group's own edges, a second material
+      if (g.lines && g.from > 0 && shownIn(g, 6, 'orbit')) {   // the finished store as a drawing: each group's own edges, a second material
         g.ghost = new THREE.LineSegments(g.lines.geometry, new THREE.LineBasicMaterial({ transparent: true, depthWrite: false }));
         g.ghost.renderOrder = 2;
         cur.root.add(g.ghost);
@@ -444,8 +444,8 @@ export class Stage {
     P.last = key; P.phi = phi; P.light = light;
     const L = lightAt(light), draw = L.draw;
     this.litK = L.lit;
-    const ph = clamp(Math.round(phi), 1, 7);
-    if (ph !== this.phase) { this.phase = ph; this.updateContact(); }   // baked contact shadows of what stands now
+    const ph = clamp(Math.floor(phi + 0.3), 1, 7);   // baked contact shadows of what stands: they switch once the walls are up
+    if (ph !== this.phase) { this.phase = ph; this.updateContact(); }
     const gb = PROG_GHOST.day + (PROG_GHOST.draw - PROG_GHOST.day) * (1 - smooth((phi - 0.2) / 0.8));
     const base = pal.dark ? 0.4 : 0.5;
     for (const g of this.cur.groups) {

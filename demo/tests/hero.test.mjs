@@ -11,7 +11,7 @@ const css = readFileSync(new URL('../public/css/hero.css', import.meta.url), 'ut
 const js = readFileSync(new URL('../public/js/hero.js', import.meta.url), 'utf8');
 
 test('hero: static poster first (inline drawing + a real still), canvas decorative and hidden until WebGL', () => {
-  assert.match(hero, /<div class="build__paper" aria-hidden="true"><svg class="bp"[^>]*>.*<path class="bp-l /s);
+  assert.match(hero, /<div class="build__paper" aria-hidden="true"><svg class="bp draw"[^>]*>.*<path class="bp-l /s);
   assert.match(hero, /<picture class="build__still">.*<img src="\/media\/model-a-6-960\.webp" alt="[^"]{20,}"[^>]*width="1600" height="1200"/s);
   assert.match(hero, /<canvas class="build__canvas" aria-hidden="true" hidden>/);
   assert.ok(!/<script/.test(hero), 'no inline script in the hero (CSP)');
