@@ -429,13 +429,13 @@ main > .head + .sec, main > .head-split + .sec, main > .head-ledger + .sec, main
 .pp-hot li { justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
 .pp-photo [data-pf][hidden] { display: none; }
 .ledger { border-top: 2px solid var(--text); }
-.ledger > li { display: grid; gap: var(--s-2) var(--s-4); grid-template-columns: 7rem minmax(0, 1fr); align-items: start; padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
+.ledger > li { display: grid; gap: var(--s-2) var(--s-4); grid-template-columns: min(7rem, 30%) minmax(0, 1fr); align-items: start; padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
 .ledger > li:last-child { border-bottom: 2px solid var(--text); }
 .ledger h3 { margin-bottom: var(--s-1); }
 .ledger p { max-width: 54ch; margin-bottom: var(--s-1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ledger .arrow-link { margin-top: 0; }
 .ledger .fig, .ledger .slides { width: 100%; }
-@media (min-width: 640px) { .ledger > li { grid-template-columns: 12rem minmax(0, 1fr); } .ledger p { display: block; overflow: visible; } }
+@media (min-width: 640px) { .ledger > li { grid-template-columns: min(12rem, 30%) minmax(0, 1fr); } .ledger p { display: block; overflow: visible; } }
 .closer h2 { font-size: var(--step-3); }
 /* Home "What do you need today?" (refine-2 7.1 row 8): Start here chips, then three cards with hover slideshows */
 .start-911 { margin: 0 0 var(--s-4); color: var(--muted); font-size: var(--step--1); }
@@ -1175,7 +1175,7 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .serve li { display: grid; gap: var(--s-1); align-content: start; min-width: 0; }
 .serve .fig { margin: 0; }
 .serve .frame::before { display: none; }
-.serve li > span { font: 600 var(--step-0)/1.3 var(--font-body); letter-spacing: 0; text-wrap: balance; }
+.serve li > span { font: 600 var(--step-0)/1.3 var(--font-body); letter-spacing: 0; text-wrap: balance; overflow-wrap: anywhere; }
 /* Safety: one sentence and three hairline tags */
 .tags { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-2); }
 .tags li { padding: .25rem .75rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: var(--step--1); font-weight: 600; white-space: nowrap; }
@@ -1193,7 +1193,7 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 @media (min-width: 1100px) { .careers .careers-band .head-ledger dl, .careers-band .panel dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .careers .rail .filter { margin-top: var(--s-3); }
 .role-list { margin-top: 0; }
-.role-list li { padding-block: var(--s-2); }
+.role-list li { padding-block: .5rem; min-height: 3.25rem; }
 .next-steps { counter-reset: n; display: grid; gap: var(--s-1); }
 .next-steps li { counter-increment: n; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: var(--s-1); }
 .next-steps li::before { content: counter(n); color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -1214,3 +1214,7 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 
 /* round 3 N4: corner brackets stay on the large images (offset pairs, bands, the tour); small thumbnails go without */
 .ledger .frame::before, .need-card .frame::before, .gallery .frame::before, .bv-card .frame::before, .tour-panel .frame::before, .phase-panel .frame::before, .pp-photo .frame::before, .apply-aside .frame::before { display: none; }
+/* 200% text (WCAG 1.4.4): the two-weight type is wider than the old condensed cut, so display paragraphs may break inside a long word as a last resort */
+.pull, .statement, .lede, .line-end .big { overflow-wrap: anywhere; }
+@media (max-width: 639px) { .ledger > li { grid-template-columns: min(7rem, 22%) minmax(0, 1fr); gap: var(--s-2) var(--s-3); } }
+@media (max-width: 639px) { .rail-phone { font-size: var(--step-2); } }
