@@ -306,6 +306,8 @@ export class Stage {
     if (this.palette) {
       const base = this.palette[g.mat] || this.palette.wall;
       g.material.color.copy(base).lerp(this.palette.accent, (HL[g.mat] ?? 0.42) * g.hl);
+      // daylight: an added glow cannot brighten white walls, so the new pieces tint toward a mid blue instead (dark: emissive)
+      if (gk > 0 && !this.palette.dark) g.material.color.lerp(this.palette.glow, 0.9 * gk);
       this.applyEmissive(g);
     }
   }
@@ -324,7 +326,7 @@ export class Stage {
     const add = (c, i) => { r += c.r * i; gg += c.g * i; bb += c.b * i; };
     if (g.mat === 'light') add(p.warm, 0.9 * easeInOut(this.litK));
     if (g.mat === 'glass' && p.dark) add(p.accent, 0.35);   // dusk (dark theme): lit windows in the accent; daylight: none
-    if (g.glowS != null) add(p.accent, glowAt(g.glowS, p.dark ? GLOW_PEAK.dark : GLOW_PEAK.light));
+    if (g.glowS != null && p.dark) add(p.accent, glowAt(g.glowS, GLOW_PEAK.dark));
     m.emissive.setRGB(r, gg, bb);
     m.emissiveIntensity = 1;
   }

@@ -32,7 +32,7 @@ export const icon = (n) =>
 // slots (all optional): elements the page gives the parts to, so a page can lay them out around the stage:
 //   picker (building fieldset) · pause (Pause rotation button) · under (hint + no-WebGL line) · phasebar (Previous/Next row) · card (hotspot card)
 // The phase stepper itself is a band along the top edge of the stage (W6 review 1, owner: "more on the model").
-export function renderUI(root, data, { compact, playAll = false, lockBuilding = false, slots = {} }) {
+export function renderUI(root, data, { compact, playAll = false, lockBuilding = false, hideAsBuilt = false, slots = {} }) {
   const id = `tour${++uid}`;
   const t = data.ui;
   const fallback = root.querySelector('[data-tour-fallback]');
@@ -43,7 +43,7 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
   const order = t.pickerOrder || data.buildings.map((b) => b.id);
   const buildings = order
     .map((bid) => data.buildings.find((b) => b.id === bid))
-    .filter(Boolean)
+    .filter((b) => b && !(hideAsBuilt && b.asBuilt))   // a page locked to some phases (service pages) offers the stores only
     .map((b) => {
       const full = b.name.replace(/-/g, ' ');
       const aria = b.short && b.short !== full ? ` aria-label="${esc(full)}"` : '';

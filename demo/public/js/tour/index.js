@@ -48,7 +48,7 @@ export async function mountTour(rootEl, opts = {}) {
   const useHash = opts.hash ?? !compact;
   const t = data.ui;
   const progress = opts.onProgress || (() => {});
-  const ui = renderUI(rootEl, data, { compact, playAll: !!opts.playAll, lockBuilding: !!opts.lockBuilding, slots: opts.slots });
+  const ui = renderUI(rootEl, data, { compact, playAll: !!opts.playAll, lockBuilding: !!opts.lockBuilding, hideAsBuilt: Array.isArray(opts.phases) && opts.phases.length > 0, slots: opts.slots });
   progress(0.5);
   const allowed = Array.isArray(opts.phases) && opts.phases.length
     ? [...new Set(opts.phases.map(Number).filter((n) => n >= 1 && n <= 7))].sort((a, b) => a - b)
@@ -126,7 +126,7 @@ export async function mountTour(rootEl, opts = {}) {
       r.checked = !asBuilt && Number(r.value) === state.phase;   // as built: no phase is "current" (a press picks one)
       r.closest('label').toggleAttribute('data-done', !asBuilt && Number(r.value) < state.phase);
     });
-    ui.bandHq.hidden = !asBuilt;   // HQ: no phase checked, one line under the steps; a press loads the phase building
+    ui.bandHq.hidden = !asBuilt || ui.band.classList.contains('is-flat');   // no model (no WebGL): no "pick a phase" caption   // HQ: no phase checked, one line under the steps; a press loads the phase building
     ui.vRadios.forEach((r) => (r.checked = r.value === state.view));
     ui.prev.setAttribute('aria-disabled', String(!asBuilt && state.phase === allowed[0]));
     ui.next.setAttribute('aria-disabled', String(!asBuilt && state.phase === allowed[allowed.length - 1]));

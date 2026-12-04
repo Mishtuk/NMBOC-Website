@@ -47,7 +47,7 @@ function renderModels(host, jobs, data, open) {
       const frameEl = document.createElement('span');
       frameEl.className = 'model-frame';
       const img = document.createElement('img');   // black lines on clear: the theme recolours them (tour.css)
-      const base = `/media/model-line-${line[b.id]}-${(i % 4) + 1}`;   // 4 views per type: neighbours never repeat
+      const base = `/media/model-line-${line[b.id]}-${((i + Math.floor(i / 4)) % 4) + 1}`;   // 4 views per type, stepping diagonally: no column repeats
       img.src = `${base}-480.webp`;
       img.srcset = `${base}-480.webp 480w, ${base}-960.webp 960w`;
       img.sizes = '(min-width: 1200px) 18rem, (min-width: 900px) 30vw, 45vw';

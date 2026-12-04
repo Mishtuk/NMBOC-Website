@@ -48,3 +48,17 @@ refine-2 8.1-8.6 and jury calls 4 and 12.
 | 12 | `text-wrap: pretty` on the Tour and Home panel text. |
 
 Checks: `node --test` 95 pass; check-site `/` and `/tour.html` PASS (exit 0); shots Home 1280 light/dark (phase 3 -> 4 mid-change: label on, 25 groups glowing), Home 390 HQ, Tour 1280 HQ, Tour 390 no-WebGL, Retail build-outs 3D still (band, numbers only). Zero console errors. Not done: a real-GPU recording of a 2 -> 3 change (headless only here).
+
+## Fix 2 (all items of W6-review-2)
+| # | Fix |
+|---|---|
+| 1 Blocker | Daylight glow: new pieces tint toward `--tour-glow` (palette colour; default accent 55% + `#6fa8ff`, about `#4a7fc9`) at 0.9 x the glow curve, colour restored as it falls; dark theme keeps the additive accent emissive only. Probe (Tour, phase-3 groups at peak vs off, light): mean ΔE76 15.6 over the changed pixels (dark 11.3, unchanged). One rise, one fall; none under reduced motion. |
+| 2 Blocker | Band focus: two-colour inner ring (`--surface` 2px + `--focus` 5px; on the selected cell `--accent-ink` 3px + `--accent` 5px). Checked by focusing the selected cell: ring drawn inside the accent fill. |
+| 3 Should | No WebGL: Home lede becomes "Every store goes through the same seven phases. Pick a phase and read about it here."; the HQ caption hides while the band is a flat row (both pages). |
+| 4 | Home 1100+: band top = `var(--s-4)`, level with the headline panel. |
+| 5 | Card views step diagonally: `(i + floor(i / 4)) % 4`. |
+| 6 | Pad line stills framed to its own pieces (building, lane, lot and its cars; context hidden) via `OWN.c` in `shoot-stills.mjs`; all line stills re-shot. |
+| 7 | Label in one face (the mono "Phase N" read as a double space). |
+| Service pages | Checked the 3D views on Commercial construction (1280: band with names, Structure and framing) and Facility maintenance (390 dark, phase 7 only: band hidden, hotspots). Found HQ offered in the service-page picker: a page locked to some phases now lists the three stores only. |
+
+Checks: `node --test` 95 pass; check-site `/`, `/tour.html`, `/retail-build-outs.html` PASS (exit 0); zero console errors. Real-GPU timing still unverified.

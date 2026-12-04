@@ -33,11 +33,16 @@ async function photoWebp(png, w, name) {
   return `${name}-${w} ${Math.round(buf.length / 1024)}KB`;
 }
 
+// The pad's own pieces (building, drive-thru lane, the lot in front): its poles, trees and neighbours would leave it small.
+const OWN = { c: { lo: [-28, 0, -16], hi: [17, 7.5, 23], hideContext: true } };
+
 // In the page: frame the current building's own pieces (not the context) from azimuth az, 8% margin, then draw lines only.
-const FRAME = (az) => `(() => {
+const FRAME = (az, own) => `(() => {
   const st = window.tour._stage(), cam = st.camera, V = cam.position.constructor;
+  const own = ${JSON.stringify(own || null)};
+  for (const g of st.cur.groups) if (g.from === 0) g.mesh.visible = !(own && own.hideContext) && g.mesh.visible;
   let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
-  for (const g of st.cur.groups) {
+  if (own) { lo = own.lo; hi = own.hi; } else for (const g of st.cur.groups) {
     if (!g.mesh.visible || g.from === 0 || !g.lines) continue;   // only what draws a line (fade planes have none)
     const geo = g.mesh.geometry; geo.computeBoundingBox();
     const b = geo.boundingBox;
@@ -77,7 +82,7 @@ try {
       await b.ev(`(() => { const t = window.tour; t.setBuilding('${k.toUpperCase()}'); t.setPhase(6); return 1; })()`);
       await b.sleep(800);
       for (let v = 0; v < AZ.length; v++) {
-        const d = await b.ev(FRAME(AZ[v]));
+        const d = await b.ev(FRAME(AZ[v], OWN[k]));
         await b.ev("window.tour.lineArt('#ffffff'); 1");
         await b.sleep(700);
         const rect = await b.ev("(() => { const r = document.querySelector('#tour .tour-stage').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })()");
