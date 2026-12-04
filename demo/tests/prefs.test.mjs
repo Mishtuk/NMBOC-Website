@@ -54,3 +54,13 @@ test('an event is past only after its last day', () => {
   assert.equal(isPast('2026-12-10', '2026-12-11'), true);
   assert.equal(isPast('2026-11-18', todayIn(new Date('2026-12-02T12:00:00Z'))), true);
 });
+test('the theme button flips the theme in force and labels what a press does', async () => {
+  const { nextTheme, fabLabel } = await import('../public/js/prefs.js');
+  assert.equal(nextTheme('', false), 'dark');           // device light, nothing saved: go dark
+  assert.equal(nextTheme('', true), 'light');           // device dark, nothing saved: go light
+  assert.equal(nextTheme('dark', false), 'light');      // a saved choice wins over the device
+  assert.equal(nextTheme('light', true), 'dark');
+  assert.equal(nextTheme('junk', true), 'light');
+  assert.equal(fabLabel('', false), 'Switch to dark theme');
+  assert.equal(fabLabel('dark', false), 'Switch to light theme');
+});

@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const pages = fs.readdirSync(new URL('../public/', import.meta.url)).filter((n) => n.endsWith('.html') && n !== 'tour-dev.html');
+
+test('every page: one strip with the emergency tel link, apply link and Colors; no theme switch in the header', () => {
+  for (const f of pages) {
+    const html = read(`public/${f}`);
+    const head = /<header class="site-head">[\s\S]*?<\/header>/.exec(html)?.[0];
+    assert.ok(head, `${f}: header`);
+    assert.equal((head.match(/class="strip dark"/g) || []).length, 1, `${f}: one strip`);
+    assert.ok(/<p class="strip-emerg"><span class="strip-q">Emergency\?<\/span> Call <a href="tel:\+18883406900">888-340-6900<\/a><\/p>/.test(head), `${f}: emergency line`);
+    assert.equal((head.match(/href="tel:/g) || []).length, 1, `${f}: the strip holds the only tel link in the header`);
+    assert.ok(!/data-theme-set|data-theme-switch|theme-lbl/.test(head), `${f}: no theme switch in the header`);
+    assert.ok(head.includes('class="chev"'), `${f}: Services chevron is an svg`);
+    assert.ok(head.includes('>Close</button>') && !head.includes('Close menu'), `${f}: Menu dialog Close`);
+  }
+});
+
+test('one theme button per page, last in the body, with both icons and a label', () => {
+  for (const f of pages) {
+    const html = read(`public/${f}`);
+    assert.equal((html.match(/data-theme-fab/g) || []).length, 1, `${f}: one theme button`);
+    const fab = /<button type="button" class="theme-fab" data-theme-fab aria-label="Switch to dark theme">[\s\S]*?<\/button>/.exec(html);
+    assert.ok(fab, `${f}: theme button markup`);
+    assert.ok(fab[0].includes('class="i-moon"') && fab[0].includes('class="i-sun"'), `${f}: both icons`);
+    assert.ok(html.indexOf('data-theme-fab') > html.indexOf('class="actionbar"'), `${f}: after the action bar (last in tab order)`);
+    assert.ok(!/aria-pressed/.test(fab[0]), `${f}: no aria-pressed (the label carries the state)`);
+  }
+});
+
+test('the action bar Call cell is the emergency line', () => {
+  const html = read('public/index.html');
+  assert.ok(html.includes('aria-label="Emergency line, call 888-340-6900, answered 24/7">Emergency</a>'));
+});
+
+test('phone by the forms: service (form + aside) and bid carry the number; careers does not', () => {
+  const svc = read('public/request-service.html');
+  assert.equal((svc.match(/class="form-call form-call-service"/g) || []).length, 2, 'form and aside');
+  assert.ok(/form-call-service[^\n]*\s*<p class="nothing">Nothing is sent/.test(svc), 'right before the Nothing is sent line');
+  const bid = read('public/request-a-bid.html');
+  assert.ok(/class="form-call form-call-bid"/.test(bid));
+  assert.ok(!/form-call/.test(read('public/careers.html')));
+});
+
+test('site.js: strip height drives the sticky offset; the theme button uses a view transition only when motion is allowed', () => {
+  const js = read('public/js/site.js');
+  assert.ok(js.includes("'--strip-h'") && !js.includes('--util-h'));
+  assert.ok(/startViewTransition\(\(\) => setTheme\(next\)\)/.test(js) && /!reduced\.matches/.test(js));
+});
+
+test('css: theme button spec and no text arrows in the header', () => {
+  const css = read('public/css/site.css');
+  assert.ok(/\.theme-fab \{[^}]*width: 48px; height: 48px[^}]*border-radius: 50%/.test(css));
+  assert.ok(/html:not\(\.js\) \.theme-fab \{ display: none; \}/.test(css));
+  assert.ok(/@media print \{ \.theme-fab \{ display: none; \} \}/.test(css));
+  assert.ok(!/\.util-/.test(css), 'no util rules left');
+});
