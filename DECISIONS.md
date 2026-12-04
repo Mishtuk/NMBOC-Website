@@ -104,6 +104,14 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   (item 18): the SOURCE gets titles, JSON-LD, sitemap and job pages; the public preview stays noindex and
   build-pages strips canonical/og/JSON-LD/sitemap (D17 still holds). **Why:** owner's requests; jury per D21.
 
+- **D20** (2026-12-04, Desktop: owner's round-3 answers, `docs/design/owner-requests-r3.md`): Home hero becomes
+  "Build-as-you-scroll" per `docs/design/hero-r3.md` (native sticky scroll, the store model builds phase 1-7 as you
+  scroll, line+dots timeline, a real photo per phase, slow flash-safe light change). This overrides DESIGN.md 1.2/7
+  (no scroll-driven model changes, Home auto-rotate) for Home only; reduced motion = tap the dots, no scroll-linked
+  motion; no scroll-jacking. HQ model may follow the real massing from public map views (hand-built, reference only;
+  still no signs, entrances, security detail; never Google's mesh/imagery). Brand logos: owner says use them.
+  **Why:** owner picked the option; "I would like to really be amazed".
+
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
 - Hard rules in `CONTEXT.md` are never traded away.
