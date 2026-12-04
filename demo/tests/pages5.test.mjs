@@ -87,7 +87,7 @@ test('about + careers (refine-2 7.3, 7.4): stand-ins are labelled, safety has no
   assert.equal((about.match(/once NMBOC confirms them/g) || []).length, 1);
   const safety = about.match(/<section class="sec" aria-labelledby="safe-h">[\s\S]*?<\/section>/)[0];
   assert.ok(!/\d/.test(safety.replace(/<[^>]*>/g, '')), 'no numbers, badges or logos in Safety');
-  assert.equal((about.match(/<ol class="serve">/g) || []).length, 1);
+  assert.equal((about.match(/<ol class="serve[ "]/g) || []).length, 1);
   const areas = JSON.parse(read('public/data/joblog.json')).areas;
   assert.equal(areas.reduce((n, a) => n + a.count, 0), JSON.parse(read('public/data/joblog.json')).rows.length);
   assert.ok(about.includes('href="/tour.html?building=D">See our headquarters in 3D<'));
