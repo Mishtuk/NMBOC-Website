@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-tier="flagship">
-<head>{{> importmap}}{{> head}}<link rel="stylesheet" href="/css/tour.css">
+<head>{{> importmap}}{{> head}}<link rel="stylesheet" href="/css/hero.css"><script src="/js/hero-mode.js"></script>
 </head>
 <body class="home">
 <!--@ title: Retail contractor for national brands | NMBOC -->
@@ -8,61 +8,105 @@
 <!--@ path: -->
 <!-- header -->
 <main id="main">
-<section class="home-top">
-<div class="wrap">
-<div class="stage-grid">
-<div class="stage-text">
-<p class="eyebrow">Celebrating 25 years &middot; Ivyland, PA</p>
-<h1>Retail contractor for national brands</h1>
+<section class="build" id="build" aria-labelledby="home-h1">
+<a class="skip build__skip" href="#build-end">Skip the build</a>
+<div class="build__intro">
+<div class="build__panel">
+<p class="eyebrow build__eyebrow">Retail contractor for national brands &middot; Ivyland, PA &middot; 25 years</p>
+<span class="build__dim" aria-hidden="true"></span>
+<h1 id="home-h1">We build your stores. Then we keep them open.</h1>
 <p class="lede">We build out and look after stores for national retail brands, franchise operators and landlords: retail build-outs, ground-up retail construction and 24/7 facility maintenance.</p>
-<p class="actions"><a class="btn" href="/request-service.html">Request service</a><a class="btn btn-2" href="/request-a-bid.html">Request a bid</a></p>
-<p class="looking">Looking for work? <a class="link-row" href="/careers.html#apply">Apply for a job</a></p>
+<p class="actions"><a class="btn" href="/request-service.html">Request service</a><a class="btn btn-2" href="/request-a-bid.html">Request a bid</a><a class="link-row build__apply" href="/careers.html#apply">Apply for a job</a></p>
 <p class="emergency-line">Fire, gas smell or someone hurt? Call 911 first. Store emergency? Call <a href="tel:+18883406900">888-340-6900</a>, answered 24/7.</p>
-</div>
-<div class="stage-media frame idea" data-stage>
-<figure class="stage-poster"><picture class="poster-light"><source type="image/webp" srcset="/media/model-hq-480.webp 480w, /media/model-hq-960.webp 960w, /media/model-hq-1600.webp 1600w" sizes="(min-width: 1100px) 1216px, 100vw"><img src="/media/model-hq-960.webp" alt="Stylized 3D model of our headquarters in Ivyland, PA" width="1600" height="1000" decoding="async" loading="lazy"></picture><picture class="poster-dark"><source type="image/webp" srcset="/media/model-hq-dark-480.webp 480w, /media/model-hq-dark-960.webp 960w, /media/model-hq-dark-1600.webp 1600w" sizes="(min-width: 1100px) 1216px, 100vw"><img src="/media/model-hq-dark-960.webp" alt="Stylized 3D model of our headquarters in Ivyland, PA" width="1600" height="1000" decoding="async" loading="lazy"></picture></figure>
-<div class="stage-root tour" data-tour-root></div>
-<div class="loadbar" hidden><i></i></div>
+<p class="build__cue" aria-hidden="true">Scroll to watch it go up</p>
+<p class="build__foot"><a class="arrow-link" href="/tour.html">Open the full tour</a><a class="link-row build__skip-link" href="#build-end">Skip the build</a></p>
 </div>
 </div>
-<div class="stage-bar">
-<div class="bar-row"><div data-slot="picker"></div><div data-slot="pause"></div><a class="arrow-link" href="/tour.html">Open the full tour</a></div>
-<div data-slot="under"></div>
-<p class="loadtext" role="status" data-load-text></p>
+<div class="build__frame">
+<div class="build__stage">
+<div class="build__paper" aria-hidden="true">{{> blueprint-a}}</div>
+<picture class="build__still"><source type="image/webp" srcset="/media/model-a-6-480.webp 480w, /media/model-a-6-960.webp 960w, /media/model-a-6-1600.webp 1600w" sizes="(min-width: 1100px) 58vw, 100vw"><img src="/media/model-a-6-960.webp" alt="3D model of an anchor store on opening day: the finished store, lot striped and cars parked" width="1600" height="1200" decoding="async" loading="lazy"></picture>
+<canvas class="build__canvas" aria-hidden="true" hidden></canvas>
+<figure class="build__inset" aria-hidden="true" hidden><img alt="" width="132" height="99" decoding="async"><img alt="" width="132" height="99" decoding="async"></figure>
 </div>
+<nav class="build__timeline" aria-label="Build phases">
+<ol class="build__dots">
+<li><a class="build__dot" href="#phase-1" aria-label="Phase 1: Site and demolition"><span class="build__pip"></span><span class="build__lbl">Site and demolition</span></a></li>
+<li><a class="build__dot" href="#phase-2" aria-label="Phase 2: Structure and framing"><span class="build__pip"></span><span class="build__lbl">Structure and framing</span></a></li>
+<li><a class="build__dot" href="#phase-3" aria-label="Phase 3: MEP rough-in"><span class="build__pip"></span><span class="build__lbl">MEP rough-in</span></a></li>
+<li><a class="build__dot" href="#phase-4" aria-label="Phase 4: Close-in and finishes"><span class="build__pip"></span><span class="build__lbl">Close-in and finishes</span></a></li>
+<li><a class="build__dot" href="#phase-5" aria-label="Phase 5: Fixtures and storefront"><span class="build__pip"></span><span class="build__lbl">Fixtures and storefront</span></a></li>
+<li><a class="build__dot" href="#phase-6" aria-label="Phase 6: Opening day"><span class="build__pip"></span><span class="build__lbl">Opening day</span></a></li>
+<li><a class="build__dot" href="#phase-7" aria-label="Phase 7: Ongoing care 24/7"><span class="build__pip"></span><span class="build__lbl">Ongoing care 24/7</span></a></li>
+</ol>
+<span class="build__line" aria-hidden="true"><span class="build__fill"></span></span>
+<p class="build__now" aria-hidden="true"></p>
+<p class="build__steps" hidden><button type="button" class="btn btn-2" data-step="-1">Previous phase</button><button type="button" class="btn btn-2" data-step="1">Next phase</button></p>
+</nav>
 </div>
+<div class="build__track">
+<article class="build__step" id="phase-1" data-phase="1" aria-labelledby="phase-1-h"><div class="build__card">
+[[photo slug=cons-site-gravel-facade ratio=16/10 caption="Real NMBOC job" sizes="(min-width: 1100px) 480px, 100vw"]]
+<div class="build__body"><p class="label build__of">Phase 1 of 7</p>
+<h2 id="phase-1-h"><span class="build__num" aria-hidden="true">01</span> <span>Site and demolition</span></h2>
+<p>We clear the old pad, haul away the debris and set new footings, keeping the center open and safe for the tenants on either side.</p>
+<p class="covered"><span class="label">Covered by</span> <a href="/commercial-construction.html">Retail construction</a></p></div>
+</div></article>
+<article class="build__step" id="phase-2" data-phase="2" aria-labelledby="phase-2-h"><div class="build__card">
+[[photo slug=cons-steel-frame-two-story ratio=16/10 caption="Real NMBOC job" sizes="(min-width: 1100px) 480px, 100vw"]]
+<div class="build__body"><p class="label build__of">Phase 2 of 7</p>
+<h2 id="phase-2-h"><span class="build__num" aria-hidden="true">02</span> <span>Structure and framing</span></h2>
+<p>The slab goes down, then the steel columns, girders and roof joists, and the tall entry parapet that gives the store its presence.</p>
+<p class="covered"><span class="label">Covered by</span> <a href="/commercial-construction.html">Retail construction</a></p></div>
+</div></article>
+<article class="build__step" id="phase-3" data-phase="3" aria-labelledby="phase-3-h"><div class="build__card">
+[[photo slug=job-anchor-parsippany-nj-p3-1 ratio=16/10 caption="Real NMBOC job · Ross, Parsippany, NJ" sizes="(min-width: 1100px) 480px, 100vw"]]
+<div class="build__body"><p class="label build__of">Phase 3 of 7</p>
+<h2 id="phase-3-h"><span class="build__num" aria-hidden="true">03</span> <span>Mechanical, electrical and plumbing rough-in</span></h2>
+<p>Rooftop units are set and the ductwork, sprinkler mains, power and plumbing are run while everything is still open and easy to reach.</p>
+<p class="covered"><span class="label">Covered by</span> <a href="/retail-build-outs.html">Retail build-outs</a> <span class="sep" aria-hidden="true">&middot;</span> <a href="/commercial-construction.html">Retail construction</a></p></div>
+</div></article>
+<article class="build__step" id="phase-4" data-phase="4" aria-labelledby="phase-4-h"><div class="build__card">
+[[photo slug=build-closing-in ratio=16/10 caption="Real NMBOC job" sizes="(min-width: 1100px) 480px, 100vw"]]
+<div class="build__body"><p class="label build__of">Phase 4 of 7</p>
+<h2 id="phase-4-h"><span class="build__num" aria-hidden="true">04</span> <span>Close-in and finishes</span></h2>
+<p>The roof deck closes the building in, then the floor is finished and the stockroom, restrooms and offices take shape.</p>
+<p class="covered"><span class="label">Covered by</span> <a href="/retail-build-outs.html">Retail build-outs</a> <span class="sep" aria-hidden="true">&middot;</span> <a href="/commercial-construction.html">Retail construction</a></p></div>
+</div></article>
+<article class="build__step" id="phase-5" data-phase="5" aria-labelledby="phase-5-h"><div class="build__card">
+[[photo slug=build-storefront-glass ratio=16/10 caption="Real NMBOC job" sizes="(min-width: 1100px) 480px, 100vw"]]
+<div class="build__body"><p class="label build__of">Phase 5 of 7</p>
+<h2 id="phase-5-h"><span class="build__num" aria-hidden="true">05</span> <span>Fixtures and storefront</span></h2>
+<p>Glazing and doors go into the storefront, the sign band goes up, and the sales floor fills with shelving, checkouts and lighting.</p>
+<p class="covered"><span class="label">Covered by</span> <a href="/retail-build-outs.html">Retail build-outs</a> <span class="sep" aria-hidden="true">&middot;</span> <a href="/commercial-construction.html">Retail construction</a></p></div>
+</div></article>
+<article class="build__step" id="phase-6" data-phase="6" aria-labelledby="phase-6-h"><div class="build__card">
+[[photo slug=job-anchor-bridgeville-pa-p6-1 ratio=16/10 caption="Real NMBOC job · Sierra, Bridgeville, PA" sizes="(min-width: 1100px) 480px, 100vw"]]
+<div class="build__body"><p class="label build__of">Phase 6 of 7</p>
+<h2 id="phase-6-h"><span class="build__num" aria-hidden="true">06</span> <span>Opening day</span></h2>
+<p>Final inspections and the punch list are done, the lights are on, the lot is striped and the doors open. We hand over a store that is ready for its first customers.</p>
+<p class="covered"><span class="label">Covered by</span> <a href="/retail-build-outs.html">Retail build-outs</a> <span class="sep" aria-hidden="true">&middot;</span> <a href="/commercial-construction.html">Retail construction</a></p></div>
+</div></article>
+<article class="build__step" id="phase-7" data-phase="7" aria-labelledby="phase-7-h"><div class="build__card">
+[[photo slug=maint-ceiling-lift ratio=16/10 caption="Real NMBOC job" sizes="(min-width: 1100px) 480px, 100vw"]]
+<div class="build__body"><p class="label build__of">Phase 7 of 7</p>
+<h2 id="phase-7-h"><span class="build__num" aria-hidden="true">07</span> <span>Ongoing care, 24/7</span></h2>
+<p>After opening we stay on call around the clock for the systems that keep the store trading: heating and cooling, roof, lighting, doors and plumbing.</p>
+<p class="label build__care-l" id="care-l">Request service for</p>
+<ul class="build__care" aria-labelledby="care-l">
+<li><a href="/request-service.html?issue=a-hvac"><span class="vh">Request service for </span>Heating and cooling</a></li>
+<li><a href="/request-service.html?issue=a-roof"><span class="vh">Request service for </span>Roof</a></li>
+<li><a href="/request-service.html?issue=a-light"><span class="vh">Request service for </span>Lighting</a></li>
+<li><a href="/request-service.html?issue=a-doors"><span class="vh">Request service for </span>Doors and storefront</a></li>
+<li><a href="/request-service.html?issue=a-plumb"><span class="vh">Request service for </span>Plumbing</a></li>
+</ul>
+<p class="covered"><span class="label">Covered by</span> <a href="/facility-maintenance.html">Facility maintenance</a></p>
+<p><a class="arrow-link" href="/tour.html">Open the full tour</a></p></div>
+</div></article>
+<div class="build__tail" aria-hidden="true"></div>
+</div>
+<p class="vh" id="build-end" tabindex="-1">End of the build</p>
 </section>
-
-<section class="sec tint" id="phases" aria-labelledby="phases-h">
-<div class="wrap">
-<h2 id="phases-h">From empty site to opening day, and every day after</h2>
-<p class="sec-lede">Every store goes through the same seven phases, from the empty site to the care that follows.</p>
-<div class="phasebar-host" data-slot="phasebar"></div>
-<p class="jump7"><button type="button" class="tour-btn" data-jump7 hidden>See phase 7, ongoing care</button></p>
-<div class="phase-panel" data-phase-panel>
-<div class="pp-text">
-<p class="label" data-pp-kicker>Phase 6 of 7</p>
-<p class="numeral" data-pp-n aria-hidden="true">6</p>
-<h3 data-pp-title tabindex="-1" aria-live="polite">Opening day</h3>
-<p data-pp-text>Final inspections and the punch list are done, the lights are on, the lot is striped and the doors open. We hand over a store that is ready for its first customers.</p>
-<p class="covered"><span class="label">Covered by</span> <span data-pp-cover><a href="/retail-build-outs.html">Retail build-outs</a> <span class="sep" aria-hidden="true">&middot;</span> <a href="/commercial-construction.html">Retail construction</a></span></p>
-<div class="pp-hot" data-pp-hot hidden><p class="label">What we look after</p><ul class="rules wide" data-pp-hotlist></ul></div>
-<p><a class="arrow-link" data-pp-tour href="/tour.html?phase=6">See this phase in the full tour</a></p>
-<div data-slot="card"></div>
-</div>
-<div class="pp-photo">
-<div data-pf="1" hidden>[[slides slugs="cons-site-gravel-facade,cons-site-wood-frame,model:a-1,model:b-1,model:c-1,cons-demo-wall" ratio=4/3 caption=auto sizes="(min-width: 820px) 40vw, 100vw"]]</div>
-<div data-pf="2" hidden>[[slides slugs="cons-steel-frame-two-story,cons-steel-frame-lift,cons-framing-banner,cons-roof-parapet,cons-steel-frame-corner,build-reface-lift-red,build-reface-lift-blue" ratio=4/3 caption=auto sizes="(min-width: 820px) 40vw, 100vw"]]</div>
-<div data-pf="3" hidden>[[slides slugs="build-green-wrap,build-blue-wrap,build-metal-stud-rooms,build-sheathing-lift,model:a-3,build-stud-grid" ratio=4/3 caption=auto sizes="(min-width: 820px) 40vw, 100vw"]]</div>
-<div data-pf="4" hidden>[[slides slugs="build-closing-in,build-ceiling-work,build-open-shell,build-stud-walls,build-shell-materials,build-ductwork-shell" ratio=4/3 caption=auto sizes="(min-width: 820px) 40vw, 100vw"]]</div>
-<div data-pf="5" hidden>[[slides slugs="build-display-cases,build-slatwall,build-fixtures-white,build-wall-finish,build-storefront-glass,build-entry-vestibule,build-shelving-install" ratio=4/3 caption=auto sizes="(min-width: 820px) 40vw, 100vw"]]</div>
-<div data-pf="6">[[slides slugs="comp-homesense,comp-trader-joes,comp-ulta,comp-burlington,comp-restaurant-pad,comp-medical-retail,comp-mod-pizza,comp-floor-glass" ratio=4/3 caption=auto sizes="(min-width: 820px) 40vw, 100vw"]]</div>
-<div data-pf="7" hidden>[[slides slugs="maint-ceiling-lift,maint-scaffold-repair,maint-window-service,maint-cabinet-repair,maint-restroom-repair,maint-stair-rail,maint-window-glass" ratio=4/3 caption=auto sizes="(min-width: 820px) 40vw, 100vw"]]</div>
-</div>
-</div>
-</div>
-</section>
-
 <section class="sec">
 <div class="wrap">
 <h2>Three ways we work with you</h2>
@@ -146,7 +190,7 @@
 </section>
 </main>
 <!-- footer -->
-<script type="module" src="/js/home.js"></script>
+<script type="module" src="/js/hero.js"></script>
 <script type="module" src="/js/reels.js"></script>
 </body>
 </html>

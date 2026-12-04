@@ -28,11 +28,13 @@ test('tour.json stepper names follow COPY', () => {
   assert.deepEqual(tour.phases.map((p) => p.short), ['Site and demolition', 'Structure and framing', 'MEP rough-in', 'Close-in and finishes', 'Fixtures and storefront', 'Opening day', 'Ongoing care 24/7']);
 });
 
-test('no-JS words in the pages match tour.json (phase 6 panel on Home, 7 figures on the tour page)', () => {
+test('no-JS words in the pages match tour.json (7 phase cards in the Home hero, 7 figures on the tour page)', () => {
   const A = tour.buildings[0];
   const home = read('src/pages/index.html');
-  assert.ok(home.includes(`<p data-pp-text>${A.phases['6']}</p>`));
-  assert.ok(home.includes(`<h3 data-pp-title tabindex="-1" aria-live="polite">${tour.phases[5].title}</h3>`));
+  for (const p of tour.phases) {   // D20: the hero is the phases section; every card is plain HTML
+    assert.ok(home.includes(`<p>${A.phases[p.n]}</p>`), `Home phase ${p.n} text`);
+    assert.ok(home.includes(`<span class="build__num" aria-hidden="true">0${p.n}</span> <span>${p.title}</span></h2>`), `Home phase ${p.n} title`);
+  }
   const page = read('src/pages/tour.html');
   assert.equal((page.match(/<figure data-phase="[1-7]">/g) || []).length, 7);
   for (const p of tour.phases) assert.ok(page.includes(`<strong>${p.title}</strong>${A.phases[p.n]}</figcaption>`), `phase ${p.n}`);
