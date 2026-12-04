@@ -43,9 +43,9 @@ const P=[
 [12,'comp-floor-glass','completed',6,'Finished open retail space with polished floor and a glass front',.5],
 [46,'comp-homesense','completed',6,'Completed HomeSense storefront under a blue sky',.5],
 [48,'comp-ulta','completed',6,'Completed Ulta Beauty storefront with orange awnings',.5],
-[58,'comp-burlington','completed',6,'Completed Burlington storefront with a dark wood facade',.5],
-[71,'comp-mod-pizza','completed',6,'Completed Mod Pizza building with a snowy edge',.5],
-[56,'comp-trader-joes','completed',6,'Completed Trader Joe\'s entrance with a timber canopy',.5],
+[58,'comp-burlington','completed',6,'Completed Burlington storefront with a dark wood facade',.5,.1],
+[71,'comp-mod-pizza','completed',6,'Completed MOD Pizza restaurant with snow along the walk',.5],
+[56,'comp-trader-joes','completed',6,'Completed Trader Joe\'s entrance with a timber canopy',.5,.3],
 [63,'comp-medical-retail','completed',6,'Completed wood-clad building with a busy parking lot',.5],
 [65,'comp-strip-center','completed',6,'Completed strip shopping center with brick and a tower element at dusk',.5],
 [52,'comp-restaurant-pad','completed',6,'Completed freestanding pad building with landscaping',.5],
@@ -58,16 +58,16 @@ const P=[
 [133,'maint-window-service','maintenance',7,'Worker handling a large storefront window pane in an empty store',.4],
 [132,'maint-scaffold-repair','maintenance',7,'Two workers on scaffolding repairing a wall inside a building',.4],
 [37,'maint-cabinet-repair','maintenance',7,'Technician in an NMBOC shirt repairing a cabinet on a tile floor',.5],
-[101,'team-field-measure','team',null,'Field worker in a hard hat and hi-vis vest measuring a metal track',.35],
+[101,'team-field-measure','team',null,'Field worker in a hard hat and safety harness marking a metal track',.1],
 ];
 fs.mkdirSync(O,{recursive:true});
 const out=[];
-for(const [i,slug,category,phase,alt,fy] of P){
+for(const [i,slug,category,phase,alt,fy,fx=.5] of P){
  const r=L[i], src=D+r.file;
  for(const w of [480,960,1600]){
   await sharp(src).rotate().resize({width:w,withoutEnlargement:true}).toColourspace('srgb').webp({quality:72}).toFile(`${O}${slug}-${w}.webp`);
  }
- out.push({slug,sizes:[480,960,1600],width:r.w,height:r.h,source:r.url,sourcePage:r.pages.join(','),category,phase,focal:{x:.5,y:fy},alt});
+ out.push({slug,sizes:[480,960,1600],width:r.w,height:r.h,source:r.url,sourcePage:r.pages.join(','),category,phase,focal:{x:fx,y:fy},alt});
 }
 fs.writeFileSync('demo/data/media.json',JSON.stringify(out,null,1));
 // check

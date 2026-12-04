@@ -3,6 +3,7 @@
 import sharp from '../node_modules/sharp/lib/index.js';
 import fs from 'fs';
 const D='downloads/media/social/', O='demo/public/media/', IDX=JSON.parse(fs.readFileSync(D+'index.json'));
+const META=JSON.parse(fs.readFileSync('demo/data/job-meta.json'));
 const A='Anchor store',S='Strip-center store',R='Pad building';
 const J=[
 ['anchor-columbia-md',A,'A','Columbia, MD',[
@@ -114,7 +115,8 @@ for(const [id,storeType,building,town,ph] of J){
   media.push({slug,sizes:[480,960,1600],width:w0,height:h0,source:'instagram',sourcePage:IDX[i].post,category:cat(p),phase:p,focal:{x:.5,y:.5},alt,job:id});
   photos.push({slug,phase:p});
  }
- jobs.push({id,storeType,building,town,photos});
+ const mt=META[id]||{},client=mt.brand||mt.client;   // brand from job-meta.json (NMBOC's own post), else its client label ("Restaurant")
+ jobs.push({id,storeType,building,town,...(client?{client}:{}),photos});
 }
 fs.writeFileSync(mf,JSON.stringify(media,null,1));
 fs.mkdirSync('demo/public/data',{recursive:true});

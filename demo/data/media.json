@@ -754,7 +754,7 @@
     "category": "completed",
     "phase": 6,
     "focal": {
-      "x": 0.5,
+      "x": 0.1,
       "y": 0.5
     },
     "alt": "Completed Burlington storefront with a dark wood facade",
@@ -777,7 +777,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Completed Mod Pizza building with a snowy edge"
+    "alt": "Completed MOD Pizza restaurant with snow along the walk"
   },
   {
     "slug": "comp-trader-joes",
@@ -793,7 +793,7 @@
     "category": "completed",
     "phase": 6,
     "focal": {
-      "x": 0.5,
+      "x": 0.3,
       "y": 0.5
     },
     "alt": "Completed Trader Joe's entrance with a timber canopy"
@@ -1041,9 +1041,9 @@
     "phase": null,
     "focal": {
       "x": 0.5,
-      "y": 0.35
+      "y": 0.1
     },
-    "alt": "Field worker in a hard hat and hi-vis vest measuring a metal track"
+    "alt": "Field worker in a hard hat and safety harness marking a metal track"
   },
   {
     "slug": "job-anchor-columbia-md-p1-2",
@@ -1298,7 +1298,7 @@
     "category": "completed",
     "phase": 6,
     "focal": {
-      "x": 0.5,
+      "x": 0.2,
       "y": 0.5
     },
     "alt": "Finished store entrance with an opening-day banner and an inflatable tube figure",

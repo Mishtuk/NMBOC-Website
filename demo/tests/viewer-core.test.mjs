@@ -110,7 +110,7 @@ test('image sources use the sizes a photo has', () => {
   assert.equal(midSrc({ slug: 'x', w: [480, 960, 1600] }), '/media/x-960.webp');
   assert.equal(midSrc({ slug: 'x', w: [480] }), '/media/x-480.webp');
 });
-test('the built data hangs together: every job photo is in photos.json under its job, in a real phase, and jobs.json captions are brand-neutral', () => {
+test('the built data hangs together: every job photo is in photos.json under its job, in a real phase, and a job caption names its client from the data', () => {
   const p = read('public/data/photos.json'), j = read('public/data/jobs.json');
   const idx = makeIndex(p, j);
   for (const job of j) {
@@ -123,7 +123,8 @@ test('the built data hangs together: every job photo is in photos.json under its
       assert.equal(e.phase, x.phase);
       assert.ok(x.phase >= 1 && x.phase <= 7);
     }
-    assert.doesNotMatch(jobLine(job), /Marshalls|TJ|HomeGoods|Ross|Burlington|Ulta|Five Below|Kimco/i);
+    assert.ok(jobLine(job).startsWith(`${job.client || job.storeType}, `), job.id);
+    assert.ok(job.client, `${job.id} has a client`);
   }
   // every job has a related row or a reason: at least one job photo shows related work
   assert.ok(j.some((job) => relatedWork(idx, job.photos[0].slug).length > 0));

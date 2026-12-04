@@ -109,7 +109,7 @@ export function renderGallery({ root, media, tour, jobs = [] }) {
     const name = ph ? tour?.phases?.[ph - 1]?.short : '';
     // one short caption line per card (art review r1-1 #13): the town and photo count for a job, the category for a loose photo; the full text is the title
     const capText = job ? `${placeName(job.town)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : (CAT_LABEL[e.category] || 'Project');
-    const capHtml = job ? `${esc(nbh(placeName(job.town)).replace(/ [A-Z]{2}$/, ''))}${/ [A-Z]{2}$/.test(placeName(job.town)) ? `<span class="cap-st"> ${esc(placeName(job.town).slice(-2))}</span>` : ''}<span class="cap-name">${job.count} ${job.count === 1 ? 'photo' : 'photos'}</span>` : esc(nbh(capText));   // a job card: town, then the count on its own line
+    const capHtml = job ? `${esc(nbh(placeName(job.town)).replace(/ [A-Z]{2}$/, ''))}${/ [A-Z]{2}$/.test(placeName(job.town)) ? `<span class="cap-st"> ${esc(placeName(job.town).slice(-2))}</span>` : ''}<span class="cap-name">${job.client ? `${esc(job.client)} · ` : ''}${job.count} ${job.count === 1 ? 'photo' : 'photos'}</span>` : esc(nbh(capText));   // a job card: town, then the count on its own line
     const capTitle = job ? `${jobLine(job)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : ph ? `${capText}, phase ${ph}${name ? `: ${name}` : ''}` : capText;
     const stage = !job && e.category === 'completed' ? '' : e.category === 'completed' || ph === 6 ? 'Finished' : ph >= 1 && ph <= 5 ? 'In progress' : '';   // 7.5: where the job stands; maintenance, team and facility photos carry none
     const status = stage ? `<span class="label st status">${stage}</span>` : '';

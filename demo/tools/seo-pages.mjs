@@ -155,10 +155,14 @@ export function renderJobPage(j, all) {
   const sections = `<section class="sec" aria-labelledby="sp-photos">
 <div class="wrap">
 <h2 id="sp-photos">Photos from ${esc(j.name)}</h2>
-${[...groups].map(([n, list]) => `<h3 class="label">${n ? phaseWord(n, phases) : 'Photos'}</h3>
+<div class="sp-phases">
+${[...groups].map(([n, list]) => `<div class="sp-phase sp-n${Math.min(list.length, 4)}">
+<h3 class="label">${n ? phaseWord(n, phases) : 'Photos'}</h3>
 <ul class="sp-grid">
 ${list.map((p) => `<li><button type="button" class="photo-open" data-slug="${esc(p.slug)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button></li>`).join('\n')}
-</ul>`).join('\n')}
+</ul>
+</div>`).join('\n')}
+</div>
 </div>
 </section>`;
   const lastPhase = Math.max(...j.photos.map((p) => p.phase), 1);
