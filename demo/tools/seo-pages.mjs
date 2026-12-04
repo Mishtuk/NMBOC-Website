@@ -28,7 +28,8 @@ function bigVariant(photo, root = PUBLIC) {
   return { path: `/media/${photo.slug}-${w}.webp`, width, height: Math.round(width * srcH / srcW), alt: photo.alt || '', ws };
 }
 
-const phaseWord = (n, phases) => `Phase ${n} · ${phases[n - 1]?.short || ''}`.replace(/ · $/, '');
+const SEP = '<span class="sep" aria-hidden="true">·</span>';
+const phaseWord = (n, phases) => `Phase ${n}${phases[n - 1]?.short ? ` ${SEP} ${esc(phases[n - 1].short)}` : ''}`;
 
 /** Job / state / news models. Pure data in, plain objects out. */
 export function buildModels({ jobs = readPublic('jobs.json'), photos = readPublic('photos.json'), tour = readPublic('tour.json'), meta = readData('job-meta.json'), states = readData('states.json'), news = readData('news.json'), root = PUBLIC } = {}) {
@@ -111,7 +112,7 @@ const nextPair = `<nav class="wrap next-pair tight" aria-label="Next steps">
 <p class="actions"><a class="btn" href="/request-a-bid.html">Request a bid</a><a class="btn btn-2" href="/request-service.html">Request service</a></p>
 </nav>`;
 const ext = (href, text, about = '') => `<a class="arrow-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}<span class="vh">${about ? `: ${esc(about)}` : ''} (opens in a new tab)</span></a>`;
-const jobLine = (j) => [j.projectKind && j.projectKind[0].toUpperCase() + j.projectKind.slice(1), placeName(`${j.town}, ${j.state}`), monthName(j.month)].filter(Boolean).map(esc).join(' · ');
+const jobLine = (j) => [j.projectKind && j.projectKind[0].toUpperCase() + j.projectKind.slice(1), placeName(`${j.town}, ${j.state}`), monthName(j.month)].filter(Boolean).map((t) => `<span class="nobr">${esc(t)}</span>`).join(' · ');
 
 function pic(p, sizes, alt) {
   const ws = (p.w || []).filter((w) => fs.existsSync(path.join(PUBLIC, 'media', `${p.slug}-${w}.webp`))).sort((a, b) => a - b);
@@ -129,7 +130,7 @@ export function renderJobPage(j, all) {
   for (const p of j.photos) { if (!groups.has(p.phase)) groups.set(p.phase, []); groups.get(p.phase).push(p); }
   const sections = [...groups].map(([n, list], gi) => `<section class="sec${gi % 2 ? ' tint' : ''}" aria-labelledby="ph-${n}">
 <div class="wrap">
-<h2 id="ph-${n}">${esc(n ? phaseWord(n, phases) : 'Photos')}</h2>
+<h2 id="ph-${n}">${n ? phaseWord(n, phases) : 'Photos'}</h2>
 <ul class="sp-grid">
 ${list.map((p) => `<li><button type="button" class="photo-open" data-slug="${esc(p.slug)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button></li>`).join('\n')}
 </ul>
@@ -171,7 +172,7 @@ const yearRange = (ms) => { const ys = ms.map((m) => +m.slice(0, 4)); const a = 
 export function renderStatePage(s, all) {
   const sorted = [...s.jobs].sort((a, b) => b.month.localeCompare(a.month));
   const towns = new Set(sorted.map((j) => j.town));
-  const rows = sorted.map((j) => `<tr><th scope="row"><a href="/${esc(j.path)}">${esc(j.name)}</a></th><td>${esc(j.town)}, ${esc(j.state)}</td><td>${esc(monthName(j.month))}</td></tr>`).join('\n');
+  const rows = sorted.map((j) => `<tr><th scope="row"><a href="/${esc(j.path)}">${esc(j.name)}</a></th><td>${esc(j.town)},&nbsp;${esc(j.state)}</td><td>${esc(monthName(j.month))}</td></tr>`).join('\n');
   return `${head(s)}<div class="wrap sp-head head-plain sig">
 ${crumbs(s.trail)}
 <p class="label">Where we build</p>

@@ -976,3 +976,4 @@ dialog.lb.pv[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
 .nav a, .sub-btn, .hbtns .btn, .filter span, .label, .tag, .phase-tag, .when, .strip a, .colors-btn, .menu-dialog a, .nobr { white-space: nowrap; }
 @media (min-width: 640px) { .tour-seg span, .btn { white-space: nowrap; } }   /* phones: segmented buttons and long call buttons may wrap (200% text) */
 .gallery .tag, .still-cap, .leaders .label, .leaders .tag, .tour-panel .label, [data-tp-kicker] { white-space: normal; }   /* long captions and job titles may wrap (narrow cards, 200% text); short chips never do */
+.sep { margin-inline: .2em; }   /* middle dots in condensed headings and link rows: the narrow word space is too tight */

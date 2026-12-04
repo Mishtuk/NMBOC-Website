@@ -8,11 +8,13 @@ import { spawnSync } from 'node:child_process';
 const kit = process.env.KIT || 'V:/BaseWebsiteTemplate';
 const { stamp } = await import(pathToFileURL(path.join(kit, 'tools', 'stamp.mjs')).href);
 console.log('stamped ' + stamp().join(', '));
-for (const tool of ['tools/photo-index.mjs', 'tools/fill-photos.mjs', 'tools/nobr.mjs']) {
+for (const tool of ['tools/photo-index.mjs', 'tools/fill-photos.mjs']) {
   const r = spawnSync(process.execPath, [tool], { stdio: 'inherit' });
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
 const { generate } = await import('./seo-pages.mjs');
 generate({ stamp });
+// last of the page builders: wraps the no-break phrases in every page, the generated job, state and news pages included (refine-2 5.3)
+{ const n = spawnSync(process.execPath, ['tools/nobr.mjs'], { stdio: 'inherit' }); if (n.status !== 0) process.exit(n.status ?? 1); }
 const r = spawnSync(process.execPath, ['tools/seo.mjs'], { stdio: 'inherit' });
 if (r.status !== 0) process.exit(r.status ?? 1);

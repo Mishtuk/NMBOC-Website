@@ -21,3 +21,17 @@ Built from `docs/design/refine-2.md` sections 1 and 5; jury rulings (`jury-r2.md
 
 ## Results
 `node --test`: 98 pass. check-site exit 0 on all 14 pages (one Home keyboard failure appeared only while four checks ran in parallel; it passes alone). `split-phrases.mjs`: none at 320/390/1280. Shots (true 390 and 1280) of Home, commercial-construction (service), Careers, Projects: `.work/shots/qa/{home,gu,careers,proj}-{1280,390}-light-*.jpg`.
+
+## Fix 1 (from `W1-review-1.md`)
+- **1 Blocker, label overflow on W7 pages:** `.sp-card .label, .sp-head .label` wrap (`seo-pages.css`); `jobLine()` in `seo-pages.mjs` wraps each half (kind, town + state, month) in `.nobr` so a job line breaks only at its dots.
+- **2 Blocker, build order:** `nobr.mjs` now runs after `generate()` and before `seo.mjs` (`build.mjs`); job, state and news pages now carry `.nobr` spans (news 2, job 13, state 14).
+- **3 split-phrases:** default list adds `/news.html`, two job pages, two state pages; it now also fails when `scrollWidth > innerWidth` (any page, three widths). Job lines on cards and heads are excluded from the one-line test because they wrap at their dots on purpose (the `.nobr` halves are tested).
+- **4 W7 CSS voice:** crumbs and table heads are Plex Mono 500 `.04em`; `.sp-card-t` is 600 at 88% width.
+- **5 State table:** cells `vertical-align: middle`, Posted cell nowrap, town and state joined with `&nbsp;`.
+- **6 State facts:** three columns on every width (`.sp-head .facts`).
+- **7 News:** month groups 48 px apart (no double section padding); month head `h2.label` in `--text` with `--s-2` margin.
+- **8 Careers titles:** `careers.js` puts a no-break space before the slash and wraps `Construction-Service` in `.nobr` (JSON titles unchanged, so role ids are stable).
+- **9 Middle dots:** `.sep` (margin .2em) on job-page phase headings (`phaseWord`), Home "Covered by" (source and `panel.js`, which also serves the tour panel).
+- **Handed over, not done:** 10 (Home building-type control `Strip-center store` wrap: W6 rebuilds it as a 2x2 grid under 640 and restores `.tour-seg span` nowrap) and 11 (`.colors-btn`, `.menu-group > span` label voice, `.theme-lbl`: W2).
+- Results: `node --test` 112 pass; split-phrases none (19 pages x 3 widths, no sideways scroll); check-site see report.
+- Found while verifying: `.sp-cards` drop to one column under 640 when text is large (rem-based `auto-fill`), because the two-up job cards overflowed at 200% text; careers titles use a word joiner after `Construction-` instead of a `.nobr` span (a nowrap span overflowed at 200%). check-site: exit 0 on all 14 pages, a job page (`homegoods-brick-nj`), a state page (`new-jersey`) and `news.html`. A second job page fails check-site only on cross-page "duplicate heading" (W7 content: "More work", "See a store like this in 3D"), not on W1 items.

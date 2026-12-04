@@ -137,3 +137,5 @@ Found 21, fixed 21 (shots `.work/shots/loop11/`; probes `.work/loop11-probe.mjs`
 - Forms: empty submit shows the error summary on Request service (12 errors), Request a bid step 1, Careers (8); no non-GET request on any of them; 93/93 tests.
 Left open: Sierra near-duplicate in first 16 Projects cards; FM/Construction slideshows have 2-5 slides (no more real photos); phase 1 panel still lists the coming-soon storefront as a later slide.
 Checks: node --test 93/93 pass. check-site: first run caught a regression of mine on Home (200% text overflow, "Nationwide" in the 2-column facts), fixed; exit 0 on all 12 touched pages (Home, About, Careers, Construction, FM, Features, National accounts, Projects, Bid, Request service, Build-outs, Tour).
+
+## Open (lead, 2026-12-03): W7 job pages share headings ("More work", "See a store like this in 3D"); check-site flags duplicates when several job pages are checked together. Make them unique per job (e.g. "More work near <town>") in the close-out.
