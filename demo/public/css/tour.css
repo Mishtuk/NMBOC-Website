@@ -270,7 +270,12 @@
 }
 @media (max-width: 699px) {
   .tour-band { top: 0; left: 0; right: 0; padding: 2px; border-width: 0 0 1px; }
-  .tour-band .tour-rule { gap: 0; }
+  .tour-band .tour-rule { gap: 0; grid-template-columns: repeat(7, minmax(44px, 1fr)); }   /* 7 x 44 = 308 px: one row from a 312 px stage (360 phones) */
+}
+/* W1 review 3 A: a stage under 312 px (320 phones) cannot hold 7 cells of 44 px, so the band wraps to 4 + 3; every cell stays
+   at least 44 x 48 and nothing is clipped by the stage (the framing moves down with the taller band) */
+@container (max-width: 311px) {
+  .tour-band .tour-rule { grid-template-columns: repeat(4, minmax(44px, 1fr)); row-gap: 2px; }
 }
 /* no WebGL: the band leaves the hidden stage and sits above Previous / Next as a plain row */
 .tour-band.is-flat { position: static; padding: 0; background: none; border: 0; }
