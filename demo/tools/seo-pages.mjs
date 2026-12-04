@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { esc, urlOf, readData, DEFAULT_OG_IMAGE } from './seo-lib.mjs';
+import { esc, urlOf, readData, DEFAULT_OG_IMAGE, NEWS_TAG, cleanNews, shortDate } from './seo-lib.mjs';
 import { placeName } from '../public/js/viewer-core.js';
 import { brandTile } from './fill-photos.mjs';
 
@@ -56,7 +56,7 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     const desc = `${name}: ${list.length} ${list.length === 1 ? 'photo' : 'photos'} from ${monthName(m.month)}, by NMBOC, a family-owned retail contractor in Ivyland, PA, for national brands.`;
     const images = list.map((p) => bigVariant(p, root));
     jobModels.push({
-      kind: 'job', projectKind: m.kind || '', id: j.id, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, brandSlug: m.brandSlug || null, town, state: st, storeType: j.storeType,
+      kind: 'job', projectKind: m.kind || '', status: m.status || '', id: j.id, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, brandSlug: m.brandSlug || null, town, state: st, storeType: j.storeType,
       building: j.building, month: m.month, post: m.post, quote: m.quote, title, desc, photos: list, images,
       ogImage: images[0].path, lastmodFiles: ['data/job-meta.json', 'public/data/jobs.json'],
       trail: [{ name: 'Home', path: '' }, { name: 'Projects', path: 'projects.html' }, { name: name }],
@@ -247,6 +247,20 @@ export function writeBrandWork(models = buildModels(), out = PUBLIC) {
   fs.writeFileSync(path.join(out, 'data', 'brand-work.json'), JSON.stringify(brandWork(models), null, 1) + '\n');
 }
 
+/** public/data/joblog.json: the Job log rows (7.7) newest first, plus job id -> page path for the Home news cards. fill-photos reads it. */
+export function jobLogData(models = buildModels()) {
+  const rows = [...models.jobs].sort((a, b) => b.month.localeCompare(a.month)).map((j) => {
+    const bm = j.brandSlug && models.brands.find((b) => b.slug === j.brandSlug);
+    return { id: j.id, month: j.month, client: j.brand || 'Not named', clientPage: bm ? bm.path : null, town: j.town, state: j.state,
+      work: j.projectKind ? j.projectKind[0].toUpperCase() + j.projectKind.slice(1) : 'Store project', status: j.status || '', path: j.path, name: j.name };
+  });
+  return { rows, pages: Object.fromEntries(models.jobs.map((j) => [j.id, j.path])) };
+}
+export function writeJobLog(models = buildModels(), out = PUBLIC) {
+  fs.mkdirSync(path.join(out, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(out, 'data', 'joblog.json'), JSON.stringify(jobLogData(models), null, 1) + '\n');
+}
+
 const wordCount = (s) => String(s).trim().split(/\s+/).length;
 
 export function renderBrandPage(b, all) {
@@ -311,25 +325,14 @@ ${nextPair}
 ${foot}`;
 }
 
-const TAG = { project: 'Project', event: 'Event', team: 'Team', holiday: 'Holiday', hiring: 'Hiring' };
-const HOSTS = /^https:\/\/www\.(instagram|linkedin|facebook)\.com\//;
-
-/** Month groups, newest first. Birthday posts collapse to one "Team birthdays" row a month (no names, ever). */
+/** Month groups, newest first. Rows come from cleanNews (allowlisted links only); a Project post with a job on this site links to the job page. */
 export function newsGroups(items, jobs = []) {
-  const clean = items.filter((n) => /^\d{4}-\d\d-\d\d$/.test(n.date) && HOSTS.test(n.url || '') && TAG[n.type]).sort((a, b) => b.date.localeCompare(a.date));
   const groups = new Map();
-  for (const n of clean) {
+  for (const n of cleanNews(items)) {
     const ym = n.date.slice(0, 7);
     if (!groups.has(ym)) groups.set(ym, []);
-    const rows = groups.get(ym);
-    if (n.group === 'birthday') {
-      const have = rows.find((r) => r.group === 'birthday');
-      if (have) { have.count++; continue; }
-      rows.push({ ...n, title: 'Team birthdays', count: 1 });
-      continue;
-    }
     const job = n.job && jobs.find((j) => j.id === n.job);
-    rows.push({ ...n, jobPath: job ? job.path : null });
+    groups.get(ym).push({ ...n, jobPath: job ? job.path : null });
   }
   return [...groups].map(([ym, rows]) => ({ ym, label: monthName(ym), rows }));
 }
@@ -341,9 +344,8 @@ export function renderNewsPage(n, all) {
 <h2 id="n-${g.ym}" class="label">${esc(g.label)}</h2>
 <ol class="sp-news">
 ${g.rows.map((r) => {
-    const line = r.group === 'birthday' ? `<p>${r.count === 1 ? 'A team birthday post.' : `${r.count} team birthday posts.`}</p>` : '';
-    const link = r.jobPath ? `<a class="arrow-link" href="/${esc(r.jobPath)}">See the job</a> ` : '';
-    return `<li><p class="label"><time datetime="${esc(r.date)}">${esc(r.date)}</time> · ${esc(TAG[r.type])}</p><div><h3>${esc(r.title)}</h3>${line}</div><p>${link}${ext(r.url, r.group === 'birthday' && r.count > 1 ? 'See the latest post' : 'See the post', r.title)}</p></li>`;
+    const link = r.jobPath ? `<a class="arrow-link" href="/${esc(r.jobPath)}">See the job photos<span class="vh">: ${esc(r.title)}</span></a>` : ext(r.url, 'See the post', r.title);
+    return `<li><p class="label"><time datetime="${esc(r.date)}">${esc(shortDate(r.date))}</time> · ${esc(NEWS_TAG[r.type])}</p><div><h3>${esc(r.title)}</h3>${r.text ? `<p>${esc(r.text)}</p>` : ''}</div><p>${link}</p></li>`;
   }).join('\n')}
 </ol>
 </div>
@@ -353,7 +355,7 @@ ${crumbs(n.trail)}
 <h1>News</h1>
 <p class="lede">Project updates, events and team news, from NMBOC's own Instagram posts.</p>
 </div>
-${groups.length ? body : '<div class="wrap"><p class="pg-empty">No news yet.</p></div>'}
+${groups.length ? body : '<div class="wrap"><p class="pg-empty">No posts to show yet.</p></div>'}
 ${nextPair}
 ${foot}`;
 }

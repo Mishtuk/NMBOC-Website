@@ -5,7 +5,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 const scheme = process.argv[2] || '';
 const only = process.argv[3] ? process.argv[3].split(',') : null;
 const modes = process.argv[4] ? process.argv[4].split(',') : ['1280-light','390-light','1280-dark','390-dark'];
-const pages = { home: '/', about: '/about.html', careers: '/careers.html', gu: '/commercial-construction.html', fm: '/facility-maintenance.html', feat: '/features.html', na: '/national-accounts.html', priv: '/privacy.html', proj: '/projects.html', rab: '/request-a-bid.html', rs: '/request-service.html', rbo: '/retail-build-outs.html', tour: '/tour.html', e404: '/404.html' };
+const pages = { home: '/', about: '/about.html', careers: '/careers.html', gu: '/commercial-construction.html', fm: '/facility-maintenance.html', feat: '/features.html', na: '/national-accounts.html', priv: '/privacy.html', proj: '/projects.html', rab: '/request-a-bid.html', rs: '/request-service.html', rbo: '/retail-build-outs.html', tour: '/tour.html', e404: '/404.html', news: '/news.html' };
 const dir = '.work/shots/qa' + (scheme ? '/' + scheme : ''); mkdirSync(dir, { recursive: true });
 const b = await launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const probe = String.raw`(() => { const o=[]; o.push('scrollW='+document.documentElement.scrollWidth+' h='+document.documentElement.scrollHeight);

@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { jobLine, coverOf, placeName } from '../public/js/viewer-core.js';
+import { cleanNews, NEWS_TAG, shortDate, shortMonth } from './seo-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const WIDTHS = [480, 960, 1600];
@@ -245,10 +246,52 @@ export function renderBrands(body, { root, warn }) {
   return `<ul class="logos">${lis.join('')}</ul>`;
 }
 
+// [[joblog n=6]] -> the Job log table (refine-2 7.7), rows from data/joblog.json (written by seo-pages.mjs writeJobLog). n omitted = every job.
+// One component for Home (6), Projects (all) and brand/state pages. Real <table>: caption, th scope, <time>; stacks to labelled rows under 640px (css .joblog).
+export function renderJobLog(body, { root, warn }) {
+  const a = parseMarker(body);
+  let rows = [];
+  try { rows = JSON.parse(fs.readFileSync(path.join(root, 'data', 'joblog.json'), 'utf8')).rows || []; } catch { warn('joblog: data/joblog.json missing'); return ''; }
+  const n = parseInt(a.n, 10);
+  if (n > 0) rows = rows.slice(0, n);
+  return jobLogTable(rows);
+}
+const placeCell = (r) => `${esc(r.town)},&nbsp;${esc(r.state)}`;
+export function jobLogTable(rows) {
+  const th = ['Date', 'Client', 'Town', 'Work', 'Status', 'Job'].map((h) => `<th scope="col" role="columnheader">${h}</th>`).join('');
+  const tr = rows.map((r) => `<tr role="row"><td role="cell"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time></td><td role="cell">${r.clientPage ? `<a href="/${esc(r.clientPage)}">${esc(r.client)}</a>` : esc(r.client)}</td><td role="cell">${placeCell(r)}</td><td role="cell"><span class="status">${esc(r.work)}</span></td><td role="cell"><span class="status jl-status">${esc(r.status)}</span></td><td role="cell"><a class="arrow-link" href="/${esc(r.path)}">Photos<span class="vh"> for ${esc(r.name)}</span></a></td></tr>`).join('\n');
+  return `<div class="joblog-wrap"><table class="joblog" role="table"><caption>Jobs with photos on this site.</caption><thead role="rowgroup"><tr role="row">${th}</tr></thead><tbody role="rowgroup">
+${tr}
+</tbody></table></div>`;
+}
+
+// [[news n=3]] -> the Home "News from NMBOC" cards from data/news.json (demo/data, beside public/): newest n valid posts (cleanNews: https
+// instagram/linkedin/facebook only), every value escaped. A Project post with a job on this site shows that job's photos as a hover slideshow and links to
+// the job page; the others get a --bg2 panel with the NMBOC mark (no invented photo) and link out to the post.
+export function renderNews(body, ctx) {
+  const a = parseMarker(body);
+  let items = [], pages = {};
+  try { items = JSON.parse(fs.readFileSync(path.join(ctx.root, '..', 'data', 'news.json'), 'utf8')); } catch { ctx.warn('news: data/news.json missing'); return ''; }
+  try { pages = JSON.parse(fs.readFileSync(path.join(ctx.root, 'data', 'joblog.json'), 'utf8')).pages || {}; } catch { /* no job pages yet: project cards link to the post */ }
+  const n = parseInt(a.n, 10) > 0 ? parseInt(a.n, 10) : 3;
+  const lis = cleanNews(items).slice(0, n).map((p) => {
+    const job = p.job && pages[p.job] ? ctx.jobs.find((j) => j.id === p.job) : null;
+    const slugs = job ? [...(job.photos || [])].sort((x, y) => (+x.phase || 0) - (+y.phase || 0)).map((x) => x.slug).filter((s) => slugOk(String(s))) : [];
+    const media = slugs.length ? renderSlides(`slugs="${slugs.join(',')}" play=hover ratio=4/3 sizes="(min-width: 820px) 30vw, 100vw" label="Photos from this job"`, ctx) : '';
+    const hasPhoto = media && !/is-empty/.test(media);
+    const link = job && hasPhoto
+      ? `<a class="arrow-link" href="/${esc(pages[p.job])}">See the job photos<span class="vh">: ${esc(p.title)}</span></a>`
+      : `<a class="arrow-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">See the post<span class="vh">: ${esc(p.title)} (opens in a new tab)</span></a>`;
+    return `<li class="nc"><div class="nc-media">${hasPhoto ? media : '<div class="nc-ph" aria-hidden="true"></div>'}</div><div class="nc-body"><p class="label"><time datetime="${esc(p.date)}">${esc(shortDate(p.date))}</time> · ${esc(NEWS_TAG[p.type])}</p><h3>${esc(p.title)}</h3>${p.text ? `<p>${esc(p.text)}</p>` : ''}${link}</div></li>`;
+  });
+  return lis.length ? `<ul class="news-cards">${lis.join('\n')}</ul>` : '<p class="pg-empty">No posts to show yet.</p>';
+}
+
 export function fillPhotos(html, opts = {}) {
   const root = opts.root || ROOT;
   const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root), jobs: opts.jobs ?? readJobs(root), warn: opts.warn || ((m) => console.warn(m)) };
-  return html.replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx));
+  return html.replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx))
+    .replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[news\b([^\]]*)\]\]/g, (m, body) => renderNews(body, ctx));
 }
 
 function readJobs(root) {

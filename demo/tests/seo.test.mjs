@@ -7,9 +7,9 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   ORIGIN, PAGES, esc, ldScript, orgNode, breadcrumbNode, articleNode, serviceNode, headTags, applyHead, sitemapXml, robotsTxt, toPreview, readData,
-  ROBOTS_INDEX, ROBOTS_NOINDEX,
+  ROBOTS_INDEX, ROBOTS_NOINDEX, NEWS_TAG, cleanNews,
 } from '../tools/seo-lib.mjs';
-import { buildModels, newsGroups, renderJobPage, renderNewsPage, renderStatePage, monthName } from '../tools/seo-pages.mjs';
+import { buildModels, newsGroups, renderJobPage, renderNewsPage, renderStatePage, monthName, PUBLIC } from '../tools/seo-pages.mjs';
 import { seoPage } from '../tools/seo.mjs';
 
 const demo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -147,25 +147,47 @@ test('state pages: only states with 2+ jobs, own intro each, intro names only th
   assert.throws(() => buildModels({ states: { ...states, pa: { ...states.pa, intro: states.md.intro } } }), /not one of its jobs|own intro/);
 });
 
-test('news: newest first, birthdays collapse to one row a month with no names, only social https links', () => {
+test('news: newest first, grouped by month, only social https links, job posts link to the job page', () => {
   const items = [
-    { date: '2026-11-25', type: 'team', group: 'birthday', title: 'Team birthday', url: 'https://www.instagram.com/nmboc_/p/A/', job: null },
-    { date: '2026-11-15', type: 'team', group: 'birthday', title: 'Team birthday', url: 'https://www.instagram.com/nmboc_/p/B/', job: null },
-    { date: '2026-11-30', type: 'event', title: 'Two weeks to ICSC New York', url: 'https://www.instagram.com/nmboc_/p/C/', job: null },
+    { date: '2026-11-25', type: 'team', title: 'Team birthdays', text: 'Birthday wishes to NMBOC team members.', url: 'https://www.instagram.com/nmboc_/p/A/', job: null },
+    { date: '2026-11-30', type: 'event', title: 'Two weeks to ICSC New York', text: 'A look ahead.', url: 'https://www.instagram.com/nmboc_/p/C/', job: null },
+    { date: '2026-10-05', type: 'project', title: 'Ross <b>project</b>', text: 'x', url: 'https://www.instagram.com/nmboc_/p/D/', job: models.jobs[0].id },
     { date: '2026-11-01', type: 'event', title: 'Bad', url: 'http://evil.example/p/', job: null },
     { date: '2026-10-01', type: 'event', title: 'Bad 2', url: 'javascript:alert(1)', job: null },
   ];
-  const g = newsGroups(items);
-  assert.equal(g.length, 1);
+  const g = newsGroups(items, models.jobs);
+  assert.deepEqual(g.map((x) => x.ym), ['2026-11', '2026-10']);
   assert.deepEqual(g[0].rows.map((r) => r.title), ['Two weeks to ICSC New York', 'Team birthdays']);
-  assert.equal(g[0].rows[1].count, 2);
   const html = renderNewsPage({ ...models.news, items }, models);
   assert.ok(!/evil\.example|javascript:/.test(html));
-  assert.match(html, /2 team birthday posts/);
+  assert.ok(!html.includes('<b>project</b>') && html.includes('&#60;b&#62;project'));
+  assert.ok(html.includes('href="/' + models.jobs[0].path + '"') && /See the job photos/.test(html));
   assert.equal(monthName('2026-11'), 'November 2026');
-  // the real file
+  assert.match(renderNewsPage({ ...models.news, items: [] }, models), /class="pg-empty">No posts to show yet./);
+});
+
+test('data/news.json: allowlisted https links, known types, real jobs, no staff names, one Team birthdays item a month', () => {
   const real = readData('news.json');
-  for (const n of real) { assert.match(n.url, /^https:\/\/www\.instagram\.com\/nmboc_\/p\/[\w-]+\/$/); if (n.group === 'birthday') assert.equal(n.title, 'Team birthday'); }
+  assert.ok(real.length > 10);
+  const jobIds = new Set(models.jobs.map((j) => j.id));
+  const jobsJson = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'data', 'jobs.json'), 'utf8')).map((j) => j.id);
+  const months = new Set();
+  for (const n of real) {
+    assert.match(n.url, /^https:\/\/www\.(instagram|linkedin|facebook)\.com\/[\w\-./]+$/, n.url);
+    assert.ok(NEWS_TAG[n.type], n.type);
+    assert.match(n.date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(n.title && n.text, n.title);
+    assert.ok(!/[<>{}]/.test(n.title + n.text), 'markup characters in ' + n.title);
+    assert.ok(n.job === null || jobsJson.includes(n.job), 'unknown job ' + n.job);
+    assert.ok(!/\b(Folz|Duretz|McCabe|Kornsey|McQuiggan)\b/.test(JSON.stringify(n)), 'staff name in ' + n.title);
+    if (n.title === 'Team birthdays') {
+      assert.equal(n.text, 'Birthday wishes to NMBOC team members.');   // no names, no counts
+      assert.ok(!months.has(n.date.slice(0, 7)), 'two birthday items in ' + n.date.slice(0, 7));
+      months.add(n.date.slice(0, 7));
+    }
+  }
+  assert.equal(cleanNews(real).length, real.length, 'cleanNews dropped a real item');
+  assert.deepEqual(cleanNews([{ date: '2026-01-01', type: 'event', title: 'x', url: 'https://evil.example/' }, { date: '2026-01-01', type: 'event', title: 'x', url: 'https://www.instagram.com.evil.example/p/' }]), []);
 });
 
 test('seoPage: Home gets Org + WebSite, a service page gets Service + BreadcrumbList, a noindex page gets neither', () => {

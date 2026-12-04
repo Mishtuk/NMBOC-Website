@@ -127,3 +127,16 @@ export function toPreview(html) {
   for (const re of STRIP) s = s.replace(re, '');
   return s.replace(/<head([^>]*)>/i, `<head$1><meta name="robots" content="${ROBOTS_NOINDEX}">`);
 }
+
+// ---------- news (data/news.json): the one place the allowlists live; Home strip, News page and tests all use it ----------
+export const NEWS_TAG = { project: 'Project', event: 'Event', team: 'Team', holiday: 'Holiday', hiring: 'Hiring' };
+export const NEWS_HOSTS = /^https:\/\/www\.(instagram|linkedin|facebook)\.com\/[\w\-./]+$/;
+/** Valid posts only (date, known type, https social link, title), newest first. Anything else is dropped, never rendered. */
+export const cleanNews = (items) => (Array.isArray(items) ? items : [])
+  .filter((n) => n && /^\d{4}-\d\d-\d\d$/.test(n.date) && NEWS_HOSTS.test(n.url || '') && NEWS_TAG[n.type] && typeof n.title === 'string' && n.title)
+  .sort((a, b) => b.date.localeCompare(a.date));
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "2026-11-25" -> "Nov 25, 2026" */
+export const shortDate = (d) => { const [y, m, day] = String(d).split('-'); return `${MON[+m - 1]} ${+day}, ${y}`; };
+/** "2026-11" -> "Nov 2026" */
+export const shortMonth = (ym) => { const [y, m] = String(ym).split('-'); return `${MON[+m - 1]} ${y}`; };
