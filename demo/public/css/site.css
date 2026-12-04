@@ -1206,3 +1206,9 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .select::after { content: ""; position: absolute; right: 1rem; bottom: 15px; width: 1.125rem; height: 1.125rem; pointer-events: none; background: currentColor; color: var(--text); -webkit-mask: var(--i-chev) center / contain no-repeat; mask: var(--i-chev) center / contain no-repeat; }
 .select:has(> select:disabled)::after { opacity: .45; }
 @media (prefers-reduced-motion: no-preference) { details.faq summary::after { transition: transform 150ms; } }
+
+/* round 3 S3: Projects head on the split grid: title and lede left, the filter bottom-right; the hint sits one line above the cards */
+.projects-head { padding-bottom: var(--s-2); row-gap: var(--s-3); }
+.projects-head .lede { margin-top: var(--s-2); }
+.projects-head .count { position: absolute; }
+.hv-hint { margin-top: var(--s-2); font-size: var(--step--1); }

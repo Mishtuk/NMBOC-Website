@@ -200,7 +200,7 @@ test('[[areas]] table: state link only where a page exists, every cell escaped',
   assert.match(out, /<th scope="col">State<\/th><th scope="col">Jobs on this site<\/th><th scope="col">Towns<\/th>/);
 });
 
-test('[[gallery]] status tags: maintenance (phase 7) and loose finished photos carry none; build photos say In progress', () => {
+test('[[gallery]] status tags: every card opens with where it stands (Maintenance, Finished, In progress)', () => {
   const root = site([...all('m1'), ...all('c1'), ...all('b1')], [
     { slug: 'm1', category: 'maintenance', phase: 7, width: 2000, height: 1500, alt: 'Repair' },
     { slug: 'c1', category: 'completed', phase: 6, width: 2000, height: 1500, alt: 'Store' },
@@ -208,7 +208,7 @@ test('[[gallery]] status tags: maintenance (phase 7) and loose finished photos c
   ]);
   const html = fillPhotos('[[gallery]]', { root, tour, jobs: [] });
   const card = (s) => html.split('</li>').find((c) => c.includes(`data-slug="${s}"`));
-  assert.doesNotMatch(card('m1'), /class="label st/);
-  assert.doesNotMatch(card('c1'), /class="label st/);
+  assert.match(card('m1'), />Maintenance</);
+  assert.match(card('c1'), />Finished</);
   assert.match(card('b1'), />In progress</);
 });
