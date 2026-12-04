@@ -533,8 +533,13 @@ main section > h2 { margin-bottom: var(--s-2); }
 .rs > :not(h2) { min-width: 0; }
 .rs .actions { margin-top: var(--s-3); }
 .leaders.one-col { grid-template-columns: minmax(0, 1fr); margin-top: 0; border-top: 0; }
-@media (min-width: 820px) { .rs { grid-template-columns: 16rem minmax(0, 62ch); } }
-@media (min-width: 1100px) { .rs { grid-template-columns: 18rem minmax(0, 62ch); } }
+@media (min-width: 820px) {   /* round 3 S7: the ruled sections sit on the 12-column grid, heading in cols 1-4, content in cols 5-12 */
+  .rs { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-4); }
+  .rs > h2 { grid-column: 1 / span 4; }
+  .rs > :not(h2) { grid-column: 5 / -1; }
+  .rs[aria-labelledby="roll-h"] > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--s-4); align-items: start; }
+  .rs[aria-labelledby="roll-h"] > div > .rs-photo { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; max-width: none; }
+}
 
 /* ---------- tour page ---------- */
 .head-tour { display: grid; gap: var(--s-3) var(--s-5); align-items: end; padding-block: var(--head-top) var(--s-3); }
