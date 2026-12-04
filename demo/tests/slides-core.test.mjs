@@ -1,12 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wrapIndex, stepIndex, countText, pickIndex, axisOf, commitDrag, dragSpeed, firstDelay, fadeFor, canAutoAdvance } from '../public/js/slides-core.js';
+import { wrapIndex, stepIndex, pickIndex, axisOf, commitDrag, dragSpeed, firstDelay, fadeFor, canAutoAdvance, canHoverCycle, playOf, LOOP_MS, HOVER_STEP_MS, HOVER_FADE_MS } from '../public/js/slides-core.js';
 
 test('slide index wraps both ways', () => {
   assert.equal(stepIndex(5, 6, 1), 0);
   assert.equal(stepIndex(0, 6, -1), 5);
   assert.equal(wrapIndex(-7, 6), 5);
-  assert.equal(countText(1, 6), '2 / 6');
 });
 test('a slide another slideshow is showing is skipped, in the same direction', () => {
   const slugs = ['a', 'b', 'c', 'd'];
@@ -34,8 +33,12 @@ test('drag threshold: 20 percent of the width, or a quick flick of more than 24 
   assert.equal(dragSpeed([{ x: 0, t: 0 }, { x: -10, t: 400 }, { x: -60, t: 450 }]), -1);
 });
 test('auto-advance: staggered start, fades, and every condition has to hold', () => {
-  assert.deepEqual([0, 1, 2, 3, 4].map(firstDelay), [6000, 7500, 9000, 10500, 6000]);
-  assert.equal(fadeFor('auto', false), 800);
+  assert.deepEqual([0, 1, 2, 3, 4].map(firstDelay), [6500, 8000, 9500, 11000, 6500]);
+  assert.equal(LOOP_MS, 6500);
+  assert.equal(fadeFor('auto', false), 1200);
+  assert.equal(fadeFor('hover', false), 900);
+  assert.equal(fadeFor('out', false), 400);
+  assert.ok(fadeFor('hover', false) >= 600 && HOVER_STEP_MS === 2500 && HOVER_FADE_MS === 900, 'epilepsy-safe: crossfades 600 ms or more');
   assert.equal(fadeFor('arrow', false), 350);
   assert.equal(fadeFor('auto', true), 0);
   const ok = { motionOk: true, paused: false, onScreen: true, tabVisible: true, inside: false };
@@ -43,4 +46,12 @@ test('auto-advance: staggered start, fades, and every condition has to hold', ()
   for (const k of ['motionOk', 'onScreen', 'tabVisible']) assert.equal(canAutoAdvance({ ...ok, [k]: false }), false, k);
   for (const k of ['paused', 'inside']) assert.equal(canAutoAdvance({ ...ok, [k]: true }), false, k);
   assert.equal(canAutoAdvance({ ...ok, motionOk: false }), false, 'reduced motion: never auto');
+});
+test('two classes: only "hover" is hover; the hover cycle needs a pointer or key focus and motion', () => {
+  assert.equal(playOf('hover'), 'hover');
+  for (const v of ['loop', undefined, '', 'x']) assert.equal(playOf(v), 'loop');
+  assert.equal(canHoverCycle({ motionOk: true, pointerType: 'mouse' }), true);
+  assert.equal(canHoverCycle({ motionOk: true, pointerType: 'key' }), true);
+  assert.equal(canHoverCycle({ motionOk: true, pointerType: 'touch' }), false, 'touch: still, a tap opens');
+  assert.equal(canHoverCycle({ motionOk: false, pointerType: 'mouse' }), false, 'reduced motion: nothing moves');
 });

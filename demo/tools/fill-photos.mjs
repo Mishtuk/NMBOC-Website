@@ -122,6 +122,7 @@ export function renderGallery({ root, media, tour, jobs = [] }) {
 //   slugs="build-closing-in,model:b-4,..."  ordered list (model:a-4 = the 3D still media/model-a-4-*); wins over cat/phase
 //   cat= phase= n= from=                    otherwise: n photos (default 5) of that category/phase, starting at the from-th (1-based)
 //   caption=auto | caption="text" | none    auto: "Phase N · name" per slide (3D still: "Phase N · 3D model"; no phase: the category)
+//   play=loop|hover                         loop (default): plays itself, 6.5 s, prev/pause/next cluster. hover: still, zoom + cycle under the pointer, no controls (refine-2 4.1)
 //   ratio= sizes= label= first bare         bare: only the viewport (the page draws the frame and the caption, marked data-slides-cap)
 // Fewer than 5 slides prints a warning; 1 slide renders a plain photo; 0 renders the empty frame.
 const ARROW = { prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7' };
@@ -165,7 +166,7 @@ export function renderSlides(body, ctx) {
   };
   const vw = Number(/(\d+)vw/.exec(sizes)?.[1] || 0);   // the first (widest-screen) entry
   for (const s of items) if (s.e && s.e.width > 0 && s.e.width < LOW_RES && vw >= 40) ctx.warn(`slides: "${s.e.slug}" is only ${s.e.width}px wide but the slot is ${vw}vw`);
-  if (items.length < MIN_SLIDES) ctx.warn(`slides: ${items.length} slide(s) resolved, wanted ${MIN_SLIDES}+ (${String(a.slugs || a.cat || '').slice(0, 60)})`);
+  if (items.length < (a.play === 'hover' ? 2 : MIN_SLIDES)) ctx.warn(`slides: ${items.length} slide(s) resolved, wanted ${a.play === 'hover' ? 2 : MIN_SLIDES}+ (${String(a.slugs || a.cat || '').slice(0, 60)})`);
   if (items.length <= 1) {   // a plain photo (or the empty frame)
     const s = items[0];
     const bits = [`slug=${s?.e ? s.e.slug : '__none__'}`, `ratio=${ratio}`, `sizes="${sizes}"`];
@@ -200,17 +201,19 @@ export function renderSlides(body, ctx) {
     return i ? `<li ${attrs} aria-hidden="true" inert><template>${pic}</template></li>` : `<li ${attrs}>${pic}</li>`;
   }).join('\n');
   const label = typeof a.label === 'string' ? a.label : fixed ? `Photos: ${fixed}` : 'Photos';
+  const play = a.play === 'hover' ? 'hover' : 'loop';
+  // loop: one cluster [prev][pause][next] first in the viewport (pause before the slides, APG); hover: no controls at all
+  const ctl = play === 'loop' ? `<div class="slides-ctl"><button type="button" class="slides-prev" aria-label="Previous photo" hidden>${icon(ARROW.prev)}</button><button type="button" class="slides-play" aria-label="Pause slideshow" hidden>${icon('M8 5v14M16 5v14')}</button><button type="button" class="slides-next" aria-label="Next photo" hidden>${icon(ARROW.next)}</button></div>
+` : '';
   const vp = `<div class="slides-vp" role="region" aria-roledescription="carousel" aria-label="${esc(label)}" tabindex="0">
-<div class="slides-bar"><button type="button" class="slides-play" aria-label="Pause slideshow" hidden>${icon('M8 5v14M16 5v14')}</button><span class="slides-count" aria-hidden="true" hidden>1 / ${n}</span></div>
-<ul class="slides-track" aria-live="off">
+${ctl}<ul class="slides-track" aria-live="off">
 ${lis}
 </ul>
-<button type="button" class="slides-prev" aria-label="Previous photo" hidden>${icon(ARROW.prev)}</button>
-<button type="button" class="slides-next" aria-label="Next photo" hidden>${icon(ARROW.next)}</button>
 </div>`;
-  if (a.bare === true) return `<div class="slides slides-bare" data-slides>${vp}</div>`;
+  const cls = `slides slides--${play}`;
+  if (a.bare === true) return `<div class="${cls} slides-bare" data-slides data-play="${play}">${vp}</div>`;
   const cap0 = capOf(items[0]);
-  return `<figure class="fig slides" data-slides><div class="frame" style="--ratio:${ratio}">${vp}</div>${cap0 ? `<figcaption data-slides-cap>${esc(nbh(cap0))}</figcaption>` : ''}</figure>`;
+  return `<figure class="fig ${cls}" data-slides data-play="${play}"><div class="frame" style="--ratio:${ratio}">${vp}</div>${cap0 ? `<figcaption data-slides-cap>${esc(nbh(cap0))}</figcaption>` : ''}</figure>`;
 }
 
 // [[brands]] / [[brands slugs="tj-maxx,..." more]] -> a static logo grid from data/brands.json (mask-image logos: one colour, any palette or theme).

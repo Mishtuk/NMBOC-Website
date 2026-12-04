@@ -95,7 +95,7 @@ const warns = () => { const w = []; w.warn = (m) => w.push(m); return w; };
 test('slides: one image ships, the rest wait in templates, controls start hidden, captions follow the phase', () => {
   const root = slideSite(), w = warns();
   const html = fillPhotos('[[slides slugs="s1,s2,s3,s4,s5,model:a-4" ratio=4/3 caption=auto first label="Build-out photos"]]', { root, tour: tour2, warn: w.warn });
-  assert.match(html, /^<figure class="fig slides" data-slides><div class="frame" style="--ratio:4\/3">/);
+  assert.match(html, /^<figure class="fig slides slides--loop" data-slides data-play="loop"><div class="frame" style="--ratio:4\/3">/);
   assert.equal((html.match(/<template>/g) || []).length, 5);
   assert.equal((html.match(/<li class="slide is-on"/g) || []).length, 1);
   assert.match(html, /aria-label="Build-out photos"/);
@@ -103,9 +103,13 @@ test('slides: one image ships, the rest wait in templates, controls start hidden
   assert.match(html, /data-slug="model-a-4" data-cap="Phase 4 · 3D model"/);
   assert.match(html, /fetchpriority="high"/);
   assert.equal((html.match(/fetchpriority/g) || []).length, 1);
-  assert.match(html, /class="slides-prev" aria-label="Previous photo" hidden/);
-  assert.match(html, /class="slides-next" aria-label="Next photo" hidden/);
-  assert.match(html, /class="slides-play" aria-label="Pause slideshow" hidden/);
+  assert.match(html, /<figure class="fig slides slides--loop" data-slides data-play="loop">/, 'loop is the default');
+  assert.match(html, /<div class="slides-ctl"><button type="button" class="slides-prev" aria-label="Previous photo" hidden>.*<\/button><button type="button" class="slides-play" aria-label="Pause slideshow" hidden>.*<\/button><button type="button" class="slides-next" aria-label="Next photo" hidden>/, 'one cluster: prev, pause, next');
+  assert.ok(html.indexOf('slides-ctl') < html.indexOf('slides-track'), 'cluster before the slides');
+  assert.doesNotMatch(html, /slides-count|slides-bar|\d \/ \d/, 'no n / N counter');
+  const hov = fillPhotos('[[slides slugs="s1,s2,s3,s4" play=hover]]', { root, tour: tour2, warn: () => {} });
+  assert.match(hov, /<figure class="fig slides slides--hover" data-slides data-play="hover">/);
+  assert.doesNotMatch(hov, /slides-ctl|slides-prev|slides-play/, 'hover class: no controls');
   assert.match(html, /aria-label="6 of 6"/);
   assert.match(html, /<figcaption data-slides-cap>Phase 4 · Close-in/);
   assert.match(html, /draggable="false"/);
@@ -118,7 +122,7 @@ test('slides: a fixed caption, bare mode, cat/phase/from/n, and the few-photos r
   assert.deepEqual([...fixed.matchAll(/data-slug="(s\d)"/g)].map((m) => m[1]), ['s2', 's3', 's4']);
   assert.match(w.join('|'), /3 slide\(s\) resolved/);
   const bare = fillPhotos('[[slides slugs="s1,s2,s3,s4,s5" bare caption=auto]]', { root, tour, warn: warns().warn });
-  assert.match(bare, /^<div class="slides slides-bare" data-slides>/);
+  assert.match(bare, /^<div class="slides slides--loop slides-bare" data-slides data-play="loop">/);
   assert.doesNotMatch(bare, /<figure|<figcaption/);
   const one = fillPhotos('[[slides slugs="s1,nope" ratio=1/1]]', { root, tour, warn: warns().warn });
   assert.doesNotMatch(one, /data-slides/);

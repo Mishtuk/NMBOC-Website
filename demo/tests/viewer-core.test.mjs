@@ -84,13 +84,15 @@ test('tour panel photos: building type + phase, spread across jobs, capped', () 
   assert.deepEqual(tourPhotos(index, 'C', 1), []);
   assert.deepEqual(tourPhotos(index, 'A', 7), []);
 });
-test('hover: a job with 3+ photos cycles its own photos by phase, else the mixed pick', () => {
+test('hover: a card in a job cycles that job own photos by phase (one photo: zoom only), else the mixed pick', () => {
   const mixed = [{ slug: 'm1', phase: 1 }, { slug: 'm2', phase: 2 }];
   const own = hoverPlan('j1-5', index.byJob.get('j1'), mixed);
   assert.equal(own.mode, 'job');
   assert.deepEqual(slugs(own.seq), ['j1-1', 'j1-2a', 'j1-2b'], 'phase order, never the card\'s own photo');
   const small = hoverPlan('j4-5', index.byJob.get('j4'), mixed);
-  assert.deepEqual(small, { mode: 'mixed', seq: mixed }, 'a job with 2 photos keeps the mixed behaviour');
+  assert.equal(small.mode, 'job', 'a job with 2 photos cycles its own too');
+  assert.ok(small.seq.length === 1 && small.seq[0].slug !== 'j4-5');
+  assert.deepEqual(hoverPlan('x', [{ slug: 'x', phase: 3 }], mixed), { mode: 'job', seq: [] }, 'one photo: only zooms');
   assert.deepEqual(hoverPlan('o1', [], mixed), { mode: 'mixed', seq: mixed }, 'no job: mixed');
   const big = Array.from({ length: 14 }, (_, i) => ({ slug: `b${i}`, phase: 1 + Math.floor(i / 2) }));
   const long = hoverPlan('b13', big, mixed).seq;

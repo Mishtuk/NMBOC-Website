@@ -47,7 +47,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 img, svg { max-width: 100%; }
 a { color: var(--accent); text-decoration-thickness: .08em; text-underline-offset: .22em; }
 a:hover { text-decoration-thickness: 2px; }
-a[href^="tel:"], .strip-emerg a, .numeral, .facts dd, .head-ledger dd, .slides-count { font-variant-numeric: tabular-nums lining-nums; }
+a[href^="tel:"], .strip-emerg a, .numeral, .facts dd, .head-ledger dd { font-variant-numeric: tabular-nums lining-nums; }
 a[href^="tel:"] { letter-spacing: .01em; }
 @media (min-width: 16em) { a[href^="tel:"]:not(.btn) { white-space: nowrap; } }   /* a number never breaks across lines; at 200% text it may */
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
@@ -407,14 +407,20 @@ main > .head + .sec, main > .head-split + .sec, main > .head-ledger + .sec, main
 .stage-text .looking { margin-top: var(--s-2); }
 .emergency-line { margin-top: var(--s-2); padding: var(--s-1) var(--s-2); background: var(--bg2); border-left: 2px solid var(--error); max-width: var(--measure); }
 .emergency-line a { font-weight: 600; }
-.stage-media { position: relative; aspect-ratio: 4 / 5; background: var(--bg2); }
+.stage-media { position: relative; aspect-ratio: 4 / 5; background: var(--tour-sky, var(--bg2)); }
 .stage-poster { position: absolute; inset: 0; margin: 0; }
 .stage-poster img { object-position: 60% 60%; }
 .stage-root.tour { position: absolute; inset: 0; display: block; }
 .stage-root .tour-stagebox, .stage-root .tour-stage { height: 100%; }
 .stage-root .tour-stagebox { display: block; }
 .stage-root .tour-stage { aspect-ratio: auto; }
-[data-state="3d"] .stage-poster { display: none; }
+/* first-load flash (refine-2 4.6): with script the poster photo never paints (it cut to the model in one frame); the frame shows the model's sky colour, then the canvas fades in on that same colour. The poster stays for no-JS and no-WebGL. */
+.js [data-stage]:not([data-state="fallback"]) .stage-poster { display: none; }
+.stage-root canvas { opacity: 0; transition: opacity 400ms ease-out; }
+[data-state="3d"] .stage-root canvas { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .stage-root canvas { transition: none; } }
+/* panel photos: nothing paints until the job photos are in (home.js / tour-page.js set data-ready), so the nmboc.com photos never flash and swap */
+.js .pp-photo:not([data-ready]), .js [data-tp-photo]:not([data-ready]) { visibility: hidden; }
 .stage-bar { padding-block: var(--s-2) var(--s-3); display: grid; gap: var(--s-1); }
 .bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); }
 .bar-row [data-slot] { display: contents; }
@@ -635,7 +641,7 @@ main section > h2 { margin-bottom: var(--s-2); }
 .gallery { display: grid; gap: var(--s-3); grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--s-4); padding-bottom: var(--section); }
 @media (min-width: 640px) { .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.gallery .frame { --ratio: 1 / 1; }
+.gallery .frame { --ratio: 1 / 1; overflow: hidden; }
 .gallery .thumb { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; text-align: left; font: inherit; }
 .gallery .thumb:focus-visible { outline: 3px solid var(--focus); outline-offset: 6px; }
 .gallery li.recent { grid-column: 1 / -1; margin-block: var(--s-3); }
@@ -664,7 +670,7 @@ dialog.lb::backdrop { background: var(--band); opacity: .92; }
 .slides-vp { position: absolute; inset: 0; z-index: 1; overflow: hidden; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .slides-vp:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .slides-track { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
-.slide { position: absolute; inset: 0; opacity: 0; transition: opacity var(--fade, 800ms) ease-in-out; }
+.slide { position: absolute; inset: 0; opacity: 0; transition: opacity var(--fade, 1200ms) ease-in-out; }
 .slide.is-on { opacity: 1; z-index: 1; }
 .slide.is-peek { opacity: 1; z-index: 2; }
 .slide picture, .slide img { display: block; width: 100%; height: 100%; }
@@ -672,21 +678,22 @@ dialog.lb::backdrop { background: var(--band); opacity: .92; }
 .slides.is-dragging .slide { transition: none; }
 .slides.is-snapping .slide { transition: transform 260ms cubic-bezier(.2, .7, .2, 1); }
 .js .slides-vp.can-drag { cursor: grab; } .slides.is-dragging .slides-vp { cursor: grabbing; }
-.slides-prev, .slides-next { position: absolute; top: 50%; translate: 0 -50%; z-index: 3; display: grid; place-items: center; width: 48px; height: 64px; padding: 0; border: 0; background: none; color: var(--on-photo); cursor: pointer; }
-.slides-prev[hidden], .slides-next[hidden], .slides-play[hidden], .slides-count[hidden] { display: none; }
-.slides-prev { left: 4px; } .slides-next { right: 4px; }
-.slides-prev svg, .slides-next svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
-  filter: drop-shadow(0 0 1.5px var(--on-photo-halo)) drop-shadow(0 1px 5px var(--on-photo-halo)); }
-.slides-prev:hover svg, .slides-next:hover svg { stroke-width: 3.5; }
-/* three slideshows side by side: arrows are quiet (half strength) until hover or focus where there is a pointer, and stay full on touch (art review r1-1 #20) */
-@media (hover: hover) { .photo3 .slides-prev, .photo3 .slides-next { opacity: .75; transition: opacity 150ms; } .photo3 .slides:hover .slides-prev, .photo3 .slides:hover .slides-next, .photo3 .slides:focus-within .slides-prev, .photo3 .slides:focus-within .slides-next { opacity: 1; } }
-.slides-prev:focus-visible, .slides-next:focus-visible, .slides-play:focus-visible { outline: 3px solid var(--on-photo); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--on-photo-halo); }
-.slides-bar { position: absolute; right: 18px; bottom: 18px; z-index: 3; display: flex; align-items: center; min-height: 32px; background: var(--band); color: var(--band-text); border-radius: var(--radius); }
-.slides-bar:not(:has(:not([hidden]))) { display: none; }
-.slides-play { display: grid; place-items: center; width: 48px; height: 48px; margin-block: -8px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-.slides-play svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.slides-count { padding: 0 .625rem 0 .25rem; font: 500 var(--label)/1 var(--font-mono); letter-spacing: .04em; }
-.slides-play[hidden] + .slides-count { padding-left: .625rem; }
+/* loop class: one cluster [prev][pause][next], 48 px cells, 1 px separators, no gaps (refine-2 4.3). Hover-hidden where there is a pointer; always on touch (WCAG 2.2.2). */
+.slides-ctl { position: absolute; right: 16px; bottom: 16px; z-index: 3; display: flex; overflow: hidden; border-radius: 4px; background: color-mix(in srgb, var(--band) 84%, transparent); color: var(--band-text); }
+.slides-ctl:not(:has(:not([hidden]))) { display: none; }
+.slides-ctl button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.slides-ctl button[hidden] { display: none; }
+.slides-ctl button + button:not([hidden]) { border-left: 1px solid var(--band-line); }
+.slides-ctl button:hover { background: var(--band); }
+.slides-ctl svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.slides-ctl button:focus-visible { outline: 3px solid var(--on-photo); outline-offset: -3px; }
+@media (hover: hover) { .js .slides--loop .slides-ctl { clip-path: inset(0 0 100% 0); transition: clip-path 180ms; }
+  .js .slides--loop:hover .slides-ctl, .js .slides--loop:focus-within .slides-ctl { clip-path: inset(0); } }   /* clipped (not opacity 0) until hover; still focusable, and focus reveals them */
+@media (prefers-reduced-motion: reduce) { .slides-ctl { transition: none; } }
+/* hover class: still at a slight zoom; the zoom-out and the cycle start from slides.js (.is-hov) under a pointer or keyboard focus only */
+.slides--hover .slide img, .hv-l img, .gallery .thumb img { transform: scale(var(--zoom, 1.06)); transition: transform 600ms cubic-bezier(.2, .7, .2, 1); }
+.slides--hover.is-hov, .gallery li.is-hov { --zoom: 1; }
+@media (prefers-reduced-motion: reduce) { .slides--hover .slide img, .hv-l img, .gallery .thumb img { transform: none; transition: none; } }
 .slides-bare { position: absolute; inset: 0; }
 @media (prefers-reduced-motion: reduce) { .slide, .slides.is-snapping .slide { transition: none; } }
 
@@ -869,8 +876,9 @@ html:not(.js) .filter, html:not(.js) .count { display: none; }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { html.js .hv-hint::after { content: " On a desktop, hover to step through it."; } }
 .hv { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.hv-l { position: absolute; inset: 0; opacity: 0; transition: opacity 300ms ease-in-out; }
+.hv-l { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease-in-out; }   /* slower crossfade (owner item 3) */
 .hv-l.on { opacity: 1; }
+.gallery li:not(.is-hov) .hv-l { transition-duration: 400ms; }   /* on leave: back to the card's own photo in 400 ms */
 .hv-l picture, .hv-l img { display: block; width: 100%; height: 100%; }
 .hv-l img { object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); }
 .gallery figcaption { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-height: 2.7em; font-size: var(--label); letter-spacing: 0; }   /* short captions, at most two lines, the same height on every card so rows end level (art review r1-1 #13) */
