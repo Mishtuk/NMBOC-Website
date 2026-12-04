@@ -80,7 +80,6 @@ a[href^="tel:"] { letter-spacing: .01em; }
 .sec > .wrap > h2, .sec > .wrap > .head > h2 { margin-bottom: var(--s-2); }
 
 /* dimension rule before every h2 in the page body */
-.foot h2::before { content: ""; display: block; width: 3rem; height: 12px; margin-bottom: var(--s-1); border-inline: 2px solid var(--signal, var(--accent)); background: linear-gradient(var(--signal, var(--accent)), var(--signal, var(--accent))) center/100% 2px no-repeat; }
 .rs > h2 + .sec-lede { margin-top: 0; }
 .sec-lede { margin-top: var(--s-2); color: var(--muted); max-width: var(--measure); text-wrap: balance; }
 .sec > .wrap > h2 + .sec-lede { margin-top: 0; }
@@ -1064,7 +1063,7 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 }
 .reel-top { position: absolute; top: var(--s-1); left: var(--s-1); right: var(--s-1); z-index: 1; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; font: 600 .75rem/1.2 var(--font-body); }
 .reel-top > * { padding: 4px 8px; border-radius: 4px; background: rgb(8 10 14 / .84); color: #fff; }
-.reel-chip { text-transform: uppercase; letter-spacing: .04em; }
+.reel-chip { text-transform: none; letter-spacing: 0; }
 .reel-bot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; flex-direction: column; gap: 4px; padding: 3.5rem var(--s-2) var(--s-1);
   background: linear-gradient(to top, rgb(8 10 14 / .96) 0, rgb(8 10 14 / .9) 60%, rgb(8 10 14 / 0) 100%); }
 .reel-bot h3 { margin: 0; font: 600 1rem/1.2 var(--font-body); color: #fff; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
@@ -1212,3 +1211,6 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .projects-head .lede { margin-top: var(--s-2); }
 .projects-head .count { position: absolute; }
 .hv-hint { margin-top: var(--s-2); font-size: var(--step--1); }
+
+/* round 3 N4: corner brackets stay on the large images (offset pairs, bands, the tour); small thumbnails go without */
+.ledger .frame::before, .need-card .frame::before, .gallery .frame::before, .bv-card .frame::before, .tour-panel .frame::before, .phase-panel .frame::before, .pp-photo .frame::before, .apply-aside .frame::before { display: none; }

@@ -50,8 +50,8 @@
 }
 .split-head + * { margin-top: var(--s-4); }
 
-/* the dimension-line mark sits on rail and split headings only (audit N2) */
-main .rail-head > h2::before, main .split-head > h2::before { content: ""; display: block; width: 4.5rem; height: 12px; margin-bottom: var(--s-1); border-inline: 2px solid var(--signal, var(--accent)); background: linear-gradient(var(--signal, var(--accent)), var(--signal, var(--accent))) center/100% 2px no-repeat; }
+/* the dimension-line mark sits on rail headings only: at most four per page (audit N2) */
+main .rail-head > h2::before { content: ""; display: block; width: 4.5rem; height: 12px; margin-bottom: var(--s-1); border-inline: 2px solid var(--signal, var(--accent)); background: linear-gradient(var(--signal, var(--accent)), var(--signal, var(--accent))) center/100% 2px no-repeat; }
 
 /* full-bleed figure helper (tour stage, careers band) */
 .bleed { width: 100vw; margin-left: calc(50% - 50vw); }
