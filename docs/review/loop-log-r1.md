@@ -139,3 +139,7 @@ Left open: Sierra near-duplicate in first 16 Projects cards; FM/Construction sli
 Checks: node --test 93/93 pass. check-site: first run caught a regression of mine on Home (200% text overflow, "Nationwide" in the 2-column facts), fixed; exit 0 on all 12 touched pages (Home, About, Careers, Construction, FM, Features, National accounts, Projects, Bid, Request service, Build-outs, Tour).
 
 ## Open (lead, 2026-12-03): W7 job pages share headings ("More work", "See a store like this in 3D"); check-site flags duplicates when several job pages are checked together. Make them unique per job (e.g. "More work near <town>") in the close-out.
+
+## Close-out list (refine round 2), lead 2026-12-04
+- W6 Nice: HQ trees touch frame at 390; corner marks above band at 390; real-GPU timing check; no-WebGL Tour photo small at 1280.
+- W1 Nice: narrow "Home" crumb on job/state pages; Tour step names wrap at 1280. (Header label voice -> W2.)
