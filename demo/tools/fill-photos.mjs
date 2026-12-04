@@ -14,18 +14,18 @@ import { jobLine, coverOf, placeName } from '../public/js/viewer-core.js';
 import { cleanNews, NEWS_TAG, shortDate, shortMonth } from './seo-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
-const WIDTHS = [480, 960, 1600];
+const WIDTHS = [480, 640, 960, 1600];   // 640: a downloaded post cover is 640 px wide
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 // no U+2011 here: the Instrument Sans subset has no glyph for it (refine-2 1.1); tools/nobr.mjs wraps the phrases in .nobr instead
 const nbh = (t) => String(t);
 const slugOk = (s) => /^[\w.-]+$/.test(s);
 
-export function loadMedia(root = ROOT) {
+export function loadMedia(root = ROOT, withNews = false) {
   let raw;
   try { raw = JSON.parse(fs.readFileSync(path.join(root, '..', 'data', 'media.json'), 'utf8')); } catch { return []; }
   const list = Array.isArray(raw) ? raw : Array.isArray(raw?.photos) ? raw.photos
     : raw && typeof raw === 'object' ? Object.entries(raw).map(([slug, v]) => ({ slug, ...v })) : [];
-  return list.filter((e) => e && typeof e.slug === 'string' && slugOk(e.slug));
+  return list.filter((e) => e && typeof e.slug === 'string' && slugOk(e.slug) && (withNews || e.category !== 'news'));   // category news = the news reels' covers only
 }
 
 export function parseMarker(body) {
@@ -90,7 +90,11 @@ export function renderMarker(body, { root = ROOT, media = loadMedia(root), tour 
 const CAT_LABEL = { completed: 'Finished store', buildout: 'Build-out', construction: 'Construction', maintenance: 'Maintenance', facility: 'Facility', team: 'Team' };
 const CAT_ORDER = Object.keys(CAT_LABEL);
 // jobs (public/data/jobs.json): one extra card per job, its latest-phase photo as the cover, ahead of the plain photos of its group.
-export function renderGallery({ root, media, tour, jobs = [] }) {
+// data/store-names.json {slug: {name, town, how}}: a loose photo's caption names its store (or describes the work) instead of the category.
+export function loadStoreNames(root = ROOT) {
+  try { return JSON.parse(fs.readFileSync(path.join(root, '..', 'data', 'store-names.json'), 'utf8')); } catch { return {}; }
+}
+export function renderGallery({ root, media, tour, jobs = [], names = loadStoreNames(root) }) {
   const sizes = '(min-width: 1100px) 25vw, (min-width: 640px) 33vw, 50vw';
   const rank = (e) => (CAT_ORDER.includes(e.category) ? CAT_ORDER.indexOf(e.category) : CAT_ORDER.length);
   const bySlug = new Map(media.map((e) => [e.slug, e]));
@@ -108,8 +112,9 @@ export function renderGallery({ root, media, tour, jobs = [] }) {
     const ph = Number(e.phase) >= 1 ? Number(e.phase) : 0;
     const name = ph ? tour?.phases?.[ph - 1]?.short : '';
     // one short caption line per card (art review r1-1 #13): the town and photo count for a job, the category for a loose photo; the full text is the title
-    const capText = job ? `${placeName(job.town)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : (CAT_LABEL[e.category] || 'Project');
-    const capHtml = job ? `${esc(nbh(placeName(job.town)).replace(/ [A-Z]{2}$/, ''))}${/ [A-Z]{2}$/.test(placeName(job.town)) ? `<span class="cap-st"> ${esc(placeName(job.town).slice(-2))}</span>` : ''}<span class="cap-name">${job.client ? `${esc(job.client)} · ` : ''}${job.count} ${job.count === 1 ? 'photo' : 'photos'}</span>` : esc(nbh(capText));   // a job card: town, then the count on its own line
+    const sn = !job && Object.hasOwn(names, e.slug) && typeof names[e.slug]?.name === 'string' ? names[e.slug] : null;
+    const capText = job ? `${placeName(job.town)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : sn ? `${sn.name}${sn.town ? `, ${sn.town.replace(/,\s*([A-Z]{2})$/, ' $1')}` : ''}` : (CAT_LABEL[e.category] || 'Project');
+    const capHtml = job ? `${esc(nbh(placeName(job.town)).replace(/ [A-Z]{2}$/, ''))}${/ [A-Z]{2}$/.test(placeName(job.town)) ? `<span class="cap-st"> ${esc(placeName(job.town).slice(-2))}</span>` : ''}<span class="cap-name">${job.client ? `${esc(job.client)} · ` : ''}${job.count} ${job.count === 1 ? 'photo' : 'photos'}</span>` : sn ? `<span class="cap-n">${esc(nbh(sn.name))}</span>${sn.town ? `<span class="cap-name">${esc(sn.town.replace(/,\s*([A-Z]{2})$/, ' $1'))}</span>` : ''}` : esc(nbh(capText));   // a job card: town, then the count on its own line
     const capTitle = job ? `${jobLine(job)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : ph ? `${capText}, phase ${ph}${name ? `: ${name}` : ''}` : capText;
     const stage = !job && e.category === 'completed' ? '' : e.category === 'completed' || ph === 6 ? 'Finished' : ph >= 1 && ph <= 5 ? 'In progress' : '';   // 7.5: where the job stands; maintenance, team and facility photos carry none
     const status = stage ? `<span class="label st status">${stage}</span>` : '';
@@ -281,26 +286,41 @@ ${tr}
 </tbody></table></div>`;
 }
 
-// [[news n=3]] -> the Home "News from NMBOC" cards from data/news.json (demo/data, beside public/): newest n valid posts (cleanNews: https
-// instagram/linkedin/facebook only), every value escaped. A Project post with a job on this site shows that job's photos as a hover slideshow and links to
-// the job page; the others get a --bg2 panel with the NMBOC mark (no invented photo) and link out to the post.
+// News reels (round 3 #8): each post is a vertical 9:16 card like an Instagram Reel, a still photo (news.json "image" = a media.json slug) under a
+// dark scrim, the date and type on top, the title and one line at the bottom, and a "View post" link out to the Instagram post. Every value escaped;
+// only allowlisted https social links render (cleanNews). A post with no usable image gets a plain dark card, never an invented photo.
+const ARROW_OUT = '<svg class="reel-ext" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 3h7v7M13 3 4 12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+export function renderReels(posts, ctx, { sizes = '50vw', eagerFirst = 0 } = {}) {
+  const all = ctx.newsMedia || loadMedia(ctx.root, true);
+  const lis = posts.map((p, i) => {
+    const e = all.find((m) => m.slug === p.image);
+    const ws = e ? variants(ctx.root, e) : [];
+    const pic = ws.length ? picture(e.slug, ws, e.alt || '', { w: e.width || 480, h: e.height || 640, sizes, eager: i < eagerFirst }) : '';
+    const fx = e ? focus(e).slice(1) : '';
+    return `<li class="reel${pic ? '' : ' reel-ph'}"${fx ? ` style="${fx}"` : ''}><article><div class="reel-img">${pic}</div>`
+      + `<p class="reel-top"><time datetime="${esc(p.date)}">${esc(shortDate(p.date))}</time><span class="reel-chip">${esc(NEWS_TAG[p.type])}</span></p>`
+      + `<div class="reel-bot"><h3>${esc(p.title)}</h3>${p.text ? `<p>${esc(p.text)}</p>` : ''}`
+      + `<a class="reel-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View post<span class="vh">: ${esc(p.title)} (opens in a new tab)</span>${ARROW_OUT}</a></div></article></li>`;
+  });
+  return lis.join('\n');
+}
+
+// [[news n=6 row]] -> the Home news spot: a horizontal scroll-snap row of the newest n reels with Previous / Next (js/reels.js wires them).
+// [[news month=2026-11]] -> the reels of one month as a grid (the News page); a bare [[news n=3]] is the same grid, newest n.
 export function renderNews(body, ctx) {
   const a = parseMarker(body);
-  let items = [], pages = {};
+  let items = [];
   try { items = JSON.parse(fs.readFileSync(path.join(ctx.root, '..', 'data', 'news.json'), 'utf8')); } catch { ctx.warn('news: data/news.json missing'); return ''; }
-  try { pages = JSON.parse(fs.readFileSync(path.join(ctx.root, 'data', 'joblog.json'), 'utf8')).pages || {}; } catch { /* no job pages yet: project cards link to the post */ }
-  const n = parseInt(a.n, 10) > 0 ? parseInt(a.n, 10) : 3;
-  const lis = cleanNews(items).slice(0, n).map((p) => {
-    const job = p.job && pages[p.job] ? ctx.jobs.find((j) => j.id === p.job) : null;
-    const slugs = job ? [...(job.photos || [])].sort((x, y) => (+x.phase || 0) - (+y.phase || 0)).map((x) => x.slug).filter((s) => slugOk(String(s))) : [];
-    const media = slugs.length ? renderSlides(`slugs="${slugs.join(',')}" play=hover ratio=4/3 sizes="(min-width: 820px) 30vw, 100vw" label="Photos from this job"`, ctx) : '';
-    const hasPhoto = media && !/is-empty/.test(media);
-    const link = job && hasPhoto
-      ? `<a class="arrow-link" href="/${esc(pages[p.job])}">See the job photos<span class="vh">: ${esc(p.title)}</span></a>`
-      : `<a class="arrow-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">See the post<span class="vh">: ${esc(p.title)} (opens in a new tab)</span></a>`;
-    return `<li class="nc"><div class="nc-media">${hasPhoto ? media : '<div class="nc-ph" aria-hidden="true"></div>'}</div><div class="nc-body"><p class="label"><time datetime="${esc(p.date)}">${esc(shortDate(p.date))}</time> · ${esc(NEWS_TAG[p.type])}</p><h3>${esc(p.title)}</h3>${p.text ? `<p>${esc(p.text)}</p>` : ''}${link}</div></li>`;
-  });
-  return lis.length ? `<ul class="news-cards">${lis.join('\n')}</ul>` : '<p class="pg-empty">No posts to show yet.</p>';
+  const n = parseInt(a.n, 10) > 0 ? parseInt(a.n, 10) : 6;
+  let posts = cleanNews(items);
+  if (typeof a.month === 'string') posts = posts.filter((p) => p.date.startsWith(a.month));
+  else posts = posts.slice(0, n);
+  if (!posts.length) return '<p class="pg-empty">No posts to show yet.</p>';
+  if (a.row) {
+    return `<div class="reels-row" data-reels><ul class="reels reels-scroll" id="reels-row" aria-label="Recent posts">${renderReels(posts, ctx, { sizes: '(min-width: 820px) 17rem, 72vw' })}</ul>`
+      + `<div class="reels-ctl" hidden><button type="button" class="tour-btn" data-reels-prev aria-controls="reels-row">Previous posts</button><button type="button" class="tour-btn" data-reels-next aria-controls="reels-row">Next posts</button></div></div>`;
+  }
+  return `<ul class="reels reels-grid">${renderReels(posts, ctx, { sizes: '(min-width: 1100px) 20vw, (min-width: 820px) 25vw, 50vw', eagerFirst: a.first ? 4 : 0 })}</ul>`;
 }
 
 export function fillPhotos(html, opts = {}) {

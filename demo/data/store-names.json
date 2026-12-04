@@ -1,0 +1,677 @@
+{
+ "cons-demo-wall": {
+  "name": "Demolition",
+  "town": "Hazleton, PA",
+  "how": "alt"
+ },
+ "cons-site-wood-frame": {
+  "name": "Wood-framed retail building",
+  "town": "Brandywine",
+  "how": "alt"
+ },
+ "cons-site-gravel-facade": {
+  "name": "Metal-framed retail facade",
+  "town": null,
+  "how": "alt"
+ },
+ "cons-steel-frame-lift": {
+  "name": "Storefront steel framing",
+  "town": null,
+  "how": "alt"
+ },
+ "cons-steel-frame-two-story": {
+  "name": "Two-story steel framing",
+  "town": null,
+  "how": "alt"
+ },
+ "cons-steel-frame-corner": {
+  "name": "Steel framing at a building corner",
+  "town": null,
+  "how": "alt"
+ },
+ "cons-framing-crew": {
+  "name": "Framing crew, brick-clad building",
+  "town": null,
+  "how": "alt"
+ },
+ "cons-framing-banner": {
+  "name": "Steel-framed storefront",
+  "town": null,
+  "how": "alt"
+ },
+ "build-reface-lift-blue": {
+  "name": "Storefront reface",
+  "town": null,
+  "how": "alt"
+ },
+ "build-reface-lift-red": {
+  "name": "Storefront reface",
+  "town": null,
+  "how": "alt"
+ },
+ "cons-slab-heat-grid": {
+  "name": "Open building shell",
+  "town": null,
+  "how": "alt"
+ },
+ "cons-roof-parapet": {
+  "name": "Roof parapet, retail building",
+  "town": null,
+  "how": "alt"
+ },
+ "build-sheathing-lift": {
+  "name": "Storefront sheathing",
+  "town": null,
+  "how": "alt"
+ },
+ "build-green-wrap": {
+  "name": "Storefront weather barrier",
+  "town": null,
+  "how": "alt"
+ },
+ "build-blue-wrap": {
+  "name": "Storefront weather barrier",
+  "town": null,
+  "how": "alt"
+ },
+ "build-ceiling-conduit": {
+  "name": "Store ceiling, conduit and ductwork",
+  "town": null,
+  "how": "alt"
+ },
+ "build-ceiling-ducts": {
+  "name": "Store ceiling, ductwork",
+  "town": null,
+  "how": "alt"
+ },
+ "build-pipe-runs": {
+  "name": "Pipe and conduit runs",
+  "town": null,
+  "how": "alt"
+ },
+ "build-ceiling-lights": {
+  "name": "Store ceiling, lighting",
+  "town": null,
+  "how": "alt"
+ },
+ "build-metal-stud-rooms": {
+  "name": "Back-room stud framing",
+  "town": null,
+  "how": "alt"
+ },
+ "build-stud-walls": {
+  "name": "Interior stud walls",
+  "town": null,
+  "how": "alt"
+ },
+ "build-stud-grid": {
+  "name": "Retail stud framing",
+  "town": null,
+  "how": "alt"
+ },
+ "build-open-shell": {
+  "name": "Retail shell interior",
+  "town": null,
+  "how": "alt"
+ },
+ "build-closing-in": {
+  "name": "Retail interior",
+  "town": null,
+  "how": "alt"
+ },
+ "build-ceiling-work": {
+  "name": "Store ceiling work",
+  "town": null,
+  "how": "alt"
+ },
+ "build-shell-materials": {
+  "name": "Retail shell interior",
+  "town": null,
+  "how": "alt"
+ },
+ "build-ductwork-shell": {
+  "name": "Retail shell, ductwork",
+  "town": null,
+  "how": "alt"
+ },
+ "build-slatwall": {
+  "name": "Slatwall install",
+  "town": null,
+  "how": "alt"
+ },
+ "build-shelving-install": {
+  "name": "Shelving install",
+  "town": null,
+  "how": "alt"
+ },
+ "build-wall-finish": {
+  "name": "Sales-floor wall finish",
+  "town": null,
+  "how": "alt"
+ },
+ "build-ladder-sign": {
+  "name": "Store fit-out",
+  "town": "Hazleton, PA",
+  "how": "alt"
+ },
+ "build-lift-red-wall": {
+  "name": "Store fit-out",
+  "town": "Hazleton, PA",
+  "how": "alt"
+ },
+ "build-display-cases": {
+  "name": "Display cases",
+  "town": null,
+  "how": "alt"
+ },
+ "build-fixtures-white": {
+  "name": "Store fixtures",
+  "town": null,
+  "how": "alt"
+ },
+ "build-storefront-glass": {
+  "name": "Glass storefront",
+  "town": null,
+  "how": "alt"
+ },
+ "build-entry-vestibule": {
+  "name": "Glass entry vestibule",
+  "town": null,
+  "how": "alt"
+ },
+ "comp-floor-glass": {
+  "name": "Retail interior",
+  "town": null,
+  "how": "alt"
+ },
+ "comp-homesense": {
+  "name": "HomeSense",
+  "town": null,
+  "how": "alt"
+ },
+ "comp-ulta": {
+  "name": "Ulta Beauty",
+  "town": null,
+  "how": "alt"
+ },
+ "comp-burlington": {
+  "name": "Burlington",
+  "town": null,
+  "how": "alt"
+ },
+ "comp-mod-pizza": {
+  "name": "MOD Pizza",
+  "town": null,
+  "how": "alt"
+ },
+ "comp-trader-joes": {
+  "name": "Trader Joe's",
+  "town": null,
+  "how": "alt"
+ },
+ "comp-medical-retail": {
+  "name": "Main Line Health",
+  "town": null,
+  "how": "source"
+ },
+ "comp-strip-center": {
+  "name": "Strip shopping center",
+  "town": "Middletown, PA",
+  "how": "source"
+ },
+ "comp-restaurant-pad": {
+  "name": "Chuck E. Cheese",
+  "town": null,
+  "how": "source"
+ },
+ "comp-corner-building": {
+  "name": "Corner retail building",
+  "town": "Bensalem, PA",
+  "how": "source"
+ },
+ "facility-nmboc-building": {
+  "name": "NMBOC building",
+  "town": null,
+  "how": "alt"
+ },
+ "maint-restroom-repair": {
+  "name": "Restroom repair",
+  "town": null,
+  "how": "alt"
+ },
+ "maint-stair-rail": {
+  "name": "Stair edge repair",
+  "town": null,
+  "how": "alt"
+ },
+ "maint-ceiling-lift": {
+  "name": "Store ceiling service",
+  "town": null,
+  "how": "alt"
+ },
+ "maint-window-glass": {
+  "name": "Storefront window service",
+  "town": null,
+  "how": "alt"
+ },
+ "maint-window-service": {
+  "name": "Storefront window service",
+  "town": null,
+  "how": "alt"
+ },
+ "maint-scaffold-repair": {
+  "name": "Interior wall repair",
+  "town": "Wilmington",
+  "how": "alt"
+ },
+ "maint-cabinet-repair": {
+  "name": "Cabinet repair",
+  "town": null,
+  "how": "alt"
+ },
+ "team-field-measure": {
+  "name": "Field crew, layout marking",
+  "town": null,
+  "how": "alt"
+ },
+ "job-anchor-columbia-md-p1-2": {
+  "name": "Burlington",
+  "town": "Columbia, MD",
+  "how": "post"
+ },
+ "job-anchor-columbia-md-p1-3": {
+  "name": "Burlington",
+  "town": "Columbia, MD",
+  "how": "post"
+ },
+ "job-anchor-columbia-md-p1-4": {
+  "name": "Burlington",
+  "town": "Columbia, MD",
+  "how": "post"
+ },
+ "job-anchor-columbia-md-p1-5": {
+  "name": "Burlington",
+  "town": "Columbia, MD",
+  "how": "post"
+ },
+ "job-anchor-columbia-md-p1-1": {
+  "name": "Burlington",
+  "town": "Columbia, MD",
+  "how": "post"
+ },
+ "job-anchor-columbia-md-p2-1": {
+  "name": "Burlington",
+  "town": "Columbia, MD",
+  "how": "post"
+ },
+ "job-anchor-columbia-md-p3-1": {
+  "name": "Burlington",
+  "town": "Columbia, MD",
+  "how": "post"
+ },
+ "job-strip-middletown-pa-p4-1": {
+  "name": "Strip center fit-out",
+  "town": "Middletown, PA",
+  "how": "post"
+ },
+ "job-anchor-howell-nj-p2-1": {
+  "name": "Ross",
+  "town": "Howell, NJ",
+  "how": "post"
+ },
+ "job-anchor-howell-nj-p2-2": {
+  "name": "Ross",
+  "town": "Howell, NJ",
+  "how": "post"
+ },
+ "job-anchor-howell-nj-p3-1": {
+  "name": "Ross",
+  "town": "Howell, NJ",
+  "how": "post"
+ },
+ "job-anchor-bridgeville-pa-p5-1": {
+  "name": "Sierra",
+  "town": "Bridgeville, PA",
+  "how": "post"
+ },
+ "job-anchor-bridgeville-pa-p6-1": {
+  "name": "Sierra",
+  "town": "Bridgeville, PA",
+  "how": "post"
+ },
+ "job-anchor-bridgeville-pa-p6-2": {
+  "name": "Sierra",
+  "town": "Bridgeville, PA",
+  "how": "post"
+ },
+ "job-anchor-bridgeville-pa-p6-3": {
+  "name": "Sierra",
+  "town": "Bridgeville, PA",
+  "how": "post"
+ },
+ "job-anchor-bridgeville-pa-p6-4": {
+  "name": "Sierra",
+  "town": "Bridgeville, PA",
+  "how": "post"
+ },
+ "job-anchor-bridgeville-pa-p6-5": {
+  "name": "Sierra",
+  "town": "Bridgeville, PA",
+  "how": "post"
+ },
+ "job-anchor-bridgeville-pa-2-p1-1": {
+  "name": "HomeGoods",
+  "town": "Bridgeville, PA",
+  "how": "post"
+ },
+ "job-anchor-bridgeville-pa-2-p3-1": {
+  "name": "HomeGoods",
+  "town": "Bridgeville, PA",
+  "how": "post"
+ },
+ "job-anchor-bridgeville-pa-2-p3-2": {
+  "name": "HomeGoods",
+  "town": "Bridgeville, PA",
+  "how": "post"
+ },
+ "job-anchor-bridgeville-pa-2-p3-3": {
+  "name": "HomeGoods",
+  "town": "Bridgeville, PA",
+  "how": "post"
+ },
+ "job-anchor-bridgeville-pa-2-p3-4": {
+  "name": "HomeGoods",
+  "town": "Bridgeville, PA",
+  "how": "post"
+ },
+ "job-anchor-bridgeville-pa-2-p4-1": {
+  "name": "HomeGoods",
+  "town": "Bridgeville, PA",
+  "how": "post"
+ },
+ "job-anchor-bridgeville-pa-2-p4-2": {
+  "name": "HomeGoods",
+  "town": "Bridgeville, PA",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p1-1": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p2-1": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p3-1": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p3-2": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p5-1": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p5-2": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p5-3": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p5-4": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p5-5": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p5-6": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p5-7": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p5-8": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p5-9": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-sunnyside-ny-p5-10": {
+  "name": "Ross",
+  "town": "Sunnyside, NY",
+  "how": "post"
+ },
+ "job-anchor-montgomery-village-md-p6-1": {
+  "name": "Burlington",
+  "town": "Montgomery Village, MD",
+  "how": "post"
+ },
+ "job-anchor-montgomery-village-md-p6-2": {
+  "name": "Burlington",
+  "town": "Montgomery Village, MD",
+  "how": "post"
+ },
+ "job-anchor-montgomery-village-md-p6-3": {
+  "name": "Burlington",
+  "town": "Montgomery Village, MD",
+  "how": "post"
+ },
+ "job-anchor-montgomery-village-md-p6-4": {
+  "name": "Burlington",
+  "town": "Montgomery Village, MD",
+  "how": "post"
+ },
+ "job-anchor-montgomery-village-md-p6-5": {
+  "name": "Burlington",
+  "town": "Montgomery Village, MD",
+  "how": "post"
+ },
+ "job-anchor-montgomery-village-md-p6-6": {
+  "name": "Burlington",
+  "town": "Montgomery Village, MD",
+  "how": "post"
+ },
+ "job-anchor-parsippany-nj-p2-1": {
+  "name": "Ross",
+  "town": "Parsippany, NJ",
+  "how": "post"
+ },
+ "job-anchor-parsippany-nj-p3-1": {
+  "name": "Ross",
+  "town": "Parsippany, NJ",
+  "how": "post"
+ },
+ "job-anchor-parsippany-nj-p3-2": {
+  "name": "Ross",
+  "town": "Parsippany, NJ",
+  "how": "post"
+ },
+ "job-anchor-parsippany-nj-p3-3": {
+  "name": "Ross",
+  "town": "Parsippany, NJ",
+  "how": "post"
+ },
+ "job-anchor-parsippany-nj-p4-1": {
+  "name": "Ross",
+  "town": "Parsippany, NJ",
+  "how": "post"
+ },
+ "job-anchor-buffalo-ny-p4-1": {
+  "name": "Marshalls",
+  "town": "Buffalo, NY",
+  "how": "post"
+ },
+ "job-anchor-buffalo-ny-p4-2": {
+  "name": "Marshalls",
+  "town": "Buffalo, NY",
+  "how": "post"
+ },
+ "job-anchor-buffalo-ny-p4-3": {
+  "name": "Marshalls",
+  "town": "Buffalo, NY",
+  "how": "post"
+ },
+ "job-anchor-buffalo-ny-p5-1": {
+  "name": "Marshalls",
+  "town": "Buffalo, NY",
+  "how": "post"
+ },
+ "job-anchor-buffalo-ny-p5-2": {
+  "name": "Marshalls",
+  "town": "Buffalo, NY",
+  "how": "post"
+ },
+ "job-anchor-somers-point-nj-p1-1": {
+  "name": "Ross",
+  "town": "Somers Point, NJ",
+  "how": "post"
+ },
+ "job-anchor-somers-point-nj-p2-1": {
+  "name": "Ross",
+  "town": "Somers Point, NJ",
+  "how": "post"
+ },
+ "job-anchor-somers-point-nj-p2-2": {
+  "name": "Ross",
+  "town": "Somers Point, NJ",
+  "how": "post"
+ },
+ "job-anchor-somers-point-nj-p2-3": {
+  "name": "Ross",
+  "town": "Somers Point, NJ",
+  "how": "post"
+ },
+ "job-anchor-somers-point-nj-p2-4": {
+  "name": "Ross",
+  "town": "Somers Point, NJ",
+  "how": "post"
+ },
+ "job-anchor-somers-point-nj-p2-5": {
+  "name": "Ross",
+  "town": "Somers Point, NJ",
+  "how": "post"
+ },
+ "job-anchor-somers-point-nj-p3-1": {
+  "name": "Ross",
+  "town": "Somers Point, NJ",
+  "how": "post"
+ },
+ "job-anchor-somers-point-nj-p3-2": {
+  "name": "Ross",
+  "town": "Somers Point, NJ",
+  "how": "post"
+ },
+ "job-anchor-brick-nj-p4-1": {
+  "name": "HomeGoods",
+  "town": "Brick, NJ",
+  "how": "post"
+ },
+ "job-anchor-brick-nj-p4-2": {
+  "name": "HomeGoods",
+  "town": "Brick, NJ",
+  "how": "post"
+ },
+ "job-anchor-brick-nj-p5-1": {
+  "name": "HomeGoods",
+  "town": "Brick, NJ",
+  "how": "post"
+ },
+ "job-anchor-cheektowaga-ny-p6-1": {
+  "name": "Marshalls",
+  "town": "Cheektowaga, NY",
+  "how": "post"
+ },
+ "job-anchor-cheektowaga-ny-p6-2": {
+  "name": "Marshalls",
+  "town": "Cheektowaga, NY",
+  "how": "post"
+ },
+ "job-anchor-cheektowaga-ny-p6-3": {
+  "name": "Marshalls",
+  "town": "Cheektowaga, NY",
+  "how": "post"
+ },
+ "job-anchor-cheektowaga-ny-p6-4": {
+  "name": "Marshalls",
+  "town": "Cheektowaga, NY",
+  "how": "post"
+ },
+ "job-anchor-cheektowaga-ny-p6-5": {
+  "name": "Marshalls",
+  "town": "Cheektowaga, NY",
+  "how": "post"
+ },
+ "job-anchor-cheektowaga-ny-p6-6": {
+  "name": "Marshalls",
+  "town": "Cheektowaga, NY",
+  "how": "post"
+ },
+ "job-restaurant-ocean-city-nj-p4-1": {
+  "name": "Restaurant fit-out",
+  "town": "Ocean City, NJ",
+  "how": "post"
+ },
+ "job-restaurant-ocean-city-nj-p4-2": {
+  "name": "Restaurant fit-out",
+  "town": "Ocean City, NJ",
+  "how": "post"
+ },
+ "job-restaurant-ocean-city-nj-p5-1": {
+  "name": "Restaurant fit-out",
+  "town": "Ocean City, NJ",
+  "how": "post"
+ },
+ "job-restaurant-ocean-city-nj-p5-2": {
+  "name": "Restaurant fit-out",
+  "town": "Ocean City, NJ",
+  "how": "post"
+ },
+ "job-restaurant-ocean-city-nj-p5-3": {
+  "name": "Restaurant fit-out",
+  "town": "Ocean City, NJ",
+  "how": "post"
+ },
+ "job-restaurant-ocean-city-nj-p5-4": {
+  "name": "Restaurant fit-out",
+  "town": "Ocean City, NJ",
+  "how": "post"
+ },
+ "job-restaurant-ocean-city-nj-p5-5": {
+  "name": "Restaurant fit-out",
+  "town": "Ocean City, NJ",
+  "how": "post"
+ },
+ "job-restaurant-ocean-city-nj-p5-6": {
+  "name": "Restaurant fit-out",
+  "town": "Ocean City, NJ",
+  "how": "post"
+ },
+ "job-anchor-lake-grove-ny-p2-1": {
+  "name": "Ross",
+  "town": "Lake Grove, NY",
+  "how": "post"
+ }
+}
