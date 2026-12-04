@@ -35,10 +35,10 @@ test('a job lists its photos in phase order, whatever order jobs.json has', () =
   assert.deepEqual(byPhase([{ phase: 3, n: 'a' }, { phase: 1, n: 'b' }, { phase: 3, n: 'c' }]).map((p) => p.n), ['b', 'a', 'c']);
   assert.deepEqual(makeIndex(null, null).photos.size, 0);
 });
-test('viewer captions: "Phase N of 7 · name", else the category', () => {
+test('viewer captions: "Phase N · name", else the category', () => {
   const phases = [{ short: 'Site and demolition' }, { short: 'Structure and framing' }];
-  assert.equal(captionOf({ phase: 2, cat: 'buildout' }, phases), 'Phase 2 of 2 · Structure and framing');
-  assert.equal(captionOf({ phase: 2, cat: 'buildout' }), 'Phase 2 of 7');
+  assert.equal(captionOf({ phase: 2, cat: 'buildout' }, phases), 'Phase 2 · Structure and framing');
+  assert.equal(captionOf({ phase: 2, cat: 'buildout' }), 'Phase 2');
   assert.equal(captionOf({ phase: 0, cat: 'team' }), 'Our team');
   const vm = viewModel(index, 'j1-2b', phases);
   assert.equal(vm.heading, 'Anchor store, Bridgeville PA');

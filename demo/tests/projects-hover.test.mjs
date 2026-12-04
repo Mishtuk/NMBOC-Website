@@ -25,7 +25,7 @@ test('a phase with no photos is skipped, and the pick is the same every time', (
   assert.deepEqual(phaseSequence(4, small, 'x').map((b) => b.phase), [1, 2, 4, 5]);
   assert.deepEqual(phaseSequence(4, bank, 'x'), phaseSequence(4, bank, 'x'));
 });
-test('the caption line reads "Phase N of 7 · name"', () => {
-  assert.equal(phaseLine(2, 7, 'Structure and framing'), 'Phase 2 of 7 · Structure and framing');
-  assert.equal(phaseLine(2, 7), 'Phase 2 of 7');
+test('the caption line reads "Phase N · name"', () => {
+  assert.equal(phaseLine(2, 7, 'Structure and framing'), 'Phase 2 · Structure and framing');
+  assert.equal(phaseLine(2, 7), 'Phase 2');
 });

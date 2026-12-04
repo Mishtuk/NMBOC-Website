@@ -42,5 +42,5 @@ export function phaseSequence(index, bank, ownSlug) {
   return out;
 }
 
-/** "Phase 2 of 7 · Structure and framing" (the name is optional). */
-export const phaseLine = (n, total, name) => `Phase ${n} of ${total}${name ? ` · ${name}` : ''}`;
+/** "Phase 2 · Structure and framing" (the name is optional). */
+export const phaseLine = (n, total, name) => `Phase ${n}${name ? ` · ${name}` : ''}`;

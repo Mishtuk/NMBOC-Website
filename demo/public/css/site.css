@@ -418,6 +418,7 @@ main > .head + .sec, main > .head-split + .sec, main > .head-ledger + .sec, main
 .js [data-stage]:not([data-state="fallback"]) .stage-poster { display: none; }
 .stage-root canvas { opacity: 0; transition: opacity 400ms ease-out; }
 [data-state="3d"] .stage-root canvas { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { @starting-style { [data-state="3d"] .stage-root canvas { opacity: 0; } } }
 @media (prefers-reduced-motion: reduce) { .stage-root canvas { transition: none; } }
 /* panel photos: nothing paints until the job photos are in (home.js / tour-page.js set data-ready), so the nmboc.com photos never flash and swap */
 .js .pp-photo:not([data-ready]), .js [data-tp-photo]:not([data-ready]) { visibility: hidden; }

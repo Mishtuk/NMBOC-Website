@@ -51,7 +51,7 @@ function build() {
 
   const cap = el('p', 'pv-cap');
   cap.setAttribute('aria-live', 'polite');
-  const capText = el('span'), count = el('span', 'label');
+  const capText = el('span'), count = el('span', 'vh');
   cap.append(capText, ' ', count);
 
   const rel = el('section', 'pv-rel');

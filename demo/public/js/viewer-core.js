@@ -14,8 +14,8 @@ export const placeName = (town) => String(town).replace(/,\s*([A-Z]{2})$/, ' $1'
 /** "Anchor store, Bridgeville PA": brand-neutral, from jobs.json only. */
 export const jobLine = (job) => `${job.storeType}, ${placeName(job.town)}`;
 
-/** "Phase 2 of 7 · Structure and framing" (the name is optional). */
-export const phaseLine = (n, total, name) => `Phase ${n} of ${total}${name ? ` · ${name}` : ''}`;
+/** "Phase 2 · Structure and framing" (the name is optional). */
+export const phaseLine = (n, total, name) => `Phase ${n}${name ? ` · ${name}` : ''}`;
 
 /** Viewer caption for a photo: its phase, else its category. */
 export const captionOf = (photo, phases = []) =>

@@ -39,3 +39,10 @@ Loop: first change 6.1 s then 6.5 s gaps while the pointer stays over it, 1.2 s 
 
 ## W5 slots left (not mine)
 Home news cards, Home "What do you need today?" cards (hover), Careers top image (new loop slot, or still), job-page related cards, brand viewer cards (hover; viewer.js card markup still to get `.slides--hover`/`.is-hov`), About retail-we-serve visuals. Use `play=hover` in `[[slides]]` for grids, default (loop) for a lone image.
+
+## fix 1
+1. Projects caption drops "of 7": `demo/public/js/projects-core.js:46`, `demo/public/js/viewer-core.js:18` (`Phase N · name`, signature kept). Tests updated: `tests/projects-hover.test.mjs:28-30`, `tests/viewer-core.test.mjs:38-41`. Verified: `node --test` 124 pass.
+2. Viewer "n of N": `demo/public/js/viewer.js:54` count span now class `vh` (site's sr-only class, `site.css:55`); text still written at line 122 so screen readers keep the position. Verified by code and check-site.
+3. Canvas fade-in: `demo/public/css/site.css:421` `@starting-style` under `prefers-reduced-motion: no-preference`. Verified: `node demo/tools/qa/r2w3.mjs` all passed, mid-fade frames 68 (/ 1280), 65 (/ 390); `/tour.html` still 0 (that page was not in the review's scope).
+4. Lead ruling, Projects "Showing 16 of 135 photos": `demo/src/pages/projects.html:23` the `data-count` status is `vh` (still `role="status"`); "Show all N photos" stays the visible control. Rebuilt with `KIT=... node tools/build.mjs`.
+5. check-site exit 0 on all 14 pages (4 batches, all PASS) after the rebuild.
