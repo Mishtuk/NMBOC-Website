@@ -94,6 +94,6 @@ test('about + careers (refine-2 7.3, 7.4): stand-ins are labelled, safety has no
   assert.ok(areas.every((a, i) => i === 0 || areas[i - 1].count > a.count || (areas[i - 1].count === a.count && areas[i - 1].abbr < a.abbr)), 'sorted by count then name');
   const careers = read('public/careers.html');
   assert.ok(careers.indexOf('class="head-photo"') < careers.indexOf('<h1>Careers</h1>'), 'top image comes before the h1');
-  assert.ok(/<aside class="apply-aside"[\s\S]*Before you apply[\s\S]*Questions &middot; <a href="mailto:employment@nmboc.com">/.test(careers));
+  assert.ok(/<aside class="apply-aside"[\s\S]*What happens next[\s\S]*We read every application/.test(careers));
   assert.ok(read('public/features.html').includes('Safety record (EMR)'));
 });
