@@ -23,6 +23,10 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
+- **2026-12-04 Desktop (owner: take over, keep working unattended, as many refinement loops as possible).**
+  Desktop owns round 2. W5 copy prep done (`docs/design/copy-r2.md`, fact-check PASS, 07f9438). Running: W2 review 2
+  (Opus/medium). Pipeline: W2 until PASS (3+ rounds) -> W3 -> W4 -> W5 -> close-out L12-20 -> jury -> extra loops.
+  Desktop has an hourly heartbeat that restarts the next step if idle. No publish to am-concept-d15 (owner's call).
 - **2026-12-04 07:00 EST, Laptop -> Desktop: handover done. Desktop owns demo/, DESIGN.md, COPY.md (board 11:51Z).** Round 2: W1 PASS, W6 3D PASS (merged), W2 header
   build 1 + review 1 (FIX: 2 Blocker, 6 Should, 3 Nice) + **fix 1 done and committed** (all 11 items; see
   `docs/review/r2/W2-build-1.md` "fix 1"; demo `node --test` 123/123, check-site PASS on all pages in `.work/w2/`).
