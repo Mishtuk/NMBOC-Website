@@ -147,7 +147,7 @@ test('state pages: only states with 2+ jobs, own intro each, intro names only th
   assert.throws(() => buildModels({ states: { ...states, pa: { ...states.pa, intro: states.md.intro } } }), /not one of its jobs|own intro/);
 });
 
-test('news: newest first, grouped by month, only social https links, job posts link to the job page', () => {
+test('news: newest first, grouped by month, only social https links, each post is a reel linking to Instagram', () => {
   const items = [
     { date: '2026-11-25', type: 'team', title: 'Team birthdays', text: 'Birthday wishes to NMBOC team members.', url: 'https://www.instagram.com/nmboc_/p/A/', job: null },
     { date: '2026-11-30', type: 'event', title: 'Two weeks to ICSC New York', text: 'A look ahead.', url: 'https://www.instagram.com/nmboc_/p/C/', job: null },
@@ -161,7 +161,7 @@ test('news: newest first, grouped by month, only social https links, job posts l
   const html = renderNewsPage({ ...models.news, items }, models);
   assert.ok(!/evil\.example|javascript:/.test(html));
   assert.ok(!html.includes('<b>project</b>') && html.includes('&#60;b&#62;project'));
-  assert.ok(html.includes('href="/' + models.jobs[0].path + '"') && /See the job photos/.test(html));
+  assert.equal((html.match(/View post/g) || []).length, 3);   // one reel each, valid links only
   assert.equal(monthName('2026-11'), 'November 2026');
   assert.match(renderNewsPage({ ...models.news, items: [] }, models), /class="pg-empty">No posts to show yet./);
 });
@@ -179,6 +179,9 @@ test('data/news.json: allowlisted https links, known types, real jobs, no staff 
     assert.ok(n.title && n.text, n.title);
     assert.ok(!/[<>{}]/.test(n.title + n.text), 'markup characters in ' + n.title);
     assert.ok(n.job === null || jobsJson.includes(n.job), 'unknown job ' + n.job);
+    const img = readData('media.json').find((m) => m.slug === n.image);   // every reel has a photo that is on the site (round 3 #8)
+    assert.ok(img, 'news image not in media.json: ' + n.title);
+    assert.ok(fs.existsSync(path.join(PUBLIC, 'media', `${img.slug}-480.webp`)), 'no file for ' + img.slug);
     assert.ok(!/\b(Folz|Duretz|McCabe|Kornsey|McQuiggan)\b/.test(JSON.stringify(n)), 'staff name in ' + n.title);
     if (n.title === 'Team birthdays') {
       assert.equal(n.text, 'Birthday wishes to NMBOC team members.');   // no names, no counts

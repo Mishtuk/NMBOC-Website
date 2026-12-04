@@ -22,7 +22,7 @@ test('projects: count line, lightbox position and ring', () => {
 });
 test('projects page: every media photo once (one card per job as its cover) is in the grid, the Job log lists every job, no source comments', () => {
   const html = read('public/projects.html');
-  const media = JSON.parse(read('data/media.json'));
+  const media = JSON.parse(read('data/media.json')).filter((m) => m.category !== 'news');   // news covers belong to the reels only
   const jobs = JSON.parse(read('public/data/jobs.json'));
   assert.equal((html.match(/<li data-cat=/g) || []).length, media.length);   // a job's cover photo is its card, never also a loose photo (art review r1-1 #2)
   const slugs = [...html.matchAll(/<li data-cat="[^"]*" data-slug="([^"]*)"/g)].map((m) => m[1]);

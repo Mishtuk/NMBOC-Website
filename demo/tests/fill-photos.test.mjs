@@ -183,7 +183,7 @@ test('[[news]] shows the newest valid posts, escaped; external links get rel and
   assert.ok(!out.includes('<script>') && !/Evil|javascript:/.test(out));
   assert.equal((out.match(/target="_blank" rel="noopener noreferrer"/g) || []).length, 2);
   assert.equal((out.match(/\(opens in a new tab\)/g) || []).length, 2);
-  assert.equal((out.match(/class="nc-ph"/g) || []).length, 2);   // no job photo: the panel, never an invented photo
+  assert.equal((out.match(/class="reel reel-ph"/g) || []).length, 2);   // no image: a plain dark card, never an invented photo
 });
 
 test('job log hides the Work column (class no-work) only when every row has the same Work value', () => {

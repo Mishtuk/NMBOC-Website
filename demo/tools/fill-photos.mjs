@@ -318,7 +318,7 @@ export function renderNews(body, ctx) {
   if (!posts.length) return '<p class="pg-empty">No posts to show yet.</p>';
   if (a.row) {
     return `<div class="reels-row" data-reels><ul class="reels reels-scroll" id="reels-row" aria-label="Recent posts">${renderReels(posts, ctx, { sizes: '(min-width: 820px) 17rem, 72vw' })}</ul>`
-      + `<div class="reels-ctl" hidden><button type="button" class="tour-btn" data-reels-prev aria-controls="reels-row">Previous posts</button><button type="button" class="tour-btn" data-reels-next aria-controls="reels-row">Next posts</button></div></div>`;
+      + `<div class="reels-ctl" hidden><button type="button" class="tour-btn" data-reels-play>Pause</button><button type="button" class="tour-btn" data-reels-prev aria-controls="reels-row">Previous posts</button><button type="button" class="tour-btn" data-reels-next aria-controls="reels-row">Next posts</button></div></div>`;
   }
   return `<ul class="reels reels-grid">${renderReels(posts, ctx, { sizes: '(min-width: 1100px) 20vw, (min-width: 820px) 25vw, 50vw', eagerFirst: a.first ? 4 : 0 })}</ul>`;
 }

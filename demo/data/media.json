@@ -2643,5 +2643,221 @@
     },
     "alt": "Large empty store shell with new ceiling lights, steel framing stock and materials on the slab",
     "job": "anchor-lake-grove-ny"
+  },
+  {
+    "slug": "news-dgf7lo3jel7",
+    "sizes": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 640,
+    "source": "instagram",
+    "sourcePage": "DgF7LO3JeL7",
+    "category": "news",
+    "phase": null,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Cover photo of the post \"Two weeks to ICSC New York\""
+  },
+  {
+    "slug": "news-ddmv3wzo_ac",
+    "sizes": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 640,
+    "source": "instagram",
+    "sourcePage": "DdMv3wzo_AC",
+    "category": "news",
+    "phase": null,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Cover photo of the post \"9/11 flag raising recap and 25 years\""
+  },
+  {
+    "slug": "news-ddfgcxtpa7m",
+    "sizes": [
+      480,
+      640
+    ],
+    "width": 453,
+    "height": 452,
+    "source": "instagram",
+    "sourcePage": "DdFGCxtpA7m",
+    "category": "news",
+    "phase": null,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Cover photo of the post \"9/11 ceremony and our 25th anniversary\""
+  },
+  {
+    "slug": "news-dan5ixkdlx6",
+    "sizes": [
+      480,
+      640
+    ],
+    "width": 480,
+    "height": 640,
+    "source": "instagram",
+    "sourcePage": "DaN5iXKDlX6",
+    "category": "news",
+    "phase": null,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Cover photo of the post \"Flags for veterans with Northampton Township police\""
+  },
+  {
+    "slug": "news-dy2istzfht7",
+    "sizes": [
+      480,
+      640
+    ],
+    "width": 152,
+    "height": 151,
+    "source": "instagram",
+    "sourcePage": "DY2iStZFht7",
+    "category": "news",
+    "phase": null,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Cover photo of the post \"Ross project in Somers Point, NJ\""
+  },
+  {
+    "slug": "news-dwwobeledz",
+    "sizes": [
+      480,
+      640
+    ],
+    "width": 203,
+    "height": 202,
+    "source": "instagram",
+    "sourcePage": "DWW-oBeleDZ",
+    "category": "news",
+    "phase": null,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Cover photo of the post \"Barnes & Noble at Noble Town Center\""
+  },
+  {
+    "slug": "news-dvtm3bhdlon",
+    "sizes": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 360,
+    "source": "instagram",
+    "sourcePage": "DVtm3BHDlON",
+    "category": "news",
+    "phase": null,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Cover photo of the post \"New Ross store opens in Lake Grove, NY\""
+  },
+  {
+    "slug": "news-dvgetb4jsmz",
+    "sizes": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 640,
+    "source": "instagram",
+    "sourcePage": "DVgeTb4jsMz",
+    "category": "news",
+    "phase": null,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Cover photo of the post \"Club Champion project in Springhouse, PA\""
+  },
+  {
+    "slug": "news-dvegebkjoyv",
+    "sizes": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 640,
+    "source": "instagram",
+    "sourcePage": "DVeGEbkjoYV",
+    "category": "news",
+    "phase": null,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Cover photo of the post \"TJ Maxx remodel in Langhorne, PA\""
+  },
+  {
+    "slug": "news-du6btd3dnyl",
+    "sizes": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 640,
+    "source": "instagram",
+    "sourcePage": "DU6BTD3DnYL",
+    "category": "news",
+    "phase": null,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Cover photo of the post \"Andorra Shopping Center in Philadelphia, PA\""
+  },
+  {
+    "slug": "news-duhegthjdeb",
+    "sizes": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 360,
+    "source": "instagram",
+    "sourcePage": "DUHegthjDeB",
+    "category": "news",
+    "phase": null,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Cover photo of the post \"2026 Vendor Appreciation Night\""
+  },
+  {
+    "slug": "news-dueafhpdnty",
+    "sizes": [
+      480,
+      640
+    ],
+    "width": 640,
+    "height": 640,
+    "source": "instagram",
+    "sourcePage": "DUEaFHpDnTY",
+    "category": "news",
+    "phase": null,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Cover photo of the post \"TJ Maxx remodel in Nottingham, MD\""
   }
 ]

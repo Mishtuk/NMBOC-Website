@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, urlOf, readData, DEFAULT_OG_IMAGE, NEWS_TAG, cleanNews, shortDate } from './seo-lib.mjs';
 import { placeName } from '../public/js/viewer-core.js';
-import { brandTile } from './fill-photos.mjs';
+import { brandTile, renderReels } from './fill-photos.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const PUBLIC = path.resolve(here, '..', 'public');
@@ -350,17 +350,19 @@ export function newsGroups(items, jobs = []) {
 
 export function renderNewsPage(n, all) {
   const groups = newsGroups(n.items, all.jobs);
-  const body = groups.map((g) => `<section class="sec" aria-labelledby="n-${g.ym}">
+  let seen = 0;   // the first row of reels loads at once, the rest lazily
+  const body = groups.map((g) => {
+    const lis = renderReels(g.rows, { root: all.root || PUBLIC }, { sizes: '(min-width: 1100px) 20vw, (min-width: 820px) 25vw, 50vw', eagerFirst: Math.max(0, 4 - seen) });
+    seen += g.rows.length;
+    return `<section class="sec" aria-labelledby="n-${g.ym}">
 <div class="wrap">
 <h2 id="n-${g.ym}" class="label">${esc(g.label)}</h2>
-<ol class="sp-news">
-${g.rows.map((r) => {
-    const link = r.jobPath ? `<a class="arrow-link" href="/${esc(r.jobPath)}">See the job photos<span class="vh">: ${esc(r.title)}</span></a>` : ext(r.url, 'See the post', r.title);
-    return `<li><p class="label"><time datetime="${esc(r.date)}">${esc(shortDate(r.date))}</time> · ${esc(NEWS_TAG[r.type])}</p><div><h3>${esc(r.title)}</h3>${r.text ? `<p>${esc(r.text)}</p>` : ''}</div><p>${link}</p></li>`;
-  }).join('\n')}
-</ol>
+<ul class="reels reels-grid">
+${lis}
+</ul>
 </div>
-</section>`).join('\n');
+</section>`;
+  }).join('\n');
   return `${head(n)}<div class="wrap sp-head head-plain sig">
 ${crumbs(n.trail)}
 <h1>News</h1>
