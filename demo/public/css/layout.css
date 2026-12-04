@@ -18,7 +18,6 @@
   .rail > .rail-body { grid-column: 5 / -1; }
   .rail > .rail-head.is-sticky, .rail-head.sticky { position: sticky; top: calc(var(--hdr-h) + var(--s-4)); align-self: start; }
 }
-.rail-head .rail-phone { display: block; margin-top: var(--s-3); font: 600 var(--step-2)/1.1 var(--font-display); letter-spacing: -.012em; text-decoration: none; }
 @media (max-height: 34em) { .rail > .rail-head.is-sticky, .rail-head.sticky { position: static; } }
 
 /* P2 offset pair: the photo bleeds to the viewport edge */
