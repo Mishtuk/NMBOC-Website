@@ -55,3 +55,44 @@ Part B (About, Careers, Projects) not touched, except the one-word McCabe fix be
 6. Lake Grove: `demo/data/job-meta.json:15` now month 2026-03, status Open, post DVtm3BHDlON, quote word for word. To keep the Dec 2025 start post on the job page, added `startPost`/`startQuote` to that row and `seo-pages.mjs` (model fields at :59-60, a second "From our start-of-job post" blockquote on the job page at ~:171, only when `startPost` is set). The seo test (quote in the research row of its own post) passes for both.
 Verified: `cd demo && node --test` 134 pass / 0 fail after rebuild; check-site: see report. Shots: `.work/shots/r2w5f1/`.
 Follow-up in fix 1: the first check-site run failed `/` at 200% text (21px overflow): the `.nobr` span "pad building" inside a chip. Fixed at `site.css:475` (`.chip .nobr, a.chip[href^="tel:"] { white-space: normal; }`) plus `overflow-wrap: anywhere` on `.chip` (`:474`). Final: `node --test` 134 pass; check-site exit 0 on the 14 loop-brief pages + /news.html.
+
+
+## build 2 (part B): About, Careers, Projects (refine-2 7.3, 7.4, 7.5, 7.6; owner items 19, 20, 22, 23)
+
+Build: `cd demo && KIT=V:/BaseWebsiteTemplate node tools/build.mjs`. Tests: `cd demo && node --test` 136 pass (was 134; +areas table test, +about/careers/projects page test, projects filter/job-log asserts rewritten). check-site exit 0 on the 14 loop-brief pages + /news.html (4 batches).
+
+### What changed (file:line)
+| Part | Where |
+|---|---|
+| About: statement + facts | 3fr text, 2fr loop slideshow 4:5 (6 finished stores, label and caption "Finished stores"); 390 photo after the facts: `demo/src/pages/about.html:19-33`; CSS `site.css` block "refine-2 round 2, part B" (`.about-intro`, facts flex-wrap so "Family-owned" never splits) |
+| About: Leadership | 8 stand-in cards (`ul.team`: 4:5 frame, tiled mark 15% accent, initials, mono "Photo to come", h3, title, line), 4/2/1 cols at 1100/640/below (1 col = small 6.5rem frame beside the text); McCabe line already without "retail": `about.html:36-46`, `site.css` `.team`, `.tm-*` |
+| About: Retail we serve | `ol.serve` with the given CSS verbatim, same 6 terms: `about.html` (section ind-h), `site.css` `.serve` |
+| About: Safety | new section h2 "Safety", line, 3 dashed stand-in cards (EMR, Certifications, Crew training; "To confirm with NMBOC"; no numbers, badges, logos): `about.html` (safe-h), `site.css` `.safety`; same 3 items in `demo/src/pages/features.html:46` (Facts to confirm) |
+| About: Where we work | "See our headquarters in 3D" -> `/tour.html?building=D` under the map; "Where we build" h3 + table from jobs (`[[areas]]`); `fill-photos.mjs` `renderAreas`/`areasTable` (before the `[[news]]` block) and the marker in `fillPhotos`; data: `seo-pages.mjs:253-263` (`jobLogData` now also writes `areas`, sorted count then name, state page link where one exists); `site.css` `.areas` |
+| Careers: top image | slideshow (people at work bank, `first`) is now the first child of the head (`careers.html:11`): above h1 at 390 (16:10) and 820-1099 (21:9), right column 4:3 at 1100+ (grid placement existing); `.head-photo { display:none }` rules deleted; `site.css` `.careers .head-photo` |
+| Careers: apply aside | `aside.apply-aside` = loop slideshow 4:5 + "Before you apply" panel (--bg2, 2px accent top, 3 lines, line 3 "Questions · employment@nmboc.com" mailto); sticky `top: calc(72px + var(--s-4))` at 820+, plain after the form at 390: `careers.html` (apply-grid), `site.css` `.apply-aside`, `.before` |
+| Projects: filters | `All, Build-outs, Ground-up, Maintenance` (value `groundup` = photo category construction); `?type=construction` -> groundup, `?type=completed` -> all; `projects-core.js:1-17` (`TYPES`, `OLD`, `CAT`, `typeFromQuery`, `matchesType`); `projects.html:16-19` |
+| Projects: status tag | each card with a phase gets mono "Finished" (phase 6 or finished-store photo) or "In progress" (phase 1-5): `fill-photos.mjs` `renderGallery` (`stage`, `status`); `site.css` `.gallery .st` |
+| Projects: Job log (7.6, 7.7) | the Recent work band is gone (markup, `placeBand`/`bandIndex` in `projects.js`/`projects-core.js`, dead `.recent-*` CSS); `section#job-log` with h2 "Job log", the 7.7 line, `[[joblog]]` (all 13 rows, brand + town + month + status) after the grid, "Follow along on Instagram": `projects.html:35-42`. Home's "See every job" -> `/projects.html#job-log` lands there. |
+| Job log cells | date and client wrapped in `.status` (check-site "same text repeated in a list" with 13 rows: Ross x5, May 2026 x4): `fill-photos.mjs` `jobLogTable` |
+| Tests | `tests/pages5.test.mjs` (filters, old links, job log row count, about/careers structure, Safety has no digits), `tests/fill-photos.test.mjs` (areas table + escape, time class) |
+
+### Deviations (with reasons)
+1. **Projects filter by photo category, not the job's `kind`.** Spec 7.5 says job kind, but only 1 of 13 jobs has a `kind` (captions rarely state it; "never inferred"). Ground-up = category `construction`. "Completed" is dropped as a filter (merged into All); its meaning lives in the Finished / In progress tag. Maintenance, team and facility photos get no tag.
+2. **Job log sits after the grid, not mid-gallery.** The old band moved after the 8th card with the filter; a fixed anchor (`#job-log`) needs a stable position.
+3. **Card h3 "To confirm with NMBOC" is a styled `<p class="safe-t">`**, the slot name is the (mono) h3: three identical h3 would repeat.
+4. **"Where we build" table sits under the map and photo row** (full width), not between the nationwide line and the frames, so the map and photo keep starting on the same line (art review r1-1 #5).
+5. **Tiled mark is one tile per ~8rem (mask `space`)**: the NMBOC mark file is the wide logo; 3.5rem tiles read as noise.
+6. **Leadership 1-col <640 is a horizontal card** (small frame beside the text), not eight full 4:5 frames; spec's 4:5 frame still used from 640 up.
+7. **Stand-in frame mark is a `<span class="tm-mark" data-frame>`** (check-site's "card fill" rule skips boxes containing a frame element; the old ::before did not count). Caption and date spans carry `.status` for the repeated-text rule.
+8. **Apply aside frame is 1:1 on windows <= 820px tall** (spec 4:5 otherwise) so the sticky block fits under the header offset.
+9. **No repeated current photo between the top image and the aside**: no new rule needed. Both loops share a 6.5 s period but the aside starts 1.5 s later (`firstDelay` by slot index) and their banks are ordered differently; checked by hand: in the first 40 s the two never show the same photo.
+10. Careers top image slide 1 (`team-field-measure`) is only 720 px wide: soft at 820-1099 (21:9, full width). Spec's bank order kept; a wider first photo is the fix if the owner supplies one.
+11. Careers form keeps its own "We don't ask for your Social Security number..." note beside the new aside line (the form note is a form-level assurance); say so if the lead wants one only.
+12. Recent work naming (7.6): the only remaining "Recent work" band (Projects) became the Job log; names come from `job-meta.json` (part A). No "Recent work" band is left (grep; only features.html still names the feature "Project gallery and recent work" in its description list, left as is).
+
+### Verified
+- `cd demo && node --test`: 136 pass, 0 fail.
+- check-site exit 0 (PASS) on `/ /about.html /careers.html /commercial-construction.html /facility-maintenance.html /features.html /national-accounts.html /privacy.html /projects.html /request-a-bid.html /request-service.html /retail-build-outs.html /tour.html /404.html /news.html`. First runs found and fixed: 200% text overflow on About (team text wrapping needs `overflow-wrap`) and Careers (grid item column auto-sized by the email line: `grid-template-columns: minmax(0,1fr)` on the aside), repeated text (Photo to come x8, Finished/In progress, Ross x5, May 2026 x4), card fill on the stand-in frames.
+- True 390 and 1280, light and dark, `node demo/tools/qa/shots.mjs`; scaled copies in `.work/shots/r2w5b/` (about 1280 light/dark/where-we-work, about 390 dark, careers 1280 and 390, projects 1280 grid and job log, projects 390 dark). Stand-ins read as frames (no faces), Safety cards dashed, Careers 390 starts with the photo then h1, Job log table at 1280.
+- Not re-measured by CDP: sticky offset behaviour of the aside while scrolling (full-page shots do not scroll), hover cycle of the new Projects tags.

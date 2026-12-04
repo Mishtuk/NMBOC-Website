@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fillPhotos, loadMedia, parseMarker, jobLogTable } from '../tools/fill-photos.mjs';
+import { fillPhotos, loadMedia, parseMarker, jobLogTable, areasTable } from '../tools/fill-photos.mjs';
 
 function site(files, media) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'fp-'));
@@ -167,7 +167,7 @@ test('[[joblog]] is a real table (caption, th scope, time) and escapes every cel
   assert.equal((out.match(/<th scope="col"/g) || []).length, 6);
   assert.equal((out.match(/<tr role="row"><td/g) || []).length, 2);
   assert.ok(!out.includes('<img src=x') && out.includes('&#60;img'));
-  assert.match(out, /<time datetime="2026-03">Mar 2026<\/time>/);
+  assert.match(out, /<time class="status" datetime="2026-03">Mar 2026<\/time>/);
   assert.equal((fillPhotos('[[joblog]]', { root, warn() {} }).match(/<tr role="row"><td/g) || []).length, 3);
 });
 
@@ -190,4 +190,12 @@ test('job log hides the Work column (class no-work) only when every row has the 
   const row = (work) => ({ month: '2026-01', client: 'A', town: 'T', state: 'PA', work, status: 'Open', path: 'p.html', name: 'N' });
   assert.match(jobLogTable([row('Store project'), row('Store project')]), /class="joblog no-work"/);
   assert.doesNotMatch(jobLogTable([row('Store project'), row('Interior fit-out')]), /no-work/);
+});
+
+test('[[areas]] table: state link only where a page exists, every cell escaped', () => {
+  const out = areasTable([{ abbr: 'NJ', name: 'New Jersey', path: 'where-we-build/new-jersey.html', count: 5, towns: ['Howell', '<b>x</b>'] }, { abbr: 'DE', name: '', path: null, count: 1, towns: ['Dover'] }]);
+  assert.match(out, /<a href="\/where-we-build\/new-jersey\.html">NJ<span class="vh"> \(New Jersey jobs\)<\/span><\/a>/);
+  assert.ok(!out.includes('<b>x') && out.includes('&#60;b&#62;'));
+  assert.equal((out.match(/<a /g) || []).length, 1);
+  assert.match(out, /<th scope="col">State<\/th><th scope="col">Jobs on this site<\/th><th scope="col">Towns<\/th>/);
 });

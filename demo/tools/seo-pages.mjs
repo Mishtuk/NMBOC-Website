@@ -255,7 +255,12 @@ export function jobLogData(models = buildModels()) {
     return { id: j.id, month: j.month, client: j.brand || j.client || 'Not named', clientPage: bm ? bm.path : null, town: j.town, state: j.state,
       work: j.projectKind ? j.projectKind[0].toUpperCase() + j.projectKind.slice(1) : 'Store project', status: j.status || '', path: j.path, name: j.name };
   });
-  return { rows, pages: Object.fromEntries(models.jobs.map((j) => [j.id, j.path])) };
+  // About "Where we build" (7.3 row 6): jobs on this site per state, most first then by name; the state page link only where one exists
+  const by = new Map();
+  for (const j of models.jobs) { const a = by.get(j.state) || { abbr: j.state, count: 0, towns: [] }; a.count++; if (!a.towns.includes(j.town)) a.towns.push(j.town); by.set(j.state, a); }
+  const areas = [...by.values()].map((a) => ({ ...a, name: models.states.find((s) => s.abbr === a.abbr)?.name || '', path: models.states.find((s) => s.abbr === a.abbr)?.path || null }))
+    .sort((a, b) => b.count - a.count || a.abbr.localeCompare(b.abbr));
+  return { rows, areas, pages: Object.fromEntries(models.jobs.map((j) => [j.id, j.path])) };
 }
 export function writeJobLog(models = buildModels(), out = PUBLIC) {
   fs.mkdirSync(path.join(out, 'data'), { recursive: true });

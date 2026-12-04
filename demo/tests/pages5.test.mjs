@@ -1,26 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { typeFromQuery, queryForType, matchesType, countLine, position, step, bandIndex, INITIAL, moreLabel, TYPES } from '../public/js/projects-core.js';
+import { typeFromQuery, queryForType, matchesType, countLine, position, step, INITIAL, moreLabel, TYPES } from '../public/js/projects-core.js';
 import { teamFromQuery, queryForTeam, cleanRoles, filterRoles, countLine as roleCount, roleId, PAY_LINE } from '../public/js/careers-core.js';
 import { eventTags, isPast } from '../public/js/dates.js';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('projects: ?type= is one of five or ignored; nothing is echoed', () => {
-  assert.equal(typeFromQuery('?type=completed'), 'completed');
+test('projects: ?type= is one of four or ignored; old links map over; nothing is echoed', () => {
+  assert.equal(typeFromQuery('?type=groundup'), 'groundup');
+  assert.equal(typeFromQuery('?type=construction'), 'groundup'); assert.equal(typeFromQuery('?type=completed'), 'all');
   for (const bad of ['', '?type=', '?type=TEAM', '?type=<script>', '?type=__proto__', '?types=completed']) assert.equal(typeFromQuery(bad), 'all', bad);
   assert.equal(queryForType('all'), ''); assert.equal(queryForType('buildout'), '?type=buildout'); assert.equal(queryForType('x'), '');
-  assert.ok(TYPES.every((t) => matchesType(t, t)) && matchesType('all', 'team') && !matchesType('buildout', 'completed'));
+  assert.ok(TYPES.length === 4 && TYPES.every((t) => matchesType(t, t === 'groundup' ? 'construction' : t)) && matchesType('all', 'team') && !matchesType('buildout', 'completed') && !matchesType('groundup', 'completed'));
 });
-test('projects: count line, lightbox position and ring, band slot', () => {
+test('projects: count line, lightbox position and ring', () => {
   assert.equal(countLine(1), 'Showing 1 photo'); assert.equal(countLine(24), 'Showing 24 photos'); assert.equal(countLine(0), 'Showing 0 photos');
   assert.equal(position(0, 24), '1 of 24');
   assert.equal(step(0, 5, -1), 4); assert.equal(step(4, 5, 1), 0);
-  assert.equal(bandIndex(16), 8); assert.equal(bandIndex(56), 8); assert.equal(bandIndex(5), 5);
   assert.equal(countLine(16, 56), 'Showing 16 of 56 photos'); assert.equal(moreLabel(56), 'Show all 56 photos'); assert.equal(INITIAL, 16);
 });
-test('projects page: every media photo once (one card per job as its cover) is in the grid, the 4 log rows only, no source comments or client names', () => {
+test('projects page: every media photo once (one card per job as its cover) is in the grid, the Job log lists every job, no source comments', () => {
   const html = read('public/projects.html');
   const media = JSON.parse(read('data/media.json'));
   const jobs = JSON.parse(read('public/data/jobs.json'));
@@ -28,11 +28,14 @@ test('projects page: every media photo once (one card per job as its cover) is i
   const slugs = [...html.matchAll(/<li data-cat="[^"]*" data-slug="([^"]*)"/g)].map((m) => m[1]);
   assert.equal(new Set(slugs).size, slugs.length, 'no photo appears twice');
   assert.equal((html.match(/<li data-cat="[^"]*" data-slug="[^"]*" data-phase="\d" data-job=/g) || []).length, jobs.length);
-  assert.equal((html.match(/class="phase-tag"/g) || []).length, 4);
   assert.ok(!/<!--\s*source:/i.test(html) && !/<!--[\s\S]*?(Middletown|Bridgeville|Brick|Cheektowaga|HomeGoods|Marshalls|Sierra)/.test(html));
-  const log = html.match(/<section class="recent-band"[\s\S]*?<\/section>/)[0];
-  for (const n of ['Middletown', 'Bridgeville', 'Brick', 'Cheektowaga', 'HomeGoods', 'Marshalls', 'Sierra']) assert.ok(!log.includes(n), n);
-  for (const p of [4, 6, 1]) assert.ok(log.includes(`href="/tour.html?phase=${p}"`));
+  const log = html.match(/<section class="sec tint" id="job-log"[\s\S]*?<\/section>/)[0];
+  const rows = JSON.parse(read('public/data/joblog.json')).rows;
+  assert.equal((log.match(/<tr role="row"><td/g) || []).length, rows.length, 'every job is a row');
+  assert.ok(log.includes('<h2 id="joblog-h">Job log</h2>') && !html.includes('recent-band'));
+  const filters = [...html.matchAll(/<input type="radio" name="type" value="([a-z]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(filters, ['all', 'buildout', 'groundup', 'maintenance'], 'four filters; "Completed" is a card tag, not a filter');
+  assert.ok(/<span class="label st status">Finished<\/span>/.test(html) && /<span class="label st status">In progress<\/span>/.test(html));
   assert.ok(html.includes('<h1>Projects</h1>') && !/<dialog class="lb"/.test(html), 'the shared viewer builds its own dialog');
 });
 test('careers: ?team=, role cleaning, filter, count, ids', () => {
@@ -75,4 +78,22 @@ test('new scripts never write text as HTML', () => {
     const src = read(`public/js/${f}`).replace(/^\s*\/\/.*$/gm, '');
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/.test(src), f);
   }
+});
+
+test('about + careers (refine-2 7.3, 7.4): stand-ins are labelled, safety has no numbers, areas table is from jobs, careers aside', () => {
+  const about = read('public/about.html');
+  assert.equal((about.match(/Photo to come/g) || []).length, 8);
+  assert.equal((about.match(/<div class="tm-frame" aria-hidden="true">/g) || []).length, 8);
+  assert.equal((about.match(/To confirm with NMBOC/g) || []).length, 3);
+  const safety = about.match(/<section class="sec" aria-labelledby="safe-h">[\s\S]*?<\/section>/)[0];
+  assert.ok(!/\d/.test(safety.replace(/<[^>]*>/g, '')), 'no numbers, badges or logos in Safety');
+  assert.equal((about.match(/<ol class="serve">/g) || []).length, 1);
+  const areas = JSON.parse(read('public/data/joblog.json')).areas;
+  assert.equal(areas.reduce((n, a) => n + a.count, 0), JSON.parse(read('public/data/joblog.json')).rows.length);
+  assert.ok(about.includes('href="/tour.html?building=D">See our headquarters in 3D<'));
+  assert.ok(areas.every((a, i) => i === 0 || areas[i - 1].count > a.count || (areas[i - 1].count === a.count && areas[i - 1].abbr < a.abbr)), 'sorted by count then name');
+  const careers = read('public/careers.html');
+  assert.ok(careers.indexOf('class="head-photo"') < careers.indexOf('<h1>Careers</h1>'), 'top image comes before the h1');
+  assert.ok(/<aside class="apply-aside"[\s\S]*Before you apply[\s\S]*Questions &middot; <a href="mailto:employment@nmboc.com">/.test(careers));
+  assert.ok(read('public/features.html').includes('Safety record (EMR)'));
 });

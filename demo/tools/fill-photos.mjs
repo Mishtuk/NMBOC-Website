@@ -111,11 +111,13 @@ export function renderGallery({ root, media, tour, jobs = [] }) {
     const capText = job ? `${placeName(job.town)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : (CAT_LABEL[e.category] || 'Project');
     const capHtml = job ? `${esc(nbh(placeName(job.town)).replace(/ [A-Z]{2}$/, ''))}${/ [A-Z]{2}$/.test(placeName(job.town)) ? `<span class="cap-st"> ${esc(placeName(job.town).slice(-2))}</span>` : ''}<span class="cap-name">${job.count} ${job.count === 1 ? 'photo' : 'photos'}</span>` : esc(nbh(capText));   // a job card: town, then the count on its own line
     const capTitle = job ? `${jobLine(job)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : ph ? `${capText}, phase ${ph}${name ? `: ${name}` : ''}` : capText;
+    const stage = e.category === 'completed' || ph === 6 ? 'Finished' : ph >= 1 ? 'In progress' : '';   // 7.5: where the job stands; maintenance, team and facility photos carry none
+    const status = stage ? `<span class="label st status">${stage}</span>` : '';
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
     const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes, first: i === 0, eager: i < 4 });   // the first row (4 across) is above the fold: not lazy
     const jobAttrs = job ? ` data-job="${esc(job.id)}"` : '';
     const aria = job ? ` aria-label="${esc(`${jobLine(job)}, ${job.count} ${job.count === 1 ? 'photo' : 'photos'}: open the photo viewer`)}"` : '';
-    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${jobAttrs}><figure class="fig"><a class="thumb"${aria} href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption title="${esc(capTitle)}"><span class="tag">${capHtml}</span></figcaption></figure></li>`;
+    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${jobAttrs}><figure class="fig"><a class="thumb"${aria} href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a>${status}<figcaption title="${esc(capTitle)}"><span class="tag">${capHtml}</span></figcaption></figure></li>`;
   }).join('\n');
 }
 
@@ -260,8 +262,21 @@ const placeCell = (r) => `${esc(r.town)},&nbsp;${esc(r.state)}`;
 export function jobLogTable(rows) {
   const oneWork = new Set(rows.map((r) => r.work)).size < 2;   // every row the same: hide the Work column (css .no-work)
   const th = ['Date', 'Client', 'Town', 'Work', 'Status', 'Job'].map((h) => `<th scope="col" role="columnheader"${h === 'Work' ? ' class="jl-work"' : ''}>${h}</th>`).join('');
-  const tr = rows.map((r) => `<tr role="row"><td role="cell"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time></td><td role="cell">${r.clientPage ? `<a href="/${esc(r.clientPage)}">${esc(r.client)}</a>` : esc(r.client)}</td><td role="cell">${placeCell(r)}</td><td role="cell" class="jl-work"><span class="status">${esc(r.work)}</span></td><td role="cell"><span class="status jl-status">${esc(r.status)}</span></td><td role="cell"><a class="arrow-link" href="/${esc(r.path)}">Photos<span class="vh"> for ${esc(r.name)}</span></a></td></tr>`).join('\n');
+  const tr = rows.map((r) => `<tr role="row"><td role="cell"><time class="status" datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time></td><td role="cell"><span class="status">${r.clientPage ? `<a href="/${esc(r.clientPage)}">${esc(r.client)}</a>` : esc(r.client)}</span></td><td role="cell">${placeCell(r)}</td><td role="cell" class="jl-work"><span class="status">${esc(r.work)}</span></td><td role="cell"><span class="status jl-status">${esc(r.status)}</span></td><td role="cell"><a class="arrow-link" href="/${esc(r.path)}">Photos<span class="vh"> for ${esc(r.name)}</span></a></td></tr>`).join('\n');
   return `<div class="joblog-wrap"><table class="joblog${oneWork ? ' no-work' : ''}" role="table"><caption>Jobs with photos on this site.</caption><thead role="rowgroup"><tr role="row">${th}</tr></thead><tbody role="rowgroup">
+${tr}
+</tbody></table></div>`;
+}
+
+// [[areas]] -> About "Where we build" table (refine-2 7.3 row 6), from data/joblog.json "areas" (jobs.json only). State links to its page where one exists.
+export function renderAreas({ root, warn }) {
+  let areas = [];
+  try { areas = JSON.parse(fs.readFileSync(path.join(root, 'data', 'joblog.json'), 'utf8')).areas || []; } catch { warn('areas: data/joblog.json missing'); return ''; }
+  return areasTable(areas);
+}
+export function areasTable(areas) {
+  const tr = areas.map((a) => `<tr><td>${a.path ? `<a href="/${esc(a.path)}">${esc(a.abbr)}<span class="vh"> (${esc(a.name)} jobs)</span></a>` : esc(a.abbr)}</td><td>${+a.count}</td><td>${a.towns.map(esc).join(', ')}</td></tr>`).join('\n');
+  return `<div class="joblog-wrap"><table class="areas"><caption>Jobs with photos on this site, not a full count. We work nationwide.</caption><thead><tr><th scope="col">State</th><th scope="col">Jobs on this site</th><th scope="col">Towns</th></tr></thead><tbody>
 ${tr}
 </tbody></table></div>`;
 }
@@ -292,7 +307,7 @@ export function fillPhotos(html, opts = {}) {
   const root = opts.root || ROOT;
   const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root), jobs: opts.jobs ?? readJobs(root), warn: opts.warn || ((m) => console.warn(m)) };
   return html.replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx))
-    .replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[news\b([^\]]*)\]\]/g, (m, body) => renderNews(body, ctx));
+    .replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[areas\]\]/g, () => renderAreas(ctx)).replace(/\[\[news\b([^\]]*)\]\]/g, (m, body) => renderNews(body, ctx));
 }
 
 function readJobs(root) {
