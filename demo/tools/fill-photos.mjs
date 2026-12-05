@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { jobLine, coverOf, placeName } from '../public/js/viewer-core.js';
-import { INITIAL, gridLead } from '../public/js/projects-core.js';
+import { INITIAL, gridLead, brandKey, stateKey, countLine } from '../public/js/projects-core.js';
 import { cleanNews, NEWS_TAG, shortDate, shortMonth } from './seo-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -106,7 +106,10 @@ const CAT_STATUS = { maintenance: 'Maintenance', facility: 'Facility', team: 'Te
 export function loadStoreNames(root = ROOT) {
   try { return JSON.parse(fs.readFileSync(path.join(root, '..', 'data', 'store-names.json'), 'utf8')); } catch { return {}; }
 }
-export function renderGallery({ root, media, tour, jobs = [], names = loadStoreNames(root) }) {
+const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return d; } };
+const loadBrands = (root) => readJson(path.join(root, 'data', 'brands.json'), []);   // [{ name, slug }]
+export function renderGallery({ root, media, tour, jobs = [], names = loadStoreNames(root), brands = loadBrands(root) }) {
+  const slugs = brands.map((b) => b.slug);
   const sizes = '(min-width: 1100px) 25vw, (min-width: 640px) 33vw, 50vw';
   const rank = (e) => (CAT_ORDER.includes(e.category) ? CAT_ORDER.indexOf(e.category) : CAT_ORDER.length);
   const bySlug = new Map(media.map((e) => [e.slug, e]));
@@ -139,8 +142,23 @@ export function renderGallery({ root, media, tour, jobs = [], names = loadStoreN
     const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes: lead ? '(min-width: 1100px) 50vw, (min-width: 640px) 33vw, 50vw' : sizes, first: i === 0, eager: i < 4 });   // the first row (4 across) is above the fold: not lazy
     const jobAttrs = job ? ` data-job="${esc(job.id)}"` : '';
     const aria = job ? ` aria-label="${esc(`${jobLine(job)}, ${job.count} ${job.count === 1 ? 'photo' : 'photos'}: open the photo viewer`)}"` : '';
-    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${jobAttrs}${lead ? ` class="${lead}"` : ''}${i < shown ? '' : ' hidden'}><figure class="fig"><a class="thumb"${aria} href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption title="${esc(capTitle)}"><span class="tag">${capHtml}</span></figcaption></figure></li>`;
+    const brand = brandKey(job ? job.client : (typeof e.brand === 'string' && slugs.includes(e.brand) ? e.brand : sn?.name), slugs), st = stateKey(town);   // N9: the brand and state filters read these
+    const fAttrs = `${brand ? ` data-brand="${esc(brand)}"` : ''}${st ? ` data-state="${esc(st)}"` : ''}`;
+    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${jobAttrs}${fAttrs}${lead ? ` class="${lead}"` : ''}${i < shown ? '' : ' hidden'}><figure class="fig"><a class="thumb"${aria} href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption title="${esc(capTitle)}"><span class="tag">${capHtml}</span></figcaption></figure></li>`;
   }).join('\n');
+}
+
+// [[gallery-filters]] -> brand and state chips (and the count) built from the rendered gallery: only brands and states that have a card. Default state: nothing pressed.
+export function renderFilters(galleryHtml, { brands = [], states = {} } = {}) {
+  const seen = (attr) => new Set([...galleryHtml.matchAll(new RegExp(`<li [^>]*data-${attr}="([^"]+)"`, 'g'))].map((m) => m[1]));
+  const hasB = seen('brand'), hasS = seen('state');
+  const chip = (attr, v, label, title) => `<button type="button" class="chip" data-${attr}="${esc(v)}" aria-pressed="false"${title ? ` title="${esc(title)}"` : ''}>${esc(label)}</button>`;
+  const bs = brands.filter((b) => hasB.has(b.slug)).map((b) => chip('brand', b.slug, b.name));
+  const ss = [...hasS].sort().map((k) => chip('state', k, k.toUpperCase(), Object.hasOwn(states, k) ? states[k]?.name : ''));
+  const group = (id, label, chips) => chips.length ? `<div class="chips" role="group" aria-labelledby="${id}"><span class="chips-l" id="${id}">${label}</span>${chips.join('')}</div>` : '';
+  const total = (galleryHtml.match(/<li /g) || []).length;
+  const shown = (galleryHtml.match(/<li (?![^>]*\bhidden\b)/g) || []).length;
+  return `<div class="wrap filters2" data-filters>${group('f-brand', 'Brand', bs)}${group('f-state', 'State', ss)}<p class="fcount" data-count role="status">${esc(countLine(shown, total))}</p><button type="button" class="btn-link" data-clear hidden>Clear filters</button></div>`;
 }
 
 // [[slides ...]] -> a photo slideshow (D19). The first slide ships as an <img>; the rest ship inside <template> so nothing loads until slides.js asks.
@@ -360,7 +378,7 @@ export function renderNews(body, ctx) {
 export function fillPhotos(html, opts = {}) {
   const root = opts.root || ROOT;
   const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root), jobs: opts.jobs ?? readJobs(root), warn: opts.warn || ((m) => console.warn(m)) };
-  return html.replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx))
+  return html.replace(/\[\[gallery-filters\]\]/g, () => renderFilters(renderGallery(ctx), { brands: loadBrands(root), states: readJson(path.join(root, '..', 'data', 'states.json'), {}) })).replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx))
     .replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[examples\b([^\]]*)\]\]/g, (m, body) => renderExamples(body, ctx)).replace(/\[\[areas\]\]/g, () => renderAreas(ctx)).replace(/\[\[news\b([^\]]*)\]\]/g, (m, body) => renderNews(body, ctx));
 }
 

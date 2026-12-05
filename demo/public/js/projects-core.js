@@ -46,3 +46,20 @@ export function phaseSequence(index, bank, ownSlug) {
 
 /** "Phase 2 · Structure and framing" (the name is optional). */
 export const phaseLine = (n, total, name) => `Phase ${n}${name ? ` · ${name}` : ''}`;
+
+// ---- brand and state filters (N9): ?type= stays in the query; #brand=ross-dress-for-less&state=nj is the shareable hash ----
+const clean = (s) => String(s ?? '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/** A brand name ("Ross", "dd's DISCOUNTS") -> its brands.json slug ("ross-dress-for-less"), or "" when it is not a listed brand. */
+export const brandKey = (name, slugs) => { const s = clean(name); return !s ? '' : slugs.find((x) => x === s) || slugs.find((x) => x.startsWith(`${s}-`)) || ''; };
+/** "Howell, NJ" -> "nj"; a town with no state -> "". */
+export const stateKey = (town) => /,\s*([A-Za-z]{2})$/.exec(String(town ?? ''))?.[1].toLowerCase() || '';
+/** Location hash -> { brand, state }. A value that is not in `known` ({ brands: [...], states: [...] }) is dropped, never echoed. */
+export function parseHash(hash, known) {
+  const p = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+  const pick = (k, list) => { const v = p.get(k); return v && list.includes(v) ? v : ''; };
+  return { brand: pick('brand', known.brands), state: pick('state', known.states) };
+}
+/** { brand, state } -> "#brand=x&state=y", or "" when neither is set. */
+export const serialiseHash = ({ brand, state }) => { const p = new URLSearchParams(); if (brand) p.set('brand', brand); if (state) p.set('state', state); const s = p.toString(); return s ? `#${s}` : ''; };
+/** card { cat, brand, state } against filters { type, brand, state }; an empty brand or state matches everything. */
+export const matchesFilters = (card, f) => matchesType(f.type, card.cat) && (!f.brand || card.brand === f.brand) && (!f.state || card.state === f.state);

@@ -1,6 +1,6 @@
-// Projects: filter (radios, ?type=), photo count, hover phases. A click on a card opens the shared photo viewer (viewer.js).
+// Projects: filters (type radios ?type=; brand and state chips #brand=&state=), photo count, hover phases. A click on a card opens the shared photo viewer (viewer.js).
 // Text comes from the page's own markup; nothing from the URL is ever shown.
-import { typeFromQuery, queryForType, matchesType, countLine, INITIAL, gridLead, moreLabel, phaseSequence, HOVER_START_MS, HOVER_FIRST_MS, HOVER_STEP_MS } from './projects-core.js';
+import { typeFromQuery, queryForType, matchesFilters, parseHash, serialiseHash, countLine, INITIAL, gridLead, moreLabel, phaseSequence, HOVER_START_MS, HOVER_FIRST_MS, HOVER_STEP_MS } from './projects-core.js';
 import { loadJobData } from './job-data.js';
 import { hoverPlan, jobOf, phaseLine } from './viewer-core.js';
 
@@ -12,8 +12,15 @@ const radios = [...document.querySelectorAll('.filter input[name="type"]')];
 const more = document.querySelector('[data-more]');
 let expanded = false;   // "Show all" pressed for the current group
 
+const chips = [...document.querySelectorAll('.filters2 .chip')];
+const clear = document.querySelector('[data-clear]');
+const known = { brands: chips.filter((c) => c.dataset.brand).map((c) => c.dataset.brand), states: chips.filter((c) => c.dataset.state).map((c) => c.dataset.state) };
+const meta = new Map(items.map((li) => [li, { cat: li.dataset.cat, brand: li.dataset.brand || '', state: li.dataset.state || '' }]));
+let brand = '', state = '';   // from the hash (#brand=ross-dress-for-less&state=nj); the type is the ?type= query
+const typeNow = () => radios.find((r) => r.checked)?.value || 'all';
+
 function apply(type, push) {
-  const match = items.filter((li) => matchesType(type, li.dataset.cat));
+  const match = items.filter((li) => matchesFilters(meta.get(li), { type, brand, state }));
   const n = expanded ? match.length : Math.min(INITIAL, match.length);
   const show = new Set(match.slice(0, n));
   for (const li of items) li.hidden = !show.has(li);
@@ -28,16 +35,26 @@ function apply(type, push) {
   empty.hidden = match.length > 0;
   grid.hidden = match.length === 0;
   for (const r of radios) r.checked = r.value === type;
-  if (push) history.replaceState(null, '', location.pathname + queryForType(type));
+  for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.brand ? c.dataset.brand === brand : c.dataset.state === state));
+  if (clear) clear.hidden = !(brand || state || type !== 'all');
+  if (push) history[push === 'push' ? 'pushState' : 'replaceState'](null, '', location.pathname + queryForType(type) + serialiseHash({ brand, state }));
 }
-radios.forEach((r) => r.addEventListener('change', () => { expanded = false; apply(r.value, true); }));
+const fromUrl = () => { ({ brand, state } = parseHash(location.hash, known)); expanded = false; apply(typeFromQuery(location.search), false); };
+radios.forEach((r) => r.addEventListener('change', () => { expanded = false; apply(r.value, 'replace'); }));
+for (const c of chips) c.addEventListener('click', () => {   // pressing the pressed chip lifts the filter; one brand and one state at a time
+  if (c.dataset.brand) brand = brand === c.dataset.brand ? '' : c.dataset.brand; else state = state === c.dataset.state ? '' : c.dataset.state;
+  expanded = false; apply(typeNow(), 'push');
+});
+const reset = () => { brand = state = ''; expanded = false; apply('all', 'push'); };
+clear?.addEventListener('click', () => { reset(); chips[0]?.focus(); });   // the button hides itself, so focus moves to the first chip
+addEventListener('popstate', fromUrl);   // Back and Forward step through the filter views
 more.addEventListener('click', () => {   // reveal the rest; focus moves to the first new photo so keyboard and screen reader users land there
-  const first = items.find((li) => li.hidden && matchesType(radios.find((r) => r.checked).value, li.dataset.cat));
-  expanded = true; apply(radios.find((r) => r.checked).value, false);
+  const first = items.find((li) => li.hidden && matchesFilters(meta.get(li), { type: typeNow(), brand, state }));
+  expanded = true; apply(typeNow(), false);
   first?.querySelector('a.thumb').focus();
 });
-document.querySelector('[data-show-all]')?.addEventListener('click', () => { expanded = false; apply('all', true); radios[0].focus(); });
-apply(typeFromQuery(location.search), false);
+document.querySelector('[data-show-all]')?.addEventListener('click', () => { reset(); radios[0].focus(); });
+fromUrl();
 
 // ---- hover class (refine-2 4.1): hovering (or keyboard-focusing) a card zooms out slightly and cross-fades (900 ms) through photos, one per 2.5 s ----
 // A card whose photo belongs to a job steps through that job's own photos in phase order (a job with one photo only zooms). A loose photo
