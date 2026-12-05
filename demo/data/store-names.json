@@ -673,5 +673,10 @@
   "name": "Ross",
   "town": "Lake Grove, NY",
   "how": "post"
+ },
+ "brand-ulta-storefront": {
+  "name": "Ulta Beauty",
+  "town": null,
+  "how": "sign"
  }
 }

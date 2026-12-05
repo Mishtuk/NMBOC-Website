@@ -34,6 +34,8 @@ const SEP = '<span class="sep" aria-hidden="true">·</span>';
 const phaseWord = (n, phases) => `Phase ${n}${phases[n - 1]?.short ? ` ${SEP} ${esc(phases[n - 1].short)}` : ''}`;
 
 /** Job / state / news models. Pure data in, plain objects out. */
+/** Gallery photos that show a brand's store (photos.json `brand`), finished first. */
+export const brandExtras = (photos, slug) => photos.filter((p) => p.brand === slug && !p.job).sort((a, b) => b.phase - a.phase);
 export function buildModels({ jobs = readPublic('jobs.json'), photos = readPublic('photos.json'), tour = readPublic('tour.json'), brands = readPublic('brands.json'), meta = readData('job-meta.json'), states = readData('states.json'), news = readData('news.json'), root = PUBLIC } = {}) {
   const byPhoto = new Map(photos.map((p) => [p.slug, p]));
   const used = new Set();
@@ -96,7 +98,7 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     const list = townList(shown, more);
     const desc = `Photos and dates from NMBOC's ${b.name} jobs in ${list}, from our own project posts.`;
     brandModels.push({
-      kind: 'brand', slug: b.slug, name: b.name, brand: b, path: `brands/${b.slug}.html`, jobs: mine, states, towns, title, desc,
+      kind: 'brand', slug: b.slug, name: b.name, brand: b, path: `brands/${b.slug}.html`, jobs: mine, extras: brandExtras(photos, b.slug), states, towns, title, desc,
       ogImage: mine[0].ogImage, lastmodFiles: ['data/job-meta.json', 'public/data/brands.json'],
       trail: [{ name: 'Home', path: '' }, { name: 'Projects', path: 'projects.html' }, { name: b.name }],
     });
@@ -106,7 +108,7 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     desc: 'Project updates, trade shows and team news from NMBOC in Ivyland, PA.', items: news, ogImage: DEFAULT_OG_IMAGE,
     lastmodFiles: ['data/news.json'], trail: [{ name: 'Home', path: '' }, { name: 'News' }],
   };
-  return { jobs: jobModels, states: stateModels, brands: brandModels, news: newsModel, tour, all: [...jobModels, ...stateModels, ...brandModels, newsModel] };
+  return { photos, jobs: jobModels, states: stateModels, brands: brandModels, news: newsModel, tour, all: [...jobModels, ...stateModels, ...brandModels, newsModel] };
 }
 
 // ---------- rendering (page SOURCE for the kit's stamp: header and footer markers, title/desc/path fields) ----------
@@ -158,10 +160,11 @@ ${text}
 export const lead = (i, n) => { const c = gridLead(i, n); return c ? ` ${c}` : ''; };
 const nob = (t) => `<span class="nobr">${esc(t)}</span>`;
 /** Every photo is named: "Brand · Town, ST · Phase n" (round 3 S-R6). */
-const photoCap = (j, p) => [j.brand || j.client || j.projectKind || 'Retail project', `${j.town}, ${j.state}`, p.phase ? `Phase ${p.phase}` : ''].filter(Boolean).map(nob).join(' · ');
+const photoCap = (j, p) => [j.brand || j.client || j.projectKind || 'Retail project', j.town ? `${j.town}, ${j.state}` : '', p.phase ? `Phase ${p.phase}` : ''].filter(Boolean).map(nob).join(' · ');
 const gallery = (j, list) => `<ul class="sp-grid sp-gal" style="--c:${list.length < 2 ? 2 : Math.min(list.length, 4)}">
 ${list.map((p, i) => `<li class="${lead(i, list.length).trim()}"><figure class="fig"><button type="button" class="photo-open" data-slug="${esc(p.slug)}" style="${focus(p)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button><figcaption>${photoCap(j, p)}</figcaption></figure></li>`).join('\n')}
 </ul>`;
+const extraGallery = (list, name) => gallery({ brand: name }, list);
 /** Round 3 N-R1: before / after slider, only for a job with both a phase 1 and a phase 6 photo. The top photo is clipped by --pos, which the range input sets (js/site.js). */
 export const beforeAfter = (j) => {
   const b = j.photos.find((p) => p.phase === 1), a = [...j.photos].reverse().find((p) => p.phase === 6);
@@ -270,6 +273,11 @@ export function brandWork(models) {
       jobs: b.jobs.map((j) => ({ id: j.id, name: j.name, path: `/${j.path}`, month: j.month, photos: [cover(j), ...j.photos.filter((p) => p !== cover(j))].map((p) => p.slug) })),
     };
   }
+  // gallery photos of a brand's store (finished first); a brand with no job page still gets an entry so the viewer shows them
+  for (const slug of new Set((models.photos || []).map((p) => p.brand).filter(Boolean))) {
+    const extras = brandExtras(models.photos, slug).map((p) => p.slug);
+    if (extras.length) (out[slug] ||= { page: null, jobs: [] }).extras = extras;
+  }
   return out;
 }
 export function writeBrandWork(models = buildModels(), out = PUBLIC) {
@@ -336,6 +344,12 @@ ${jobs.map((j) => `<h3 class="label bp-cap">${esc(j.name)}</h3>
 ${gallery(j, [...j.photos].sort((x, y) => y.phase - x.phase))}`).join('\n')}
 </div>
 </section>
+${b.extras.length ? `<section class="sec" aria-labelledby="bp-more">
+<div class="wrap">
+<h2 id="bp-more">More ${esc(br.name)} photos</h2>
+${extraGallery(b.extras, br.name)}
+</div>
+</section>` : ''}
 ${quotes.length ? `<section class="sec" aria-labelledby="bp-posts">
 <div class="wrap">
 <h2 id="bp-posts">From our ${esc(br.name)} posts</h2>

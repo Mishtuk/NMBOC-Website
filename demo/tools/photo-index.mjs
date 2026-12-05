@@ -13,6 +13,7 @@ export function buildPhotoIndex(root = ROOT, media = loadMedia(root)) {
     const f = e.focal || e.focus || {};
     const out = { slug: e.slug, phase: Number(e.phase) >= 1 ? Number(e.phase) : 0, cat: e.category || '' };
     if (typeof e.job === 'string' && e.job) out.job = e.job;
+    if (typeof e.brand === 'string' && /^[a-z0-9-]+$/.test(e.brand)) out.brand = e.brand;   // brands.json slug: the photo shows that brand's store
     out.alt = e.alt || '';
     out.w = w;
     if (e.width > 0 && e.height > 0) { out.width = e.width; out.height = e.height; }

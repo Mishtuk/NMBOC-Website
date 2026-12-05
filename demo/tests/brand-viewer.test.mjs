@@ -74,7 +74,8 @@ test('brand-work.json (built) matches the models: page link, job paths, cover ph
   const models = buildModels();
   assert.deepEqual(work, JSON.parse(JSON.stringify(brandWork(models))));
   for (const [slug, w] of Object.entries(work)) {
-    assert.equal(w.page, `/brands/${slug}.html`);
+    if (w.jobs.length) assert.equal(w.page, `/brands/${slug}.html`);
+    else { assert.equal(w.page, null); assert.ok(w.extras.length, 'a brand without a page lists gallery photos'); }
     for (const j of w.jobs) assert.ok(fs.existsSync(path.join(demo, 'public', j.path)), j.path);
   }
 });

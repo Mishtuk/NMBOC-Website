@@ -726,7 +726,9 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Completed HomeSense storefront under a blue sky"
+    "alt": "Completed HomeSense storefront under a blue sky",
+    "brand": "homesense",
+    "finish": "finished"
   },
   {
     "slug": "comp-ulta",
@@ -745,7 +747,9 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Completed Ulta Beauty storefront with orange awnings"
+    "alt": "Completed Ulta Beauty storefront with orange awnings",
+    "brand": "ulta-beauty",
+    "finish": "finished"
   },
   {
     "slug": "comp-burlington",
@@ -765,7 +769,9 @@
       "y": 0.5
     },
     "alt": "Completed Burlington storefront with a dark wood facade",
-    "later": true
+    "later": true,
+    "brand": "burlington",
+    "finish": "finished"
   },
   {
     "slug": "comp-mod-pizza",
@@ -2906,5 +2912,26 @@
     },
     "alt": "Cover photo of the post \"TJ Maxx remodel in Nottingham, MD\"",
     "upscaled": true
+  },
+  {
+    "slug": "brand-ulta-storefront",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2016,
+    "height": 1512,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Ulta-5.25.22-1.jpg",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Ulta Beauty storefront with its sign up and an opening-soon banner while crews finish the entrance glass",
+    "brand": "ulta-beauty",
+    "finish": "finished"
   }
 ]
