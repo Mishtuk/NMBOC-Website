@@ -14,7 +14,6 @@ import { jobLine, coverOf, placeName } from '../public/js/viewer-core.js';
 import { cleanNews, NEWS_TAG, shortDate, shortMonth } from './seo-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
-const WIDTHS = [480, 640, 960, 1600];   // 640: a downloaded post cover is 640 px wide
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 // no U+2011 here: the Instrument Sans subset has no glyph for it (refine-2 1.1); tools/nobr.mjs wraps the phrases in .nobr instead
 const nbh = (t) => String(t);
@@ -42,7 +41,12 @@ const focus = (e) => {   // {x,y} / [x,y] / fx,fy as 0-1 or 0-100
   return `;--fx:${pc(p.x).toFixed(1)}%;--fy:${pc(p.y).toFixed(1)}%`;
 };
 
-const have = (root, base) => WIDTHS.filter((w) => fs.existsSync(path.join(root, 'media', `${base}-${w}.webp`)));
+// every <base>-<width>.webp on disk, ascending (480/640/960/1600, plus the larger sizes of upscaled photos)
+const have = (root, base) => {
+  try {
+    return fs.readdirSync(path.join(root, 'media')).map((f) => f.startsWith(base + '-') ? /^-(\d+)\.webp$/.exec(f.slice(base.length))?.[1] : null).filter(Boolean).map(Number).sort((a, b) => a - b);
+  } catch { return []; }
+};
 // Variants worth listing for a photo: never one wider than the source (the editor copies the small original to every size).
 export const variants = (root, e) => {
   const all = have(root, e.slug);
@@ -291,22 +295,25 @@ ${tr}
 // dark scrim, the date and type on top, the title and one line at the bottom, and a "View post" link out to the Instagram post. Every value escaped;
 // only allowlisted https social links render (cleanNews). A post with no usable image gets a plain dark card, never an invented photo.
 const ARROW_OUT = '<svg class="reel-ext" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 3h7v7M13 3 4 12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
-export function renderReels(posts, ctx, { sizes = '50vw', eagerFirst = 0 } = {}) {
+export function renderReels(posts, ctx, { sizes = '50vw', eagerFirst = 0, slide = false } = {}) {
+  const tag = slide ? 'div' : 'li';   // the Home slider: group-role slides ("n of 8"), not list items
   const all = ctx.newsMedia || loadMedia(ctx.root, true);
   const lis = posts.map((p, i) => {
     const e = all.find((m) => m.slug === p.image);
     const ws = e ? variants(ctx.root, e) : [];
     const pic = ws.length ? picture(e.slug, ws, e.alt || '', { w: e.width || 480, h: e.height || 640, sizes, eager: i < eagerFirst }) : '';
     const fx = e ? focus(e).slice(1) : '';
-    return `<li class="reel${pic ? '' : ' reel-ph'}"${fx ? ` style="${fx}"` : ''}><article><div class="reel-img">${pic}</div>`
+    const sl = slide ? ` role="group" aria-roledescription="slide" aria-label="${i + 1} of ${posts.length}"` : '';
+    return `<${tag} class="reel${pic ? '' : ' reel-ph'}"${sl}${fx ? ` style="${fx}"` : ''}><article><div class="reel-img">${pic}</div>`
       + `<p class="reel-top"><time datetime="${esc(p.date)}">${esc(shortDate(p.date))}</time><span class="reel-chip">${esc(NEWS_TAG[p.type])}</span></p>`
       + `<div class="reel-bot"><h3>${esc(p.title)}</h3>${p.text ? `<p>${esc(p.text)}</p>` : ''}`
-      + `<a class="reel-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View post<span class="vh">: ${esc(p.title)} (opens in a new tab)</span>${ARROW_OUT}</a></div></article></li>`;
+      + `<a class="reel-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View post<span class="vh">: ${esc(p.title)} (opens in a new tab)</span>${ARROW_OUT}</a></div></article></${tag}>`;
   });
   return lis.join('\n');
 }
 
-// [[news n=6 row]] -> the Home news spot: a horizontal scroll-snap row of the newest n reels with Previous / Next (js/reels.js wires them).
+// [[news n=8 row]] -> the Home news slider: the newest n reels as a draggable looping slider with one dot per slide (js/reels.js wires it; without
+// script it is a plain scrollable row and the dots stay hidden).
 // [[news month=2026-11]] -> the reels of one month as a grid (the News page); a bare [[news n=3]] is the same grid, newest n.
 export function renderNews(body, ctx) {
   const a = parseMarker(body);
@@ -318,8 +325,10 @@ export function renderNews(body, ctx) {
   else posts = posts.slice(0, n);
   if (!posts.length) return '<p class="pg-empty">No posts to show yet.</p>';
   if (a.row) {
-    return `<div class="reels-row" data-reels><ul class="reels reels-scroll" id="reels-row" aria-label="Recent posts">${renderReels(posts, ctx, { sizes: '(min-width: 820px) 17rem, 72vw' })}</ul>`
-      + `<div class="reels-ctl" hidden><button type="button" class="btn btn-2" data-reels-play>Pause</button><button type="button" class="btn btn-2" data-reels-prev aria-controls="reels-row">Previous posts</button><button type="button" class="btn btn-2" data-reels-next aria-controls="reels-row">Next posts</button></div></div>`;
+    const dots = posts.map((p, i) => `<button type="button" aria-label="Go to news post ${i + 1} of ${posts.length}"></button>`).join('');
+    return `<div class="reels-row" data-reels><div class="reels-view" role="region" aria-roledescription="carousel" aria-label="Recent news posts" tabindex="0">`
+      + `<div class="reels reels-scroll" aria-live="off">${renderReels(posts, ctx, { sizes: '(min-width: 820px) 17rem, 78vw', slide: true })}</div></div>`
+      + `<div class="reels-dots" hidden>${dots}</div></div>`;
   }
   return `<ul class="reels reels-grid">${renderReels(posts, ctx, { sizes: '(min-width: 1100px) 20vw, (min-width: 820px) 25vw, 50vw', eagerFirst: a.first ? 4 : 0 })}</ul>`;
 }
