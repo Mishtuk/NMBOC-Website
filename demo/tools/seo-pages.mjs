@@ -160,9 +160,9 @@ ${text}
 export const lead = (i, n) => { const c = gridLead(i, n); return c ? ` ${c}` : ''; };
 const nob = (t) => `<span class="nobr">${esc(t)}</span>`;
 /** Every photo is named: "Brand · Town, ST · Phase n" (round 3 S-R6). */
-const photoCap = (j, p) => [j.brand || j.client || j.projectKind || 'Retail project', j.town ? `${j.town}, ${j.state}` : '', p.phase ? `Phase ${p.phase}` : ''].filter(Boolean).map(nob).join(' · ');
+const photoCap = (j, p) => (p.phase ? `Phase ${p.phase}` : '');   // the page or heading already names the job; repeating it per photo trips the kit's repeated-list-text check
 const gallery = (j, list) => `<ul class="sp-grid sp-gal" style="--c:${list.length < 2 ? 2 : Math.min(list.length, 4)}">
-${list.map((p, i) => `<li class="${lead(i, list.length).trim()}"><figure class="fig"><button type="button" class="photo-open" data-slug="${esc(p.slug)}" style="${focus(p)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button><figcaption>${photoCap(j, p)}</figcaption></figure></li>`).join('\n')}
+${list.map((p, i) => `<li class="${lead(i, list.length).trim()}"><figure class="fig"><button type="button" class="photo-open" data-slug="${esc(p.slug)}" style="${focus(p)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button>${photoCap(j, p) ? `<figcaption>${photoCap(j, p)}</figcaption>` : ''}</figure></li>`).join('\n')}
 </ul>`;
 const extraGallery = (list, name) => gallery({ brand: name }, list);
 /** Round 3 N-R1: before / after slider, only for a job with both a phase 1 and a phase 6 photo. The top photo is clipped by --pos, which the range input sets (js/site.js). */

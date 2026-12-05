@@ -16,7 +16,12 @@ if (row) {
   const measure = () => { step = slides[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0); return step; };   // card width + gap (the slides share one grid cell, so their layout positions can't be compared)
   const render = () => {
     const total = n * step;
-    slides.forEach((s, i) => { s.style.transform = `translate3d(${mod(i * step - pos + step, total) - step}px,0,0)`; });
+    const vw = view.clientWidth;
+    slides.forEach((s, i) => {
+      const x = mod(i * step - pos + step, total) - step;
+      s.style.transform = `translate3d(${x}px,0,0)`;
+      s.style.visibility = x + s.offsetWidth <= 0 || x >= vw ? 'hidden' : '';   // fully out of view: not readable, not tabbable (dots reach it)
+    });
     const c = Math.round(mod(pos, total) / step) % n;
     if (c !== cur) { cur = c; dots.forEach((d, i) => (i === c ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'))); }
   };
