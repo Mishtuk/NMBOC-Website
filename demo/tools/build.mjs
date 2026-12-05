@@ -10,7 +10,7 @@ const { stamp } = await import(pathToFileURL(path.join(kit, 'tools', 'stamp.mjs'
 console.log('stamped ' + stamp().join(', '));
 // brand-work.json first: fill-photos turns a brand's logo tile into a link when the brand has a page, and brand-viewer.js reads it
 const { writeBrandWork, writeJobLog } = await import('./seo-pages.mjs');
-for (const tool of ['tools/photo-index.mjs', 'tools/fill-photos.mjs']) {
+for (const tool of ['tools/placeholders.mjs', 'tools/photo-index.mjs', 'tools/fill-photos.mjs']) {
   if (tool.endsWith('fill-photos.mjs')) { writeBrandWork(); writeJobLog(); }   // joblog.json: the Job log rows and job pages for the Home news cards
   const r = spawnSync(process.execPath, [tool], { stdio: 'inherit' });
   if (r.status !== 0) process.exit(r.status ?? 1);

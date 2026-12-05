@@ -301,6 +301,7 @@ main > .dark:last-child { padding-bottom: var(--s-5); }   /* a band closer sits 
     linear-gradient(var(--accent), var(--accent)) bottom right / 14px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) bottom right / 2px 14px no-repeat; }
 @media (min-width: 640px) { .frame::before { inset: -6px; } }
 .frame picture, .frame img { display: block; width: 100%; height: 100%; }
+.frame img, .slide img { background-color: var(--ph, transparent); }   /* the photo's own average colour until it loads (C10) */
 .frame img { object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); }
 .frame.is-empty::after { content: ""; position: absolute; inset: 0; background: var(--accent); opacity: .15;
   -webkit-mask: var(--tile) 0 0 / 3.5rem 3.5rem; mask: var(--tile) 0 0 / 3.5rem 3.5rem;

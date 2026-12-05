@@ -55,11 +55,17 @@ export const variants = (root, e) => {
 };
 const srcset = (base, ws) => ws.map((w) => `/media/${base}-${w}.webp ${w}w`).join(', ');
 
+let PH;   // data/placeholders.json: slug -> average colour (tools/placeholders.mjs); the photo loads over it
+const phOf = (base) => {
+  PH ??= (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'data', 'placeholders.json'), 'utf8')); } catch { return {}; } })();
+  return /^#[0-9a-f]{6}$/.test(PH[base]) ? ` style="--ph:${PH[base]}"` : '';
+};
+
 function picture(base, ws, alt, { w, h, sizes, first, eager }) {
   if (!ws.length) return '';
   const mid = ws.includes(960) ? 960 : ws[ws.length - 1];
   return `<picture><source type="image/webp" srcset="${srcset(base, ws)}" sizes="${esc(sizes)}">`
-    + `<img src="/media/${base}-${mid}.webp" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async"${first ? ' fetchpriority="high"' : eager ? '' : ' loading="lazy"'}></picture>`;
+    + `<img src="/media/${base}-${mid}.webp" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async"${phOf(base)}${first ? ' fetchpriority="high"' : eager ? '' : ' loading="lazy"'}></picture>`;
 }
 
 export function renderMarker(body, { root = ROOT, media = loadMedia(root), tour = null } = {}) {
