@@ -26,12 +26,23 @@ test('brand viewer: a name with markup stays plain text in the model, a bad url 
   const v = brandView('x', b, {});
   assert.equal(v.name, '<img src=x onerror=alert(1)>');   // brand-viewer.js sets it with textContent, so it can never become an element
   assert.equal(v.url, null);
-  assert.equal(v.empty, 'No job photos for <img src=x onerror=alert(1)> on this site yet.');
+  assert.equal(v.empty, 'We have no photos of <img src=x onerror=alert(1)> stores on this site yet.');
   assert.equal(brandView('nope', b, {}), null);
   const w = { x: { page: '/brands/x.html', jobs: [{ name: 'A', path: '/projects/a.html', month: '2026-10', photos: ['p1', 'p2'] }, { name: 'bad', path: 'https://evil', month: '2026-10', photos: ['p'] }, { name: 'none', path: '/projects/n.html', month: '2026-10', photos: [] }] } };
   const v2 = brandView('x', b, w);
-  assert.deepEqual(v2.jobs.map((j) => [j.name, j.href, j.line]), [['A', '/projects/a.html', 'October 2026 · 2 photos']]);
+  assert.deepEqual(v2.cards.map((j) => [j.name, j.href, j.line]), [['A', '/projects/a.html', 'In construction · October 2026 · 2 photos']]);
   assert.equal(v2.empty, ''); assert.equal(v2.page, '/brands/x.html');
+});
+
+test('brand viewer: finished-store photos come first, then in-progress; loose photos are named by caption; capped', () => {
+  const b = [{ name: 'X', slug: 'x', file: 'media/brands-color/x.webp', width: 10, height: 5 }];
+  const photos = new Map([['f1', { cap: 'X, Town PA', finish: 'finished' }], ['p1', { cap: 'X', finish: 'progress' }], ['f2', {}]]);
+  const w = { x: { page: null, extras: ['p1', 'f1', 'f2'], jobs: [{ name: 'Job in progress', path: '/projects/a.html', month: '2026-10', photos: ['a'] }, { name: 'Job done', path: '/projects/b.html', month: '2026-06', finished: true, photos: ['b'] }] } };
+  const v = brandView('x', b, w, photos);
+  assert.deepEqual(v.cards.map((c) => [c.name, c.finished]), [['X, Town PA', true], ['X store', true], ['Job done', true], ['X', false], ['Job in progress', false]]);
+  assert.equal(v.cards[2].line, 'Finished store · June 2026 · 1 photo');
+  const many = { x: { extras: Array.from({ length: 9 }, (_, i) => `p${i}`), jobs: [] } };
+  assert.equal(brandView('x', b, many, photos).cards.length, 6);
 });
 
 test('brand viewer: month label and card line', () => {

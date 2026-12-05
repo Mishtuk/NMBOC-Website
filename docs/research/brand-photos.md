@@ -17,8 +17,23 @@ Searched 2026-12-04. Public sources only: nmboc.com uploads (saved page copies i
 - Capriotti's, Yardbird, Greene Turtle, McCafferty, Troy Hills (nmboc.com gallery): not logo-wall brands. Downloaded to `downloads/media/brands/_unsorted/` only, not used.
 - Club Champion, Springhouse PA (Instagram DVgeTb4jsMz, Mar 2026): both slides are NMBOC-made collages or before/after text graphics (skip rule). TJ Maxx Langhorne PA (DVeGEbkjoYV): text collage with a person in one panel. Skipped. Their 640 px news covers stay as news items.
 
-## Brands with nothing usable found yet
-Advance Auto Parts, Allied, CAVA, Chipotle, dd's DISCOUNTS, Federal Realty, Five Below, Hallmark, Harbor Freight, Kimco Realty, Metro Commercial, Michaels, Paramount Realty, Petco, Pretium, Starbucks, TJ Maxx (only the collages above), Verizon, Wilder, Club Champion.
+## Pass 3 (2026-12-05): nmboc.com gallery re-read, five more brands
+Re-read the saved gallery page (.work/html/gallery.html): 21 `Completed-Projects-*`, Middletown and Troy Hills images were never downloaded. Fetched read-only, one GET every 10 s, into `downloads/media/brands/_candidates/` (gitignored), looked at all of them on a contact sheet.
+
+| Brand | Photo (`media.json` slug) | Source file on nmboc.com | Stage | Town | Notes |
+|---|---|---|---|---|---|
+| Michaels | `brand-michaels-storefront` (2560x1920) | Completed-Projects-4-scaled.jpeg | finished | not stated | red sign, clean front |
+| Michaels | `brand-michaels-brick` (2048x1365) | Completed-Projects-Middletown-Strip-Mall-5.25.22-5.jpg | finished (2022) | Middletown, PA (file name "Middletown Strip Mall", same project as `comp-strip-center`) | brick pad, sign lit |
+| TJ Maxx | `brand-tjmaxx-storefront` (2560x1920) | Completed-Projects-9-scaled.jpeg | finished | not stated | red sign, clean front |
+| CAVA | `brand-cava-storefront` (2560x1920) | Completed-Projects-IMG_0582-scaled.jpeg | finished | not stated | sign on brick, side angle |
+| Petco | `brand-petco-storefront` (2230x1920, AI-upscaled) | Completed-Projects-Troy-Hills-5.25.22-2.jpg, only 640x480 | in progress (fence, scaffolding at the piers) | not stated ("Troy Hills" is only in the file name) | Real-ESRGAN x4plus, sign text and logo came out clean; cropped 330 px off the left to drop a neighbour's partial sign. Master in `downloads/media/brands/petco/*-x4.png` |
+
+Viewer after this pass: Burlington 3 cards (2 jobs + gallery), Ross 5, HomeGoods 2, Marshalls 2, Sierra 1, Ulta Beauty 2, Michaels 2, HomeSense 1, TJ Maxx 1, CAVA 1, Petco 1 (in progress). The viewer shows at most 6 cards, finished stores first, then in-progress work; a loose photo is its own card captioned from `store-names.json` (store, town).
+
+Rejected in this pass: Burlington close-up of the sign only (IMG_1050; Burlington already has 3 cards), Ikko, Meemom's, Bed Bath & Beyond, Livoti's, Olympia / E. Famous / dressbarn strip, Hair Cuttery strip, Kiko strip (not logo-wall brands or tenant signs too small to read), Main Line Health (not a logo-wall brand), 2026 scaffold storefront with a phone watermark and no brand (20260504_162655), news cover of TJ Maxx Nottingham (NMBOC text collage), Ross Lake Grove open cover (video frame with a crowd).
+
+## Brands with nothing usable found yet (empty state: logo, brand site link, one honest line)
+Advance Auto Parts, Allied, Chipotle, dd's DISCOUNTS, Federal Realty, Five Below, Hallmark, Harbor Freight, Kimco Realty, Metro Commercial, Paramount Realty, Pretium, Starbucks, Verizon, Wilder, Club Champion (collages only). HomeGoods and Marshalls have job photos but no clean storefront shot (HomeGoods storefront 480x640 rejected above).
 
 ## Not yet searched (resume here)
 - Instagram older posts, May 2021 to Apr 2023, about 70 post codes from the profile grid; captions were being read (about 45 of them) when the pass paused. One brand hit: CUyDiu1FLHz, Burlington, Bristol CT, "nearing the end of a tenant fit out" (Oct 2021). Burlington already has plenty, so low priority. The rest need their captions read and the full-size photos fetched.
@@ -32,3 +47,6 @@ No brand without a job reached 3 photos (Ulta 2, HomeSense 1), so no new brand p
 ## Pass 2 (2026-12-04): stopped, no new photos
 - Logged-out Instagram post pages answer, but only with a 640 px square crop of one image (CUyDiu1FLHz: Burlington Bristol CT, no usable full-size URL). The profile page served without login lists no post codes, so the ~70 older codes (only in the owner's signed-in Chrome grid, not saved to disk) cannot be rebuilt by curl. A request to Instagram's profile-info API endpoint was blocked by the permission classifier and not retried.
 - Resume: re-collect the post codes from the signed-in profile grid into a file (one code per line), then curl each post page (og:image, 5 s apart). Facebook and LinkedIn not tried (login walls).
+
+## Pass 3: Instagram
+Not retried. The older post codes (about 70) exist only in the owner's signed-in grid, and logged-out post pages give a 640 px crop. No login, no private API, no owner browser used. Resume only with a saved list of post codes.

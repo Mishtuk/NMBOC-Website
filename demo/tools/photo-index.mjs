@@ -3,17 +3,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadMedia, variants } from './fill-photos.mjs';
+import { loadMedia, variants, loadStoreNames } from './fill-photos.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const pct = (v) => Math.round(Math.min(100, Math.max(0, +v <= 1 ? +v * 100 : +v)));
 
-export function buildPhotoIndex(root = ROOT, media = loadMedia(root)) {
+export function buildPhotoIndex(root = ROOT, media = loadMedia(root), names = loadStoreNames(root)) {
   return media.map((e) => ({ e, w: variants(root, e) })).filter((x) => x.w.length).map(({ e, w }) => {
     const f = e.focal || e.focus || {};
     const out = { slug: e.slug, phase: Number(e.phase) >= 1 ? Number(e.phase) : 0, cat: e.category || '' };
     if (typeof e.job === 'string' && e.job) out.job = e.job;
     if (typeof e.brand === 'string' && /^[a-z0-9-]+$/.test(e.brand)) out.brand = e.brand;   // brands.json slug: the photo shows that brand's store
+    if (out.brand) {   // brand viewer: finished store or still in progress, and the caption "Store, Town ST" from store-names.json
+      if (e.finish === 'finished' || e.finish === 'progress') out.finish = e.finish;
+      const n = Object.hasOwn(names, e.slug) ? names[e.slug] : null;
+      if (n && typeof n.name === 'string') out.cap = n.name + (typeof n.town === 'string' && n.town ? ', ' + n.town.replace(/,\s*([A-Z]{2})$/, ' $1') : '');
+    }
     out.alt = e.alt || '';
     out.w = w;
     if (e.width > 0 && e.height > 0) { out.width = e.width; out.height = e.height; }

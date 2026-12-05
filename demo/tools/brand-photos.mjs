@@ -3,23 +3,39 @@
 import sharp from '../node_modules/sharp/lib/index.js';
 import fs from 'fs';
 const mf = 'demo/data/media.json', O = 'demo/public/media/';
-const media = JSON.parse(fs.readFileSync(mf));
-// [slug, brand slug, file under downloads/media/brands/, source URL, alt, finish, focal y]
+const raw = fs.readFileSync(mf, 'utf8'), crlf = raw.includes('\r\n');
+const media = JSON.parse(raw);
+// [slug, brand slug, file under downloads/media/brands/, source URL, alt, finish, focal y, options {master: upscaled png (Real-ESRGAN x4plus) used as the master, crop: sharp extract box on it}]
+const GAL = 'https://www.nmboc.com/wp-content/uploads/2026/06/';
 const NEW = [
-  ['brand-ulta-storefront', 'ulta-beauty', 'ulta-beauty/ulta-beauty-storefront-2022-nmboc-gallery.jpg',
-    'https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Ulta-5.25.22-1.jpg',
+  ['brand-ulta-storefront', 'ulta-beauty', 'ulta-beauty/ulta-beauty-storefront-2022-nmboc-gallery.jpg', GAL + 'Completed-Projects-Ulta-5.25.22-1.jpg',
     'Ulta Beauty storefront with its sign up and an opening-soon banner while crews finish the entrance glass', 'finished', 0.5],
+  ['brand-michaels-storefront', 'michaels', 'michaels/michaels-storefront-nmboc-gallery.jpg', GAL + 'Completed-Projects-4-scaled.jpeg',
+    'Michaels storefront with its red sign under a blue sky and a crosswalk in front', 'finished', 0.5],
+  ['brand-michaels-brick', 'michaels', 'michaels/michaels-brick-storefront-2022-nmboc-gallery.jpg', GAL + 'Completed-Projects-Middletown-Strip-Mall-5.25.22-5.jpg',
+    'Michaels storefront in brick with young trees along the walk and an empty parking lot', 'finished', 0.5],
+  ['brand-tjmaxx-storefront', 'tj-maxx', 'tj-maxx/tj-maxx-storefront-nmboc-gallery.jpg', GAL + 'Completed-Projects-9-scaled.jpeg',
+    'TJ Maxx storefront with its red sign and a crosswalk in front, under a blue sky', 'finished', 0.5],
+  ['brand-cava-storefront', 'cava', 'cava/cava-storefront-nmboc-gallery.jpg', GAL + 'Completed-Projects-IMG_0582-scaled.jpeg',
+    'CAVA storefront with its grey sign above brick and a wall of windows', 'finished', 0.5],
+  // 640x480 original: Real-ESRGAN master (x4plus, checked: sign text clean), cropped to drop another tenant's sign at the left edge
+  ['brand-petco-storefront', 'petco', 'petco/petco-storefront-2022-nmboc-gallery.jpg', GAL + 'Completed-Projects-Troy-Hills-5.25.22-2.jpg',
+    'Petco storefront with its sign up, scaffolding at the stone piers and a construction fence in front of the entrance', 'progress', 0.5,
+    { master: 'petco/petco-storefront-2022-nmboc-gallery-x4.png', crop: { left: 330, top: 0, width: 2230, height: 1920 } }],
 ];
 // existing photos that show a brand's store (sign or alt text names the brand)
 const TAG = { 'comp-ulta': ['ulta-beauty', 'finished'], 'comp-homesense': ['homesense', 'finished'], 'comp-burlington': ['burlington', 'finished'] };
-for (const [slug, brand, file, source, alt, finish, fy] of NEW) {
-  const src = `downloads/media/brands/${file}`;
-  const meta = await sharp(src).rotate().metadata();
-  for (const w of [480, 960, 1600]) await sharp(src).rotate().resize({ width: w, withoutEnlargement: true }).toColourspace('srgb').webp({ quality: 72 }).toFile(`${O}${slug}-${w}.webp`);
-  const e = { slug, sizes: [480, 960, 1600], width: meta.width, height: meta.height, source, sourcePage: 'gallery', category: 'brand', phase: 6, focal: { x: 0.5, y: fy }, alt, brand, finish };
+for (const [slug, brand, file, source, alt, finish, fy, opt = {}] of NEW) {
+  const src = `downloads/media/brands/${opt.master || file}`;
+  const base = opt.crop ? sharp(src).extract(opt.crop) : sharp(src).rotate();
+  const meta = opt.crop ? { width: opt.crop.width, height: opt.crop.height } : await sharp(src).rotate().metadata();
+  const buf = await base.toBuffer();
+  const sizes = [480, 960, 1600].filter((w) => w <= meta.width);
+  for (const w of sizes) await sharp(buf).resize({ width: w, withoutEnlargement: true }).toColourspace('srgb').webp({ quality: 72 }).toFile(`${O}${slug}-${w}.webp`);
+  const e = { slug, sizes, width: meta.width, height: meta.height, source, sourcePage: 'gallery', category: 'brand', phase: finish === 'finished' ? 6 : 4, focal: { x: 0.5, y: fy }, alt, brand, finish, ...(opt.master ? { upscaled: true } : {}) };
   const i = media.findIndex((m) => m.slug === slug);
   if (i < 0) media.push(e); else media[i] = e;
 }
 for (const m of media) if (TAG[m.slug]) [m.brand, m.finish] = TAG[m.slug];
-fs.writeFileSync(mf, JSON.stringify(media, null, 2));
+fs.writeFileSync(mf, JSON.stringify(media, null, 2).replace(/\n/g, crlf ? '\r\n' : '\n'));
 console.log('brand photos', media.filter((m) => m.brand).length);

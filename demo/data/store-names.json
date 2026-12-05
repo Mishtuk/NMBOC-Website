@@ -678,5 +678,30 @@
   "name": "Ulta Beauty",
   "town": null,
   "how": "sign"
+ },
+ "brand-michaels-storefront": {
+  "name": "Michaels",
+  "town": null,
+  "how": "sign"
+ },
+ "brand-michaels-brick": {
+  "name": "Michaels",
+  "town": "Middletown, PA",
+  "how": "source"
+ },
+ "brand-tjmaxx-storefront": {
+  "name": "TJ Maxx",
+  "town": null,
+  "how": "sign"
+ },
+ "brand-cava-storefront": {
+  "name": "CAVA",
+  "town": null,
+  "how": "sign"
+ },
+ "brand-petco-storefront": {
+  "name": "Petco",
+  "town": null,
+  "how": "sign"
  }
 }

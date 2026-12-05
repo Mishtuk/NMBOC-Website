@@ -271,7 +271,7 @@ export function brandWork(models) {
   for (const b of models.brands) {
     out[b.slug] = {
       page: `/${b.path}`,
-      jobs: b.jobs.map((j) => ({ id: j.id, name: j.name, path: `/${j.path}`, month: j.month, photos: [cover(j), ...j.photos.filter((p) => p !== cover(j))].map((p) => p.slug) })),
+      jobs: b.jobs.map((j) => ({ id: j.id, name: j.name, path: `/${j.path}`, month: j.month, finished: /^(Open|Complete)$/.test(j.status || ''), photos: [cover(j), ...j.photos.filter((p) => p !== cover(j))].map((p) => p.slug) })),
     };
   }
   // gallery photos of a brand's store (finished first); a brand with no job page still gets an entry so the viewer shows them

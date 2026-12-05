@@ -2933,5 +2933,111 @@
     "alt": "Ulta Beauty storefront with its sign up and an opening-soon banner while crews finish the entrance glass",
     "brand": "ulta-beauty",
     "finish": "finished"
+  },
+  {
+    "slug": "brand-michaels-storefront",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-4-scaled.jpeg",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Michaels storefront with its red sign under a blue sky and a crosswalk in front",
+    "brand": "michaels",
+    "finish": "finished"
+  },
+  {
+    "slug": "brand-michaels-brick",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1365,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Middletown-Strip-Mall-5.25.22-5.jpg",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Michaels storefront in brick with young trees along the walk and an empty parking lot",
+    "brand": "michaels",
+    "finish": "finished"
+  },
+  {
+    "slug": "brand-tjmaxx-storefront",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-9-scaled.jpeg",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "TJ Maxx storefront with its red sign and a crosswalk in front, under a blue sky",
+    "brand": "tj-maxx",
+    "finish": "finished"
+  },
+  {
+    "slug": "brand-cava-storefront",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-IMG_0582-scaled.jpeg",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "CAVA storefront with its grey sign above brick and a wall of windows",
+    "brand": "cava",
+    "finish": "finished"
+  },
+  {
+    "slug": "brand-petco-storefront",
+    "sizes": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2230,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Troy-Hills-5.25.22-2.jpg",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Petco storefront with its sign up, scaffolding at the stone piers and a construction fence in front of the entrance",
+    "brand": "petco",
+    "finish": "progress",
+    "upscaled": true
   }
 ]
