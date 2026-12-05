@@ -43,7 +43,7 @@ test('hero: every phase card has a real NMBOC photo with alt text and an honest 
   assert.equal(cards.length, 7);
   for (const c of cards) {
     assert.match(c, /<img src="\/media\/[\w.-]+-\d+\.webp" alt="[^"]{12,}"[^>]*loading="lazy"/);
-    assert.match(c, /<figcaption>Real NMBOC job( · (Ross, Parsippany, NJ|Sierra, Bridgeville, PA))?<\/figcaption>/);
+    assert.match(c, /<figcaption>Real NMBOC job( · (Ross, Parsippany, NJ|Sierra, Bridgeville, PA|Burlington, Columbia, MD|Ross, Howell, NJ|HomeGoods, Brick, NJ|Ross, Sunnyside, NY))?<\/figcaption>/);
   }
   assert.ok(!/<h[1-3][^>]*>\s*The \w/.test(hero), 'no "The" + word headings');
 });
