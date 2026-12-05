@@ -111,7 +111,24 @@ function unToneMap(col) {
   for (let i = 0; i < 40; i++) { const o = neutral(c); c = c.map((v, j) => Math.max(0, v + (t[j] - o[j]))); }
   return new THREE.Color(c[0], c[1], c[2]);
 }
-const PROG_GHOST = { day: 0.12, draw: 0.9 };   // hero: line strength of the finished-store drawing (drawing -> ghost)
+const PROG_GHOST = { day: 0.12, draw: 0.9 };
+// Phase 7 care visit (owner 2026-12-05: "a little guy in a truck ... a little handyman that will come and fix the store,
+// just walking in"). Hero: driven by phi (van 6.3-6.7, walk 6.7-6.97, so scrolling back reverses it); tour: plays once.
+const CARE_DUR = 7;   // s on the tour
+const careHero = (phi) => ({ van: smooth((phi - 6.3) / 0.4), man: clamp((phi - 6.7) / 0.27, 0, 1), vanIn: smooth((phi - 6.24) / 0.1), manIn: smooth((phi - 6.66) / 0.05) });
+const careTour = (k) => ({ van: smooth(k / 0.55), man: clamp((k - 0.62) / 0.38, 0, 1), vanIn: 1, manIn: smooth((k - 0.6) / 0.03) });
+
+// The NMBOC wordmark for the van's sides: the site's own SVG drawn once into a canvas (blue on a light van, white on dark).
+function wordmark(dark, done) {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 562;
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const img = new Image();
+  img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); t.needsUpdate = true; done(); };
+  img.src = `/media/brand/nmboc-wordmark-${dark ? 'white' : 'blue'}.svg`;
+  return t;
+}   // hero: line strength of the finished-store drawing (drawing -> ghost)
 
 export class Stage {
   constructor(canvas, { reduced = false, compact = false, shift, onFrame, onFail, antialias = true } = {}) {
@@ -252,7 +269,21 @@ export class Stage {
         root.add(mesh);
         return { ...l, mesh, mat, k: 0, target: 0, delay: 0 };
       });
-      this.cache.set(id, { id, config: mod.config, root, contact, ...res });
+      const curves = {};
+      for (const [k, pts] of Object.entries(res.paths || {})) curves[k] = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
+      const van = res.groups.find((g) => g.move === 'van' && g.mat === 'wall' && g.lines);
+      if (van) {   // wordmark on both sides, a child of the body so it moves and grows with it
+        van.logo = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+        const geo = new THREE.PlaneGeometry(2.4, 2.4 * 562 / 1024);
+        for (const sx of [-1, 1]) {
+          const m = new THREE.Mesh(geo, van.logo);
+          m.position.set(sx * 1.012, 1.62, -0.55);
+          m.rotation.y = sx * Math.PI / 2;
+          m.renderOrder = ORDER.in + 0.5;
+          van.mesh.add(m);
+        }
+      }
+      this.cache.set(id, { id, config: mod.config, root, contact, curves, careK: 0, ...res });
     }
     return this.cache.get(id);
   }
@@ -371,9 +402,27 @@ export class Stage {
     }
     this.litTarget = this.phase >= 6 ? 1 : 0;
     if (instant) this.litK = this.litTarget;
+    if (this.cur.curves.van && (instant || this.reduced)) { this.cur.careK = this.phase === 7 ? 1 : 0; this.placeCare(this.cur, careTour(this.cur.careK)); }
     this.applyContact();
     this.applyLit();
-    this.anim = !instant || this.leaving.size > 0;
+    this.anim = !instant || this.leaving.size > 0 || (this.phase === 7 && this.cur.careK < 1);
+    this.dirty = this.shadowDirty = true;
+  }
+
+  /** Van and handyman along their paths. c: { van, man } path shares 0..1, vanIn / manIn: how far each has appeared. */
+  placeCare(b, c) {
+    for (const g of b.groups) {
+      if (!g.move) continue;
+      const curve = b.curves[g.move], u = easeInOut(c[g.move]);
+      const p = curve.getPointAt(u), d = curve.getTangentAt(Math.min(u, 0.999));
+      g.mesh.position.x = p.x; g.mesh.position.z = p.z;
+      g.mesh.rotation.y = Math.atan2(d.x, d.z);
+      const appear = g.move === 'van' ? c.vanIn : c.manIn;
+      const ps = pose(g.anim, g.t, g.dir);
+      g.mesh.scale.y = Math.max(0.03, (g.t < 0.999 ? ps.scaleY : 1) * appear);
+      g.mesh.visible = g.t > 0.002 && appear > 0.002;
+      if (g.logo) g.logo.opacity = ps.opacity * appear;
+    }
     this.dirty = this.shadowDirty = true;
   }
 
@@ -475,6 +524,13 @@ export class Stage {
       if (!busy) { this.drop(b); if (!this.leaving.size) this.frameSun(this.cur.config.shadow.r); }
       busy = busy || was;
     }
+    const cb = this.cur;
+    if (cb.curves.van) {   // the care visit plays once while phase 7 shows; it rewinds only once the van has faded out
+      const on = this.phase === 7, van = cb.groups.find((g) => g.move === 'van');
+      const k = on ? (this.reduced ? 1 : Math.min(1, cb.careK + dt / CARE_DUR)) : van.t > 0 ? cb.careK : 0;
+      if (k !== cb.careK || busy) { cb.careK = k; this.placeCare(cb, careTour(k)); }
+      if (on && k < 1) busy = true;
+    }
     if (this.litK !== this.litTarget) {
       this.litK = this.litTarget > this.litK ? Math.min(1, this.litK + dt / ENTER) : Math.max(0, this.litK - dt / ENTER);
       this.applyLit();
@@ -546,8 +602,9 @@ export class Stage {
     }
     const gb = PROG_GHOST.day + (PROG_GHOST.draw - PROG_GHOST.day) * (1 - smooth((phi - 0.2) / 0.8));
     const base = pal.dark ? 0.4 : 0.5;
+    const care = careHero(phi);
     for (const g of this.cur.groups) {
-      const t = groupT(g, phi);
+      const t = g.move ? (g.move === 'van' ? care.vanIn : care.manIn) : groupT(g, phi);
       g.t = g.target = t;
       g.dir = g.to < 7 && phi > g.to + 0.45 ? -1 : 1;
       g.hl = g.hlTarget = groupHL(g, phi);
@@ -563,6 +620,7 @@ export class Stage {
         g.ghost.visible = o > 0.004;
       }
     }
+    if (this.cur.curves.van) this.placeCare(this.cur, { ...care, vanIn: 1, manIn: 1 });   // t already carries the appearing
     this.groundMat.color.copy(pal.ground).multiplyScalar(1 - draw);
     this.groundMat.emissive.copy(this.paperIn).multiplyScalar(draw);
     this.applyContact();
@@ -605,6 +663,12 @@ export class Stage {
       this.applyGroup(g);
     }
     this.applyLit();
+    for (const c of this.cache.values()) for (const g of c.groups) if (g.logo && g.logo.dark !== p.dark) {
+      g.logo.map?.dispose();
+      g.logo.dark = p.dark;
+      g.logo.map = wordmark(p.dark, () => { this.dirty = true; this.kick(); });
+      g.logo.needsUpdate = true;
+    }
     if (this.prog) {
       this.paperIn = unToneMap(p.sky);
       this.grid.material.color.copy(p.line);
@@ -1009,7 +1073,7 @@ export class Stage {
     for (const c of this.cache.values()) {
       c.root.traverse((o) => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); });
       for (const l of c.contact) l.mat.map?.dispose();
-      for (const g of c.groups) g.material.alphaMap?.dispose();
+      for (const g of c.groups) { g.material.alphaMap?.dispose(); g.logo?.map?.dispose(); }
     }
     if (this.envTex) this.envTex.dispose();
     this.renderer.domElement.removeEventListener('webglcontextlost', this.onLost);

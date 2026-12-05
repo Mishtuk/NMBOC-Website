@@ -1,6 +1,6 @@
 // A. Anchor store in a shopping centre: ~25,000 sq ft box (50 x 46 m), tall parapet entry, dimmed neighbours, parking.
 // Units are metres. The storefront faces +z; the box spans x -25..25, z -46..0.
-import { rng, bay, park, lightPole } from './common.js';
+import { rng, bay, park, reserve, lightPole } from './common.js';
 
 export const config = {
   target: [0, 1, -12],
@@ -37,7 +37,7 @@ export function build(b) {
     lot.push(bay(b, 6, 0, x0, x1, zc, { islands: [mid], ada: zc === BAYS[0] ? 2 : 0, adaAt: Math.abs(x0) < Math.abs(x1) ? x0 : x1 }));
     for (const x of [mid, Math.abs(x0) < Math.abs(x1) ? x0 : x1]) lightPole(b, 0, x, zc);
   }
-  b.box({ p: 0, m: 'concrete', s: false }, 128, 0.15, 0.4, 0, 0, 60.6);   // far curb
+  for (const sx of [-1, 1]) b.box({ p: 0, m: 'concrete', s: false }, 59, 0.15, 0.4, sx * 34.5, 0, 60.6);   // far curb, open at the spine
 
   // ---- 1 Site and demolition ----
   b.box({ p: [1, 1], m: 'earth', e: false, s: false, a: 'fade' }, 52, 0.06, 48, 0, 0, -23);
@@ -138,15 +138,17 @@ export function build(b) {
   for (const [z, d] of [[8.5, 6], [26.65, 6.8], [44.95, 6.8]])   // zebra crossings on the walk line: fire lane and both aisles
     for (let x = -3.5; x <= 3.6; x += 1) b.box(paint, 0.5, 0.01, d, x, 0.04, z);
   for (const sx of [-1, 1]) b.box(paint, 58, 0.01, 0.12, sx * 33, 0.04, 5.4);   // fire-lane line along the curb
-  park(b, 6, rng(4), lot.flatMap((l) => l.slots), [0, 3], 10, 62);
+  const slots = lot.flatMap((l) => l.slots);
+  reserve(slots, 9.2, 20.15);   // phase 7: the service van's stall
+  park(b, 6, rng(4), slots, [0, 3], 10, 62);
   for (const x of [-61.6, 61.6]) for (const z of BAYS) b.tree({ p: 6, a: 'grow' }, x, z, 6.5);   // outer end caps
   for (const x of [-59, -47, -35, -23, -11, 11, 23, 35, 47, 59]) b.tree({ p: 6, a: 'grow' }, x, 63, 6);   // far landscape strip
   for (const x of [-26, 26]) b.tree({ p: 6 }, x, 3.6, 5);
 
-  // ---- 7 Ongoing care ----
-  b.box({ p: [7, 7], m: 'wall' }, 2.1, 2.5, 5.8, 29, 0.1, 8);
-  b.box({ p: [7, 7], m: 'glass', e: false }, 1.9, 0.9, 0.1, 29, 1.5, 10.92);
-  b.box({ p: [7, 7], m: 'accent', e: false }, 2.12, 0.25, 4.0, 29, 1.2, 7.4);
+  // ---- 7 Ongoing care: the service van comes in down the spine and parks in the free stall nearest the door (never the
+  // fire lane); the handyman walks down the row, over the crossing and in through the doors ----
+  b.careVisit([[2.5, 66], [2.5, 36], [3.6, 29.8], [6.2, 27.6], [8.6, 25.6], [9.2, 23.4], [9.2, 20.4]],
+    [[7.9, 18.6], [7.75, 16], [7.75, 13], [4.2, 11.2], [2, 9.5], [1.6, 5.2], [1.3, 1.2], [1.1, -2.5]]);
 
   // contact shadows: store (from the frame), entry tower, dimmed neighbours
   b.contact(2, 0, -23, 50, 46, 0, 3).contact(2, 0, 1, 21, 3, 0, 1.6).contact(0, -45, -20, 38, 40, 0, 3).contact(0, 45, -20, 38, 40, 0, 3);

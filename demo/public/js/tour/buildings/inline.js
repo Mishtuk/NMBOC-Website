@@ -1,6 +1,6 @@
 // B. Inline store in a strip centre: a tenant build-out inside an existing shell. The bay is 12 x 24 m
 // (x -6..6, z -24..0); four dimmed neighbour bays share the walkway canopy. The interior is the point.
-import { rng, bay, park, lightPole } from './common.js';
+import { rng, bay, park, reserve, lightPole } from './common.js';
 
 export const config = {
   target: [0, 0.5, -10],
@@ -151,14 +151,15 @@ export function build(b) {
   b.box({ p: 5, m: 'steel' }, 3.6, 2.4, 0.6, 0, 0.15, -23.4);
 
   // ---- 6 Opening day ----
-  park(b, 6, rng(9), lot.flatMap((l) => l.slots), [0, 2], 8, 40);
+  const slots = lot.flatMap((l) => l.slots);
+  reserve(slots, 2.75, 19.15);   // phase 7: the service van's stall
+  park(b, 6, rng(9), slots, [0, 2], 8, 40);
   for (const x of [-32.4, 32.4]) b.tree({ p: 6 }, x, 16.5, 5.5);   // end caps (the far row's caps keep the poles' light clear)
   for (const x of [-9, 9]) b.box({ p: 6, m: 'concrete' }, 1.2, 0.7, 1.2, x, 0.15, 3.4);
 
   // ---- 7 Ongoing care ----
-  b.box({ p: [7, 7], m: 'wall' }, 2.1, 2.5, 5.8, 8.1, 0.1, 6.0);
-  b.box({ p: [7, 7], m: 'glass', e: false }, 1.9, 0.9, 0.1, 8.1, 1.5, 8.92);
-  b.box({ p: [7, 7], m: 'accent', e: false }, 2.12, 0.25, 4.0, 8.1, 1.2, 5.4);
+  b.careVisit([[44, 23.9], [14, 23.9], [5.5, 23.7], [3.2, 22.2], [2.75, 20.6], [2.75, 19.4]],
+    [[1.5, 17.6], [1.375, 14], [1.375, 10.6], [1, 6], [0.6, 2], [0.4, -1.8]]);
 
   // contact shadow: the strip
   b.contact(0, 0, -12, 60, 24, 0, 2.6);

@@ -33,15 +33,16 @@ export class Builder {
     this.anchors = {};
     this.pads = [];   // baked contact-shadow footprints (drawn into one texture by the stage)
     this.paint = new Map();   // lot markings per phase range: drawn into one mipmapped texture by the stage
+    this.paths = {};          // phase 7 care visit: { van: [[x,z],...], man: [[x,z],...] } (the stage moves the 'move' groups)
   }
 
   push(o, geo) {
     const [a, b] = range(o.p);
     const anim = o.a || 'grow';
-    const k = `${a}|${b}|${o.m}|${anim}|${o.v || ''}|${o.e === false ? 0 : 1}|${o.s === false ? 0 : 1}`;
+    const k = `${a}|${b}|${o.m}|${anim}|${o.v || ''}|${o.e === false ? 0 : 1}|${o.s === false ? 0 : 1}|${o.move || ''}`;
     let g = this.groups.get(k);
     if (!g) {
-      g = { from: a, to: b, mat: o.m, anim, view: o.v || null, edges: o.e !== false, shadow: o.s !== false, geos: [] };
+      g = { from: a, to: b, mat: o.m, anim, view: o.v || null, edges: o.e !== false, shadow: o.s !== false, move: o.move || null, geos: [] };
       this.groups.set(k, g);
     }
     g.geos.push(geo);
@@ -135,6 +136,26 @@ export class Builder {
     return this;
   }
 
+  /** Phase 7 care visit: a service van (built at the origin, nose +z) and a handyman, each moved along its path by the
+   *  stage. van: [[x,z],...] from the lot entrance to a stall near the door; man: from the van's door into the store. */
+  careVisit(van, man) {
+    const v = { p: [7, 7], a: 'grow', move: 'van' }, w = { p: [7, 7], a: 'grow', move: 'man', e: false };
+    this.box({ ...v, m: 'wall' }, 2.0, 2.2, 5.2, 0, 0.3, 0);                       // body (the wordmark goes on its sides)
+    this.box({ ...v, m: 'wall', e: false }, 1.9, 0.5, 1.0, 0, 0.3, 3.0);           // low nose
+    this.box({ ...v, m: 'glass', e: false }, 1.8, 0.75, 0.08, 0, 1.45, 2.62);      // windshield
+    for (const sx of [-1, 1]) {
+      this.box({ ...v, m: 'glass', e: false }, 0.06, 0.6, 1.0, sx * 1.0, 1.55, 1.85);   // cab windows
+      this.box({ ...v, m: 'accent', e: false }, 0.05, 0.22, 5.0, sx * 1.0, 0.85, 0);    // accent stripe
+    }
+    this.box({ ...w, m: 'line' }, 0.36, 0.85, 0.24, 0, 0, 0);          // legs
+    this.box({ ...w, m: 'steel' }, 0.48, 0.62, 0.3, 0, 0.85, 0);       // work shirt
+    this.box({ ...w, m: 'wall' }, 0.22, 0.24, 0.22, 0, 1.5, 0);        // head
+    this.cyl({ ...w, m: 'accent' }, 0.17, 0.12, 0, 1.72, 0, 'y', 10, 0.12);   // hard hat
+    this.box({ ...w, m: 'accent' }, 0.12, 0.22, 0.42, 0.32, 0.38, 0.05);     // toolbox in the right hand
+    this.paths = { van, man };
+    return this;
+  }
+
   /** Low-poly ball (icosahedron) centred at (x,y,z): stylized tree crowns. */
   ico(o, r, x, y, z, detail = 0) {
     this.push(o, place(new THREE.IcosahedronGeometry(r, detail), x, y, z));
@@ -176,7 +197,7 @@ export class Builder {
         lines = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25));
         mesh.add(lines);
       }
-      out.push({ mesh, lines, from: g.from, to: g.to, mat: g.mat, anim: g.anim, view: g.view, mid: g.mid });
+      out.push({ mesh, lines, from: g.from, to: g.to, mat: g.mat, anim: g.anim, view: g.view, mid: g.mid, move: g.move });
     }
     for (const p of this.paint.values()) {   // one plane per phase range, just above the asphalt; the stage bakes p.rects
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -188,6 +209,6 @@ export class Builder {
       mesh.receiveShadow = true;
       out.push({ mesh, lines: null, from: p.from, to: p.to, mat: 'stripe', anim: 'fade', view: p.view, paint: { rects: p.rects, bounds: [x0, x1, z0, z1] } });
     }
-    return { groups: out, colliders: this.colliders, anchors: this.anchors, pads: this.pads };
+    return { groups: out, colliders: this.colliders, anchors: this.anchors, pads: this.pads, paths: this.paths };
   }
 }

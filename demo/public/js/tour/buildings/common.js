@@ -67,6 +67,13 @@ export function park(b, p, r, slots, door, near = 12, far = 60) {
   }
 }
 
+/** Keep the stall at (x, z) free (the care visit's van parks there). */
+export function reserve(slots, x, z) {
+  const s = slots.find((q) => Math.abs(q.x - x) < 0.2 && Math.abs(q.z - z) < 0.3);
+  if (!s) throw new Error(`no stall at ${x}, ${z}`);
+  s.taken = true;
+}
+
 export function lightPole(b, p, x, z, h = 9) {
   b.cyl({ p, m: 'steel', e: false }, 0.12, h, x, 0, z, 'y', 6);
   b.box({ p, m: 'concrete', e: false }, 0.7, 0.6, 0.7, x, 0, z);
