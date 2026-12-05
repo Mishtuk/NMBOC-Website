@@ -1168,6 +1168,7 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .facts-band .facts dd.word { font-size: calc(var(--numeral) * .5); line-height: 1.9; }
 .offset-text h2 { margin-bottom: var(--s-3); }
 .split-head .sec-lede .arrow-link { display: flex; margin-top: var(--s-1); }
+.split-head .sec-lede > .arrow-link:only-child { margin-top: 0; }
 
 /* ---------- round 3: About (audit B4, S5) ---------- */
 .about-hero { padding-block: 0; }
