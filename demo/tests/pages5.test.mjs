@@ -18,7 +18,7 @@ test('projects: count line, lightbox position and ring', () => {
   assert.equal(countLine(1), 'Showing 1 photo'); assert.equal(countLine(24), 'Showing 24 photos'); assert.equal(countLine(0), 'Showing 0 photos');
   assert.equal(position(0, 24), '1 of 24');
   assert.equal(step(0, 5, -1), 4); assert.equal(step(4, 5, 1), 0);
-  assert.equal(countLine(16, 56), 'Showing 16 of 56 photos'); assert.equal(moreLabel(56), 'Show all 56 photos'); assert.equal(INITIAL, 16);
+  assert.equal(countLine(17, 56), 'Showing 17 of 56 photos'); assert.equal(moreLabel(56), 'Show all 56 photos'); assert.equal(INITIAL, 17);
 });
 test('projects page: every media photo once (one card per job as its cover) is in the grid, the Job log lists every job, no source comments', () => {
   const html = read('public/projects.html');

@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, urlOf, readData, DEFAULT_OG_IMAGE, NEWS_TAG, cleanNews, shortDate } from './seo-lib.mjs';
 import { placeName } from '../public/js/viewer-core.js';
+import { gridLead } from '../public/js/projects-core.js';
 import { brandTile, renderReels } from './fill-photos.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -154,13 +155,28 @@ ${text}
 <div class="offset-fig"><div class="frame" style="--ratio:4/3;${focus(p)}${vt ? `;view-transition-name:p-${esc(vt)}` : ''}">${pic(p, HERO, p.alt, { eager: true, big: true })}</div></div>
 </div>`;
 /** Four-up gallery, no short last row: 5 = first photo 2x2, 6 = photos 1 and 4 two wide, 7 = first two wide, 9 = first 2x2 (n % 4). Fewer than 4 photos fill the row. */
-export const lead = (i, n) => { if (n < 5) return ''; const r = n % 4; return r === 1 && i === 0 ? ' g-2x2' : (r === 2 && (i === 0 || i === 3)) || (r === 3 && i === 0) ? ' g-w2' : ''; };
+export const lead = (i, n) => { const c = gridLead(i, n); return c ? ` ${c}` : ''; };
 const nob = (t) => `<span class="nobr">${esc(t)}</span>`;
 /** Every photo is named: "Brand · Town, ST · Phase n" (round 3 S-R6). */
 const photoCap = (j, p) => [j.brand || j.client || j.projectKind || 'Retail project', `${j.town}, ${j.state}`, p.phase ? `Phase ${p.phase}` : ''].filter(Boolean).map(nob).join(' · ');
 const gallery = (j, list) => `<ul class="sp-grid sp-gal" style="--c:${list.length < 2 ? 2 : Math.min(list.length, 4)}">
 ${list.map((p, i) => `<li class="${lead(i, list.length).trim()}"><figure class="fig"><button type="button" class="photo-open" data-slug="${esc(p.slug)}" style="${focus(p)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button><figcaption>${photoCap(j, p)}</figcaption></figure></li>`).join('\n')}
 </ul>`;
+/** Round 3 N-R1: before / after slider, only for a job with both a phase 1 and a phase 6 photo. The top photo is clipped by --pos, which the range input sets (js/site.js). */
+export const beforeAfter = (j) => {
+  const b = j.photos.find((p) => p.phase === 1), a = [...j.photos].reverse().find((p) => p.phase === 6);
+  if (!b || !a) return '';
+  return `<section class="sec" aria-labelledby="sp-ba">
+<div class="wrap">
+<h2 id="sp-ba">Before and after</h2>
+<div class="ba" style="--pos:50%">
+<div class="ba-fig frame" style="--ratio:4/3">${pic(a, HERO, a.alt)}<div class="ba-top">${pic(b, HERO, b.alt)}</div><span class="ba-l ba-l1">Before</span><span class="ba-l ba-l2">Opening day</span></div>
+<label class="ba-ctl"><span class="vh">Move to compare before and opening day</span><input type="range" min="0" max="100" step="5" value="50"></label>
+</div>
+</div>
+</section>
+`;
+};
 const cover = (j) => [...j.photos].sort((a, b) => b.phase - a.phase)[0];
 const GRID = '(min-width: 1100px) 22rem, (min-width: 640px) 33vw, 50vw';
 const card = (j) => `<li class="sp-card"><a href="/${esc(j.path)}"><span class="sp-card-img" style="view-transition-name:p-${esc(j.slug)}">${pic(cover(j), GRID, cover(j).alt)}</span><span class="sp-card-t">${esc(j.name)}</span><span class="label">${jobLine(j)}</span></a></li>`;
@@ -183,7 +199,7 @@ ${gallery(j, j.photos)}
 <h1>${esc(j.name)}</h1>
 <blockquote class="sp-quote"><p>${esc(`“${q(j.quote)}”`)}</p><p>${ext(j.post, 'From our post', j.name)}</p></blockquote>${j.startPost ? `
 <blockquote class="sp-quote"><p>${esc(`“${q(j.startQuote)}”`)}</p><p>${ext(j.startPost, 'From our start-of-job post', j.name)}</p></blockquote>` : ''}`, cover(j), j.slug)}
-${sections}
+${beforeAfter(j)}${sections}
 <section class="sec" aria-labelledby="sp-3d">
 <div class="wrap g12 offset">
 <div class="offset-fig"><div class="frame" style="--ratio:4/3">${pic(still, '(min-width: 1100px) 55vw, 100vw')}</div></div>

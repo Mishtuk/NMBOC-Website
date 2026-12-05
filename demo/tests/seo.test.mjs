@@ -264,3 +264,11 @@ test('four-up galleries: the lead photos make the cell count a multiple of 4 (no
     assert.equal(cells % 4, 0, `n=${n}`);
   }
 });
+
+test('before/after slider: only for a job with a phase 1 and a phase 6 photo', async () => {
+  const { buildModels, beforeAfter } = await import('../tools/seo-pages.mjs');
+  const j = buildModels().jobs.find((x) => x.photos.length > 1);
+  const with16 = { ...j, photos: j.photos.map((p, i) => ({ ...p, phase: i === 0 ? 1 : 6 })) };
+  assert.equal(beforeAfter({ ...j, photos: j.photos.map((p) => ({ ...p, phase: 3 })) }), '');
+  assert.match(beforeAfter(with16), /<input type="range" min="0" max="100" step="5"/);
+});
