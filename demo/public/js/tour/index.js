@@ -99,6 +99,7 @@ export async function mountTour(rootEl, opts = {}) {
         onFrame: (cam) => hot.update(cam, ui.canvas.clientWidth, ui.canvas.clientHeight),
         onFail: fail,
       });
+      ui.canvas.style.touchAction = 'pan-y';   // OrbitControls sets 'none' inline, which trapped one-finger swipes on the model; DESIGN 'Input': a vertical swipe scrolls the page, a sideways one orbits, two fingers pinch
       stage.applyPalette(readPalette());
       stage.setBuilding(state.building, state.phase);
       stage.setPhase(state.phase, true);
