@@ -1114,7 +1114,7 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .areas caption { caption-side: bottom; text-align: left; padding-top: var(--s-2); color: var(--muted); font-size: var(--step--1); }
 .areas th { text-align: left; font: 600 var(--step--1)/1.3 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); padding: 0 var(--s-3) var(--s-1) 0; border-bottom: 2px solid var(--text); vertical-align: bottom; }
 .areas td { padding: var(--s-1) var(--s-3) var(--s-1) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
-.areas td:first-child { font: 400 var(--label)/1.3 var(--font-mono); letter-spacing: .04em; white-space: nowrap; }
+.areas td:first-child { font-weight: 600; white-space: nowrap; }   /* N-R5: the full state name, body type */
 .areas td:first-child a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); font-weight: 600; }
 .areas td:nth-child(2) { white-space: nowrap; }
 @media (max-width: 639px) { .areas td, .areas th { overflow-wrap: anywhere; } }

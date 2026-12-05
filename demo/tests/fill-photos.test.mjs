@@ -194,7 +194,7 @@ test('job log hides the Work column (class no-work) only when every row has the 
 
 test('[[areas]] table: state link only where a page exists, every cell escaped', () => {
   const out = areasTable([{ abbr: 'NJ', name: 'New Jersey', path: 'where-we-build/new-jersey.html', count: 5, towns: ['Howell', '<b>x</b>'] }, { abbr: 'DE', name: '', path: null, count: 1, towns: ['Dover'] }]);
-  assert.match(out, /<a href="\/where-we-build\/new-jersey\.html">NJ<span class="vh"> \(New Jersey jobs\)<\/span><\/a>/);
+  assert.match(out, /<a href="\/where-we-build\/new-jersey\.html">New Jersey<span class="vh"> jobs<\/span><\/a>/);
   assert.ok(!out.includes('<b>x') && out.includes('&#60;b&#62;'));
   assert.equal((out.match(/<a /g) || []).length, 1);
   assert.match(out, /<th scope="col">State<\/th><th scope="col">Jobs on this site<\/th><th scope="col">Towns<\/th>/);

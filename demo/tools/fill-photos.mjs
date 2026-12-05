@@ -281,7 +281,7 @@ export function renderAreas({ root, warn }) {
   return areasTable(areas);
 }
 export function areasTable(areas) {
-  const tr = areas.map((a) => `<tr><td>${a.path ? `<a href="/${esc(a.path)}">${esc(a.abbr)}<span class="vh"> (${esc(a.name)} jobs)</span></a>` : esc(a.abbr)}</td><td>${+a.count}</td><td>${a.towns.map(esc).join(', ')}</td></tr>`).join('\n');
+  const tr = areas.map((a) => `<tr><td>${a.path ? `<a href="/${esc(a.path)}">${esc(a.name || a.abbr)}<span class="vh"> jobs</span></a>` : esc(a.name || a.abbr)}</td><td>${+a.count}</td><td>${a.towns.map(esc).join(', ')}</td></tr>`).join('\n');
   return `<div class="joblog-wrap"><table class="areas"><caption>Jobs with photos on this site, not a full count. We work nationwide.</caption><thead><tr><th scope="col">State</th><th scope="col">Jobs on this site</th><th scope="col">Towns</th></tr></thead><tbody>
 ${tr}
 </tbody></table></div>`;
