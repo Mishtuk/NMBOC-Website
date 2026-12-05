@@ -142,3 +142,38 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 export const shortDate = (d) => { const [y, m, day] = String(d).split('-'); return `${MON[+m - 1]} ${+day}, ${y}`; };
 /** "2026-11" -> "Nov 2026" */
 export const shortMonth = (ym) => { const [y, m] = String(ym).split('-'); return `${MON[+m - 1]} ${y}`; };
+
+/** URL-safe slug. */
+export const slugify = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+/** The social site a post lives on, from its (allowlisted) URL: "Instagram". */
+export const sourceOf = (url) => { const h = (String(url).match(/^https:\/\/www\.(instagram|linkedin|facebook)\.com\//) || [])[1] || ''; return h && h[0].toUpperCase() + h.slice(1); };
+/**
+ * cleanNews plus, per post, a UNIQUE page title, slug and path (/news/<slug>.html). A title used by several posts ("Team birthdays")
+ * gets the month and year of its post date, then the full date if that still collides, then a counter. Never a name: only
+ * the post date. news.json titles stay as they are (the cards show the date beside them).
+ */
+export function newsEntries(items) {
+  const rows = cleanNews(items).map((n) => ({ ...n }));
+  const count = (key) => { const m = new Map(); rows.forEach((n) => m.set(n[key], (m.get(n[key]) || 0) + 1)); return m; };
+  rows.forEach((n) => { n.pageTitle = n.title; });
+  for (const add of [(n) => shortMonth(n.date.slice(0, 7)), (n) => shortDate(n.date)]) {
+    const c = count('pageTitle');
+    rows.forEach((n) => { if (c.get(n.pageTitle) > 1) n.pageTitle = `${n.title}, ${add(n)}`; });
+  }
+  const seen = new Map();
+  rows.forEach((n) => { const k = seen.get(n.pageTitle) || 0; seen.set(n.pageTitle, k + 1); if (k) n.pageTitle += ` (${k + 1})`; });
+  const slugs = new Set();
+  for (const n of rows) {
+    n.slug = slugify(n.pageTitle.replace(/['’]/g, ''));
+    if (!n.slug || slugs.has(n.slug)) throw new Error(`duplicate news page slug ${n.slug}`);
+    slugs.add(n.slug); n.path = `news/${n.slug}.html`;
+  }
+  return rows;
+}
+
+/** A news item page: NewsArticle with the Organization as author and publisher; image = one ImageObject, or none when the post has no photo. */
+export function newsArticleNode({ headline, pagePath, datePublished, description, image }) {
+  const node = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline, description, datePublished, author: orgRef(), publisher: orgRef(), mainEntityOfPage: urlOf(pagePath) };
+  node.image = [{ '@type': 'ImageObject', contentUrl: urlOf(image.path), width: image.width, height: image.height, caption: image.alt, creditText: 'NMBOC', copyrightNotice: '© NMBOC' }];
+  return node;
+}

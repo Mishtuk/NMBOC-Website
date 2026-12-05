@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { jobLine, coverOf, placeName } from '../public/js/viewer-core.js';
 import { INITIAL, gridLead, brandKey, stateKey, countLine } from '../public/js/projects-core.js';
-import { cleanNews, NEWS_TAG, shortDate, shortMonth } from './seo-lib.mjs';
+import { newsEntries, NEWS_TAG, shortDate, shortMonth } from './seo-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -349,7 +349,8 @@ export function renderReels(posts, ctx, { sizes = '50vw', eagerFirst = 0, slide 
     return `<${tag} class="reel${pic ? '' : ' reel-ph'}"${sl}${fx ? ` style="${fx}"` : ''}><article><div class="reel-img">${pic}</div>`
       + `<p class="reel-top"><time datetime="${esc(p.date)}">${esc(shortDate(p.date))}</time><span class="reel-chip">${esc(NEWS_TAG[p.type])}</span></p>`
       + `<div class="reel-bot"><h3>${esc(p.title)}</h3>${p.text ? `<p>${esc(p.text)}</p>` : ''}`
-      + `<a class="reel-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View post<span class="vh">: ${esc(p.title)} (opens in a new tab)</span>${ARROW_OUT}</a></div></article></${tag}>`;
+      + (p.path ? `<a class="reel-link" href="/${esc(p.path)}">View post<span class="vh">: ${esc(p.title)}, ${esc(shortDate(p.date))}</span></a>`
+        : `<a class="reel-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View post<span class="vh">: ${esc(p.title)} (opens in a new tab)</span>${ARROW_OUT}</a>`) + `</div></article></${tag}>`;
   });
   return lis.join('\n');
 }
@@ -362,7 +363,7 @@ export function renderNews(body, ctx) {
   let items = [];
   try { items = JSON.parse(fs.readFileSync(path.join(ctx.root, '..', 'data', 'news.json'), 'utf8')); } catch { ctx.warn('news: data/news.json missing'); return ''; }
   const n = parseInt(a.n, 10) > 0 ? parseInt(a.n, 10) : 6;
-  let posts = cleanNews(items);
+  let posts = newsEntries(items);
   if (typeof a.month === 'string') posts = posts.filter((p) => p.date.startsWith(a.month));
   else posts = posts.slice(0, n);
   if (!posts.length) return '<p class="pg-empty">No posts to show yet.</p>';

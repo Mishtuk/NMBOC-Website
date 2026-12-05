@@ -31,6 +31,7 @@ const RULES = {
   Service: { req: ['serviceType', 'provider'], rec: ['areaServed', 'url'] },
   Article: { req: ['headline', 'datePublished', 'image'], rec: ['author', 'publisher', 'mainEntityOfPage'] },
 };
+RULES.NewsArticle = RULES.Article;
 RULES.LocalBusiness = RULES.GeneralContractor = { req: ['name', 'address'], rec: ['url', 'telephone', 'image', 'logo', 'sameAs'] };
 
 export function checkNode(n, ids, errors, warns, where) {
@@ -56,7 +57,7 @@ export function checkNode(n, ids, errors, warns, where) {
   if (!rule) return err(`no rule for @type ${t}`);
   need(n, rule.req, err, t);
   rule.rec.forEach((k) => { if (n[k] === undefined) warns.push(`${where}: ${t} lacks recommended ${k}`); });
-  if (t === 'Article') {
+  if (t === 'Article' || t === 'NewsArticle') {
     if (!n.headline || n.headline.length > 110) err(`headline missing or over 110 chars`);
     (Array.isArray(n.image) ? n.image : [n.image]).forEach((im, i) => { if (!(typeof im === 'string' ? im : im?.contentUrl || im?.url)) err(`image[${i}] has no URL`); });
   }

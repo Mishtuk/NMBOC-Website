@@ -84,3 +84,8 @@ h3.label { white-space: normal; }   /* phase names wrap at 200% text instead of 
 html:not(.js) .ba-ctl { display: none; }
 .sp-head .job-facts { max-width: 40rem; grid-template-columns: repeat(auto-fit, minmax(min(6.5rem, 100%), 1fr)); gap: var(--s-3); margin: var(--s-3) 0 var(--s-4); padding-top: var(--s-3); }
 .sp-head .job-facts dd.word { font-size: var(--step-0); line-height: 1.3; letter-spacing: 0; color: var(--text); }
+
+/* news post pages: newer / older post links */
+.ni-pn { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.ni-pn li { display: grid; gap: .25rem; min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 640px) { .ni-pn { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -171,7 +171,7 @@ test('[[joblog]] is a real table (caption, th scope, time) and escapes every cel
   assert.equal((fillPhotos('[[joblog]]', { root, warn() {} }).match(/<tr role="row"><td/g) || []).length, 3);
 });
 
-test('[[news]] shows the newest valid posts, escaped; external links get rel and the new-tab hint; bad links are dropped', () => {
+test('[[news]] shows the newest valid posts, escaped; cards link to each post page; bad links are dropped', () => {
   const root = site([], []);
   fs.writeFileSync(path.join(root, '..', 'data', 'news.json'), JSON.stringify([
     { date: '2026-11-01', type: 'event', title: 'Old <script>', text: 'x', url: 'https://www.instagram.com/nmboc_/p/A/', job: null },
@@ -181,8 +181,8 @@ test('[[news]] shows the newest valid posts, escaped; external links get rel and
   const out = fillPhotos('[[news n=2]]', { root, warn() {} });
   assert.deepEqual([...out.matchAll(/<h3>([^<]*)<\/h3>/g)].map((m) => m[1]), ['New', 'Old &#60;script&#62;']);
   assert.ok(!out.includes('<script>') && !/Evil|javascript:/.test(out));
-  assert.equal((out.match(/target="_blank" rel="noopener noreferrer"/g) || []).length, 2);
-  assert.equal((out.match(/\(opens in a new tab\)/g) || []).length, 2);
+  assert.deepEqual([...out.matchAll(/class="reel-link" href="([^"]*)"/g)].map((m) => m[1]), ['/news/new.html', '/news/old-script.html']);
+  assert.ok(!/target="_blank"|instagram\.com/.test(out), 'the original post is linked from the post page');
   assert.equal((out.match(/class="reel reel-ph"/g) || []).length, 2);   // no image: a plain dark card, never an invented photo
 });
 
