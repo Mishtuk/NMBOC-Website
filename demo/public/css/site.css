@@ -189,7 +189,8 @@ a[href^="tel:"] { letter-spacing: .01em; }
 .sub-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
 .has-sub { position: relative; }
-.svc-panel { position: absolute; left: 0; top: calc(100% + 8px); z-index: 40; width: 22rem; max-width: calc(100vw - 2 * var(--gutter)); padding: .375rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-pop); }
+/* N-R7: the panel floats 8px under the header rule ((64px row - 48px button) / 2 + 1px rule + 8px) and its thumbnails line up with the word Services (button padding .75rem - panel padding .375rem - row padding .625rem - 1px border) */
+.svc-panel { position: absolute; left: calc(.75rem - .375rem - .625rem - 1px); top: calc(100% + (64px - var(--tap)) / 2 + 9px); z-index: 40; width: 22rem; max-width: calc(100vw - 2 * var(--gutter)); padding: .375rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-pop); }
 .svc-panel:not([hidden]) { animation: dd-in 140ms ease-out; }
 @keyframes dd-in { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .svc-panel:not([hidden]) { animation: none; } }
@@ -198,10 +199,11 @@ a[href^="tel:"] { letter-spacing: .01em; }
 .svc-panel img { display: block; width: 56px; height: 42px; object-fit: cover; border-radius: 4px; background: var(--bg2); }
 .svc-panel a strong { display: block; color: var(--text); font: 600 var(--step-0)/1.25 var(--font-body); }
 .svc-t > span { display: block; margin-top: 2px; color: var(--muted); font-size: var(--step--1); line-height: 1.4; }
-.svc-panel a:hover, .svc-panel a:focus-visible { background: var(--bg2); box-shadow: inset 3px 0 0 var(--accent); }
+.svc-panel a:hover, .svc-panel a:focus-visible { background: color-mix(in srgb, var(--accent) 9%, var(--bg2)); box-shadow: inset 3px 0 0 var(--accent); }   /* a touch of accent so the row still reads on the dark surfaces */
 .svc-panel a:focus-visible { outline-offset: -3px; }
 .svc-panel a:hover strong, .svc-panel a:focus-visible strong { color: var(--accent); }
-.svc-panel a[aria-current] strong::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: .5em; border-radius: 50%; background: var(--accent); vertical-align: .15em; }
+.nav .svc-panel a[aria-current] { position: relative; padding-right: 1.75rem; }
+.svc-panel a[aria-current]::after { content: ""; position: absolute; right: .875rem; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--accent); }   /* current page: a trailing dot, so the titles keep one left edge */
 .hdr-emerg { display: none; align-items: center; gap: .5rem; min-height: var(--tap); padding: 0 .25rem; color: var(--text); font: 600 .9375rem/1.2 var(--font-body); text-decoration: none; white-space: nowrap; }
 .hdr-emerg svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--accent); }
 .hdr-emerg:hover span { text-decoration: underline; text-underline-offset: .22em; }
@@ -222,10 +224,9 @@ a[href^="tel:"] { letter-spacing: .01em; }
 .menu-close::before { content: ""; flex: none; width: .95em; height: .95em; background: currentColor; -webkit-mask: var(--i-x) center/contain no-repeat; mask: var(--i-x) center/contain no-repeat; }
 .menu-dialog nav { max-width: 36rem; margin-inline: auto; }
 .menu-dialog nav > ul > li > a, .menu-group > span { display: flex; align-items: center; min-height: 56px; border-bottom: 1px solid var(--line); font: 600 var(--step-1)/1.2 var(--font-body); text-decoration: none; color: var(--text); }
-.menu-group > span { color: var(--muted); font: 600 var(--step--1)/1.3 var(--font-body); letter-spacing: 0; text-transform: none; }
+.menu-group > span { align-items: flex-end; min-height: 44px; padding-bottom: .375rem; border-bottom: 0; color: var(--muted); font: 600 var(--step--1)/1.3 var(--font-body); letter-spacing: 0; text-transform: none; }   /* a group label, not a row */
 .menu-group ul a { display: flex; align-items: center; min-height: var(--tap); padding-left: var(--s-3); border-bottom: 1px solid var(--line); text-decoration: none; color: var(--text); font-weight: 600; }
-.menu-dialog a[aria-current] { position: relative; }
-.menu-dialog a[aria-current]:not(.btn)::before { content: ""; position: absolute; left: -16px; top: 12px; bottom: 12px; width: 3px; background: var(--accent); }
+.menu-dialog nav > ul a[aria-current] { padding-left: var(--s-3); box-shadow: inset 3px 0 0 var(--accent); }   /* the current page marker sits inside the row, not on the screen edge */
 .menu-dialog .btn[aria-current] { box-shadow: none; }
 .menu-actions { display: grid; gap: var(--s-1); margin-top: var(--s-4); }
 .menu-apply { display: flex; align-items: center; justify-content: center; min-height: var(--tap); color: var(--text); font-weight: 600; text-underline-offset: .22em; }
