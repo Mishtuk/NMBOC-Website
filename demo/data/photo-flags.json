@@ -1,4 +1,8 @@
 {
  "_note": "noLead: never a page head or gallery lead photo (shows another company's name). Still allowed deeper in a gallery.",
- "noLead": ["job-anchor-buffalo-ny-p5-1", "job-anchor-buffalo-ny-p5-2"]
+ "noLead": [
+  "job-anchor-buffalo-ny-p5-1",
+  "job-anchor-buffalo-ny-p5-2",
+  "job-anchor-columbia-md-p1-3"
+ ]
 }
