@@ -119,15 +119,18 @@ export function renderGallery({ root, media, tour, jobs = [], names = loadStoreN
     // one short caption line per card (art review r1-1 #13): the town and photo count for a job, the category for a loose photo; the full text is the title
     const sn = !job && Object.hasOwn(names, e.slug) && typeof names[e.slug]?.name === 'string' ? names[e.slug] : null;
     const capText = job ? `${placeName(job.town)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : sn ? `${sn.name}${sn.town ? `, ${sn.town.replace(/,\s*([A-Z]{2})$/, ' $1')}` : ''}` : (CAT_LABEL[e.category] || 'Project');
-    const capHtml = job ? `${esc(nbh(placeName(job.town)).replace(/ [A-Z]{2}$/, ''))}${/ [A-Z]{2}$/.test(placeName(job.town)) ? `<span class="cap-st"> ${esc(placeName(job.town).slice(-2))}</span>` : ''}<span class="cap-name">${job.client ? `${esc(job.client)} · ` : ''}${job.count} ${job.count === 1 ? 'photo' : 'photos'}</span>` : sn ? `<span class="cap-n">${esc(nbh(sn.name))}</span>${sn.town ? `<span class="cap-name">${esc(sn.town.replace(/,\s*([A-Z]{2})$/, ' $1'))}</span>` : ''}` : `<span class="cap-n">${esc(nbh(ph && name ? `Phase ${ph} · ${name}` : capText))}</span>`;   // a job card: town, then the count on its own line
+    const stage = e.category === 'completed' || ph === 6 ? 'Finished' : ph >= 1 && ph <= 5 ? 'In progress' : (CAT_STATUS[e.category] || '');   // where the job stands, folded into line 2 (round 3 review 3, S3-4)
+    const town = job ? placeName(job.town).replace(/ ([A-Z]{2})$/, ', $1') : sn?.town ? sn.town : '';
+    const line2 = [town, stage, job ? `${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : ''].filter(Boolean).join(' · ');
+    // line 1: the store (a job) or the phase (a loose photo); a loose photo with no phase falls back to its named work, then the category
+    const line1 = job ? (job.client || job.storeType) : ph ? `Phase ${ph}${name ? ` · ${name}` : ''}` : sn ? sn.name : (CAT_LABEL[e.category] || 'Project');
+    const capHtml = `<span class="cap-n">${esc(nbh(line1))}</span><span class="cap-name">${esc(nbh(line2))}</span>`;
     const capTitle = job ? `${jobLine(job)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : ph ? `${capText}, phase ${ph}${name ? `: ${name}` : ''}` : capText;
-    const stage = e.category === 'completed' || ph === 6 ? 'Finished' : ph >= 1 && ph <= 5 ? 'In progress' : (CAT_STATUS[e.category] || '');   // every card opens its caption with where it stands (round 3 S3): Finished, In progress, Maintenance ...
-    const status = stage ? `<span class="label st status">${stage}</span>` : '';
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
     const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes, first: i === 0, eager: i < 4 });   // the first row (4 across) is above the fold: not lazy
     const jobAttrs = job ? ` data-job="${esc(job.id)}"` : '';
     const aria = job ? ` aria-label="${esc(`${jobLine(job)}, ${job.count} ${job.count === 1 ? 'photo' : 'photos'}: open the photo viewer`)}"` : '';
-    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${jobAttrs}><figure class="fig"><a class="thumb"${aria} href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a>${status}<figcaption title="${esc(capTitle)}"><span class="tag">${capHtml}</span></figcaption></figure></li>`;
+    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${jobAttrs}><figure class="fig"><a class="thumb"${aria} href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption title="${esc(capTitle)}"><span class="tag">${capHtml}</span></figcaption></figure></li>`;
   }).join('\n');
 }
 

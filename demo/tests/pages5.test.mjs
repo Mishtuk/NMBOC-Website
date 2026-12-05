@@ -35,7 +35,8 @@ test('projects page: every media photo once (one card per job as its cover) is i
   assert.ok(log.includes('<h2 id="joblog-h">Job log</h2>') && !html.includes('recent-band'));
   const filters = [...html.matchAll(/<input type="radio" name="type" value="([a-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(filters, ['all', 'buildout', 'groundup', 'maintenance'], 'four filters; "Completed" is a card tag, not a filter');
-  assert.ok(/<span class="label st status">Finished<\/span>/.test(html) && /<span class="label st status">In progress<\/span>/.test(html));
+  assert.ok(/<span class="cap-name">[^<]* · Finished/.test(html) && /<span class="cap-name">[^<]*In progress/.test(html), 'line 2 carries the stage');
+  assert.ok(!html.includes('cap-n">Retail interior') && !html.includes('hv-hint'));
   assert.ok(html.includes('<h1>Projects</h1>') && !/<dialog class="lb"/.test(html), 'the shared viewer builds its own dialog');
 });
 test('careers: ?team=, role cleaning, filter, count, ids', () => {

@@ -112,6 +112,8 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   still no signs, entrances, security detail; never Google's mesh/imagery). Brand logos: owner says use them.
   **Why:** owner picked the option; "I would like to really be amazed".
 
+- **D21** (2026-12-05, Desktop: review-3 N3-4, closed): no before/after slider. No job has both a phase 1 and a phase 6 photo (checked in `demo/public/data/jobs.json`: the closest are 1-3 and 5-6 splits), so "not enough material". The `beforeAfter()` template stays and shows itself the day a job has both.
+
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
 - Hard rules in `CONTEXT.md` are never traded away.

@@ -180,7 +180,8 @@ export const beforeAfter = (j) => {
 </section>
 `;
 };
-const cover = (j) => [...j.photos].sort((a, b) => b.phase - a.phase)[0];
+const NO_LEAD = new Set(readData('photo-flags.json').noLead);
+const cover = (j) => [...j.photos].sort((a, b) => (NO_LEAD.has(a.slug) - NO_LEAD.has(b.slug)) || b.phase - a.phase)[0];
 const GRID = '(min-width: 1100px) 22rem, (min-width: 640px) 33vw, 50vw';
 const card = (j) => `<li class="sp-card"><a href="/${esc(j.path)}"><span class="sp-card-img" style="view-transition-name:p-${esc(j.slug)}">${pic(cover(j), GRID, cover(j).alt)}</span><span class="sp-card-t">${esc(j.name)}</span><span class="label">${jobLine(j)}</span></a></li>`;
 
@@ -188,7 +189,7 @@ export function renderJobPage(j, all) {
   const sections = `<section class="sec" aria-labelledby="sp-photos">
 <div class="wrap">
 <h2 id="sp-photos">Photos from ${esc(j.name)}</h2>
-${gallery(j, j.photos)}
+${gallery(j, j.photos.length > 1 ? j.photos.filter((p) => p !== cover(j)) : j.photos)}
 </div>
 </section>`;
   const lastPhase = Math.max(...j.photos.map((p) => p.phase), 1);
@@ -341,7 +342,7 @@ ${rows}
 <div class="wrap">
 <h2 id="bp-photos">Photos from ${esc(br.name)} jobs</h2>
 ${jobs.map((j) => `<h3 class="label bp-cap">${esc(j.name)}</h3>
-${gallery(j, [...j.photos].sort((x, y) => y.phase - x.phase))}`).join('\n')}
+${gallery(j, [...j.photos].sort((x, y) => (NO_LEAD.has(x.slug) - NO_LEAD.has(y.slug)) || y.phase - x.phase))}`).join('\n')}
 </div>
 </section>
 ${b.extras.length ? `<section class="sec" aria-labelledby="bp-more">
