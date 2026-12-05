@@ -50,3 +50,7 @@ No brand without a job reached 3 photos (Ulta 2, HomeSense 1), so no new brand p
 
 ## Pass 3: Instagram
 Not retried. The older post codes (about 70) exist only in the owner's signed-in grid, and logged-out post pages give a 640 px crop. No login, no private API, no owner browser used. Resume only with a saved list of post codes.
+
+## Pass 4 (2026-12-05): paused before any photo was fetched
+Owner approved the signed-in Chrome for @nmboc_. Opened my own tab on the profile grid and tried to collect all post codes by auto-scrolling in one JavaScript call; the call timed out after 45 s (page busy), so no codes were read, no post opened, no image saved. `media.json` and the build are untouched. Own tab closed; the owner's four Instagram tabs were not touched.
+Next steps: scroll the grid in short steps (a few scrolls per JS call, keep a `window.__codes` set, save the codes to a file), then read each older post's caption (May 2021 to Apr 2023), and fetch qualifying slides for the empty brands listed above (method note in "Not yet searched"). Last post code reached: none.
