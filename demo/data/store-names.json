@@ -703,5 +703,40 @@
   "name": "Petco",
   "town": null,
   "how": "sign"
+ },
+ "brand-fivebelow-staten-island-front": {
+  "name": "Five Below",
+  "town": "Staten Island, NY",
+  "how": "source"
+ },
+ "brand-fivebelow-staten-island-inside": {
+  "name": "Five Below",
+  "town": "Staten Island, NY",
+  "how": "source"
+ },
+ "brand-fivebelow-gaithersburg-wall": {
+  "name": "Five Below",
+  "town": "Gaithersburg, MD",
+  "how": "source"
+ },
+ "brand-fivebelow-gaithersburg-floor": {
+  "name": "Five Below",
+  "town": "Gaithersburg, MD",
+  "how": "source"
+ },
+ "brand-dds-cheltenham-shell": {
+  "name": "dd's DISCOUNTS",
+  "town": "Cheltenham, PA",
+  "how": "source"
+ },
+ "brand-dds-cheltenham-floor": {
+  "name": "dd's DISCOUNTS",
+  "town": "Cheltenham, PA",
+  "how": "source"
+ },
+ "brand-starbucks-galloway-demo": {
+  "name": "Starbucks",
+  "town": "Galloway, NJ",
+  "how": "source"
  }
 }

@@ -3039,5 +3039,145 @@
     "brand": "petco",
     "finish": "progress",
     "upscaled": true
+  },
+  {
+    "slug": "brand-fivebelow-staten-island-front",
+    "sizes": [
+      480,
+      960
+    ],
+    "width": 1440,
+    "height": 950,
+    "source": "https://www.instagram.com/nmboc_/p/CyTLsP5Mf8r/",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.45
+    },
+    "alt": "Five Below storefront with its blue sign, grand-opening banner on the windows and young trees along the walk",
+    "brand": "five-below",
+    "finish": "finished"
+  },
+  {
+    "slug": "brand-fivebelow-staten-island-inside",
+    "sizes": [
+      480,
+      960
+    ],
+    "width": 1440,
+    "height": 950,
+    "source": "https://www.instagram.com/nmboc_/p/CyTLsP5Mf8r/",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.45
+    },
+    "alt": "Inside a finished Five Below with the New and Now wall, stocked shelves and display towers",
+    "brand": "five-below",
+    "finish": "finished"
+  },
+  {
+    "slug": "brand-fivebelow-gaithersburg-wall",
+    "sizes": [
+      480,
+      960
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "https://www.instagram.com/nmboc_/p/CgIR60aM2Y0/",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Five Below fit-out with colour wall graphics up, white display tables assembled and fixtures still being set",
+    "brand": "five-below",
+    "finish": "progress"
+  },
+  {
+    "slug": "brand-fivebelow-gaithersburg-floor",
+    "sizes": [
+      480,
+      960
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "https://www.instagram.com/nmboc_/p/CgIR60aM2Y0/",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Five Below sales floor nearing opening, with New and Now graphics on the red wall and cartons waiting to be unpacked",
+    "brand": "five-below",
+    "finish": "progress"
+  },
+  {
+    "slug": "brand-dds-cheltenham-shell",
+    "sizes": [
+      480,
+      960
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "https://www.instagram.com/nmboc_/p/Cq6XG6hLoWR/",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "alt": "Storefront under construction with blue weather barrier and plywood sheathing over the new entrance canopy, a bare tree and wet pavement in front",
+    "brand": "dds-discounts",
+    "finish": "progress"
+  },
+  {
+    "slug": "brand-dds-cheltenham-floor",
+    "sizes": [
+      480,
+      960
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "https://www.instagram.com/nmboc_/p/Cq6XG6hLoWR/",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Wide empty sales floor with new flooring down, lifts and material pallets at the far end and a NMBOC trash cart in front",
+    "brand": "dds-discounts",
+    "finish": "progress"
+  },
+  {
+    "slug": "brand-starbucks-galloway-demo",
+    "sizes": [
+      480,
+      960
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "https://www.instagram.com/nmboc_/p/CscGU-mLaQG/",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.45
+    },
+    "alt": "Former bank space gutted to the slab with ductwork and wiring exposed and insulation showing in the exterior wall",
+    "brand": "starbucks",
+    "finish": "progress"
   }
 ]

@@ -35,7 +35,7 @@ Rejected in this pass: Burlington close-up of the sign only (IMG_1050; Burlingto
 ## Brands with nothing usable found yet (empty state: logo, brand site link, one honest line)
 Advance Auto Parts, Allied, Chipotle, dd's DISCOUNTS, Federal Realty, Five Below, Hallmark, Harbor Freight, Kimco Realty, Metro Commercial, Paramount Realty, Pretium, Starbucks, Verizon, Wilder, Club Champion (collages only). HomeGoods and Marshalls have job photos but no clean storefront shot (HomeGoods storefront 480x640 rejected above).
 
-## Not yet searched (resume here)
+## Not yet searched (superseded by Pass 5 for Instagram; Facebook and LinkedIn still open)
 - Instagram older posts, May 2021 to Apr 2023, about 70 post codes from the profile grid; captions were being read (about 45 of them) when the pass paused. One brand hit: CUyDiu1FLHz, Burlington, Bristol CT, "nearing the end of a tenant fit out" (Oct 2021). Burlington already has plenty, so low priority. The rest need their captions read and the full-size photos fetched.
 - Instagram posts Dec 2025 to Nov 2026: all project posts already used as jobs; Ross Lake Grove open (DVtm3BHDlON) and Ross Lake Grove start (DR4_QKdDpBa) are only 640 px news covers and one low-res photo.
 - Facebook page and LinkedIn posts: not reached.
@@ -54,3 +54,16 @@ Not retried. The older post codes (about 70) exist only in the owner's signed-in
 ## Pass 4 (2026-12-05): paused before any photo was fetched
 Owner approved the signed-in Chrome for @nmboc_. Opened my own tab on the profile grid and tried to collect all post codes by auto-scrolling in one JavaScript call; the call timed out after 45 s (page busy), so no codes were read, no post opened, no image saved. `media.json` and the build are untouched. Own tab closed; the owner's four Instagram tabs were not touched.
 Next steps: scroll the grid in short steps (a few scrolls per JS call, keep a `window.__codes` set, save the codes to a file), then read each older post's caption (May 2021 to Apr 2023), and fetch qualifying slides for the empty brands listed above (method note in "Not yet searched"). Last post code reached: none.
+
+## Pass 5 (2026-12-05): Instagram grid read, 7 photos added
+Own tab in the owner's signed-in Chrome, read-only. Scrolled the grid in short steps: 341 posts (Oct 2019 to 4 Dec 2026); code list with dates in `downloads/media/brands/_instagram-codes.txt` (gitignored). Read all 341 captions (post pages fetched one at a time, about 2 s apart, caption from the page meta), searched for the empty brands, then saved every slide of the hits (one zip download per fresh tab, 1440 px originals, no upscale needed).
+
+| Brand | Post | Town | Photos used | Stage |
+|---|---|---|---|---|
+| Five Below | CyTLsP5Mf8r (Oct 2023, "latest completion") | Staten Island, NY | storefront with grand-opening banner, inside with New and Now wall (camera date stamp cropped off) | finished |
+| Five Below | CgIR60aM2Y0 (Jul 2022) | Gaithersburg, MD | slides 3 and 4: wall graphics and fixtures going in | in progress |
+| dd's DISCOUNTS | Cq6XG6hLoWR (Apr 2023, "future home of DD's Discounts") | Cheltenham, PA | sheathed entrance canopy, empty floor with new flooring | in progress |
+| Starbucks | CscGU-mLaQG (May 2023, demolition of a former bank) | Galloway, NJ | slide 1, gutted space | in progress |
+
+Brand evidence for dd's and Starbucks rests on NMBOC's own caption (no sign yet in the photos); Five Below shows its signs. Rejected: Five Below Gaithersburg slides 1 and 2 (bare floors, no brand), Starbucks slide 2 (worker in frame), Five Below Staten Island slide 3 (bare shell, stamp), CKhkIdSLa6W Five Below Andorra Philadelphia facade (Jan 2021, only 720 px wide and neighbours' tenant signs), CVOeqYwF3Xv Five Below Willow Grove start (not fetched, a start post), Club Champion DVgeTb4jsMz (collages, as before), Federal Realty DXhnXsqjsMG (Touch-a-Truck, people), Marshalls restroom CK2XMuwo8cg (not a storefront). HomeGoods and Marshalls posts in the grid (DYAbw0Plpnv, DYAf112Fjth, DYXjtisjmeU, Db8iyGVI5G0) are already jobs; no new clean storefront shot found.
+Still missing (no caption in all 341 names them): Advance Auto Parts, Allied, Chipotle, Federal Realty (only the truck day), Hallmark, Harbor Freight, Kimco Realty (only a small sign in the Five Below photo), Metro Commercial, Paramount Realty, Pretium, Verizon, Wilder, Club Champion (collages only). Instagram is done; Facebook and LinkedIn remain unsearched.

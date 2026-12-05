@@ -22,6 +22,23 @@ const NEW = [
   ['brand-petco-storefront', 'petco', 'petco/petco-storefront-2022-nmboc-gallery.jpg', GAL + 'Completed-Projects-Troy-Hills-5.25.22-2.jpg',
     'Petco storefront with its sign up, scaffolding at the stone piers and a construction fence in front of the entrance', 'progress', 0.5,
     { master: 'petco/petco-storefront-2022-nmboc-gallery-x4.png', crop: { left: 330, top: 0, width: 2230, height: 1920 } }],
+  // Instagram pass 5 (2026-12-05), NMBOC's own posts; originals are 1440 px wide, so no upscale. Camera date stamps cropped off.
+  ['brand-fivebelow-staten-island-front', 'five-below', 'five-below/CyTLsP5Mf8r_1.jpg', 'https://www.instagram.com/nmboc_/p/CyTLsP5Mf8r/',
+    'Five Below storefront with its blue sign, grand-opening banner on the windows and young trees along the walk', 'finished', 0.45,
+    { crop: { left: 0, top: 0, width: 1440, height: 950 } }],
+  ['brand-fivebelow-staten-island-inside', 'five-below', 'five-below/CyTLsP5Mf8r_2.jpg', 'https://www.instagram.com/nmboc_/p/CyTLsP5Mf8r/',
+    'Inside a finished Five Below with the New and Now wall, stocked shelves and display towers', 'finished', 0.45,
+    { crop: { left: 0, top: 0, width: 1440, height: 950 } }],
+  ['brand-fivebelow-gaithersburg-wall', 'five-below', 'five-below/CgIR60aM2Y0_3.jpg', 'https://www.instagram.com/nmboc_/p/CgIR60aM2Y0/',
+    'Five Below fit-out with colour wall graphics up, white display tables assembled and fixtures still being set', 'progress', 0.5],
+  ['brand-fivebelow-gaithersburg-floor', 'five-below', 'five-below/CgIR60aM2Y0_4.jpg', 'https://www.instagram.com/nmboc_/p/CgIR60aM2Y0/',
+    'Five Below sales floor nearing opening, with New and Now graphics on the red wall and cartons waiting to be unpacked', 'progress', 0.5],
+  ['brand-dds-cheltenham-shell', 'dds-discounts', 'dds-discounts/Cq6XG6hLoWR_2.jpg', 'https://www.instagram.com/nmboc_/p/Cq6XG6hLoWR/',
+    'Storefront under construction with blue weather barrier and plywood sheathing over the new entrance canopy, a bare tree and wet pavement in front', 'progress', 0.4],
+  ['brand-dds-cheltenham-floor', 'dds-discounts', 'dds-discounts/Cq6XG6hLoWR_1.jpg', 'https://www.instagram.com/nmboc_/p/Cq6XG6hLoWR/',
+    'Wide empty sales floor with new flooring down, lifts and material pallets at the far end and a NMBOC trash cart in front', 'progress', 0.5],
+  ['brand-starbucks-galloway-demo', 'starbucks', 'starbucks/CscGU-mLaQG_1.jpg', 'https://www.instagram.com/nmboc_/p/CscGU-mLaQG/',
+    'Former bank space gutted to the slab with ductwork and wiring exposed and insulation showing in the exterior wall', 'progress', 0.45],
 ];
 // existing photos that show a brand's store (sign or alt text names the brand)
 const TAG = { 'comp-ulta': ['ulta-beauty', 'finished'], 'comp-homesense': ['homesense', 'finished'], 'comp-burlington': ['burlington', 'finished'] };
