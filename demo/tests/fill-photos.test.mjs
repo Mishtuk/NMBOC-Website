@@ -186,6 +186,19 @@ test('[[news]] shows the newest valid posts, escaped; external links get rel and
   assert.equal((out.match(/class="reel reel-ph"/g) || []).length, 2);   // no image: a plain dark card, never an invented photo
 });
 
+test('[[news n=8 row]] is a slider: 8 "n of 8" slides, 8 dot buttons, no Pause / Previous / Next, no clones', () => {
+  const root = site([], []);
+  fs.writeFileSync(path.join(root, '..', 'data', 'news.json'), JSON.stringify(Array.from({ length: 10 }, (_, i) => (
+    { date: `2026-11-${String(i + 1).padStart(2, '0')}`, type: 'event', title: i === 3 ? '<b>x</b>' : `Post ${i}`, text: 'y', url: `https://www.instagram.com/nmboc_/p/${i}/`, job: null }))));
+  const out = fillPhotos('[[news n=8 row]]', { root, warn() {} });
+  assert.match(out, /role="region" aria-roledescription="carousel" aria-label="[^"]+" tabindex="0"/);
+  assert.equal((out.match(/role="group" aria-roledescription="slide" aria-label="\d of 8"/g) || []).length, 8);
+  assert.ok(out.includes('aria-label="8 of 8"') && !out.includes('9 of'));
+  assert.deepEqual([...out.matchAll(/<button type="button" aria-label="([^"]+)"><\/button>/g)].map((m) => m[1]), Array.from({ length: 8 }, (_, i) => `Go to news post ${i + 1} of 8`));
+  assert.doesNotMatch(out, /Pause|Previous|Next|data-reels-(play|prev|next)|inert|aria-hidden="true" tabindex/);
+  assert.ok(!out.includes('<b>x') && out.includes('&#60;b&#62;'));
+});
+
 test('job log hides the Work column (class no-work) only when every row has the same Work value', () => {
   const row = (work) => ({ month: '2026-01', client: 'A', town: 'T', state: 'PA', work, status: 'Open', path: 'p.html', name: 'N' });
   assert.match(jobLogTable([row('Store project'), row('Store project')]), /class="joblog no-work"/);

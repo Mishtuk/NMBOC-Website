@@ -1075,13 +1075,29 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .reel-ext { flex: none; }
 .reel:has(.reel-link:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
 .reel-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-/* Home: a snapping row, Previous / Next under it (the buttons show only with JS) */
-.reels-scroll { display: flex; gap: var(--s-2); overflow-x: auto; scroll-snap-type: x mandatory; padding-block: 6px 12px; overscroll-behavior-x: contain; scrollbar-width: thin; }
+/* Home news slider (js/reels.js): without script a plain scroll-snap row with a native scrollbar; with script (.js) a drag slider that loops, no scrollbar, no buttons, one dot
+   per slide. One card is 78% of the width on phones (the next peeks in), about 3.2 / 4.5 cards from 820 / 1100px. The 6px padding keeps focus rings inside the clip. */
+.reels-view { margin-inline: -6px; padding: 6px 6px 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: thin; --reel-gap: var(--s-2); --reel-w: 78%; }
+.reels-view:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.reels-scroll { display: flex; gap: var(--reel-gap); margin: 0; }
 .reels-scroll .reel { flex: 0 0 min(72vw, 17rem); scroll-snap-align: start; }
-.reels-ctl { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
-.reels-ctl .btn { font-size: var(--step--1); padding-inline: .875rem; }
-.reels-ctl[hidden], .reels-ctl [hidden] { display: none; }
-.reels-ctl [aria-disabled="true"] { opacity: .45; cursor: default; }
+@media (min-width: 640px) { .reels-view { --reel-w: 41%; } }
+@media (min-width: 820px) { .reels-view { --reel-gap: var(--s-3); --reel-w: calc((100% - 3 * var(--reel-gap)) / 3.2); } }
+@media (min-width: 1100px) { .reels-view { --reel-w: calc((100% - 4 * var(--reel-gap)) / 4.5); } }
+.js .reels-view { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: none; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.js .reels-view::-webkit-scrollbar { display: none; }   /* overflow auto keeps it a scroll container; the script holds scrollLeft at 0 and moves the slides itself */
+.js .reels-view.is-dragging { cursor: grabbing; }
+.js .reels-scroll { display: grid; grid-template-columns: 100%; }   /* every slide in the same cell; the script slides each one sideways and wraps it round, so there is never a rewind */
+.js .reels-scroll .reel { grid-area: 1 / 1; width: var(--reel-w); flex: none; will-change: transform; }
+.js .reels-scroll img { -webkit-user-drag: none; }
+.reels-dots { display: flex; justify-content: center; margin-top: var(--s-1); }
+.reels-dots[hidden] { display: none; }
+.reels-dots button { flex: 0 1 48px; min-width: 0; height: 48px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }   /* 48px targets (shrinks a little on phones to fit eight) */
+.reels-dots button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--text); box-sizing: border-box; transition: background-color 200ms; }
+.reels-dots button[aria-current="true"]::before { background: var(--text); }
+.reels-dots button:hover::before { background: var(--muted); }
+.reels-dots button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .reels-dots button::before { transition: none; } }
 
 /* Job log table (refine-2 7.7): Home 6 rows, Projects all; one component */
 .joblog { width: 100%; border-collapse: collapse; margin-top: var(--s-3); font-variant-numeric: tabular-nums lining-nums; }
@@ -1248,13 +1264,6 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 @media (min-width: 820px) { .rail-body.spine li > div { grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) auto; } }
 .photo3 .frame::before, .photo4 .frame::before, .serve .frame::before, .models .frame::before { display: none; }
 .offset-text h3 { margin: var(--s-4) 0 var(--s-1); }
-
-/* round 3 S-R7: the news row's Pause / Previous / Next stay out of sight until hover or focus (always shown on touch); clipped, not hidden, so they keep their place and stay focusable */
-@media (hover: hover) {
-  .js [data-reels] .reels-ctl { clip-path: inset(0 0 100% 0); transition: clip-path 180ms; }
-  .js [data-reels]:hover .reels-ctl, .js [data-reels]:focus-within .reels-ctl { clip-path: inset(-6px); }
-}
-@media (prefers-reduced-motion: reduce) { .reels-ctl { transition: none; } }
 
 /* round 3 N-R2: Projects lead card (js adds .g-2x2 / .g-w2 so the grid has no holes) */
 @media (min-width: 1100px) {
