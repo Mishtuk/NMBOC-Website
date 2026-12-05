@@ -197,3 +197,10 @@ for (const [file, name, value] of [['request-service', 'problem', 'something-els
     assert.ok(new RegExp(`value="${value}"`).test(html), 'the choice exists');
   });
 }
+
+test('both forms have a "What happens next" panel and point emergencies to the 24/7 phone', () => {
+  for (const f of ['request-service', 'request-a-bid']) {
+    const html = fs.readFileSync(new URL(`../src/pages/${f}.html`, import.meta.url), 'utf8');
+    assert.ok(/What happens next|After you send it/.test(html) && /tel:\+18883406900/.test(html), f);
+  }
+});
