@@ -1032,7 +1032,7 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .bv-logo img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; min-height: 0; }
 .bv-logo:has(.logo-name:not([hidden])) img { max-height: 1.75rem; }
 .bv-title { grid-area: title; justify-self: start; margin: 0; font-size: var(--step-2); overflow-wrap: anywhere; }
-.bv-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.bv-title:focus { outline: none; }   /* focused by script on open so readers hear it; not in the tab order, so no ring */
 .bv-top .pv-close { grid-area: close; }
 .bv [hidden] { display: none !important; }
 .bv-page { margin-top: var(--s-1); }
