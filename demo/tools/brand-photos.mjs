@@ -36,7 +36,7 @@ const NEW = [
   ['brand-dds-cheltenham-shell', 'dds-discounts', 'dds-discounts/Cq6XG6hLoWR_2.jpg', 'https://www.instagram.com/nmboc_/p/Cq6XG6hLoWR/',
     'Storefront under construction with blue weather barrier and plywood sheathing over the new entrance canopy, a bare tree and wet pavement in front', 'progress', 0.4],
   ['brand-dds-cheltenham-floor', 'dds-discounts', 'dds-discounts/Cq6XG6hLoWR_1.jpg', 'https://www.instagram.com/nmboc_/p/Cq6XG6hLoWR/',
-    'Wide empty sales floor with new flooring down, lifts and material pallets at the far end and a NMBOC trash cart in front', 'progress', 0.5],
+    'Wide empty sales floor with new flooring down, lifts and material pallets at the far end and an NMBOC trash cart in front', 'progress', 0.5],
   ['brand-starbucks-galloway-demo', 'starbucks', 'starbucks/CscGU-mLaQG_1.jpg', 'https://www.instagram.com/nmboc_/p/CscGU-mLaQG/',
     'Former bank space gutted to the slab with ductwork and wiring exposed and insulation showing in the exterior wall', 'progress', 0.45],
 ];
