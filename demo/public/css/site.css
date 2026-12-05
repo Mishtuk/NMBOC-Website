@@ -1241,3 +1241,9 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .about-hero .facts dd { font-size: calc(var(--fact) * .8); line-height: 1.2; }
 @media (min-width: 1100px) { .about-hero .facts { flex-wrap: nowrap; } }
 .facts-band .rail-head > h2::before { display: none; }   /* marks stay at four per page (audit N2) */
+
+/* round 3 S-R2: seven phases on the rail (number, name, sentence, link in cols 5-12); gallery thumbnails never carry brackets (N4) */
+.rail-body.spine { margin-top: 0; }
+@media (min-width: 820px) { .rail-body.spine li > div { grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) auto; } }
+.photo3 .frame::before, .photo4 .frame::before, .serve .frame::before, .models .frame::before { display: none; }
+.offset-text h3 { margin: var(--s-4) 0 var(--s-1); }
