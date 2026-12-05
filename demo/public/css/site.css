@@ -265,6 +265,7 @@ a[href^="tel:"] { letter-spacing: .01em; }
 /* ---------- footer ---------- */
 .foot { padding: var(--section) 0 var(--s-4); border-top: 1px solid var(--band-line); background: color-mix(in oklab, var(--band) 86%, black); }   /* a step darker than the closer band above, so the page ends in two things, not one slab (art review r1-1 #16) */
 main > .dark:last-child { padding-bottom: var(--s-5); }   /* a band closer sits close to the footer's rule instead of floating in navy */
+.foot { container: foot / inline-size; }   /* footer columns follow the text size (rem), so 200% text gets fewer, wider columns */
 .foot-grid { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); }
 .foot h2, .foot legend { font: 600 var(--step-1)/1.2 var(--font-display); margin: 0 0 var(--s-2); padding: 0; }
 .foot-brand { display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-2); }
@@ -280,8 +281,8 @@ main > .dark:last-child { padding-bottom: var(--s-5); }   /* a band closer sits 
 .foot-colors { min-height: var(--tap); padding: 0; border: 0; border-radius: 0; background: none; color: var(--band-text); font: 600 var(--step--1)/1 var(--font-body); text-underline-offset: .2em; }
 .foot-colors:hover, .foot-colors[aria-expanded="true"] { background: none; text-decoration: underline; }
 .foot-legal a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--band-text); }
-@media (min-width: 820px) { .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .foot-grid { grid-template-columns: 1.3fr 1.8fr .9fr 1fr; } }   /* Pages is the wide column: two inner columns hold the labels on one line (AD r2-final F1, owner item 10) */
+@container foot (min-width: 51.25rem) { .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container foot (min-width: 68.75rem) { .foot-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.8fr) minmax(0, .9fr) minmax(0, 1fr); } }   /* Pages is the wide column: two inner columns hold the labels on one line (AD r2-final F1, owner item 10) */
 
 
 /* ---------- frames, photos ---------- */
@@ -1076,7 +1077,8 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 /* Home: a snapping row, Previous / Next under it (the buttons show only with JS) */
 .reels-scroll { display: flex; gap: var(--s-2); overflow-x: auto; scroll-snap-type: x mandatory; padding-block: 6px 12px; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .reels-scroll .reel { flex: 0 0 min(72vw, 17rem); scroll-snap-align: start; }
-.reels-ctl { display: flex; gap: var(--s-1); margin-top: var(--s-1); }
+.reels-ctl { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
+.reels-ctl .btn { font-size: var(--step--1); padding-inline: .875rem; }
 .reels-ctl[hidden], .reels-ctl [hidden] { display: none; }
 .reels-ctl [aria-disabled="true"] { opacity: .45; cursor: default; }
 
@@ -1088,7 +1090,8 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .joblog td { padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
 .joblog td:first-child, .jl-status { font: 400 var(--label)/1.3 var(--font-mono); letter-spacing: .04em; text-transform: none; }
 .joblog td:first-child, .jl-status { white-space: nowrap; }
-@media (max-width: 639px) {   /* stacked rows */
+.joblog-wrap { container-type: inline-size; }
+@container (max-width: 40rem) {   /* stacked rows: a container query in rem, so 200% text stacks too instead of pushing the page wider */
   .joblog thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .joblog tr { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s-2); padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
   .joblog td { display: block; padding: 0; border: 0; overflow-wrap: anywhere; }
@@ -1126,7 +1129,7 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 
 /* AD r2-3: S1 phone first screen shows the HQ model, not a duplicate "Looking for work" line (the action bar has Apply); N5 footer pages in two columns */
 @media (max-width: 639px) { .home-top .looking { display: none; } }
-@media (min-width: 68.75em) { .foot nav[aria-label="Footer: pages"] .flist { columns: 2; column-gap: var(--s-4); } .foot nav[aria-label="Footer: pages"] .flist li { break-inside: avoid; } .foot nav[aria-label="Footer: pages"] .flist a { white-space: nowrap; } }
+@container foot (min-width: 68.75rem) { .foot nav[aria-label="Footer: pages"] .flist { columns: 2; column-gap: var(--s-4); } .foot nav[aria-label="Footer: pages"] .flist li { break-inside: avoid; } .foot nav[aria-label="Footer: pages"] .flist a { white-space: nowrap; } }
 
 /* ---------- round 3: Home sections on the 12-column grid (audit B2, B3, S6) ---------- */
 .sec.rail-sec { padding-block: var(--section); }

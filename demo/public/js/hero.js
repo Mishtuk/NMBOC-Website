@@ -27,8 +27,9 @@ function init(root) {
 
   // ---------- layout: header height, reading-line marks, model offset (measured on load and resize, never per frame) ----------
   function measure() {
-    const strip = head ? parseFloat(getComputedStyle(head).getPropertyValue('--strip-h')) || 0 : 0;
-    const hh = head ? Math.round(head.getBoundingClientRect().height - strip) : 0;
+    const note = document.querySelector('.concept-bar');   // the concept note above the sticky header scrolls away: the first screen is that much shorter
+    const strip = note ? note.offsetHeight : 0;
+    const hh = head ? Math.round(head.getBoundingClientRect().height) : 0;
     root.style.setProperty('--head-h', `${hh}px`);
     root.style.setProperty('--strip-h', `${Math.round(strip)}px`);
     shift = mode === 'scroll' && desk() && stage.clientWidth ? (panel.offsetWidth + 40) / 2 / stage.clientWidth : 0;
