@@ -19,5 +19,7 @@ const { generate } = await import('./seo-pages.mjs');
 generate({ stamp });
 // last of the page builders: wraps the no-break phrases in every page, the generated job, state and news pages included (refine-2 5.3)
 { const n = spawnSync(process.execPath, ['tools/nobr.mjs'], { stdio: 'inherit' }); if (n.status !== 0) process.exit(n.status ?? 1); }
+// share images (review N5): 1200x630 crops + manifest, read by seo.mjs for og:image
+{ const o = spawnSync(process.execPath, ['tools/og-images.mjs'], { stdio: 'inherit' }); if (o.status !== 0) process.exit(o.status ?? 1); }
 const r = spawnSync(process.execPath, ['tools/seo.mjs'], { stdio: 'inherit' });
 if (r.status !== 0) process.exit(r.status ?? 1);

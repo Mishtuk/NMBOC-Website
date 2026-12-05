@@ -1,0 +1,198 @@
+{
+  "about.html": {
+    "path": "/media/og/about.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "careers.html": {
+    "path": "/media/og/careers.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "commercial-construction.html": {
+    "path": "/media/og/commercial-construction.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "facility-maintenance.html": {
+    "path": "/media/og/facility-maintenance.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "index.html": {
+    "path": "/media/og/index.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "national-accounts.html": {
+    "path": "/media/og/national-accounts.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "news.html": {
+    "path": "/media/og/news.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "projects.html": {
+    "path": "/media/og/projects.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "request-a-bid.html": {
+    "path": "/media/og/request-a-bid.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "request-service.html": {
+    "path": "/media/og/request-service.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "retail-build-outs.html": {
+    "path": "/media/og/retail-build-outs.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "tour.html": {
+    "path": "/media/og/tour.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "projects/burlington-columbia-md.html": {
+    "path": "/media/og/projects-burlington-columbia-md.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Retail storefront with a coming-soon banner and a scissor lift beside it before work begins"
+  },
+  "projects/ross-howell-nj.html": {
+    "path": "/media/og/projects-ross-howell-nj.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Wide empty store shell with steel studs, a lift and a worker cutting metal in the distance"
+  },
+  "projects/sierra-bridgeville-pa.html": {
+    "path": "/media/og/projects-sierra-bridgeville-pa.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Open sales floor with empty shelving runs, bright ceiling lights and a wall sign"
+  },
+  "projects/homegoods-bridgeville-pa.html": {
+    "path": "/media/og/projects-homegoods-bridgeville-pa.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Strip of shops with a work truck, a forklift and traffic cones in the parking lot"
+  },
+  "projects/burlington-montgomery-village-md.html": {
+    "path": "/media/og/projects-burlington-montgomery-village-md.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Finished storefront under a large red sign with a metal awning"
+  },
+  "projects/ross-parsippany-nj.html": {
+    "path": "/media/og/projects-ross-parsippany-nj.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Rows of steel studs with a ladder and open ceiling"
+  },
+  "projects/marshalls-buffalo-ny.html": {
+    "path": "/media/og/projects-marshalls-buffalo-ny.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Worker seen from behind reaching overhead wires above a wall in an operating store"
+  },
+  "projects/ross-somers-point-nj.html": {
+    "path": "/media/og/projects-ross-somers-point-nj.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Old loading dock door with a ladder and caution posts"
+  },
+  "projects/homegoods-brick-nj.html": {
+    "path": "/media/og/projects-homegoods-brick-nj.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Worker on a scissor lift opening the ceiling above a sales area"
+  },
+  "projects/marshalls-cheektowaga-ny.html": {
+    "path": "/media/og/projects-marshalls-cheektowaga-ny.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Wide aisle with clothing racks and a wood-look floor"
+  },
+  "projects/restaurant-ocean-city-nj.html": {
+    "path": "/media/og/projects-restaurant-ocean-city-nj.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Crew at work tables laying out a dining room under drop cloths"
+  },
+  "projects/ross-lake-grove-ny.html": {
+    "path": "/media/og/projects-ross-lake-grove-ny.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large empty store shell with new ceiling lights, steel framing stock and materials on the slab"
+  },
+  "where-we-build/new-jersey.html": {
+    "path": "/media/og/where-we-build-new-jersey.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Wide empty store shell with steel studs, a lift and a worker cutting metal in the distance"
+  },
+  "where-we-build/maryland.html": {
+    "path": "/media/og/where-we-build-maryland.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Retail storefront with a coming-soon banner and a scissor lift beside it before work begins"
+  },
+  "where-we-build/pennsylvania.html": {
+    "path": "/media/og/where-we-build-pennsylvania.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Open sales floor with empty shelving runs, bright ceiling lights and a wall sign"
+  },
+  "brands/burlington.html": {
+    "path": "/media/og/brands-burlington.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Retail storefront with a coming-soon banner and a scissor lift beside it before work begins"
+  },
+  "brands/homegoods.html": {
+    "path": "/media/og/brands-homegoods.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Strip of shops with a work truck, a forklift and traffic cones in the parking lot"
+  },
+  "brands/marshalls.html": {
+    "path": "/media/og/brands-marshalls.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Worker seen from behind reaching overhead wires above a wall in an operating store"
+  },
+  "brands/ross-dress-for-less.html": {
+    "path": "/media/og/brands-ross-dress-for-less.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Wide empty store shell with steel studs, a lift and a worker cutting metal in the distance"
+  },
+  "brands/sierra.html": {
+    "path": "/media/og/brands-sierra.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Open sales floor with empty shelving runs, bright ceiling lights and a wall sign"
+  },
+  "_skipped": [
+    "projects/ross-sunnyside-ny.html",
+    "where-we-build/new-york.html"
+  ]
+}

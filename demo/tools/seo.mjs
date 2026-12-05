@@ -33,7 +33,7 @@ export function lastmod(files) {
 
 const grab = (html, re) => { const m = html.match(re); return m ? m[1] : ''; };
 
-export function seoPage(rel, html, { models, org, homeDesc }) {
+export function seoPage(rel, html, { models, org, homeDesc, ogs = {} }) {
   const title = grab(html, /<title>([\s\S]*?)<\/title>/i);
   const desc = grab(html, /<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i);
   const model = models.all.find((m) => m.path === rel);
@@ -63,7 +63,8 @@ export function seoPage(rel, html, { models, org, homeDesc }) {
       mod = [key === '' ? 'src/pages/index.html' : `src/pages/${rel}`];
     }
   }
-  const tags = headTags({ path: key === 'index.html' ? '' : key, title, desc, robots, ogType, ogImage });
+  const og = !noindex && ogs[rel] ? ogs[rel] : null;   // share image from tools/og-images.mjs (manifest)
+  const tags = headTags({ path: key === 'index.html' ? '' : key, title, desc, robots, ogType, ogImage, og });
   return { html: applyHead(html, tags, nodes), indexable: !noindex, images, lastmod: lastmod(mod), path: key };
 }
 
@@ -72,10 +73,11 @@ export function run(publicDir = PUBLIC) {
   const org = readData('org.json');
   const homeHtml = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
   const homeDesc = unesc(grab(homeHtml, /<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i));
+  const ogs = fs.existsSync(path.join(publicDir, 'media/og/manifest.json')) ? JSON.parse(fs.readFileSync(path.join(publicDir, 'media/og/manifest.json'), 'utf8')) : {};
   const entries = [];
   for (const rel of walk(publicDir).sort()) {
     const f = path.join(publicDir, rel);
-    const out = seoPage(rel, fs.readFileSync(f, 'utf8'), { models, org, homeDesc });
+    const out = seoPage(rel, fs.readFileSync(f, 'utf8'), { models, org, homeDesc, ogs });
     fs.writeFileSync(f, out.html);
     if (out.indexable) entries.push({ path: out.path, lastmod: out.lastmod, images: out.images });
   }

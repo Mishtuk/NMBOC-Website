@@ -84,15 +84,17 @@ export const PAGES = {
 };
 
 /** The head block (robots, canonical, og, twitter). title/desc are already HTML-escaped (read from the stamped page). */
-export function headTags({ path: p, title, desc, robots, ogType = 'website', ogImage = DEFAULT_OG_IMAGE }) {
+export function headTags({ path: p, title, desc, robots, ogType = 'website', ogImage = DEFAULT_OG_IMAGE, og = null }) {
   const url = urlOf(p);
   if (robots === ROBOTS_NOINDEX) return `<meta name="robots" content="${robots}">`;   // no canonical on a noindex page: mixed signals
   const tags = [`<meta name="robots" content="${robots}">`, `<link rel="canonical" href="${esc(url)}">`];
   tags.push(
     `<meta property="og:type" content="${ogType}">`, `<meta property="og:site_name" content="${SITE_NAME}">`, '<meta property="og:locale" content="en_US">',
     `<meta property="og:title" content="${title}">`, `<meta property="og:description" content="${desc}">`,
-    `<meta property="og:url" content="${esc(url)}">`, `<meta property="og:image" content="${esc(urlOf(ogImage))}">`,
+    `<meta property="og:url" content="${esc(url)}">`, `<meta property="og:image" content="${esc(urlOf(og ? og.path : ogImage))}">`,
+    ...(og ? [`<meta property="og:image:width" content="${og.width}">`, `<meta property="og:image:height" content="${og.height}">`, `<meta property="og:image:alt" content="${esc(og.alt)}">`] : []),
     '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:image" content="${esc(urlOf(og ? og.path : ogImage))}">`,
   );
   return tags.join('\n');
 }
