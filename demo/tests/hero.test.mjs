@@ -88,8 +88,8 @@ test('groupT: hidden before its window, complete at its phase, monotone, leaves 
     }
   }
   const fence = { from: 1, to: 4, mat: 'duct' };
-  assert.equal(groupT(fence, 4.25), 1);
-  assert.equal(groupT(fence, 4.4), 0);
+  assert.equal(groupT(fence, 4.5), 1);   // stays until the next phase's base pieces are in, then fades (no gap)
+  assert.equal(groupT(fence, 4.8), 0);
   assert.equal(groupT({ from: 0, to: 7, mat: 'asphalt' }, 0), 1);
   assert.equal(groupT({ from: 4, to: 5, mat: 'roof', view: 'walk' }, 4.5), 0);
   assert.equal(groupHL({ from: 6, to: 7, mat: 'wall' }, 6), 0);
@@ -122,23 +122,19 @@ test('damping: smooth, never faster than 3 phases a second; current phase has hy
   assert.equal(phaseAt(1, 5.2), 5);
 });
 
-test('flash safety: scrubbing phi 5 <-> 7 ten times in 2 s changes the sky at most 3 times a second', () => {
-  // the stage's light follows phi on a 0.5 s lag; luminance proxy = how far the sky has moved toward gold/dusk
-  const dt = 1 / 60;
-  let phi = 5, light = 5, last = null, dir = 0, flips = 0;
-  for (let i = 0; i < 120; i++) {
-    const target = Math.floor(i / 6) % 2 ? 5 : 7;   // 10 opposing scrubs in 2 s
-    phi = dampPhi(phi, target, dt);
-    light += (phi - light) * (1 - Math.exp(-dt / 0.5));
-    const L = lightAt(light), lum = -(L.skyDusk + 0.3 * L.skyGold);
-    if (last !== null && Math.abs(lum - last) > 1e-6) { const d = Math.sign(lum - last); if (dir && d !== dir) flips++; dir = d; }
-    last = lum;
+test('lighting: one rig for every phase (owner 2026-12-04); only the drawing crossfade and a soft opening-day glow move', () => {
+  assert.equal(lightAt(0).draw, 1);
+  for (const phi of [1, 2, 3, 4, 5, 6, 7]) assert.equal(lightAt(phi).draw, 0);
+  assert.deepEqual(Object.keys(lightAt(3)).sort(), ['draw', 'lit'], 'no sky, sun angle or intensity ramp');
+  let prev = lightAt(0);
+  for (let phi = 0; phi <= 7; phi += 0.01) {   // continuous and monotone: no jumps however fast phi moves
+    const L = lightAt(phi);
+    assert.ok(L.draw <= prev.draw + 1e-12 && L.lit >= prev.lit - 1e-12);
+    assert.ok(Math.abs(L.draw - prev.draw) < 0.05 && Math.abs(L.lit - prev.lit) < 0.05);
+    prev = L;
   }
-  assert.ok(flips / 2 <= 3, `${flips} direction changes in 2 s`);
-  const day = lightAt(3), dusk = lightAt(7), drawing = lightAt(0);
-  assert.equal(drawing.draw, 1);
-  assert.equal(day.draw, 0);
-  assert.ok(dusk.skyDusk <= 0.45 && dusk.sunEl >= 6);
+  const stage = readFileSync(new URL('../public/js/tour/stage.js', import.meta.url), 'utf8');
+  assert.ok(!/sunGold|skyDusk|skyGold/.test(stage), 'no time-of-day colours left');
 });
 
 test('hero: phase-7 care circles are real buttons with aria-expanded, and every popover link is a real issue id', async () => {

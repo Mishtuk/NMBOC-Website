@@ -1,9 +1,6 @@
 /* Home hero, round 3: Build-as-you-scroll (docs/design/hero-r3.md). Loaded on Home only, after site.css.
    Three modes: html.build-scroll (motion allowed, tall enough), html.build-tap (reduced motion or short viewport), neither (no JS).
-   Colours are tokens only; the light ramp tokens are physics, not brand, so every palette inherits them (section 11). */
-:root { --tour-sun-gold:#FFD3A1; --tour-sky-gold:#EFE6DB; --tour-sky-dusk:#8E9DB2; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tour-sun-gold:#E8B27A; --tour-sky-gold:#12151B; --tour-sky-dusk:#0A0E15; } }
-:root[data-theme="dark"] { --tour-sun-gold:#E8B27A; --tour-sky-gold:#12151B; --tour-sky-dusk:#0A0E15; }
+   Colours are tokens only (the 3D scene uses the --tour-* set; one light rig for every phase, section 11 owner note). */
 
 .build { --head-h: 56px; --col-l: max(var(--gutter), calc((100% - var(--max)) / 2)); --col-w: min(30rem, calc(100% - 2 * var(--gutter)));
   --stage-h: max(260px, 38svh); --tl-h: 5.5rem; --frame-h: calc(var(--stage-h) + var(--tl-h)); --phi: 0;

@@ -14,8 +14,8 @@ Words come from `COPY.md` and `data/tour.json`; this file sets layout, motion, n
    into the drawing: site and pad, steel, MEP, close-in, storefront and fixtures, opening day, ongoing care.
 3. **Proof beside the render.** Each phase card carries a real NMBOC job photo, named (Gensler, A F Alber), so the model
    is never the only evidence.
-4. **Light tells time.** Flat drawing light, then site daylight, golden hour on opening day, blue hour with the store lit
-   from inside for 24/7 care (Likova). All changes slow and damped.
+4. **One light.** Flat drawing light, then one steady daylight rig for every phase (owner 2026-12-04, section 11 note).
+   The time-of-day ramp (golden hour, blue hour) is gone.
 5. **Line and dots.** A dots timeline rides the bottom of the pinned stage and fills with scroll; tapping a dot goes there.
    Under reduced motion it is the whole control: nothing moves with scroll.
 
@@ -263,6 +263,19 @@ drawing is shown complete. Dark theme: two more files with the dark `--tour-line
 `prefers-color-scheme` and by the theme script for `data-theme`.
 
 ## 11. Colour and lighting
+
+**Owner override (2026-12-04):** "the lighting looks weird in the 3D models when you're going through it. So make sure to keep
+the lighting consistent and clean looking, even when it's fast and slow." The time-of-day ramp below (golden hour, blue hour,
+moving sun) is removed. Every phase and every building (Ivyland HQ included) uses the tour's one rig: hemisphere + ambient +
+a key sun at 32° from the front-left, theme intensities only, sky = `--tour-sky`. The drawing-to-solid crossfade (φ 0.3-0.85)
+stays. Phase 6-7 keep a soft interior glow (light rows and storefront glass, low emissive) that does not change the scene's
+exposure or colour. Lights, materials, opacity and contact shadows all follow the same damped φ as the camera (no separate
+light lag is needed any more); the shadow map updates every moving frame and a fading piece casts a fading shadow; contact
+shadows fade with their walls; the drawing crossfade runs φ 0.2-1.0; pieces leaving after their last phase fade over
+φ +0.5..+0.8, once the next phase's base is in (a crossfade, never a gap; was +0.25..+0.4). On the tour, building swaps
+crossfade (new building starts after 0.05 s), the fog distance eases, and the shadow frame covers both buildings until the
+old one is gone. The `--tour-sun-gold / sky-gold / sky-dusk` tokens are dropped. Check: `demo/tools/qa/lighting.mjs`
+(per-frame canvas luminance). The table and flash note below are kept as history.
 
 Harbor Navy tokens. Light theme is a "whiteprint" (navy lines on pale blue paper); dark theme is pale lines on near-black.
 No purple anywhere; the dusk sky stays in the blue-grey hue band 205-220°.
