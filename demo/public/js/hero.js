@@ -37,7 +37,9 @@ function init(root) {
     const hh = head ? Math.round(head.getBoundingClientRect().height) : 0;
     root.style.setProperty('--head-h', `${hh}px`);
     root.style.setProperty('--strip-h', `${Math.round(strip)}px`);
-    shift = mode === 'scroll' && desk() && stage.clientWidth ? (panel.offsetWidth + 40) / 2 / stage.clientWidth : 0;
+    // the model centres in the area right of the text column (its right edge, not its width: on wide screens the column
+    // starts well in from the left, and the phase card sat over the roof's care circle)
+    shift = mode === 'scroll' && desk() && stage.clientWidth ? (panel.getBoundingClientRect().right - stage.getBoundingClientRect().left + 40) / 2 / stage.clientWidth : 0;
     if (gl) gl.s.resize();
     if (mode !== 'scroll') { marks = null; return; }
     const sy = scrollY, fh = frame.offsetHeight;
