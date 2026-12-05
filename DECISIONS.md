@@ -117,7 +117,9 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
 - **D24** (2026-12-05, Desktop: owner): the old HQ limits ("nothing discernible": no signs, entrances, security
   detail) are retired; they were written for the old models. The HQ may show real detail from the owner's reference
   photos (`downloads/refs/hq/`: doors, arched recesses, windows, portico, dock doors, fence line, yard vehicles).
-  Still: never Google's mesh or imagery in the site (Google Geo terms, not an owner rule); refs are reference only.
+  Wording and logos stay (owner: "stick to keeping wording like logos"): NMBOC sign on the HQ, wordmark on its trucks
+  and on the phase-7 service truck, from the site's own logo files. Still: never Google's mesh or imagery in the
+  site (Google Geo terms, not an owner rule); refs are reference only.
   **Why:** owner: "that was based off of old models rules ... get rid of old rules".
 
 ## Decision rules
