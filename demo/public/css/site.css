@@ -927,7 +927,7 @@ html:not(.js) .filter, html:not(.js) .count { display: none; }
 .menu-2.rs-wrap { padding-bottom: var(--s-5); }
 .menu-2 .sticky-nav { position: static; }
 @media (min-width: 820px) { #look-after .still { position: sticky; top: 8rem; align-self: start; } }
-@media (min-width: 900px) { .jump-m { display: none; } .menu-2 .sticky-nav { position: sticky; } .menu-2 > .side { align-self: stretch; } }
+@media (min-width: 900px) { .menu-2 .sticky-nav { position: sticky; } .menu-2 > .side { align-self: stretch; } }
 .req .bid-grid { padding-top: var(--section); }
 .page-features .sec-tight { padding-top: var(--section); }
 @media (max-width: 819px) { .bid .head-split .scene { display: none; } }
@@ -1221,3 +1221,11 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .pull, .statement, .lede, .line-end .big { overflow-wrap: anywhere; }
 @media (max-width: 639px) { .ledger > li { grid-template-columns: min(7rem, 22%) minmax(0, 1fr); gap: var(--s-2) var(--s-3); } }
 @media (max-width: 639px) { .rail-phone { font-size: var(--step-2); } }
+
+/* round 3 B-R1: Retail build-outs on the rail pattern: five phases in one row of equal cells (cols 5-12), photos 4-up under a split head */
+#phases .phase-links { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--s-3); }
+@media (min-width: 820px) { #phases .phase-links { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.rs-photos { padding-block: var(--s-5) var(--s-4); border-top: 1px solid var(--line); }
+.photo4 { margin-block: var(--s-4) var(--s-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 820px) { .photo4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.rs-wrap:has(+ .rs-photos) { padding-bottom: 0; }

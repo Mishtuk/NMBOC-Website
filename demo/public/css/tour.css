@@ -355,4 +355,4 @@
 .models .model-act { margin-top: var(--s-1); }
 .models .model-groups { gap: var(--s-2); }
 @media (min-width: 1100px) { .models .models-grid { padding-bottom: 0; margin-top: 0; } }
-.tour-page .tour-under { margin-inline: var(--bleed, var(--gutter)); }
+.tour-page .tour-under, .tour-page .tour-phasebar { margin-inline: var(--bleed, var(--gutter)); }
