@@ -663,6 +663,8 @@ export class Stage {
       this.applyGroup(g);
     }
     this.applyLit();
+    // season-only pieces (D26: the HQ's Christmas decorations) carry userData.seasons
+    for (const c of this.cache.values()) c.root.traverse((o) => { if (o.userData.seasons) o.visible = o.userData.seasons.includes(p.season); });
     for (const c of this.cache.values()) for (const g of c.groups) if (g.logo && g.logo.dark !== p.dark) {
       g.logo.map?.dispose();
       g.logo.dark = p.dark;

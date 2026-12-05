@@ -91,6 +91,101 @@ function logoTexture() {
   return logoTex;
 }
 
+// ---------- Christmas decorations (season 'christmas', D26) ----------
+// Built as three plain meshes (lit plastic, glowing bulbs, light strings) that ride on the wall group and show only in
+// that season; stage.applyPalette switches anything carrying userData.seasons. Bulbs glow steadily (no flashing).
+const RED = '#c8262c', WHITE = '#f4f1ea', GOLD = '#e2b33c', GREEN = '#2f7a3b', TAN = '#b07a46', BROWN = '#5a3a22', SKIN = '#f1c7a5', BLACK = '#1d1d1d';
+const BULBS = ['#ff4040', '#3dff6a', '#ffd23a', '#4aa8ff', '#ffffff'];
+const _m4 = new THREE.Matrix4(), _q4 = new THREE.Quaternion(), _e4 = new THREE.Euler(), _v4 = new THREE.Vector3(), _s4 = new THREE.Vector3();
+function piece(list, geo, hex, x, y, z, { rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1 } = {}) {
+  geo.deleteAttribute('uv');
+  if (geo.index) geo = geo.toNonIndexed();
+  geo.applyMatrix4(_m4.compose(_v4.set(x, y, z), _q4.setFromEuler(_e4.set(rx, ry, rz)), _s4.set(sx, sy, sz)));
+  const c = new THREE.Color(hex), n = geo.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  list.push(geo);
+}
+function christmas({ FX, FZ, FH, wreath }) {
+  const solid = [], bulbs = [], wire = [];
+  let k = 0;
+  const bulb = (x, y, z, r = 0.07) => piece(bulbs, new THREE.OctahedronGeometry(r), BULBS[k++ % BULBS.length], x, y, z);
+  const strand = (a, b, n) => {   // a light string from a to b with n bulbs
+    wire.push(...a, ...b);
+    for (let i = 0; i <= n; i++) { const t = i / n; bulb(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t); }
+  };
+  // flagpole tree: 18 strings from below the flag to a 3.4 m ring on the ground, a star on top
+  const top = FH - 1.4, R = 3.4;
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2;
+    strand([FX, top, FZ], [FX + R * Math.cos(a), 0.15, FZ + R * Math.sin(a)], 16);
+  }
+  piece(bulbs, new THREE.OctahedronGeometry(0.32), '#ffe27a', FX, FH + 0.45, FZ, { sy: 1.3 });
+  // blow-mold Santa in his sleigh, two pairs of reindeer pulling east (Empire-style lawn set: red sleigh with gold trim,
+  // Santa in red with white fur, a green sack; tan reindeer with white chests, red harness and gold bells)
+  const SX = FX + 5.2, SZ = FZ - 1.6, S = 1.4;   // sleigh origin, scale (a little larger than life so it reads in the model)
+  const at = (x, y, z) => [SX + x * S, y * S, SZ + z * S];
+  const put = (list, geo, hex, x, y, z, o = {}) => { const [px, py, pz] = at(x, y, z); piece(list, geo, hex, px, py, pz, { ...o, sx: (o.sx || 1) * S, sy: (o.sy || 1) * S, sz: (o.sz || 1) * S }); };
+  for (const z of [-0.4, 0.4]) {
+    put(solid, new THREE.BoxGeometry(2.1, 0.07, 0.08), GOLD, 0, 0.08, z);
+    put(solid, new THREE.TorusGeometry(0.22, 0.04, 6, 10, Math.PI), GOLD, 1.05, 0.3, z, { rz: -Math.PI / 2 });
+    for (const x of [-0.6, 0.5]) put(solid, new THREE.BoxGeometry(0.06, 0.25, 0.06), GOLD, x, 0.2, z);
+  }
+  put(solid, new THREE.BoxGeometry(1.7, 0.45, 0.95), RED, -0.05, 0.55, 0);
+  put(solid, new THREE.CylinderGeometry(0.48, 0.48, 0.95, 12, 1, false, 0, Math.PI), RED, 0.78, 0.78, 0, { rx: Math.PI / 2, rz: -Math.PI / 2 });   // curled dash
+  put(solid, new THREE.BoxGeometry(0.25, 1.05, 0.95), RED, -0.82, 0.85, 0);   // high back
+  for (const z of [-0.5, 0.5]) put(solid, new THREE.BoxGeometry(1.75, 0.07, 0.04), GOLD, -0.05, 0.8, z);
+  put(solid, new THREE.CylinderGeometry(0.3, 0.34, 0.65, 12), RED, -0.25, 1.05, 0);         // Santa: coat
+  put(solid, new THREE.CylinderGeometry(0.35, 0.35, 0.08, 12), BLACK, -0.25, 0.95, 0);       // belt
+  put(solid, new THREE.SphereGeometry(0.19, 10, 8), SKIN, -0.22, 1.55, 0);                   // face
+  put(solid, new THREE.SphereGeometry(0.17, 10, 8), WHITE, -0.12, 1.45, 0, { sy: 1.2 });     // beard
+  put(solid, new THREE.CylinderGeometry(0.21, 0.21, 0.07, 12), WHITE, -0.22, 1.7, 0);        // hat fur
+  put(solid, new THREE.ConeGeometry(0.19, 0.42, 12), RED, -0.27, 1.93, 0, { rz: 0.35 });
+  put(solid, new THREE.SphereGeometry(0.07, 8, 6), WHITE, -0.36, 2.12, 0);
+  put(solid, new THREE.CylinderGeometry(0.08, 0.08, 0.55, 8), RED, -0.05, 1.45, 0.28, { rz: -0.9 });   // waving arm
+  put(solid, new THREE.SphereGeometry(0.08, 8, 6), WHITE, 0.17, 1.66, 0.28);
+  put(solid, new THREE.SphereGeometry(0.34, 10, 8), GREEN, -0.62, 1.12, -0.15);             // sack
+  for (const x of [-0.85, -0.4, 0.05, 0.5, 0.9]) bulb(...at(x, 0.82, 0.5)), bulb(...at(x, 0.82, -0.5));
+  // reindeer: two pairs ahead of the sleigh
+  const deer = (x, z, nose) => {
+    put(solid, new THREE.SphereGeometry(0.5, 12, 8), TAN, x, 0.82, z, { sx: 1.25, sy: 0.55, sz: 0.5 });
+    put(solid, new THREE.SphereGeometry(0.2, 8, 6), WHITE, x + 0.38, 0.78, z, { sy: 1.2, sz: 0.9 });   // chest
+    for (const [dx, dz] of [[-0.38, -0.12], [-0.38, 0.12], [0.38, -0.12], [0.38, 0.12]]) {
+      put(solid, new THREE.BoxGeometry(0.08, 0.6, 0.08), TAN, x + dx, 0.32, z + dz);
+      put(solid, new THREE.BoxGeometry(0.1, 0.08, 0.1), BLACK, x + dx, 0.04, z + dz);
+    }
+    put(solid, new THREE.CylinderGeometry(0.09, 0.12, 0.5, 8), TAN, x + 0.58, 1.1, z, { rz: -0.6 });   // neck
+    put(solid, new THREE.SphereGeometry(0.15, 8, 6), TAN, x + 0.78, 1.35, z, { sx: 1.5 });
+    put(nose ? bulbs : solid, new THREE.SphereGeometry(nose ? 0.06 : 0.045, 8, 6), nose ? '#ff2a2a' : BLACK, x + 0.99, 1.33, z);
+    for (const dz of [-0.09, 0.09]) {
+      put(solid, new THREE.BoxGeometry(0.04, 0.4, 0.04), BROWN, x + 0.7, 1.62, z + dz, { rx: dz * 4, rz: 0.3 });
+      put(solid, new THREE.BoxGeometry(0.2, 0.04, 0.04), BROWN, x + 0.66, 1.72, z + dz * 1.6);
+    }
+    put(solid, new THREE.CylinderGeometry(0.29, 0.29, 0.07, 10), RED, x + 0.12, 0.82, z, { rz: Math.PI / 2, sz: 1, sy: 1 });   // harness band
+    put(solid, new THREE.SphereGeometry(0.06, 8, 6), GOLD, x + 0.25, 0.6, z);   // bell
+    put(solid, new THREE.SphereGeometry(0.07, 8, 6), WHITE, x - 0.62, 0.95, z);   // tail
+    for (const dx of [-0.4, 0, 0.4]) bulb(...at(x + dx, 1.12, z));
+  };
+  deer(2.0, -0.35, false); deer(2.0, 0.35, false); deer(3.4, -0.35, true); deer(3.4, 0.35, false);
+  for (const z of [-0.35, 0.35]) wire.push(...at(0.6, 1.0, z * 0.8), ...at(3.6, 0.9, z));   // reins
+  // wreath on the blue building's portico pediment
+  if (wreath) {
+    const [wx, wy, wz] = wreath;
+    piece(solid, new THREE.TorusGeometry(0.32, 0.09, 6, 16), GREEN, wx, wy, wz);
+    piece(solid, new THREE.BoxGeometry(0.26, 0.14, 0.08), RED, wx, wy - 0.33, wz + 0.08);
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; bulb(wx + 0.32 * Math.cos(a), wy + 0.32 * Math.sin(a), wz + 0.1, 0.05); }
+  }
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(mergeGeometries(solid, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 })));
+  g.add(new THREE.Mesh(mergeGeometries(bulbs, false), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false })));
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3));
+  g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x24352a })));
+  g.userData.seasons = ['christmas'];
+  g.visible = document.documentElement.dataset.season === 'christmas';
+  return g;
+}
+
 export function build(b) {
   const p = 0;   // shown in every phase (as built)
   const r = rng(11);
@@ -382,6 +477,7 @@ export function build(b) {
       if (m) { mat.color.copy(m.color); mat.opacity = m.opacity; }
     };
     host.mesh.add(mesh);
+    host.mesh.add(christmas({ FX, FZ: FZ2, FH, wreath: [gc, 3.5, gz1 + pd + 0.02] }));
     return res;
   };
 }

@@ -33,6 +33,7 @@ Model frame: +x east, +z south (street side), origin on the main bar's centre li
 | Fleet | nose-in row along the north fence: 3 box trucks (wordmark on the box sides), 7 vans, then staff cars; more trucks backed up to the rear | aerial / 100758 truck |
 | Corner monument sign | on the lawn between the entry drive and the curved corner (x 63.5, z 40.5), facing the south street: cream face, dark blue frame and two posts, NMBOC logo and "1044 Pulinski Rd"; a short line of posts by the east street | owner photo 112834 |
 | Flagpole | 9 m, on the lawn by the west (left) arched entry, plain US-style flag | owner, 2026-12-05 |
+| Christmas (season, D26) | flagpole tree of 18 light strings and a star; Empire-style blow-mold Santa in a red sleigh with gold trim and two pairs of tan reindeer (Rudolph leading), bulbs along the sleigh and backs; wreath on the portico | not in the photos: owner request, shapes from vintage blow-mold listings |
 | Lawns | green (palette `lawn`), paving on top | owner, 2026-12-05 |
 | Storage | containers and material stacks on the yard's west edge; sheds outside the fence's north-west corner | aerial |
 
