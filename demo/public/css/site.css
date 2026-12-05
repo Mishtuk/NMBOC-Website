@@ -1275,3 +1275,5 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
   .gallery > .g-w2 { grid-column: span 2; }
   .gallery > .g-w2 .frame { aspect-ratio: 2 / 1; }
 }
+/* Home "What do you need today?": cards run full width under the head so the photos render ~350px wide, not ~220 */
+@media (min-width: 820px) { .closer.sec .rail > .rail-head, .closer.sec .rail > .rail-body { grid-column: 1 / -1; } .closer.sec .rail-head { margin-bottom: var(--s-4); } }
