@@ -28,7 +28,7 @@ try {
   for (let i = 0; i < 100 && !(await b.ev("document.documentElement.dataset.ready === '1'")); i++) await b.sleep(100);
   await b.ev(`(() => { const s = document.createElement('style');
     s.textContent = '#tour .tour-stage{aspect-ratio:auto!important;width:1600px!important;height:1200px!important;max-height:none!important;border:0!important;border-radius:0!important}'
-      + '#tour .tour-hotspots,#tour .tour-hint,#tour .tour-tools,#tour .tour-pad,#tour .tour-toast,#tour .tour-card,#tour .tour-pause{display:none!important}'
+      + '#tour .tour-hotspots,#tour .tour-hint,#tour .tour-tools,#tour .tour-pad,#tour .tour-toast,#tour .tour-card,#tour .tour-pause,#tour .tour-band,#tour .tour-phase-flag{display:none!important}'
       + 'main{max-width:none!important;padding:0!important}header,h2,#teaser,[data-still]{display:none!important}#tour .tour-stage::after{display:none}';
     document.head.append(s); window.dispatchEvent(new Event('resize')); return 1; })()`);
   await b.sleep(400);

@@ -36,7 +36,7 @@ const segs = await b.ev(`(async () => {
   s.scene.traverse((o) => { if (o.isLineSegments || o.isLine) lines.push(o); });
   const vis = lines.map((o) => o.visible);
   lines.forEach((o) => (o.visible = false));
-  const cvis = s.contact.visible; s.contact.visible = false;
+  const cms = [...s.cache.values()].flatMap((c) => c.contact.map((l) => l.mesh)), cvis = cms.map((m) => m.visible); cms.forEach((m) => (m.visible = false));
   const rt = new THREE.WebGLRenderTarget(${W}, ${H}, { type: THREE.FloatType });
   s.scene.overrideMaterial = new THREE.ShaderMaterial({ vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'void main(){ gl_FragColor = vec4(gl_FragCoord.z); }', polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 });
@@ -44,7 +44,7 @@ const segs = await b.ev(`(async () => {
   s.renderer.setRenderTarget(rt); s.renderer.setClearColor(0xffffff, 1); s.renderer.clear(); s.renderer.render(s.scene, s.camera); s.renderer.setRenderTarget(null);
   const depth = new Float32Array(${W} * ${H} * 4);
   s.renderer.readRenderTargetPixels(rt, 0, 0, ${W}, ${H}, depth);
-  s.scene.overrideMaterial = null; s.scene.background = bg; s.contact.visible = cvis;
+  s.scene.overrideMaterial = null; s.scene.background = bg; cms.forEach((m, i) => (m.visible = cvis[i]));
   lines.forEach((o, i) => (o.visible = vis[i]));
   const zAt = (x, y) => { const px = Math.min(${W} - 1, Math.max(0, Math.floor(x))), py = Math.min(${H} - 1, Math.max(0, ${H} - 1 - Math.floor(y))); return depth[(py * ${W} + px) * 4]; };
   // which group (draw-on class) each line object belongs to
