@@ -28,3 +28,7 @@ Advance Auto Parts, Allied, CAVA, Chipotle, dd's DISCOUNTS, Federal Realty, Five
 
 ## Pages
 No brand without a job reached 3 photos (Ulta 2, HomeSense 1), so no new brand page. The page rule is unchanged (a brand needs a confirmed job); a brand without a page shows its gallery photos in the viewer.
+
+## Pass 2 (2026-12-04): stopped, no new photos
+- Logged-out Instagram post pages answer, but only with a 640 px square crop of one image (CUyDiu1FLHz: Burlington Bristol CT, no usable full-size URL). The profile page served without login lists no post codes, so the ~70 older codes (only in the owner's signed-in Chrome grid, not saved to disk) cannot be rebuilt by curl. A request to Instagram's profile-info API endpoint was blocked by the permission classifier and not retried.
+- Resume: re-collect the post codes from the signed-in profile grid into a file (one code per line), then curl each post page (og:image, 5 s apart). Facebook and LinkedIn not tried (login walls).
