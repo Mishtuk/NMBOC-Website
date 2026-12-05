@@ -39,7 +39,7 @@ export function readPalette() {
   const dark = base.sky.getHSL({}).l < 0.35;
   const lift = dark ? 0.12 : 0.5;
   const season = document.documentElement.dataset.season || 'normal';
-  return {
+  const p = {
     season,
     dark,
     sky: base.sky,
@@ -73,6 +73,23 @@ export function readPalette() {
     // new-piece highlight in daylight: a mid blue that reads on white walls and on navy steel alike (W6 review 2)
     glow: glowVar ? cssToColor(glowVar, '#4a7fc9') : mix(base.accent, new THREE.Color('#6fa8ff'), 0.45),   // --tour-glow if a palette sets one
   };
+  if (season === 'snow' || season === 'christmas') snowOver(p, base, dark);
+  return p;
+}
+
+// Snow (D26): ground, lawns, roofs and tree crowns go snow-white (a pale blue-grey at dusk); lots stay ploughed but a
+// little lighter; walls, glass, steel and paint keep their colours so the model still reads.
+function snowOver(p, base, dark) {
+  const snow = dark ? mix(base.ground, new THREE.Color('#b4c1d2'), 0.5) : mix(base.wall, new THREE.Color('#e6edf5'), 0.6);
+  const cap = dark ? mix(base.wall, new THREE.Color('#ffffff'), 0.22) : mix(base.wall, new THREE.Color('#ffffff'), 0.4);
+  p.ground = snow;
+  p.lawn = snow;
+  p.earth = mix(p.earth, snow, 0.45);
+  p.asphalt = mix(p.asphalt, snow, dark ? 0.12 : 0.16);
+  p.roof = cap;
+  p.tar = mix(cap, p.tar, 0.12);
+  p.foliage = mix(p.foliage, cap, 0.55);
+  p.tree = mix(p.tree, cap, 0.5);
 }
 
 // Calls fn whenever the page theme changes (data-theme / data-scheme / class / style on <html>, or OS scheme).
