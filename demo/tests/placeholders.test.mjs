@@ -8,6 +8,6 @@ test('every photo <img> on Home and Projects carries a --ph colour', () => {
   for (const p of ['index.html', 'projects.html']) {
     const imgs = [...fs.readFileSync(path.join(pub, p), 'utf8').matchAll(/<img [^>]*\/media\/[^>"]*\.webp"[^>]*>/g)].map((m) => m[0]);
     assert.ok(imgs.length > 0, p);
-    for (const i of imgs.filter((x) => !/width="56"/.test(x)))   /* 56px menu thumbs come from the header partial */ assert.match(i, /style="--ph:#[0-9a-f]{6}"/, i.slice(0, 120));
+    for (const i of imgs.filter((x) => !/width="56"|/media/model-/.test(x)))   /* 56px menu thumbs (header partial) and the hand-written 3D stage poster */ assert.match(i, /style="--ph:#[0-9a-f]{6}"/, i.slice(0, 120));
   }
 });
