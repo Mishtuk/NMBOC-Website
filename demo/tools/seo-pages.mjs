@@ -185,6 +185,13 @@ const cover = (j) => [...j.photos].sort((a, b) => (NO_LEAD.has(a.slug) - NO_LEAD
 const GRID = '(min-width: 1100px) 22rem, (min-width: 640px) 33vw, 50vw';
 const card = (j) => `<li class="sp-card"><a href="/${esc(j.path)}"><span class="sp-card-img" style="view-transition-name:p-${esc(j.slug)}">${pic(cover(j), GRID, cover(j).alt)}</span><span class="sp-card-t">${esc(j.name)}</span><span class="label">${jobLine(j)}</span></a></li>`;
 
+/** Compact facts block for a job page. Only facts the data states; an unknown one is left out, never guessed. */
+export const jobFacts = (j) => {
+  const rows = [['Store', j.brand], ['Town', j.town && j.state ? placeName(`${j.town}, ${j.state}`) : ''], ['Work', j.projectKind && j.projectKind[0].toUpperCase() + j.projectKind.slice(1)],
+    ['Stage', j.status], ['Posted', j.month && monthName(j.month)], ['Photos', j.photos?.length || '']].filter(([, v]) => v);
+  return rows.length ? `<dl class="facts job-facts">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="word">${esc(v)}</dd></div>`).join('')}</dl>` : '';
+};
+
 export function renderJobPage(j, all) {
   const sections = `<section class="sec" aria-labelledby="sp-photos">
 <div class="wrap">
@@ -201,6 +208,7 @@ ${gallery(j, j.photos.length > 1 ? j.photos.filter((p) => p !== cover(j)) : j.ph
   return `${head(j)}${splitHead(`${crumbs(j.trail)}
 <p class="label">${jobLine(j)}</p>
 <h1>${esc(j.name)}</h1>
+${jobFacts(j)}
 <blockquote class="sp-quote"><p>${esc(`“${q(j.quote)}”`)}</p><p>${ext(j.post, 'From our post', j.name)}</p></blockquote>${j.startPost ? `
 <blockquote class="sp-quote"><p>${esc(`“${q(j.startQuote)}”`)}</p><p>${ext(j.startPost, 'From our start-of-job post', j.name)}</p></blockquote>` : ''}`, cover(j), j.slug)}
 ${beforeAfter(j)}${sections}

@@ -10,7 +10,7 @@ import {
   ORIGIN, PAGES, esc, ldScript, orgNode, breadcrumbNode, articleNode, serviceNode, headTags, applyHead, sitemapXml, robotsTxt, toPreview, readData,
   ROBOTS_INDEX, ROBOTS_NOINDEX, NEWS_TAG, cleanNews,
 } from '../tools/seo-lib.mjs';
-import { buildModels, newsGroups, renderJobPage, renderNewsPage, renderStatePage, monthName, PUBLIC } from '../tools/seo-pages.mjs';
+import { buildModels, newsGroups, renderJobPage, renderNewsPage, renderStatePage, jobFacts, monthName, PUBLIC } from '../tools/seo-pages.mjs';
 import { seoPage } from '../tools/seo.mjs';
 
 const demo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -271,4 +271,12 @@ test('before/after slider: only for a job with a phase 1 and a phase 6 photo', a
   const with16 = { ...j, photos: j.photos.map((p, i) => ({ ...p, phase: i === 0 ? 1 : 6 })) };
   assert.equal(beforeAfter({ ...j, photos: j.photos.map((p) => ({ ...p, phase: 3 })) }), '');
   assert.match(beforeAfter(with16), /<input type="range" min="0" max="100" step="5"/);
+});
+
+test('job facts block lists known facts only and escapes', () => {
+  
+  const h = jobFacts({ brand: 'A<b>', town: '', state: '', projectKind: '', status: '', month: '2026-11', photos: [1, 2] });
+  assert.match(h, /A&#60;b&#62;/); assert.match(h, /Nov|November/); assert.match(h, /<dd class="word">2</);
+  for (const k of ['Town', 'Work', 'Stage']) assert.ok(!h.includes(`<dt>${k}</dt>`));
+  assert.equal(jobFacts({}), '');
 });
