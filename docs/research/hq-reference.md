@@ -1,32 +1,39 @@
-# Ivyland HQ: reference for the 3D model (round 3, item 1)
+# Ivyland HQ: reference for the 3D model
 
-Owner request (owner-requests-r3.md item 1): build the Ivyland HQ model from Google Earth / Maps views. Reference
-only: the model in `demo/public/js/tour/buildings/hq.js` is hand-built boxes; no Google mesh, tile or image is in the
-site or the repo. Captures (2026-12-04, headless Chrome, no sign-in) are in `downloads/media/hq-ref/` (gitignored):
-Earth 3D at headings -64 (owner's view), 26, 116, 206, Earth top-down, Earth low oblique from the owner's Street View
-spot, Maps satellite. Street View itself rendered black headless (blocked: noted, the low Earth oblique stands in).
+Model: `demo/public/js/tour/buildings/hq.js` (hand-built boxes and extrusions). Rules: D20, D24. The references are
+never copied into the site (Google Geo terms): no Google mesh, tile or image is in `public/` or the repo.
 
-The NMBOC place pin sits on the roof of the middle building (a multi-tenant one-storey flex building); the
-white-roofed gable building next door is a separate building and is not modelled.
+## Sources
+- Round 4 (2026-12-05, owner): six screenshots in `downloads/refs/hq/` (gitignored). 100621 = aerial, north up;
+  100711 = street view from the south road; 100915 = from the south-west (west exit drive); 100736 = from the south-east;
+  100758 = the blue gable building's east side from the east road; 100821 = the rear from the north road.
+- Round 3 (2026-12-04): headless Earth/Maps captures in `downloads/media/hq-ref/` (Street View rendered black headless).
 
-## Measured vs estimated
+## Measured (round 4, aerial at 0.152 m/px, scaled so the main bar is the round-3 73 m)
 
-| Item | Value | How |
+Model frame: +x east, +z south (street side), origin on the main bar's centre line (x) with its rear wall at z -22.5.
+
+| Item | Value | Notes |
 |---|---|---|
-| Footprint shape | long bar with a centred block on the front: a "T" with two notches | measured, top-down |
-| Main bar | ~73 x 28 m | measured on the Earth top-down with its 30 m scale bar (160 px = 30 m), roof edges corrected ~3% for height |
-| Front block (office) | ~35 m wide x 18 m deep, starting ~18 m from the right-hand end | measured, same |
-| Overall | ~73 x 46 m, ~2,850 m2 (~30,000 sq ft) | derived |
-| Storeys / height | one storey, ~6.5-7 m to the roof edge (model: 6.8 m) | estimated from wall height vs door and entry heights in the obliques |
-| Roof | flat, one roof line over bar and front block, dark (near-black) membrane with seams, thin light coping, no tall parapet | seen |
-| Rooftop units | ~25 small light-grey units scattered over the roof | seen; the model uses 17 on a seeded grid, not the real layout |
-| Walls | bar: blue painted metal-panel / block walls with white downspouts; front block: tan/beige panel facade with vertical joints | seen (colours approximate, sun-dependent) |
-| Office vs warehouse | front block = office front (tan); bar = warehouse (blue) | seen |
-| Loading side | the back (yard) face: overhead doors along it, paved work yard behind | seen; the model shows 6 generic door panels at even spacing, not the real ones |
-| Lot | strip lot along the front: one aisle, stalls on both sides, ~20 m wide, running past both ends of the building, grass strip to the street | seen, width estimated |
-| Yard | large paved yard behind the bar | seen, depth estimated (~28 m in the model) |
-| Trees | large deciduous trees in the two front notches by the office corners; a few along the lot; a tree belt on the side lawn | seen, sizes stylized |
+| Main bar | 73 x 30 m (x -36.5..36.5, z -22.5..7.5) | round 3 had 28 m deep; the aerial gives 30.4 |
+| Front block | 36 x 16.3 m (x -17..19, to z 23.8), centred with ~19 m wings either side | round 3: 35 x 18 m; total depth 46 m agrees |
+| Courtyards | two lawns between the block and the wing fronts, each with an L path to an arched entry | paths line up with the arches |
+| Height | one storey, 6.8 m, flat dark membrane roof, ~25 light rooftop units | unit positions taken from the aerial |
+| Front walls | tan split-face block, parapet with light coping, white downspouts, tall narrow windows in pairs | 100711 / 100915 / 100736 |
+| Arched entries | 5: west wing, east wing, block front (right of centre), block west and east sides | 4.3 m surround, 3.5 m recess, glass double door |
+| Rear and sides of the bar | blue ribbed metal; rear: 7 dock doors with dark seals + 2 drive-in doors, 4 downspouts, NMBOC sign | 100821 |
+| Blue gable building | 21 x 46.7 m (x 38.8..59.8, z -23.7..23.0), 2.3 m east of the bar | eave 5.3 m, ridge 8.5 m (about 4:12), ridge north-south |
+| Its details | blue vertical-rib metal, ~0.9 m grey fieldstone wainscot, white corner trim, gutters, downspouts, light grey metal roof; 9 small horizontal windows high on each long side; south gable: four 6-light windows and a gabled entry portico with glass doors; north gable: two overhead doors | 100736 / 100758 / 100821 |
+| Visitor lot | one-way aisle westbound (in from the east street, out by the west drive), 60-degree stalls both sides: north row z 26..32, aisle 32..37.5, south row 37.5..43.5, x -41..48 | arrows on the aisle and entry drive; stop bar at the west exit |
+| ADA | two groups of two stalls with a hatched aisle in the north row, one group in the south row, at the centre entry | aerial |
+| Front lawn | 13.5 m to the south street, a walk from the lot to the street, young staked trees in two loose rows | 100736 |
+| Streets | south street (z 57..66) and east street (x 70.4..80.3) with an 11 m curved corner | aerial |
+| Trees | three big deciduous trees at the courtyards' outer corners (bare in the photos, stylized crowns in the model); young staked trees on the south and east lawns; evergreen belt to the west | 100711 / 100758 |
+| Work yard | paved, x -47..60, z -55.5 to the rear wall, chain-link fence line, a drive from the east street | aerial / 100821 |
+| Fleet | nose-in row along the north fence: 3 box trucks (wordmark on the box sides), 7 vans, then staff cars; more trucks backed up to the rear | aerial / 100758 truck |
+| Storage | containers and material stacks on the yard's west edge; sheds outside the fence's north-west corner | aerial |
 
-## Left out on purpose (security, owner's earlier rule)
-Signs, tenant names, the arched entries and every real door or entrance position, cameras, fences and gates,
-vehicles, stored equipment in the yard, neighbours, the street, real orientation (the model stays yawed 20 degrees).
+## Simplified on purpose
+Stylized massing: no block texture or rib texture beyond thin ribs on the blue building, no curb ramps, no utility poles,
+no hydrants, no exact door or window counts on the unseen west side of the blue building. Car colours and parking
+density are invented. The model stays yawed 20 degrees in the tour (presentation only).
