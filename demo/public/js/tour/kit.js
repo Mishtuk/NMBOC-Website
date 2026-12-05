@@ -8,6 +8,7 @@ const _q = new THREE.Quaternion();
 const _e = new THREE.Euler();
 const _s = new THREE.Vector3(1, 1, 1);
 const _p = new THREE.Vector3();
+const FLAT = new Set(['ground', 'earth', 'asphalt', 'concrete', 'floor']);
 
 function place(geo, x, y, z, ry = 0, rx = 0, rz = 0) {
   geo.deleteAttribute('uv');
@@ -31,6 +32,7 @@ export class Builder {
     this.colliders = [];
     this.anchors = {};
     this.pads = [];   // baked contact-shadow footprints (drawn into one texture by the stage)
+    this.paint = new Map();   // lot markings per phase range: drawn into one mipmapped texture by the stage
   }
 
   push(o, geo) {
@@ -47,6 +49,7 @@ export class Builder {
 
   /** Axis-aligned-ish box sitting on y (its base). ry in radians. o.solid registers a walk collider. */
   box(o, w, h, d, x, y, z, ry = 0) {
+    if (o.m === 'stripe') return this.mark(o, w, d, x, z, ry);
     this.push(o, place(new THREE.BoxGeometry(w, h, d), x, y + h / 2, z, ry));
     if (o.solid) {
       const quarter = Math.abs(Math.round(ry / (Math.PI / 2))) % 2 === 1;
@@ -100,6 +103,16 @@ export class Builder {
     return this;
   }
 
+  /** Painted marking w x d centred on (x,z). Paint lives in a filtered texture, not as geometry: 12 cm lines thinner than
+   *  a pixel shimmered as the camera moved. */
+  mark(o, w, d, x, z, ry = 0) {
+    const [a, b] = range(o.p);
+    const k = `${a}|${b}|${o.v || ''}`;
+    if (!this.paint.has(k)) this.paint.set(k, { from: a, to: b, view: o.v || null, rects: [] });
+    this.paint.get(k).rects.push({ x, z, w, d, ry });
+    return this;
+  }
+
   /** Contact-shadow footprint w x d centred on (x,z), shown in phase range p; blur in metres. */
   contact(p, x, z, w, d, ry = 0, blur = 2.2) {
     const [a, b] = range(p);
@@ -111,7 +124,7 @@ export class Builder {
   car(o, x, z, ry = 0, body = 'wall') {
     const c = Math.cos(ry), s = Math.sin(ry);
     this.contact(o.p, x, z, 2.1, 4.6, ry, 0.7);
-    this.box({ ...o, m: body }, 1.9, 0.8, 4.4, x, 0.25, z, ry);
+    this.box({ ...o, m: body, e: false }, 1.9, 0.8, 4.4, x, 0.25, z, ry);   // no edge lines: dozens of small outlined boxes shimmered in motion
     this.box({ ...o, m: 'glass', e: false }, 1.6, 0.55, 2.2, x - s * 0.25, 1.05, z - c * 0.25, ry);
     return this;
   }
@@ -148,6 +161,12 @@ export class Builder {
       const geo = mergeGeometries(g.geos, false);
       g.geos.forEach((x) => x.dispose());
       geo.computeBoundingSphere();
+      // flat ground pieces never go see-through while they build: a see-through slab under the edge lines changed how every
+      // line over it looked the moment it turned solid (a visible jump); they spread out from their middle instead
+      geo.computeBoundingBox();
+      const bb = geo.boundingBox;
+      if (FLAT.has(g.mat) && bb.max.y - bb.min.y <= 0.2 && g.anim !== 'drop' && !g.move)
+        Object.assign(g, { anim: 'spread', mid: [(bb.min.x + bb.max.x) / 2, (bb.min.z + bb.max.z) / 2] });
       const mesh = new THREE.Mesh(geo);
       mesh.castShadow = g.shadow;
       mesh.receiveShadow = true;
@@ -157,7 +176,17 @@ export class Builder {
         lines = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25));
         mesh.add(lines);
       }
-      out.push({ mesh, lines, from: g.from, to: g.to, mat: g.mat, anim: g.anim, view: g.view });
+      out.push({ mesh, lines, from: g.from, to: g.to, mat: g.mat, anim: g.anim, view: g.view, mid: g.mid });
+    }
+    for (const p of this.paint.values()) {   // one plane per phase range, just above the asphalt; the stage bakes p.rects
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (const r of p.rects) { const e = Math.max(r.w, r.d) / 2; x0 = Math.min(x0, r.x - e); x1 = Math.max(x1, r.x + e); z0 = Math.min(z0, r.z - e); z1 = Math.max(z1, r.z + e); }
+      x0 -= 1; x1 += 1; z0 -= 1; z1 += 1;
+      const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0.053, (z0 + z1) / 2);
+      geo.computeBoundingSphere();
+      const mesh = new THREE.Mesh(geo);
+      mesh.receiveShadow = true;
+      out.push({ mesh, lines: null, from: p.from, to: p.to, mat: 'stripe', anim: 'fade', view: p.view, paint: { rects: p.rects, bounds: [x0, x1, z0, z1] } });
     }
     return { groups: out, colliders: this.colliders, anchors: this.anchors, pads: this.pads };
   }

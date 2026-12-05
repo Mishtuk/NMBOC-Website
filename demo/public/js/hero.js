@@ -23,7 +23,7 @@ function init(root) {
   const desk = () => innerWidth >= 1100;
   let mode = '', marks = null, shift = 0;
   let phiT = 0, phiD = 0, cur = -1;
-  let raf = 0, last = 0, inView = true, idleT = 0;
+  let raf = 0, last = 0, inView = true;
   let gl = null, flip = null;
   // phase 7: the care circles and their popover (the dots and, on desktop, the phase card are never covered)
   const care = careSpots({ root, stage, reduced,
@@ -112,7 +112,6 @@ function init(root) {
   }
 
   // ---------- one loop: damped phi -> CSS var, dots, stage (runs only while something moves and the hero is on screen) ----------
-  let dprLow = false;
   const frames = [];
   function render(force = false) {
     root.style.setProperty('--phi', phiD.toFixed(3));
@@ -130,10 +129,9 @@ function init(root) {
       phiD = dampPhi(phiD, phiT, dt);   // frame-rate independent; pieces, camera, light and shadows all follow this one value
     } else phiD = phiT;
     const moving = Math.abs(phiT - phiD) > 5e-4;
-    if (gl && moving) { if (!dprLow) { dprLow = true; setDpr(1.5); } watch(dt); }
+    if (gl && moving) watch(dt);
     render(!moving);
     if (moving) raf = requestAnimationFrame(tick);
-    else { clearTimeout(idleT); idleT = setTimeout(() => { if (gl && dprLow) { dprLow = false; setDpr(innerWidth < 820 ? 1.5 : 2); gl.s.render(true); } }, 250); }
   }
   function setDpr(max) {
     const r = Math.min(devicePixelRatio || 1, max, gl.cap || 9);
@@ -199,6 +197,7 @@ function init(root) {
       }
       s.prog.last = null;
       gl = { s, unwatch: watchTheme((p) => { s.applyPalette(p); s.render(true); }) };
+      setDpr(1.5);   // one pixel ratio, scrolling or still (sharpening 250 ms after each wheel pause read as a flicker)
       s.setActive(inView && !document.hidden);
       configureGL();
       render(true);
