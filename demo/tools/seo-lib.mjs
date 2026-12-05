@@ -69,7 +69,7 @@ export const PAGES = {
   '': { name: 'Home', org: 'full', website: true },
   'about.html': { name: 'About', org: 'full' },
   'retail-build-outs.html': { name: 'Retail build-outs', service: true },
-  'commercial-construction.html': { name: 'Retail construction', service: true },
+  'commercial-construction.html': { name: 'Ground-up retail construction', service: true },
   'facility-maintenance.html': { name: 'Facility maintenance', service: true },
   'national-accounts.html': { name: 'National accounts', service: true },
   'tour.html': { name: 'Virtual tour' },
