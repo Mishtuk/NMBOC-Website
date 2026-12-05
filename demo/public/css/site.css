@@ -916,6 +916,7 @@ html:not(.js) .filter, html:not(.js) .count { display: none; }
 /* ---------- AD4 round ---------- */
 .bid-grid > .form-sec { padding-block: 0; max-width: none; }
 @media (min-width: 820px) { .svc-aside { align-self: stretch; } .svc-aside .sticky-in { position: sticky; top: 8rem; } }
+.svc-aside h2 + ul + h2, .svc-aside ul + h2, .svc-aside p + h2 { margin-top: var(--s-6, 2.5rem); }   /* rail groups breathe apart */
 .where-grid { display: grid; gap: var(--s-4) var(--s-5); grid-template-columns: minmax(0, 1fr); }
 .where-grid .frame.fit { margin-top: 0; }
 .where-head > p { max-width: var(--measure); }
