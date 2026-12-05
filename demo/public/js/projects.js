@@ -20,7 +20,7 @@ function apply(type, push) {
   match.slice(0, n).forEach((li, i) => {   // lead cards so the last row is never short (1100px and up, css .g-2x2 / .g-w2)
     const c = gridLead(i, n);
     li.classList.toggle('g-2x2', c === 'g-2x2'); li.classList.toggle('g-w2', c === 'g-w2');
-    for (const src of li.querySelectorAll('source')) src.sizes = c ? '(min-width: 1100px) 50vw, 100vw' : '(min-width: 1100px) 25vw, (min-width: 640px) 33vw, 50vw';
+    for (const src of li.querySelectorAll('source')) src.sizes = c ? '(min-width: 1100px) 50vw, (min-width: 640px) 33vw, 50vw' : '(min-width: 1100px) 25vw, (min-width: 640px) 33vw, 50vw';
   });
   countEl.textContent = countLine(n, match.length);
   more.hidden = n >= match.length;

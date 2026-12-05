@@ -2,6 +2,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..', 'public');
 const port = Number(process.argv[2] || 4321);
 // The `/*` block of public/_headers goes on every response, so the checks see the real CSP.
@@ -30,6 +31,8 @@ http.createServer((req, res) => {
     res.end(fs.existsSync(nf) ? fs.readFileSync(nf) : 'Not found');
     return;
   }
-  res.writeHead(200, { ...baseHeaders, 'content-type': types[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
-  fs.createReadStream(file).pipe(res);
+  const ext = path.extname(file);
+  const gz = process.env.GZIP && ['.html', '.css', '.js', '.json', '.svg'].includes(ext) && /gzip/.test(req.headers['accept-encoding'] || '');   // GZIP=1: compress text like the real host does, for the perf tool
+  res.writeHead(200, { ...baseHeaders, 'content-type': types[ext] || 'application/octet-stream', 'cache-control': 'no-store', ...(gz ? { 'content-encoding': 'gzip' } : {}) });
+  gz ? fs.createReadStream(file).pipe(zlib.createGzip()).pipe(res) : fs.createReadStream(file).pipe(res);
 }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}/`));
