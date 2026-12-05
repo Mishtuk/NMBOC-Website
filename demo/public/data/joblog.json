@@ -10,7 +10,9 @@
    "work": "Store project",
    "status": "In construction",
    "path": "projects/burlington-columbia-md.html",
-   "name": "Burlington, Columbia, MD"
+   "name": "Burlington, Columbia, MD",
+   "brand": "Burlington",
+   "service": "retail-build-outs.html"
   },
   {
    "id": "anchor-howell-nj",
@@ -22,7 +24,9 @@
    "work": "Store project",
    "status": "In construction",
    "path": "projects/ross-howell-nj.html",
-   "name": "Ross, Howell, NJ"
+   "name": "Ross, Howell, NJ",
+   "brand": "Ross",
+   "service": "retail-build-outs.html"
   },
   {
    "id": "anchor-bridgeville-pa",
@@ -34,7 +38,9 @@
    "work": "Store project",
    "status": "Open",
    "path": "projects/sierra-bridgeville-pa.html",
-   "name": "Sierra, Bridgeville, PA"
+   "name": "Sierra, Bridgeville, PA",
+   "brand": "Sierra",
+   "service": "retail-build-outs.html"
   },
   {
    "id": "anchor-sunnyside-ny",
@@ -46,7 +52,9 @@
    "work": "Store project",
    "status": "In construction",
    "path": "projects/ross-sunnyside-ny.html",
-   "name": "Ross, Sunnyside, NY"
+   "name": "Ross, Sunnyside, NY",
+   "brand": "Ross",
+   "service": "retail-build-outs.html"
   },
   {
    "id": "anchor-bridgeville-pa-2",
@@ -58,7 +66,9 @@
    "work": "Store project",
    "status": "In construction",
    "path": "projects/homegoods-bridgeville-pa.html",
-   "name": "HomeGoods, Bridgeville, PA"
+   "name": "HomeGoods, Bridgeville, PA",
+   "brand": "HomeGoods",
+   "service": "retail-build-outs.html"
   },
   {
    "id": "anchor-montgomery-village-md",
@@ -70,7 +80,9 @@
    "work": "Store project",
    "status": "Complete",
    "path": "projects/burlington-montgomery-village-md.html",
-   "name": "Burlington, Montgomery Village, MD"
+   "name": "Burlington, Montgomery Village, MD",
+   "brand": "Burlington",
+   "service": "retail-build-outs.html"
   },
   {
    "id": "anchor-parsippany-nj",
@@ -82,7 +94,9 @@
    "work": "Store project",
    "status": "In construction",
    "path": "projects/ross-parsippany-nj.html",
-   "name": "Ross, Parsippany, NJ"
+   "name": "Ross, Parsippany, NJ",
+   "brand": "Ross",
+   "service": "retail-build-outs.html"
   },
   {
    "id": "anchor-buffalo-ny",
@@ -94,7 +108,9 @@
    "work": "Store project",
    "status": "In construction",
    "path": "projects/marshalls-buffalo-ny.html",
-   "name": "Marshalls, Buffalo, NY"
+   "name": "Marshalls, Buffalo, NY",
+   "brand": "Marshalls",
+   "service": "retail-build-outs.html"
   },
   {
    "id": "anchor-somers-point-nj",
@@ -106,7 +122,9 @@
    "work": "Store project",
    "status": "In construction",
    "path": "projects/ross-somers-point-nj.html",
-   "name": "Ross, Somers Point, NJ"
+   "name": "Ross, Somers Point, NJ",
+   "brand": "Ross",
+   "service": "retail-build-outs.html"
   },
   {
    "id": "anchor-brick-nj",
@@ -118,7 +136,9 @@
    "work": "Store project",
    "status": "Kickoff",
    "path": "projects/homegoods-brick-nj.html",
-   "name": "HomeGoods, Brick, NJ"
+   "name": "HomeGoods, Brick, NJ",
+   "brand": "HomeGoods",
+   "service": "retail-build-outs.html"
   },
   {
    "id": "anchor-cheektowaga-ny",
@@ -130,7 +150,9 @@
    "work": "Store project",
    "status": "Complete",
    "path": "projects/marshalls-cheektowaga-ny.html",
-   "name": "Marshalls, Cheektowaga, NY"
+   "name": "Marshalls, Cheektowaga, NY",
+   "brand": "Marshalls",
+   "service": "retail-build-outs.html"
   },
   {
    "id": "restaurant-ocean-city-nj",
@@ -142,7 +164,9 @@
    "work": "Interior fit-out",
    "status": "In construction",
    "path": "projects/restaurant-ocean-city-nj.html",
-   "name": "Interior fit-out, Ocean City, NJ"
+   "name": "Interior fit-out, Ocean City, NJ",
+   "brand": "",
+   "service": "retail-build-outs.html"
   },
   {
    "id": "anchor-lake-grove-ny",
@@ -154,7 +178,9 @@
    "work": "Store project",
    "status": "Open",
    "path": "projects/ross-lake-grove-ny.html",
-   "name": "Ross, Lake Grove, NY"
+   "name": "Ross, Lake Grove, NY",
+   "brand": "Ross",
+   "service": "retail-build-outs.html"
   }
  ],
  "areas": [
