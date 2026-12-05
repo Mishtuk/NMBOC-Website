@@ -63,7 +63,7 @@ test('brands.json: 27 colour logos that exist, https urls only, the icon-only ma
 test('brand pages: only brands with a CONFIRMED job, facts computed from the jobs, captions "Brand, Town, ST", no partner wording', () => {
   const models = buildModels();
   const slugs = models.brands.map((b) => b.slug).sort();
-  assert.deepEqual(slugs, ['burlington', 'homegoods', 'marshalls', 'ross-dress-for-less', 'sierra']);
+  assert.deepEqual(slugs, ['burlington', 'five-below', 'homegoods', 'marshalls', 'ross-dress-for-less', 'sierra']);
   for (const b of models.brands) {
     assert.ok(b.jobs.length >= 1);
     assert.ok(b.title.length <= 60 && b.desc.length <= 155, b.slug);

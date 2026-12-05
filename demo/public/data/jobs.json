@@ -431,5 +431,22 @@
    }
   ],
   "client": "Ross"
+ },
+ {
+  "id": "strip-staten-island-ny",
+  "storeType": "Strip-center store",
+  "building": "B",
+  "town": "Staten Island, NY",
+  "photos": [
+   {
+    "slug": "brand-fivebelow-staten-island-front",
+    "phase": 6
+   },
+   {
+    "slug": "brand-fivebelow-staten-island-inside",
+    "phase": 6
+   }
+  ],
+  "client": "Five Below"
  }
 ]

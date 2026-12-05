@@ -53,6 +53,8 @@ for (const [slug, brand, file, source, alt, finish, fy, opt = {}] of NEW) {
   const i = media.findIndex((m) => m.slug === slug);
   if (i < 0) media.push(e); else media[i] = e;
 }
+const JOB = { 'brand-fivebelow-staten-island-front': 'strip-staten-island-ny', 'brand-fivebelow-staten-island-inside': 'strip-staten-island-ny' };   // photos of a job page (data/job-meta.json)
+for (const m of media) if (JOB[m.slug]) m.job = JOB[m.slug];
 for (const m of media) if (TAG[m.slug]) [m.brand, m.finish] = TAG[m.slug];
 fs.writeFileSync(mf, JSON.stringify(media, null, 2).replace(/\n/g, crlf ? '\r\n' : '\n'));
 console.log('brand photos', media.filter((m) => m.brand).length);

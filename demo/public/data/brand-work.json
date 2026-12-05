@@ -38,6 +38,26 @@
    "comp-burlington"
   ]
  },
+ "five-below": {
+  "page": "/brands/five-below.html",
+  "jobs": [
+   {
+    "id": "strip-staten-island-ny",
+    "name": "Five Below, Staten Island, NY",
+    "path": "/projects/five-below-staten-island-ny.html",
+    "month": "2023-10",
+    "finished": true,
+    "photos": [
+     "brand-fivebelow-staten-island-front",
+     "brand-fivebelow-staten-island-inside"
+    ]
+   }
+  ],
+  "extras": [
+   "brand-fivebelow-gaithersburg-wall",
+   "brand-fivebelow-gaithersburg-floor"
+  ]
+ },
  "homegoods": {
   "page": "/brands/homegoods.html",
   "jobs": [
@@ -248,16 +268,6 @@
   "jobs": [],
   "extras": [
    "brand-petco-storefront"
-  ]
- },
- "five-below": {
-  "page": null,
-  "jobs": [],
-  "extras": [
-   "brand-fivebelow-staten-island-front",
-   "brand-fivebelow-staten-island-inside",
-   "brand-fivebelow-gaithersburg-wall",
-   "brand-fivebelow-gaithersburg-floor"
   ]
  },
  "dds-discounts": {

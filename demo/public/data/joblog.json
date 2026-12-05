@@ -181,6 +181,20 @@
    "name": "Ross, Lake Grove, NY",
    "brand": "Ross",
    "service": "retail-build-outs.html"
+  },
+  {
+   "id": "strip-staten-island-ny",
+   "month": "2023-10",
+   "client": "Five Below",
+   "clientPage": "brands/five-below.html",
+   "town": "Staten Island",
+   "state": "NY",
+   "work": "Store project",
+   "status": "Complete",
+   "path": "projects/five-below-staten-island-ny.html",
+   "name": "Five Below, Staten Island, NY",
+   "brand": "Five Below",
+   "service": "retail-build-outs.html"
   }
  ],
  "areas": [
@@ -199,12 +213,13 @@
   },
   {
    "abbr": "NY",
-   "count": 4,
+   "count": 5,
    "towns": [
     "Sunnyside",
     "Buffalo",
     "Cheektowaga",
-    "Lake Grove"
+    "Lake Grove",
+    "Staten Island"
    ],
    "name": "New York",
    "path": "where-we-build/new-york.html"
@@ -242,6 +257,7 @@
   "anchor-brick-nj": "projects/homegoods-brick-nj.html",
   "anchor-cheektowaga-ny": "projects/marshalls-cheektowaga-ny.html",
   "restaurant-ocean-city-nj": "projects/restaurant-ocean-city-nj.html",
-  "anchor-lake-grove-ny": "projects/ross-lake-grove-ny.html"
+  "anchor-lake-grove-ny": "projects/ross-lake-grove-ny.html",
+  "strip-staten-island-ny": "projects/five-below-staten-island-ny.html"
  }
 }

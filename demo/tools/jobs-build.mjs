@@ -103,7 +103,7 @@ const J=[
 ];
 const cat=p=>p<=2?'construction':p<=5?'buildout':'completed';
 const mf='demo/data/media.json';
-const media=JSON.parse(fs.readFileSync(mf)).filter(m=>!m.job);
+const media=JSON.parse(fs.readFileSync(mf)).filter(m=>!(m.job&&m.slug.startsWith('job-')));
 const jobs=[];fs.mkdirSync(O,{recursive:true});
 for(const [id,storeType,building,town,ph] of J){
  ph.sort((a,b)=>a[1]-b[1]);const cnt={},photos=[];
@@ -118,6 +118,8 @@ for(const [id,storeType,building,town,ph] of J){
  const mt=META[id]||{},client=mt.brand||mt.client;   // brand from job-meta.json (NMBOC's own post), else its client label ("Restaurant")
  jobs.push({id,storeType,building,town,...(client?{client}:{}),photos});
 }
+// Jobs whose photos are already in media.json (brand-photos.mjs, Instagram pass 5): listed, not rebuilt.
+jobs.push({id:'strip-staten-island-ny',storeType:S,building:'B',town:'Staten Island, NY',client:'Five Below',photos:[{slug:'brand-fivebelow-staten-island-front',phase:6},{slug:'brand-fivebelow-staten-island-inside',phase:6}]});
 fs.writeFileSync(mf,JSON.stringify(media,null,1));
 fs.mkdirSync('demo/public/data',{recursive:true});
 fs.writeFileSync('demo/public/data/jobs.json',JSON.stringify(jobs,null,1));

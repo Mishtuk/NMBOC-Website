@@ -2,7 +2,7 @@
 
 Captions read 2026-12-03 from public Instagram post pages (one request each, no login) at https://www.instagram.com/nmboc_/p/CODE/. Job ids from demo/public/data/jobs.json; photo phases from jobs.json (the caption itself rarely states a phase). "Type" is only filled when a caption says it; otherwise "not stated". Never inferred from a brand.
 
-## Jobs (13)
+## Jobs (14)
 | Job id | Project | Type | Month | Phases (caption / photos) | Quote | Post | Status |
 |---|---|---|---|---|---|---|---|
 | anchor-columbia-md | Burlington, Columbia MD | not stated | Nov 2026 | caption: "each phase", none named / photos 1-3 | "Work is moving along at our Burlington project in Columbia, MD." | https://www.instagram.com/nmboc_/p/DgLGJ1Pm9fr/ | CONFIRMED (name, town, month); type and phases UNCONFIRMED |
@@ -18,8 +18,9 @@ Captions read 2026-12-03 from public Instagram post pages (one request each, no 
 | anchor-cheektowaga-ny | Marshalls, Cheektowaga NY | not stated (finished store delivered) | May 2026 | complete (6) / photos 6 | "Proud to deliver a finished Marshalls location in Cheektowaga, NY!" | https://www.instagram.com/nmboc_/p/DYAbw0Plpnv/ | CONFIRMED |
 | restaurant-ocean-city-nj | Ocean City NJ, brand not named | interior fit-out (kitchen, countertops, tilework, booth seating) | Apr 2026 | "latest phase" / photos 4-5 | "NMBOC has successfully executed the latest phase of our Ocean City, New Jersey, project." | https://www.instagram.com/nmboc_/p/DXucAlrDvYG/ | UNCONFIRMED brand (caption names none; do not guess) |
 | anchor-lake-grove-ny | Ross, Lake Grove NY | not stated (caption says "newest Ross project") | Dec 2025 | start (1) / photo 2 | "We are officially underway at our newest Ross project in Lake Grove, NY." ; "Estimated to be complete by the end of January 2026." | https://www.instagram.com/nmboc_/p/DR4_QKdDpBa/ | CONFIRMED (name, start) |
+| strip-staten-island-ny | Five Below, Staten Island NY | not stated | Oct 2023 | completed (6) / photos 6 (storefront with its Five Below sign, inside) | "latest completion" | https://www.instagram.com/nmboc_/p/CyTLsP5Mf8r/ | CONFIRMED (name, town, month; added 2026-12-05 from the Instagram pass 5 record in brand-photos.md: only the fragment "latest completion" is recorded, not the full caption; building A/B/C is a tour stand-in, not sourced) |
 
-Jobs: 12 CONFIRMED (brand, town), 1 UNCONFIRMED (Ocean City brand). Project type CONFIRMED for 0 of 13 anchor rows (no caption says new store, remodel or ground-up); Ocean City caption supports interior fit-out only.
+Jobs: 13 CONFIRMED (brand, town), 1 UNCONFIRMED (Ocean City brand). Project type CONFIRMED for 0 of 13 anchor rows (no caption says new store, remodel or ground-up); Ocean City caption supports interior fit-out only.
 
 ## Other recent-work rows (posts with no job id)
 | Project | Type | Month | Phase | Quote | Post | Status |
@@ -45,7 +46,7 @@ Confirmed job ids are from the table above. Homepages are the brands' own sites 
 | Club Champion | none (post only: Springhouse PA, no job id) | https://www.clubchampion.com |
 | dd's DISCOUNTS | none | https://www.ddsdiscounts.com |
 | Federal Realty | none | https://www.federalrealty.com |
-| Five Below | none | https://www.fivebelow.com |
+| Five Below | strip-staten-island-ny | https://www.fivebelow.com |
 | Hallmark | none | https://www.hallmark.com |
 | Harbor Freight | none | https://www.harborfreight.com |
 | HomeGoods | anchor-bridgeville-pa-2, anchor-brick-nj | https://www.homegoods.com |
@@ -65,7 +66,7 @@ Confirmed job ids are from the table above. Homepages are the brands' own sites 
 | Verizon | none | https://www.verizon.com |
 | Wilder | none | verify |
 
-Counts: 5 brands with confirmed jobs covering 12 jobs (Burlington 2, Ross 5, Sierra 1, HomeGoods 2, Marshalls 2); 22 brands with none. Ocean City stays unattributed.
+Counts: 6 brands with confirmed jobs covering 13 jobs (Burlington 2, Ross 5, Sierra 1, HomeGoods 2, Marshalls 2, Five Below 1); 21 brands with none. Ocean City stays unattributed.
 
 ## Chrome pass (older posts)
 

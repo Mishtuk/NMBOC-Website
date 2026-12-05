@@ -3058,7 +3058,8 @@
     },
     "alt": "Five Below storefront with its blue sign, grand-opening banner on the windows and young trees along the walk",
     "brand": "five-below",
-    "finish": "finished"
+    "finish": "finished",
+    "job": "strip-staten-island-ny"
   },
   {
     "slug": "brand-fivebelow-staten-island-inside",
@@ -3078,7 +3079,8 @@
     },
     "alt": "Inside a finished Five Below with the New and Now wall, stocked shelves and display towers",
     "brand": "five-below",
-    "finish": "finished"
+    "finish": "finished",
+    "job": "strip-staten-island-ny"
   },
   {
     "slug": "brand-fivebelow-gaithersburg-wall",
