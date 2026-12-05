@@ -248,7 +248,7 @@ export async function mountTour(rootEl, opts = {}) {
 
   // ---------- Play all phases: user-started, Stop, any other input stops it ----------
   let playT = 0;
-  const playLabel = (on) => { ui.play.innerHTML = `${icon(on ? 'close' : 'play')}<span>${esc(on ? t.stop : t.playAll)}</span>`; ui.play.setAttribute('aria-pressed', String(on)); };
+  const playLabel = (on) => { ui.play.innerHTML = `${icon(on ? 'close' : 'play')}<span>${esc(on ? t.stop : t.playAll)}</span>`; };
   const say = () => { ui.live.textContent = t.playing.replace('{n}', state.phase); };
   function stopPlay(msg) {
     if (!playT) return;
@@ -322,7 +322,6 @@ export async function mountTour(rootEl, opts = {}) {
       const setPaused = (p) => {
         stage.paused = p;
         stage.setAutoRotate(stage.autoRotate);
-        ui.pause.setAttribute('aria-pressed', String(p));
         ui.pause.innerHTML = `${icon(p ? 'play' : 'pause')}<span>${esc(p ? t.play : t.pause)}</span>`;
         stage.kick();
       };

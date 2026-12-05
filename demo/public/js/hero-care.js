@@ -55,6 +55,7 @@ export function careSpots({ root, stage, obstacles, bottomInset, reduced }) {
   pop.addEventListener('pointerleave', leave);
   pop.querySelector('.build__pop-x').addEventListener('click', () => close(true));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); close(wrap.contains(document.activeElement) || pop.contains(document.activeElement)); } });
+  document.addEventListener('focusin', (e) => { if (open && !pop.contains(e.target) && !open.btn.contains(e.target)) close(false); });   // Tab on to another circle or out: the popover does not stay behind
   document.addEventListener('pointerdown', (e) => { if (open && !pop.contains(e.target) && !open.btn.contains(e.target)) close(false); });
   addEventListener('scroll', () => { if (open) place(); }, { passive: true });
   addEventListener('resize', () => { if (open) place(); });

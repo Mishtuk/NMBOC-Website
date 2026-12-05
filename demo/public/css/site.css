@@ -373,6 +373,7 @@ main > .head + .sec, main > .head-split + .sec, main > .head-ledger + .sec, main
 @media (max-width: 639px) { .asset { max-width: 12rem; } }
 .jump { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); margin-top: var(--s-3); }
 .jump a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
+.jump a[href^="tel:"] { white-space: normal; }   /* a long link line may wrap at 200% text (the nowrap rule for phone links is for short spots) */
 
 /* ---------- home: the 3D stage, then the phase panel ---------- */
 .btn[hidden] { display: none; }
@@ -556,6 +557,9 @@ main section > h2 { margin-bottom: var(--s-2); }
 .tour-picker .tour-legend { float: none; width: auto; margin: 0; }
 @media (max-width: 639px) { .tour-picker .tour-segs { display: flex; flex-wrap: wrap; width: 100%; } .tour-picker .tour-seg { flex: 1 1 7rem; } .tour-picker .tour-seg span { width: 100%; padding: 0 6px; } .tour-picker .tour-buildings { width: 100%; } }
 .js .tour-picker:empty { min-height: 48px; }
+.js .tour-page .tour-picker:empty { min-height: 118.2px; }   /* the script fills the picker late (slow phones, ~5 s): reserve its filled height so the stage does not jump (CLS) */
+@media (min-width: 640px) { .js .tour-page .tour-picker:empty { min-height: 66.2px; } }
+@media (min-width: 1100px) { .js .tour-page .tour-picker:empty { min-height: 0; } }   /* docked: out of flow */
 .tour-layout { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); padding-bottom: var(--section); }
 .tour-main { min-width: 0; }
 .tour-page .tour-stage { aspect-ratio: 4 / 5; }

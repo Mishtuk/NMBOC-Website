@@ -51,12 +51,12 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
     })
     .join('');
   const steps = data.phases
-    .map((p) => `<label class="tour-step"><input type="radio" name="${id}-p" value="${p.n}"><span class="tour-step-n" aria-hidden="true">${String(p.n).padStart(2, '0')}</span><span class="tour-step-t">${esc(p.short)}</span><span class="tour-vh">, ${esc(p.title)}</span></label>`)
+    .map((p) => `<label class="tour-step"><input type="radio" name="${id}-p" value="${p.n}"><span class="tour-step-n" aria-hidden="true">${String(p.n).padStart(2, '0')}</span><span class="tour-step-t">${esc(p.short)}</span>${p.title === p.short ? '' : `<span class="tour-vh">, ${esc(p.title)}</span>`}</label>`)
     .join('');
 
   // visible "Previous" / "Next" fit two to a row at 320px; the screen-reader name stays "Previous phase" / "Next phase"
   const short = (s) => (s.endsWith(" phase") ? `${esc(s.slice(0, -6))}<span class="tour-vh"> phase</span>` : esc(s));
-  const pauseBtn = `<button type="button" class="tour-btn tour-pause" aria-pressed="false" hidden>${icon('pause')}<span>${esc(t.pause)}</span></button>`;
+  const pauseBtn = `<button type="button" class="tour-btn tour-pause" hidden>${icon('pause')}<span>${esc(t.pause)}</span></button>`;
   root.classList.add('tour');
   root.toggleAttribute('data-compact', !!compact);
   root.innerHTML = `
@@ -100,7 +100,7 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
   </div>
   <div class="tour-phasebar">
     <div class="tour-prevnext">
-      ${playAll ? `<button type="button" class="tour-btn" data-act="play" aria-pressed="false" hidden>${icon('play')}<span>${esc(t.playAll)}</span></button>` : ''}
+      ${playAll ? `<button type="button" class="tour-btn" data-act="play" hidden>${icon('play')}<span>${esc(t.playAll)}</span></button>` : ''}
       <button type="button" class="tour-btn" data-act="prev">${icon('prev')}<span>${short(t.prev)}</span></button>
       <button type="button" class="tour-btn" data-act="next"><span>${short(t.next)}</span>${icon('next')}</button>
     </div>

@@ -29,7 +29,6 @@ function init(box) {
     mount.hidden = true;
     poster.hidden = false;
     btn.textContent = offText;
-    btn.setAttribute('aria-pressed', 'false');
   }
 
   btn.addEventListener('click', async () => {
@@ -53,7 +52,6 @@ function init(box) {
       if (note) { note.textContent = box.dataset.noteOn || ''; note.hidden = !box.dataset.noteOn; }
       box.setAttribute('data-on', '');
       btn.textContent = data.ui.view3dOff;
-      btn.setAttribute('aria-pressed', 'true');
       mount.querySelector('canvas')?.focus();
     } catch (err) {
       console.warn('[still] 3D view unavailable:', err);

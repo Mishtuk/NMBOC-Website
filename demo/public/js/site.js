@@ -12,7 +12,7 @@ function paintTheme() {
   const saved = readPref(localStorage, 'nmboc-theme');
   const now = effectiveTheme(saved, dark.matches);
   for (const sw of document.querySelectorAll('[data-theme-switch]')) {
-    for (const b of sw.querySelectorAll('[data-theme-set]')) b.setAttribute('aria-checked', String(b.dataset.themeSet === now));
+    for (const b of sw.querySelectorAll('[data-theme-set]')) { const on = b.dataset.themeSet === now; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
   }
   fab?.setAttribute('aria-label', fabLabel(saved, dark.matches));   // the icon follows the CSS; the label follows the theme in force
 }
@@ -66,7 +66,7 @@ if (root.dataset.scheme || root.dataset.theme) paintMeta();
 // 3D season (normal, snow, christmas): html[data-season], watched by the 3D stage. A pick equal to the site default is not
 // stored, so a later change of the default (theme-init.js) reaches everyone who never chose otherwise.
 function paintSeason() {
-  for (const b of document.querySelectorAll('[data-season-set]')) b.setAttribute('aria-checked', String(b.dataset.seasonSet === root.dataset.season));
+  for (const b of document.querySelectorAll('[data-season-set]')) { const on = b.dataset.seasonSet === root.dataset.season; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }   // one Tab stop, arrows move inside
 }
 function setSeason(v) {
   v = cleanSeason(v);
