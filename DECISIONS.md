@@ -114,6 +114,12 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
 
 - **D22** (2026-12-05, Desktop: review-3 N3-4, closed): no before/after slider. No job has both a phase 1 and a phase 6 photo (checked in `demo/public/data/jobs.json`: the closest are 1-3 and 5-6 splits), so "not enough material". The `beforeAfter()` template stays and shows itself the day a job has both.
 
+- **D24** (2026-12-05, Desktop: owner): the old HQ limits ("nothing discernible": no signs, entrances, security
+  detail) are retired; they were written for the old models. The HQ may show real detail from the owner's reference
+  photos (`downloads/refs/hq/`: doors, arched recesses, windows, portico, dock doors, fence line, yard vehicles).
+  Still: never Google's mesh or imagery in the site (Google Geo terms, not an owner rule); refs are reference only.
+  **Why:** owner: "that was based off of old models rules ... get rid of old rules".
+
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
 - Hard rules in `CONTEXT.md` are never traded away.
