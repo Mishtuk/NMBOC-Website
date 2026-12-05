@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { jobLine, coverOf, placeName } from '../public/js/viewer-core.js';
+import { INITIAL, gridLead } from '../public/js/projects-core.js';
 import { cleanNews, NEWS_TAG, shortDate, shortMonth } from './seo-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -118,6 +119,7 @@ export function renderGallery({ root, media, tour, jobs = [], names = loadStoreN
   }
   for (let n = cards.length - 1; n >= 0; n--) if (!cards[n].job && covers.has(cards[n].e.slug)) cards.splice(n, 1);
   const list = cards.sort((a, b) => rank(a.e) - rank(b.e) || (a.job ? 0 : 1) - (b.job ? 0 : 1) || (a.e.later ? 1 : 0) - (b.e.later ? 1 : 0) || a.i - b.i);   // e.later: a near-duplicate of a job cover, listed after the rest of its group (art review r1-2 N2)
+  const shown = Math.min(INITIAL, list.length);   // first paint = what projects.js settles on (17 cards, lead card, the rest hidden): no layout shift when the script runs
   return list.map(({ e, job }, i) => {
     const ws = variants(root, e);
     const ph = Number(e.phase) >= 1 ? Number(e.phase) : 0;
@@ -133,10 +135,11 @@ export function renderGallery({ root, media, tour, jobs = [], names = loadStoreN
     const capHtml = `<span class="cap-n">${esc(nbh(line1))}</span><span class="cap-name">${esc(nbh(line2))}</span>`;
     const capTitle = job ? `${jobLine(job)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : ph ? `${capText}, phase ${ph}${name ? `: ${name}` : ''}` : capText;
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
-    const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes, first: i === 0, eager: i < 4 });   // the first row (4 across) is above the fold: not lazy
+    const lead = i < shown ? gridLead(i, shown) : '';
+    const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes: lead ? '(min-width: 1100px) 50vw, (min-width: 640px) 33vw, 50vw' : sizes, first: i === 0, eager: i < 4 });   // the first row (4 across) is above the fold: not lazy
     const jobAttrs = job ? ` data-job="${esc(job.id)}"` : '';
     const aria = job ? ` aria-label="${esc(`${jobLine(job)}, ${job.count} ${job.count === 1 ? 'photo' : 'photos'}: open the photo viewer`)}"` : '';
-    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${jobAttrs}><figure class="fig"><a class="thumb"${aria} href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption title="${esc(capTitle)}"><span class="tag">${capHtml}</span></figcaption></figure></li>`;
+    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${jobAttrs}${lead ? ` class="${lead}"` : ''}${i < shown ? '' : ' hidden'}><figure class="fig"><a class="thumb"${aria} href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption title="${esc(capTitle)}"><span class="tag">${capHtml}</span></figcaption></figure></li>`;
   }).join('\n');
 }
 
@@ -287,6 +290,18 @@ ${tr}
 </tbody></table></div>`;
 }
 
+// [[examples service=retail-build-outs.html]] -> a compact "Examples" row: 3 job pages from joblog.json (that service first, one per brand first), so it never links a missing page.
+export function renderExamples(body, { root, warn }) {
+  const a = parseMarker(body);
+  let rows = [];
+  try { rows = JSON.parse(fs.readFileSync(path.join(root, 'data', 'joblog.json'), 'utf8')).rows || []; } catch { warn('examples: data/joblog.json missing'); return ''; }
+  const pick = [...rows.filter((r) => r.service === a.service), ...rows].filter((r, i, l) => l.indexOf(r) === i);
+  const seen = new Set(), top = [];
+  for (const r of pick) if (top.length < 3 && !seen.has(r.brand)) { seen.add(r.brand); top.push(r); }
+  for (const r of pick) if (top.length < 3 && !top.includes(r)) top.push(r);
+  return top.length ? `<div class="examples"><h2>Examples</h2><p class="sp-links">${top.map((r) => `<a class="arrow-link" href="/${esc(r.path)}">${esc(r.name)}</a>`).join(' ')}</p></div>` : '';
+}
+
 // [[areas]] -> About "Where we build" table (refine-2 7.3 row 6), from data/joblog.json "areas" (jobs.json only). State links to its page where one exists.
 export function renderAreas({ root, warn }) {
   let areas = [];
@@ -346,7 +361,7 @@ export function fillPhotos(html, opts = {}) {
   const root = opts.root || ROOT;
   const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root), jobs: opts.jobs ?? readJobs(root), warn: opts.warn || ((m) => console.warn(m)) };
   return html.replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx))
-    .replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[areas\]\]/g, () => renderAreas(ctx)).replace(/\[\[news\b([^\]]*)\]\]/g, (m, body) => renderNews(body, ctx));
+    .replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[examples\b([^\]]*)\]\]/g, (m, body) => renderExamples(body, ctx)).replace(/\[\[areas\]\]/g, () => renderAreas(ctx)).replace(/\[\[news\b([^\]]*)\]\]/g, (m, body) => renderNews(body, ctx));
 }
 
 function readJobs(root) {

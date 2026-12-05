@@ -280,3 +280,21 @@ test('job facts block lists known facts only and escapes', () => {
   for (const k of ['Town', 'Work', 'Stage']) assert.ok(!h.includes(`<dt>${k}</dt>`));
   assert.equal(jobFacts({}), '');
 });
+
+test('related jobs: never itself, no duplicates, every link resolves to a built page; service pages link only existing jobs', async () => {
+  const { relatedJobs, serviceFor } = await import('../tools/seo-pages.mjs');
+  for (const j of models.jobs) {
+    const r = relatedJobs(j, models.jobs);
+    assert.ok(r.length >= 1 && r.length <= 3);
+    assert.ok(!r.includes(j) && new Set(r).size === r.length);
+    for (const x of r) assert.ok(fs.existsSync(path.join(PUBLIC, x.path)), x.path);
+    assert.ok(fs.existsSync(path.join(PUBLIC, serviceFor(j).path)));
+    assert.ok(renderJobPage(j, models).includes(`href="/${serviceFor(j).path}"`));
+  }
+  for (const f of ['retail-build-outs', 'commercial-construction', 'facility-maintenance', 'national-accounts']) {
+    const html = fs.readFileSync(path.join(PUBLIC, `${f}.html`), 'utf8');
+    const links = [...(html.match(/class="examples".*?<\/div>/s)?.[0] || '').matchAll(/href="\/([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(links.length, 3, f);
+    for (const l of links) assert.ok(fs.existsSync(path.join(PUBLIC, l)), l);
+  }
+});

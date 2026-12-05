@@ -192,6 +192,16 @@ export const jobFacts = (j) => {
   return rows.length ? `<dl class="facts job-facts">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="word">${esc(v)}</dd></div>`).join('')}</dl>` : '';
 };
 
+/** Service page a job belongs to, by its work kind; retail build-outs when the kind says nothing else. */
+export const serviceFor = (j) => /facility|maint|repair/i.test(j.projectKind || '') ? { path: 'facility-maintenance.html', name: 'Facility maintenance' }
+  : /commercial|office|warehouse/i.test(j.projectKind || '') ? { path: 'commercial-construction.html', name: 'Commercial construction' } : { path: 'retail-build-outs.html', name: 'Retail build-outs' };
+/** Up to 3 other jobs: same brand first, then same state, then same stage, then the rest. Never the job itself, no duplicates. */
+export const relatedJobs = (j, jobs) => {
+  const others = jobs.filter((x) => x.id !== j.id);
+  return [...others.filter((x) => j.brand && x.brand === j.brand), ...others.filter((x) => x.state === j.state), ...others.filter((x) => j.status && x.status === j.status), ...others]
+    .filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
+};
+
 export function renderJobPage(j, all) {
   const sections = `<section class="sec" aria-labelledby="sp-photos">
 <div class="wrap">
@@ -200,8 +210,7 @@ ${gallery(j, j.photos.length > 1 ? j.photos.filter((p) => p !== cover(j)) : j.ph
 </div>
 </section>`;
   const lastPhase = Math.max(...j.photos.map((p) => p.phase), 1);
-  const others = all.jobs.filter((x) => x.id !== j.id);
-  const more = [...others.filter((x) => j.brand && x.brand === j.brand), ...others.filter((x) => x.state === j.state), ...others].filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
+  const more = relatedJobs(j, all.jobs), svc = serviceFor(j);
   const st = all.states.find((s) => s.abbr === j.state);
   const mb = `model-${String(j.building).toLowerCase()}-6`;
   const still = { slug: mb, w: [480, 960, 1600], width: 1600, height: 1200, alt: `3D model of a ${String(j.storeType || 'store').toLowerCase()} at opening day` };
@@ -224,11 +233,11 @@ ${beforeAfter(j)}${sections}
 </section>
 <section class="sec tint" aria-labelledby="sp-more">
 <div class="wrap">
-<h2 id="sp-more">More work like ${esc(j.name)}</h2>
+<h2 id="sp-more">Related work</h2>
 <ul class="sp-cards">
 ${more.map(card).join('\n')}
 </ul>
-<p class="sp-links"><a class="arrow-link" href="/projects.html">All projects</a>${st ? ` <a class="arrow-link" href="/${esc(st.path)}">More work in ${esc(st.name)}</a>` : ''}</p>
+<p class="sp-links"><a class="arrow-link" href="/${esc(svc.path)}">${esc(svc.name)}</a> <a class="arrow-link" href="/projects.html">All projects</a>${st ? ` <a class="arrow-link" href="/${esc(st.path)}">More work in ${esc(st.name)}</a>` : ''}</p>
 </div>
 </section>
 ${nextPair}
@@ -299,7 +308,7 @@ export function jobLogData(models = buildModels()) {
   const rows = [...models.jobs].sort((a, b) => b.month.localeCompare(a.month)).map((j) => {
     const bm = j.brandSlug && models.brands.find((b) => b.slug === j.brandSlug);
     return { id: j.id, month: j.month, client: j.brand || j.client || 'Not named', clientPage: bm ? bm.path : null, town: j.town, state: j.state,
-      work: j.projectKind ? j.projectKind[0].toUpperCase() + j.projectKind.slice(1) : 'Store project', status: j.status || '', path: j.path, name: j.name };
+      work: j.projectKind ? j.projectKind[0].toUpperCase() + j.projectKind.slice(1) : 'Store project', status: j.status || '', path: j.path, name: j.name, brand: j.brand || '', service: serviceFor(j).path };
   });
   // About "Where we build" (7.3 row 6): jobs on this site per state, most first then by name; the state page link only where one exists
   const by = new Map();
