@@ -31,6 +31,9 @@ Model frame: +x east, +z south (street side), origin on the main bar's centre li
 | Trees | three big deciduous trees at the courtyards' outer corners (bare in the photos, stylized crowns in the model); young staked trees on the south and east lawns; evergreen belt to the west | 100711 / 100758 |
 | Work yard | paved, x -47..60, z -55.5 to the rear wall, chain-link fence line, a drive from the east street | aerial / 100821 |
 | Fleet | nose-in row along the north fence: 3 box trucks (wordmark on the box sides), 7 vans, then staff cars; more trucks backed up to the rear | aerial / 100758 truck |
+| Corner monument sign | on the lawn between the entry drive and the curved corner (x 63.5, z 40.5), facing the south street: cream face, dark blue frame and two posts, NMBOC logo and "1044 Pulinski Rd"; a short line of posts by the east street | owner photo 112834 |
+| Flagpole | 9 m, on the lawn by the west (left) arched entry, plain US-style flag | owner, 2026-12-05 |
+| Lawns | green (palette `lawn`), paving on top | owner, 2026-12-05 |
 | Storage | containers and material stacks on the yard's west edge; sheds outside the fence's north-west corner | aerial |
 
 ## Simplified on purpose
