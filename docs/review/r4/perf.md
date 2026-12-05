@@ -34,3 +34,18 @@ Desktop 1440x900, 4x CPU, slow 4G, plain server: /projects.html **CLS 0.285 befo
 - Home TBT (about 430 ms, three long tasks after 3 s) is WebGL start-up; consider a 720 w variant of job hero photos and a phone-only deferral of the stage if real-device numbers disagree.
 
 Flicker meter on Home (`flicker.mjs perf 390 844`): p90 891 and 890 after, baseline about 895 (it reads 1200 to 1400 while other agents load the machine).
+
+## B3 live re-measure (2026-12-05, https://mishtuk.github.io/am-concept-d15/, HTTP/2)
+
+390x844 DPR 2, 4x CPU, slow 4G, cache off, 3 runs, median (read-only GETs).
+
+| Page | LCP runs (ms) | LCP median | LCP element | CLS | TBT | KB |
+|---|---|---|---|---|---|---|
+| /projects/burlington-columbia-md.html | 3324, 3068, 3048 | **3.07 s** | hero 960 w photo | 0 | 0 | 518 |
+| /projects/homegoods-brick-nj.html | 2136, 2132, 2116 | 2.13 s | hero 960 w photo | 0 | 0 | 330 |
+| / | 1232, 1284, 1188 | 1.23 s | h1 | 0 | 431-473 ms | 469 |
+| /projects.html | 1696, 1548, 1712 | 1.70 s | lead card 480 w | 0 | 0 | 401 |
+
+Burlington stays over 2.5 s on HTTP/2, so the "H2 will fix it" guess did not hold. The page is bandwidth-bound (518 KB total, hero 141 KB, 1.6 Mbit/s link). Homegoods (hero 70 KB, 330 KB total) passes.
+
+Change: `pic()` in `tools/seo-pages.mjs` now writes `fetchpriority="low"` on every lazy (below-the-hero) image; the hero keeps `loading="eager" fetchpriority="high"`; thumbnails already get 480 w on phones (`sizes` 50vw). Local GZIP=1 re-test (HTTP/1.1 server): Burlington LCP 2.99 / 3.05 / 2.99 s, no change, so the effect on HTTP/2 is unproven until published. Next lever if still over 2.5 s: a 720 w hero variant (about 90 KB instead of 141 KB; phone needs 780 px) or a lower-quality encode of the 960 w file; both change media output, not markup.

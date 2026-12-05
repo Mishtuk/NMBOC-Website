@@ -5,10 +5,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { esc, urlOf, readData, DEFAULT_OG_IMAGE, NEWS_TAG, cleanNews, shortDate } from './seo-lib.mjs';
+import { esc, urlOf, readData, DEFAULT_OG_IMAGE, NEWS_TAG, newsEntries, shortDate, slugify, sourceOf } from './seo-lib.mjs';
 import { placeName } from '../public/js/viewer-core.js';
 import { gridLead } from '../public/js/projects-core.js';
-import { brandTile, renderReels } from './fill-photos.mjs';
+import { brandTile, renderReels, loadMedia, variants } from './fill-photos.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const PUBLIC = path.resolve(here, '..', 'public');
@@ -16,7 +16,6 @@ const WORK = path.resolve(here, '..', '..', '.work', 'gen-pages');
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const monthName = (ym) => { const [y, m] = String(ym).split('-'); return `${MONTHS[+m - 1]} ${y}`; };
-const slugify = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const stateOf = (town) => (String(town).match(/,\s*([A-Z]{2})$/) || [])[1] || '';
 const townOf = (town) => String(town).replace(/,\s*[A-Z]{2}$/, '');
 const readPublic = (name) => JSON.parse(fs.readFileSync(path.join(PUBLIC, 'data', name), 'utf8'));
@@ -108,7 +107,27 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     desc: 'Project updates, trade shows and team news from NMBOC in Ivyland, PA.', items: news, ogImage: DEFAULT_OG_IMAGE,
     lastmodFiles: ['data/news.json'], trail: [{ name: 'Home', path: '' }, { name: 'News' }],
   };
-  return { photos, jobs: jobModels, states: stateModels, brands: brandModels, news: newsModel, tour, all: [...jobModels, ...stateModels, ...brandModels, newsModel] };
+  const newsItems = newsItemModels(news, jobModels, root);
+  return { photos, jobs: jobModels, states: stateModels, brands: brandModels, news: newsModel, newsItems, tour, all: [...jobModels, ...stateModels, ...brandModels, newsModel, ...newsItems] };
+}
+
+/** One page per news post (/news/<slug>.html): unique title (newsEntries), cover photo from media.json, link to the job page when the post is about a job. */
+export function newsItemModels(news, jobModels, root = PUBLIC) {
+  const media = loadMedia(root, true), rows = newsEntries(news);
+  return rows.map((n, i) => {
+    const e = media.find((m) => m.slug === n.image), ws = e ? variants(root, e) : [];
+    const photo = ws.length ? { slug: e.slug, w: ws, width: e.width, height: e.height, alt: e.alt || '', fx: e.focal ? e.focal.x * 100 : 50, fy: e.focal ? e.focal.y * 100 : 50 } : null;
+    const big = photo && bigVariant(photo, root);
+    const job = n.job ? jobModels.find((j) => j.id === n.job) || null : null;
+    const src = sourceOf(n.url), ref = (x) => (x ? { path: x.path, title: x.pageTitle } : null);
+    const base = `${n.text} From NMBOC's ${src} post of ${shortDate(n.date)}.`, desc = base.length + 52 <= 155 ? `${base} NMBOC builds retail stores from Ivyland, PA.` : base;
+    return {
+      kind: 'newsitem', id: n.slug, slug: n.slug, path: n.path, name: n.pageTitle, pageTitle: n.pageTitle, date: n.date, type: n.type, text: n.text, url: n.url, source: src, job, photo, image: big,
+      newer: ref(rows[i - 1]), older: ref(rows[i + 1]), title: `${n.pageTitle} | NMBOC`, desc,
+      ogImage: big ? big.path : DEFAULT_OG_IMAGE, images: big ? [big] : [], lastmodFiles: ['data/news.json'],
+      trail: [{ name: 'Home', path: '' }, { name: 'News', path: 'news.html' }, { name: n.pageTitle }],
+    };
+  });
 }
 
 // ---------- rendering (page SOURCE for the kit's stamp: header and footer markers, title/desc/path fields) ----------
@@ -145,7 +164,7 @@ function pic(p, sizes, alt, { eager = false, big = false } = {}) {
   const ws = (p.w || []).filter((w) => fs.existsSync(path.join(PUBLIC, 'media', `${p.slug}-${w}.webp`))).sort((a, b) => a - b);
   const mid = big ? ws[ws.length - 1] : ws.includes(960) ? 960 : ws[ws.length - 1];
   const w = Math.min(mid, p.width || mid), h = Math.round(w * (p.height || w * 0.75) / (p.width || w));
-  return `<picture><source type="image/webp" srcset="${ws.map((x) => `/media/${esc(p.slug)}-${x}.webp ${x}w`).join(', ')}" sizes="${esc(sizes)}"><img src="/media/${esc(p.slug)}-${mid}.webp" alt="${esc(alt)}" width="${w}" height="${h}" ${eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>`;
+  return `<picture><source type="image/webp" srcset="${ws.map((x) => `/media/${esc(p.slug)}-${x}.webp ${x}w`).join(', ')}" sizes="${esc(sizes)}"><img src="/media/${esc(p.slug)}-${mid}.webp" alt="${esc(alt)}" width="${w}" height="${h}" ${eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" fetchpriority="low"'} decoding="async"></picture>`;
 }
 const focus = (p) => `--fx:${p.fx ?? 50}%;--fy:${p.fy ?? 50}%`;
 /** Round 3 B-R2: page head as a P2 pair, text cols 1-7 and the job's best photo (eager, bleeding right) in cols 8-12. */
@@ -389,7 +408,7 @@ ${foot}`;
 /** Month groups, newest first. Rows come from cleanNews (allowlisted links only); a Project post with a job on this site links to the job page. */
 export function newsGroups(items, jobs = []) {
   const groups = new Map();
-  for (const n of cleanNews(items)) {
+  for (const n of newsEntries(items)) {
     const ym = n.date.slice(0, 7);
     if (!groups.has(ym)) groups.set(ym, []);
     const job = n.job && jobs.find((j) => j.id === n.job);
@@ -423,19 +442,53 @@ ${nextPair}
 ${foot}`;
 }
 
+/** News post page: the post in our words, its cover photo, the original public post, the job page when it is about a job, newer / older post. */
+export function renderNewsItemPage(m) {
+  const ratio = m.photo ? Math.min(1.6, Math.max(0.8, (m.photo.width || 4) / (m.photo.height || 3))).toFixed(3) : '1.333';
+  const jobLink = m.job ? `<p class="sp-links"><a class="arrow-link" href="/${esc(m.job.path)}">See the project: ${esc(m.job.name)}</a></p>` : '';
+  const facts = [['Posted', shortDate(m.date)], ['Type', NEWS_TAG[m.type]], ['Source', m.source]].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="word">${esc(v)}</dd></div>`).join('');
+  const text = `${crumbs(m.trail)}
+<p class="label"><time datetime="${esc(m.date)}">${esc(shortDate(m.date))}</time> ${SEP} ${esc(NEWS_TAG[m.type])}</p>
+<h1>${esc(m.pageTitle)}</h1>
+<p class="lede">${esc(m.text)}</p>
+<dl class="facts job-facts">${facts}</dl>
+<p>${ext(m.url, `View the original post on ${m.source}`, m.pageTitle)}</p>${jobLink}`;
+  const nav = [['Newer post', m.newer], ['Older post', m.older]].filter(([, x]) => x)
+    .map(([k, x]) => `<li><span class="label">${k}</span><a class="arrow-link" href="/${esc(x.path)}">${esc(x.title)}</a></li>`).join('\n');
+  return `${head(m)}<div class="wrap g12 offset offset--r offset--wide sp-head sp-hero sig">
+<div class="offset-text">
+${text}
+</div>${m.photo ? `
+<div class="offset-fig"><div class="frame" style="--ratio:${ratio};${focus(m.photo)}">${pic(m.photo, HERO, m.photo.alt, { eager: true, big: true })}</div></div>` : ''}
+</div>
+<section class="sec tint" aria-labelledby="ni-more">
+<div class="wrap">
+<h2 id="ni-more">News near ${esc(m.pageTitle)}</h2>
+<ul class="ni-pn">
+${nav}
+</ul>
+<p class="sp-links"><a class="arrow-link" href="/news.html">All news</a></p>
+</div>
+</section>
+${nextPair}
+${foot}`;
+}
+
 /** Write the page sources to .work/gen-pages and stamp them into public/ (header, footer, head fields). */
 export function generate({ stamp, models = buildModels(), out = PUBLIC, work = WORK } = {}) {
   fs.rmSync(path.join(out, 'projects'), { recursive: true, force: true });
   fs.rmSync(path.join(out, 'where-we-build'), { recursive: true, force: true });
   fs.rmSync(path.join(out, 'brands'), { recursive: true, force: true });
+  fs.rmSync(path.join(out, 'news'), { recursive: true, force: true });
   fs.rmSync(work, { recursive: true, force: true });
   const writeSrc = (m, html) => { const f = path.join(work, m.path); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); };
   const hasOwnNews = fs.existsSync(path.resolve(here, '..', 'src', 'pages', 'news.html'));   // another workstream's hand-made page wins
   for (const j of models.jobs) writeSrc(j, renderJobPage(j, models));
   for (const s of models.states) writeSrc(s, renderStatePage(s, models));
   for (const b of models.brands) writeSrc(b, renderBrandPage(b, models));
+  for (const n of models.newsItems) writeSrc(n, renderNewsItemPage(n));
   if (!hasOwnNews) writeSrc(models.news, renderNewsPage(models.news, models));
   const done = stamp({ pages: work, out });
-  console.log(`generated ${done.length} search pages (${models.jobs.length} jobs, ${models.states.length} states, ${models.brands.length} brands${hasOwnNews ? '' : ', news'})`);
+  console.log(`generated ${done.length} search pages (${models.jobs.length} jobs, ${models.states.length} states, ${models.brands.length} brands${hasOwnNews ? '' : ', news'}, ${models.newsItems.length} news posts)`);
   return done;
 }
