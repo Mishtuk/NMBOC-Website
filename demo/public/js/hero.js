@@ -3,6 +3,7 @@
 // fill, the phone photo and the 3D stage (three.js loads lazily after first paint; stills flipbook when WebGL is out).
 import { HERO_K, phiFromScroll, heroMode } from './hero-core.js';
 import { dampPhi, phaseAt, cameraAt } from './tour/transition.js';
+import { careSpots } from './hero-care.js';
 
 const root = document.querySelector('.build');
 if (root) init(root);
@@ -24,6 +25,10 @@ function init(root) {
   let phiT = 0, phiD = 0, light = 0, cur = -1;
   let raf = 0, last = 0, inView = true, idleT = 0;
   let gl = null, flip = null;
+  // phase 7: the care circles and their popover (the dots and, on desktop, the phase card are never covered)
+  const care = careSpots({ root, stage, reduced,
+    obstacles: () => [$('.build__timeline'), ...(desk() && cur >= 1 ? [cards[cur - 1]] : [])],
+    bottomInset: () => parseFloat(getComputedStyle(document.body).paddingBottom) || 0 });
 
   // ---------- layout: header height, reading-line marks, model offset (measured on load and resize, never per frame) ----------
   function measure() {
@@ -112,6 +117,7 @@ function init(root) {
   function render(force = false) {
     root.style.setProperty('--phi', phiD.toFixed(3));
     setCurrent(phaseAt(Math.max(cur, 0), phiD));
+    care.set(cur === 7 && (!gl || phiD >= 6.65), !gl);   // with WebGL, once the rings are half in
     if (gl) { gl.s.setProgress(phiD, { light, cam: mode === 'scroll' }); gl.s.render(force); }
   }
   function wake() { if (!raf && inView) { last = performance.now(); raf = requestAnimationFrame(tick); } }
@@ -178,7 +184,8 @@ function init(root) {
     try {
       const [{ Stage }, { readPalette, watchTheme }] = await Promise.all([import('./tour/stage.js'), import('./tour/theme.js')]);
       canvas.hidden = false;
-      const s = new Stage(canvas, { reduced: reduced(), compact: true, antialias: desk(), shift: () => shift, onFail: dropGL });
+      const s = new Stage(canvas, { reduced: reduced(), compact: true, antialias: desk(), shift: () => shift, onFail: dropGL,
+        onFrame: (cam) => { if (gl) care.frame(cam, gl.s.ringAt); } });
       s.applyPalette(readPalette());
       s.setBuilding('A', 6, true);
       s.enableProgress({ k: HERO_K });
@@ -226,6 +233,7 @@ function init(root) {
     canvas.hidden = true;
     if (g) { g.unwatch?.(); try { g.s.dispose(); } catch { /* already gone */ } }
     const n = cur; cur = -1; setCurrent(n);   // the flipbook takes over at the current phase
+    render(true);
   }
   function armGL() {
     const go = () => { off(); loadGL(); };
@@ -247,7 +255,7 @@ function init(root) {
   new IntersectionObserver((es) => {
     inView = es[es.length - 1].isIntersecting;
     gl?.s.setActive(inView && !document.hidden);
-    if (inView) wake(); else { cancelAnimationFrame(raf); raf = 0; }
+    if (inView) wake(); else { cancelAnimationFrame(raf); raf = 0; care.close(false); }
   }).observe(root);
   document.addEventListener('visibilitychange', () => gl?.s.setActive(inView && !document.hidden));
 

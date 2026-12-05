@@ -140,3 +140,26 @@ test('flash safety: scrubbing phi 5 <-> 7 ten times in 2 s changes the sky at mo
   assert.equal(day.draw, 0);
   assert.ok(dusk.skyDusk <= 0.45 && dusk.sunEl >= 6);
 });
+
+test('hero: phase-7 care circles are real buttons with aria-expanded, and every popover link is a real issue id', async () => {
+  const { careHotspots } = await import('../public/js/home-core.js');
+  const { issueFromSearch } = await import('../public/js/forms-core.js');
+  const care = readFileSync(new URL('../public/js/hero-care.js', import.meta.url), 'utf8');
+  const stage = readFileSync(new URL('../public/js/tour/stage.js', import.meta.url), 'utf8');
+  assert.match(care, /createElement\('button'\);\s*btn\.type = 'button';/);
+  assert.match(care, /btn\.setAttribute\('aria-expanded', 'false'\);\s*btn\.setAttribute\('aria-controls', pop\.id\);/);
+  assert.match(care, /pop\.setAttribute\('role', 'dialog'\);/);
+  assert.match(care, /e\.key === 'Escape'/);
+  assert.match(care, /if \(!reduced\(\)\) pop\.animate/, 'no grow under reduced motion');
+  assert.ok(!/innerHTML[^;]*h\.(label|text)/.test(care), 'tour.json text only through textContent');
+  const tour = JSON.parse(readFileSync(new URL('../public/data/tour.json', import.meta.url), 'utf8'));
+  const spots = careHotspots(tour.buildings.find((b) => b.id === 'A'));
+  assert.equal(spots.length, 5);
+  const rings = /for \(const id of \[([^\]]+)\]\)/.exec(stage.slice(stage.indexOf('this.ringAt = {}')))[1];
+  for (const h of spots) {
+    const hit = issueFromSearch(new URL(h.href, 'http://x').search);
+    assert.ok(hit && hit.id === h.id, `${h.href} maps to a Request service issue`);
+    assert.ok(rings.includes(`'${h.anchor}'`), `${h.anchor} has a ring to sit on`);
+  }
+  assert.match(css, /\.build__hot \{[^}]*width: var\(--tap\); height: var\(--tap\);/);
+});

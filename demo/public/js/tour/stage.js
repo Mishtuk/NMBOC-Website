@@ -422,9 +422,13 @@ export class Stage {
     this.rings = [];   // phase 7: steady accent rings on what we look after (no pulse, no blink)
     const ringGeo = new THREE.RingGeometry(1.45, 1.95, 48);
     this.ringMat = new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
-    for (const id of ['rtu', 'lighting', 'plumbing', 'storefront']) {
-      const a = cur.anchors[id];
+    // one ring per phase-7 care hotspot anchor; the Home hero's buttons sit on ringAt. The roof ring moves in from the
+    // roof's left end (the tour's anchor) so the phase card on the left never hides it.
+    this.ringAt = {};
+    for (const id of ['rtu', 'roof', 'lighting', 'plumbing', 'storefront']) {
+      const a = id === 'roof' ? new THREE.Vector3(-8, 8.2, -28) : cur.anchors[id];
       if (!a) continue;
+      this.ringAt[id] = a;
       const m = new THREE.Mesh(ringGeo, this.ringMat);
       m.position.copy(a);
       m.renderOrder = 3;
