@@ -147,11 +147,11 @@ function pic(p, sizes, alt, { eager = false, big = false } = {}) {
 const focus = (p) => `--fx:${p.fx ?? 50}%;--fy:${p.fy ?? 50}%`;
 /** Round 3 B-R2: page head as a P2 pair, text cols 1-7 and the job's best photo (eager, bleeding right) in cols 8-12. */
 const HERO = '(min-width: 1100px) 45vw, (min-width: 820px) 50vw, 100vw';
-const splitHead = (text, p) => `<div class="wrap g12 offset offset--r offset--wide sp-head sp-hero sig">
+const splitHead = (text, p, vt = '') => `<div class="wrap g12 offset offset--r offset--wide sp-head sp-hero sig">
 <div class="offset-text">
 ${text}
 </div>
-<div class="offset-fig"><div class="frame" style="--ratio:4/3;${focus(p)}">${pic(p, HERO, p.alt, { eager: true, big: true })}</div></div>
+<div class="offset-fig"><div class="frame" style="--ratio:4/3;${focus(p)}${vt ? `;view-transition-name:p-${esc(vt)}` : ''}">${pic(p, HERO, p.alt, { eager: true, big: true })}</div></div>
 </div>`;
 /** Four-up gallery, no short last row: 5 = first photo 2x2, 6 = photos 1 and 4 two wide, 7 = first two wide, 9 = first 2x2 (n % 4). Fewer than 4 photos fill the row. */
 export const lead = (i, n) => { if (n < 5) return ''; const r = n % 4; return r === 1 && i === 0 ? ' g-2x2' : (r === 2 && (i === 0 || i === 3)) || (r === 3 && i === 0) ? ' g-w2' : ''; };
@@ -163,7 +163,7 @@ ${list.map((p, i) => `<li class="${lead(i, list.length).trim()}"><figure class="
 </ul>`;
 const cover = (j) => [...j.photos].sort((a, b) => b.phase - a.phase)[0];
 const GRID = '(min-width: 1100px) 22rem, (min-width: 640px) 33vw, 50vw';
-const card = (j) => `<li class="sp-card"><a href="/${esc(j.path)}"><span class="sp-card-img">${pic(cover(j), GRID, cover(j).alt)}</span><span class="sp-card-t">${esc(j.name)}</span><span class="label">${jobLine(j)}</span></a></li>`;
+const card = (j) => `<li class="sp-card"><a href="/${esc(j.path)}"><span class="sp-card-img" style="view-transition-name:p-${esc(j.slug)}">${pic(cover(j), GRID, cover(j).alt)}</span><span class="sp-card-t">${esc(j.name)}</span><span class="label">${jobLine(j)}</span></a></li>`;
 
 export function renderJobPage(j, all) {
   const sections = `<section class="sec" aria-labelledby="sp-photos">
@@ -182,7 +182,7 @@ ${gallery(j, j.photos)}
 <p class="label">${jobLine(j)}</p>
 <h1>${esc(j.name)}</h1>
 <blockquote class="sp-quote"><p>${esc(`“${q(j.quote)}”`)}</p><p>${ext(j.post, 'From our post', j.name)}</p></blockquote>${j.startPost ? `
-<blockquote class="sp-quote"><p>${esc(`“${q(j.startQuote)}”`)}</p><p>${ext(j.startPost, 'From our start-of-job post', j.name)}</p></blockquote>` : ''}`, cover(j))}
+<blockquote class="sp-quote"><p>${esc(`“${q(j.startQuote)}”`)}</p><p>${ext(j.startPost, 'From our start-of-job post', j.name)}</p></blockquote>` : ''}`, cover(j), j.slug)}
 ${sections}
 <section class="sec" aria-labelledby="sp-3d">
 <div class="wrap g12 offset">

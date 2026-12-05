@@ -66,6 +66,7 @@ a[href^="tel:"] { letter-spacing: .01em; }
   @view-transition { navigation: auto; }
   .site-head { view-transition-name: site-head; }
   .actionbar { view-transition-name: actionbar; }
+  ::view-transition-group(*) { animation-duration: 300ms; }   /* round 3 S-R10: a job card's photo morphs into the job page photo (inline view-transition-name p-<slug>) */
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; animation-timing-function: ease-out; }
   ::view-transition-group(site-head), ::view-transition-old(site-head), ::view-transition-new(site-head),
   ::view-transition-group(actionbar), ::view-transition-old(actionbar), ::view-transition-new(actionbar) { animation: none; }
@@ -1247,3 +1248,10 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 @media (min-width: 820px) { .rail-body.spine li > div { grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr) auto; } }
 .photo3 .frame::before, .photo4 .frame::before, .serve .frame::before, .models .frame::before { display: none; }
 .offset-text h3 { margin: var(--s-4) 0 var(--s-1); }
+
+/* round 3 S-R7: the news row's Pause / Previous / Next stay out of sight until hover or focus (always shown on touch); clipped, not hidden, so they keep their place and stay focusable */
+@media (hover: hover) {
+  .js [data-reels] .reels-ctl { clip-path: inset(0 0 100% 0); transition: clip-path 180ms; }
+  .js [data-reels]:hover .reels-ctl, .js [data-reels]:focus-within .reels-ctl { clip-path: inset(-6px); }
+}
+@media (prefers-reduced-motion: reduce) { .reels-ctl { transition: none; } }
