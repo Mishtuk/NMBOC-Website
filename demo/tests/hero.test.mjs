@@ -13,6 +13,8 @@ const js = readFileSync(new URL('../public/js/hero.js', import.meta.url), 'utf8'
 test('hero: static poster first (inline drawing + a real still), canvas decorative and hidden until WebGL', () => {
   assert.match(hero, /<div class="build__paper" aria-hidden="true"><svg class="bp draw"[^>]*>.*<path class="bp-l /s);
   assert.match(hero, /<picture class="build__still">.*<img src="\/media\/model-a-6-960\.webp" alt="[^"]{20,}"[^>]*width="1600" height="1200"/s);
+  const still = /<picture class="build__still">.*?<\/picture>/s.exec(hero)[0];
+  assert.ok(!/loading="lazy"/.test(still) && /<img [^>]*fetchpriority="high"/.test(still), 'fallback still is eager, high priority (S3-2)');
   assert.match(hero, /<canvas class="build__canvas" aria-hidden="true" hidden>/);
   assert.ok(!/<script/.test(hero), 'no inline script in the hero (CSP)');
   assert.match(html, /<head>.*<link rel="stylesheet" href="\/css\/hero\.css"><script src="\/js\/hero-mode\.js"><\/script>/s);
