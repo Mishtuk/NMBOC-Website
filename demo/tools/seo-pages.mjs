@@ -463,7 +463,7 @@ ${text}
 </div>
 <section class="sec tint" aria-labelledby="ni-more">
 <div class="wrap">
-<h2 id="ni-more">News near ${esc(m.pageTitle)}</h2>
+<h2 id="ni-more">Before and after: ${esc(m.pageTitle)}</h2>
 <ul class="ni-pn">
 ${nav}
 </ul>
