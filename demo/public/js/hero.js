@@ -183,7 +183,9 @@ function init(root) {
     try {
       const [{ Stage }, { readPalette, watchTheme }] = await Promise.all([import('./tour/stage.js'), import('./tour/theme.js')]);
       canvas.hidden = false;
-      const s = new Stage(canvas, { reduced: reduced(), compact: true, antialias: desk(), shift: () => shift, onFail: dropGL,
+      // MSAA on phones too (was desktop only): without it every 1 px edge crawled as the camera moved (flicker meter at
+      // 390x844: p90 2497 -> 991); the phone canvas is small, so it cost about nothing (hero-perf 390, 4x CPU: 87 -> 82 fps)
+      const s = new Stage(canvas, { reduced: reduced(), compact: true, antialias: true, shift: () => shift, onFail: dropGL,
         onFrame: (cam) => { if (gl) care.frame(cam, gl.s.ringAt); } });
       s.applyPalette(readPalette());
       s.setBuilding('A', 6, true);
