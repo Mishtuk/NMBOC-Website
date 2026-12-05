@@ -156,6 +156,8 @@ a[href^="tel:"] { letter-spacing: .01em; }
 .colors-h { font: 600 var(--step-1)/1.2 var(--font-display); }
 .colors-h::before { display: none; }
 .colors-close { min-height: var(--tap); padding: 0 .75rem; border: 1px solid var(--field); border-radius: var(--radius); background: var(--surface); color: var(--text); font: 600 var(--step--1)/1 var(--font-body); cursor: pointer; }
+.season-switch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); margin-top: var(--s-3); }
+.season-lbl { font: 600 var(--step--1)/1.3 var(--font-body); color: var(--muted); }
 .colors-note { margin-top: var(--s-1); color: var(--muted); max-width: 44ch; }
 .colors-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr)); gap: var(--s-1) var(--s-2); margin: var(--s-3) 0 0; padding: 0; border: 0; min-width: 0; }
 .pal-card { position: relative; display: grid; align-content: start; gap: .375rem; min-height: var(--tap); padding: .5rem 2rem .5rem .625rem; border: 2px solid var(--field); border-radius: var(--radius); background: var(--surface); color: var(--text); font-weight: 600; line-height: 1.25; cursor: pointer; }

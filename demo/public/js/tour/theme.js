@@ -38,7 +38,9 @@ export function readPalette() {
   // Is the scene dark? (designer may ship a dark sky) -> keep derived tones on the right side.
   const dark = base.sky.getHSL({}).l < 0.35;
   const lift = dark ? 0.12 : 0.5;
+  const season = document.documentElement.dataset.season || 'normal';
   return {
+    season,
     dark,
     sky: base.sky,
     ground: base.ground,
@@ -78,7 +80,7 @@ export function watchTheme(fn) {
   let raf = 0;
   const kick = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => fn(readPalette())); };
   const mo = new MutationObserver(kick);
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-scheme', 'class', 'style'] });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-scheme', 'data-season', 'class', 'style'] });
   const mq = matchMedia('(prefers-color-scheme: dark)');
   mq.addEventListener('change', kick);
   return () => { mo.disconnect(); mq.removeEventListener('change', kick); cancelAnimationFrame(raf); };

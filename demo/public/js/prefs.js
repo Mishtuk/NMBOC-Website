@@ -3,6 +3,9 @@ export const cleanTheme = (v) => (v === 'light' || v === 'dark' ? v : '');
 // The ten color sets: 'navy' (Harbor Navy) is the default and has no id, so it cleans to ''.
 export const SCHEMES = ['slate', 'spruce', 'cyanotype', 'teal', 'blueprint', 'olive', 'terracotta', 'graphite', 'hivis'];
 export const cleanScheme = (v) => (SCHEMES.includes(v) ? v : '');
+// 3D season for the models: christmas = snow plus decorations at the HQ. The site-wide default is SEASON in theme-init.js.
+export const SEASONS = ['normal', 'snow', 'christmas'];
+export const cleanSeason = (v) => (SEASONS.includes(v) ? v : '');
 // The theme in force: a saved choice wins, else the device setting.
 export const effectiveTheme = (saved, prefersDark) => cleanTheme(saved) || (prefersDark ? 'dark' : 'light');
 export function readPref(store, key) { try { return store.getItem(key) || ''; } catch { return ''; } }

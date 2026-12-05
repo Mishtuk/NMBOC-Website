@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { cleanTheme, cleanScheme, SCHEMES, effectiveTheme, readPref, writePref } from '../public/js/prefs.js';
+import { cleanTheme, cleanScheme, cleanSeason, SEASONS, SCHEMES, effectiveTheme, readPref, writePref } from '../public/js/prefs.js';
 import { todayIn, isPast, SITE_TZ } from '../public/js/dates.js';
 
 test('theme and scheme values are whitelisted', () => {
@@ -22,6 +22,19 @@ test('the nine color-set ids match palettes.css, theme-init.js and the Colors li
   const list = fs.readFileSync(new URL('../src/partials/colors-list.html', import.meta.url), 'utf8');
   const values = [...list.matchAll(/value="([a-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(values, ['navy', ...SCHEMES]);
+});
+test('3D season values are whitelisted and match theme-init.js and the Colors panel', () => {
+  assert.equal(cleanSeason('snow'), 'snow');
+  assert.equal(cleanSeason('christmas'), 'christmas');
+  assert.equal(cleanSeason('normal'), 'normal');
+  assert.equal(cleanSeason('summer'), '');
+  assert.equal(cleanSeason('"><img onerror=1>'), '');
+  const init = fs.readFileSync(new URL('../public/js/theme-init.js', import.meta.url), 'utf8');
+  assert.ok(init.includes(`(${SEASONS.join('|')})`), 'theme-init.js allows exactly these values');
+  const def = init.match(/const SEASON = '([a-z]+)'/);
+  assert.ok(def && SEASONS.includes(def[1]), 'the site-wide default is one of them');
+  const panel = fs.readFileSync(new URL('../src/partials/colors.html', import.meta.url), 'utf8');
+  assert.deepEqual([...panel.matchAll(/data-season-set="([a-z]+)"/g)].map((m) => m[1]), SEASONS);
 });
 test('a saved theme wins over the device setting', () => {
   assert.equal(effectiveTheme('light', true), 'light');

@@ -1,5 +1,5 @@
 // Shared behaviour: theme button and switch, Colors panel, header menu, services panel, action bar, service-page rail.
-import { cleanTheme, cleanScheme, effectiveTheme, nextTheme, fabLabel, readPref, writePref } from './prefs.js';
+import { cleanTheme, cleanScheme, cleanSeason, effectiveTheme, nextTheme, fabLabel, readPref, writePref } from './prefs.js';
 import './viewer.js';   // job photo viewer: opens on a click on any job photo (loads its data on first use)
 import './ba.js';       // before / after slider on job pages with both photos (round 3 N-R1)
 import './reveal.js';   // rule draw-on and photo clip-in on scroll (round 3 B-R4)
@@ -62,6 +62,31 @@ colorLists.forEach((list, i) => {
   }
 });
 if (root.dataset.scheme || root.dataset.theme) paintMeta();
+
+// 3D season (normal, snow, christmas): html[data-season], watched by the 3D stage. A pick equal to the site default is not
+// stored, so a later change of the default (theme-init.js) reaches everyone who never chose otherwise.
+function paintSeason() {
+  for (const b of document.querySelectorAll('[data-season-set]')) b.setAttribute('aria-checked', String(b.dataset.seasonSet === root.dataset.season));
+}
+function setSeason(v) {
+  v = cleanSeason(v);
+  if (!v) return;
+  root.dataset.season = v;
+  writePref(localStorage, 'nmboc-season', v === root.dataset.seasonDefault ? '' : v);
+  paintSeason();
+}
+for (const sw of document.querySelectorAll('[data-season-switch]')) {
+  const btns = [...sw.querySelectorAll('[data-season-set]')];
+  btns.forEach((b) => b.addEventListener('click', () => setSeason(b.dataset.seasonSet)));
+  sw.addEventListener('keydown', (e) => {
+    const i = btns.indexOf(document.activeElement);
+    if (i < 0 || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+    e.preventDefault();
+    const n = btns[(i + (/Right|Down/.test(e.key) ? 1 : btns.length - 1)) % btns.length];
+    n.focus(); setSeason(n.dataset.seasonSet);
+  });
+}
+paintSeason();
 
 const cPanel = document.getElementById('colors-panel');
 const cBtns = [...document.querySelectorAll('[data-colors-open]')];

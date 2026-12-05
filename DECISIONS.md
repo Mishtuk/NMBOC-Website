@@ -122,6 +122,13 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   site (Google Geo terms, not an owner rule); refs are reference only.
   **Why:** owner: "that was based off of old models rules ... get rid of old rules".
 
+- **D26** (2026-12-05, Desktop: owner): 3D season setting for every model: `normal`, `snow`, `christmas` (snow plus
+  decorations at the HQ: lit flagpole tree, blow-mold Santa sleigh and reindeer, wreath). **The site-wide default is one
+  line: `const SEASON = 'normal';` at the top of `demo/public/js/theme-init.js`.** Visitors can pick their own under
+  Colors ("3D season"); the pick is stored in `localStorage` (`nmboc-season`) only when it differs from the default, so
+  flipping the default reaches everyone else. Exposed as `html[data-season]`; `tour/theme.js` watches it.
+  **Why:** owner: "make one that I can easily just ask you to switch it over to a snowy look. And a Christmas look".
+
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
 - Hard rules in `CONTEXT.md` are never traded away.
