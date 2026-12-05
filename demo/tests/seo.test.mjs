@@ -255,3 +255,12 @@ test('pages preview build: every page noindex, 0 JSON-LD, 0 canonical, 0 og, no 
   assert.equal(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
   fs.rmSync(out, { recursive: true, force: true });
 });
+
+test('four-up galleries: the lead photos make the cell count a multiple of 4 (no short last row)', async () => {
+  const { lead } = await import('../tools/seo-pages.mjs');
+  for (let n = 5; n <= 14; n++) {
+    let cells = 0;
+    for (let i = 0; i < n; i++) cells += lead(i, n) === ' g-2x2' ? 4 : lead(i, n) === ' g-w2' ? 2 : 1;
+    assert.equal(cells % 4, 0, `n=${n}`);
+  }
+});

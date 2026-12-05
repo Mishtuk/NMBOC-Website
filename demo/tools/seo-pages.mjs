@@ -138,50 +138,60 @@ const townList = (t, more = 0) => { const a = more > 0 ? [...t, `${more} more`] 
 const q = (s) => /^[a-z]/.test(s) ? `…${s}` : s;
 const jobLine = (j) => [j.projectKind && j.projectKind[0].toUpperCase() + j.projectKind.slice(1), placeName(`${j.town}, ${j.state}`), monthName(j.month)].filter(Boolean).map((t) => `<span class="nobr">${esc(t)}</span>`).join(' · ');
 
-function pic(p, sizes, alt) {
+function pic(p, sizes, alt, { eager = false, big = false } = {}) {
   const ws = (p.w || []).filter((w) => fs.existsSync(path.join(PUBLIC, 'media', `${p.slug}-${w}.webp`))).sort((a, b) => a - b);
-  const mid = ws.includes(960) ? 960 : ws[ws.length - 1];
+  const mid = big ? ws[ws.length - 1] : ws.includes(960) ? 960 : ws[ws.length - 1];
   const w = Math.min(mid, p.width || mid), h = Math.round(w * (p.height || w * 0.75) / (p.width || w));
-  return `<picture><source type="image/webp" srcset="${ws.map((x) => `/media/${esc(p.slug)}-${x}.webp ${x}w`).join(', ')}" sizes="${esc(sizes)}"><img src="/media/${esc(p.slug)}-${mid}.webp" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async"></picture>`;
+  return `<picture><source type="image/webp" srcset="${ws.map((x) => `/media/${esc(p.slug)}-${x}.webp ${x}w`).join(', ')}" sizes="${esc(sizes)}"><img src="/media/${esc(p.slug)}-${mid}.webp" alt="${esc(alt)}" width="${w}" height="${h}" ${eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>`;
 }
+const focus = (p) => `--fx:${p.fx ?? 50}%;--fy:${p.fy ?? 50}%`;
+/** Round 3 B-R2: page head as a P2 pair, text cols 1-7 and the job's best photo (eager, bleeding right) in cols 8-12. */
+const HERO = '(min-width: 1100px) 45vw, (min-width: 820px) 50vw, 100vw';
+const splitHead = (text, p) => `<div class="wrap g12 offset offset--r offset--wide sp-head sp-hero sig">
+<div class="offset-text">
+${text}
+</div>
+<div class="offset-fig"><div class="frame" style="--ratio:4/3;${focus(p)}">${pic(p, HERO, p.alt, { eager: true, big: true })}</div></div>
+</div>`;
+/** Four-up gallery, no short last row: 5 = first photo 2x2, 6 = photos 1 and 4 two wide, 7 = first two wide, 9 = first 2x2 (n % 4). Fewer than 4 photos fill the row. */
+export const lead = (i, n) => { if (n < 5) return ''; const r = n % 4; return r === 1 && i === 0 ? ' g-2x2' : (r === 2 && (i === 0 || i === 3)) || (r === 3 && i === 0) ? ' g-w2' : ''; };
+const nob = (t) => `<span class="nobr">${esc(t)}</span>`;
+/** Every photo is named: "Brand · Town, ST · Phase n" (round 3 S-R6). */
+const photoCap = (j, p) => [j.brand || j.client || j.projectKind || 'Retail project', `${j.town}, ${j.state}`, p.phase ? `Phase ${p.phase}` : ''].filter(Boolean).map(nob).join(' · ');
+const gallery = (j, list) => `<ul class="sp-grid sp-gal" style="--c:${list.length < 2 ? 2 : Math.min(list.length, 4)}">
+${list.map((p, i) => `<li class="${lead(i, list.length).trim()}"><figure class="fig"><button type="button" class="photo-open" data-slug="${esc(p.slug)}" style="${focus(p)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button><figcaption>${photoCap(j, p)}</figcaption></figure></li>`).join('\n')}
+</ul>`;
 const cover = (j) => [...j.photos].sort((a, b) => b.phase - a.phase)[0];
 const GRID = '(min-width: 1100px) 22rem, (min-width: 640px) 33vw, 50vw';
 const card = (j) => `<li class="sp-card"><a href="/${esc(j.path)}"><span class="sp-card-img">${pic(cover(j), GRID, cover(j).alt)}</span><span class="sp-card-t">${esc(j.name)}</span><span class="label">${jobLine(j)}</span></a></li>`;
 
 export function renderJobPage(j, all) {
-  const phases = readPublic('tour.json').phases || [];
-  const groups = new Map();
-  for (const p of j.photos) { if (!groups.has(p.phase)) groups.set(p.phase, []); groups.get(p.phase).push(p); }
   const sections = `<section class="sec" aria-labelledby="sp-photos">
 <div class="wrap">
 <h2 id="sp-photos">Photos from ${esc(j.name)}</h2>
-<div class="sp-phases">
-${[...groups].map(([n, list]) => `<div class="sp-phase sp-n${Math.min(list.length, 4)}">
-<h3 class="label">${n ? phaseWord(n, phases) : 'Photos'}</h3>
-<ul class="sp-grid">
-${list.map((p) => `<li><button type="button" class="photo-open" data-slug="${esc(p.slug)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button></li>`).join('\n')}
-</ul>
-</div>`).join('\n')}
-</div>
+${gallery(j, j.photos)}
 </div>
 </section>`;
   const lastPhase = Math.max(...j.photos.map((p) => p.phase), 1);
   const others = all.jobs.filter((x) => x.id !== j.id);
   const more = [...others.filter((x) => j.brand && x.brand === j.brand), ...others.filter((x) => x.state === j.state), ...others].filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
   const st = all.states.find((s) => s.abbr === j.state);
-  return `${head(j)}<div class="wrap sp-head head-plain sig">
-${crumbs(j.trail)}
+  const mb = `model-${String(j.building).toLowerCase()}-6`;
+  const still = { slug: mb, w: [480, 960, 1600], width: 1600, height: 1200, alt: `3D model of a ${String(j.storeType || 'store').toLowerCase()} at opening day` };
+  return `${head(j)}${splitHead(`${crumbs(j.trail)}
 <p class="label">${jobLine(j)}</p>
 <h1>${esc(j.name)}</h1>
 <blockquote class="sp-quote"><p>${esc(`“${q(j.quote)}”`)}</p><p>${ext(j.post, 'From our post', j.name)}</p></blockquote>${j.startPost ? `
-<blockquote class="sp-quote"><p>${esc(`“${q(j.startQuote)}”`)}</p><p>${ext(j.startPost, 'From our start-of-job post', j.name)}</p></blockquote>` : ''}
-</div>
+<blockquote class="sp-quote"><p>${esc(`“${q(j.startQuote)}”`)}</p><p>${ext(j.startPost, 'From our start-of-job post', j.name)}</p></blockquote>` : ''}`, cover(j))}
 ${sections}
 <section class="sec" aria-labelledby="sp-3d">
-<div class="wrap">
+<div class="wrap g12 offset">
+<div class="offset-fig"><div class="frame" style="--ratio:4/3">${pic(still, '(min-width: 1100px) 55vw, 100vw')}</div></div>
+<div class="offset-text">
 <h2 id="sp-3d">Tour a store like ${esc(j.name)} in 3D</h2>
 <p class="sec-lede">Walk a 3D store from empty site to opening day.</p>
 <p><a class="arrow-link" href="/tour.html?building=${esc(j.building)}&amp;phase=${lastPhase}">Open the virtual tour</a></p>
+</div>
 </div>
 </section>
 <section class="sec tint" aria-labelledby="sp-more">
@@ -203,8 +213,7 @@ export function renderStatePage(s, all) {
   const sorted = [...s.jobs].sort((a, b) => b.month.localeCompare(a.month));
   const towns = new Set(sorted.map((j) => j.town));
   const rows = sorted.map((j) => `<tr><th scope="row"><a href="/${esc(j.path)}">${esc(j.name)}</a></th><td>${esc(j.town)},&nbsp;${esc(j.state)}</td><td>${esc(monthName(j.month))}</td></tr>`).join('\n');
-  return `${head(s)}<div class="wrap sp-head head-plain sig">
-${crumbs(s.trail)}
+  return `${head(s)}${splitHead(`${crumbs(s.trail)}
 <p class="label">Where we build</p>
 <h1>Retail construction in ${esc(s.name)}</h1>
 <p class="lede">${esc(s.intro)}</p>
@@ -212,8 +221,7 @@ ${crumbs(s.trail)}
 <div><dt>Jobs on this site</dt><dd>${sorted.length}</dd></div>
 <div><dt>Towns</dt><dd>${towns.size}</dd></div>
 <div><dt>Posted</dt><dd class="word">${esc(yearRange(sorted.map((j) => j.month)))}</dd></div>
-</dl>
-</div>
+</dl>`, cover(sorted[0]))}
 <section class="sec" aria-labelledby="st-log">
 <div class="wrap">
 <h2 id="st-log">Jobs in ${esc(s.name)}</h2>
@@ -227,7 +235,7 @@ ${rows}
 <section class="sec tint" aria-labelledby="st-photos">
 <div class="wrap">
 <h2 id="st-photos">Photos from ${esc(s.name)}</h2>
-<ul class="sp-cards">
+<ul class="sp-cards" style="--c:${sorted.length < 5 ? Math.max(sorted.length, 2) : sorted.length === 6 ? 3 : 4}">
 ${sorted.map(card).join('\n')}
 </ul>
 <p class="sp-links"><a class="arrow-link" href="/about.html">We work nationwide from Ivyland, PA</a>${all.states.filter((x) => x !== s).map((x) => ` <a class="arrow-link" href="/${esc(x.path)}">${esc(x.name)}</a>`).join('')}</p>
@@ -282,9 +290,7 @@ export function renderBrandPage(b, all) {
   const others = all.brands.filter((x) => x !== b).slice(0, 6);
   const visit = /^https:\/\//.test(br.url || '') ? `<p class="bp-visit"><a class="btn btn-2" href="${esc(br.url)}" target="_blank" rel="noopener noreferrer">Visit the ${esc(br.name)} website<span class="vh"> (opens in a new tab)</span></a></p>` : '';
   const lede = `From NMBOC's own project posts: ${jobs.length} ${jobs.length === 1 ? 'job' : 'jobs'} in ${b.towns.length <= 3 ? townList(b.towns) : `${b.towns.length} towns`}.`;
-  return `${head(b)}<div class="wrap head-split sp-head sig">
-<div>
-${crumbs(b.trail)}
+  return `${head(b)}${splitHead(`${crumbs(b.trail)}
 <p class="label">Client</p>
 <h1>Our work for ${esc(br.name)}</h1>
 <p class="lede">${esc(lede)}</p>
@@ -293,12 +299,10 @@ ${crumbs(b.trail)}
 <div><dt>${b.states.length === 1 ? 'State' : 'States'}</dt><dd class="word">${esc(b.states.join(', '))}</dd></div>
 <div><dt>Posted</dt><dd class="word">${esc(years)}</dd></div>
 </dl>
-</div>
 <div class="bp-side">
 <span class="bp-logo"><img src="/${esc(br.file)}" alt="${esc(br.name)}" width="${+br.width}" height="${+br.height}">${br.nameLabel ? `<span class="logo-name">${esc(br.name)}</span>` : ''}</span>
 ${visit}
-</div>
-</div>
+</div>`, cover(jobs[0]))}
 <section class="sec" aria-labelledby="bp-log">
 <div class="wrap">
 <h2 id="bp-log">Jobs for ${esc(br.name)}</h2>
@@ -313,9 +317,7 @@ ${rows}
 <div class="wrap">
 <h2 id="bp-photos">Photos from ${esc(br.name)} jobs</h2>
 ${jobs.map((j) => `<h3 class="label bp-cap">${esc(j.name)}</h3>
-<ul class="sp-grid bp-grid">
-${[...j.photos].sort((x, y) => y.phase - x.phase).map((p) => `<li><button type="button" class="photo-open" data-slug="${esc(p.slug)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button></li>`).join('\n')}
-</ul>`).join('\n')}
+${gallery(j, [...j.photos].sort((x, y) => y.phase - x.phase))}`).join('\n')}
 </div>
 </section>
 ${quotes.length ? `<section class="sec" aria-labelledby="bp-posts">
