@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { groupT, groupHL, cameraAt, CAM_KEYS, dampPhi, phaseAt, lightAt, MAX_RATE } from '../public/js/tour/transition.js';
-import { phiFromScroll, heroMode, HERO_K } from '../public/js/hero-core.js';
+import { phiFromScroll, heroMode, HERO_K, captionMarks } from '../public/js/hero-core.js';
 
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const hero = html.slice(html.indexOf('<section class="build"'), html.indexOf('</section>', html.indexOf('id="build-end"')));
@@ -52,6 +52,12 @@ test('reduced motion disables the scroll mapping: tap mode, no pin, no scroll-li
   assert.equal(heroMode({ reduced: true, height: 1200 }), 'tap');
   assert.equal(heroMode({ reduced: false, height: 500 }), 'tap');   // short viewport or 200% zoom
   assert.equal(heroMode({ reduced: false, height: 800 }), 'scroll');
+  // phones: scroll only when the pinned caption fits under the model (else the tap layout, every phase one tap away)
+  assert.equal(heroMode({ reduced: false, height: 844, width: 390 }), 'scroll');
+  assert.equal(heroMode({ reduced: false, height: 664, width: 390 }), 'scroll');   // iPhone Safari with its toolbars
+  assert.equal(heroMode({ reduced: false, height: 640, width: 360 }), 'tap');
+  assert.equal(heroMode({ reduced: false, height: 700, width: 320 }), 'tap');
+  assert.equal(heroMode({ reduced: false, height: 600, width: 1280 }), 'scroll');
   const mode = readFileSync(new URL('../public/js/hero-mode.js', import.meta.url), 'utf8');
   assert.match(mode, /prefers-reduced-motion: reduce/);
   assert.match(mode, /data-motion/);
@@ -76,6 +82,10 @@ test('phiFromScroll: 0 before the section, k at card k, linear between, clamped 
   assert.equal(phiFromScroll(1350, marks), 2.5);
   assert.equal(phiFromScroll(9e9, marks), 7);
   assert.equal(phiFromScroll(500, null), 0);
+  // phones: phase 1 lands as the caption pins, then one phase every run / 6.5, phase 7 half a step before it lets go
+  const cm = captionMarks(0, 520, 2600);
+  assert.equal(cm.length, 8);
+  assert.deepEqual([cm[0], cm[1], cm[2], cm[7]], [0, 520, 920, 520 + 2400]);
   assert.ok(HERO_K >= 1 && HERO_K < 1.6);
 });
 

@@ -1,7 +1,7 @@
 // Home hero: Build-as-you-scroll (docs/design/hero-r3.md). Native sticky scroll only: this file reads scrollY, never moves it,
 // except when a timeline dot is pressed (a smooth scroll to that card). One damped number, phi 0..7, drives the dots, the
 // fill, the phone photo and the 3D stage (three.js loads lazily after first paint; stills flipbook when WebGL is out).
-import { HERO_K, phiFromScroll, heroMode } from './hero-core.js';
+import { HERO_K, phiFromScroll, heroMode, captionMarks } from './hero-core.js';
 import { dampPhi, phaseAt, cameraAt } from './tour/transition.js';
 import { careSpots } from './hero-care.js';
 
@@ -12,6 +12,7 @@ function init(root) {
   const html = document.documentElement;
   const $ = (s) => root.querySelector(s);
   const stage = $('.build__stage'), canvas = $('.build__canvas'), panel = $('.build__panel'), frame = $('.build__frame');
+  const intro = $('.build__intro'), track = $('.build__track');
   const dots = [...root.querySelectorAll('.build__dot')];
   const steps = [...root.querySelectorAll('.build__step')];
   const cards = steps.map((s) => s.querySelector('.build__card'));
@@ -46,11 +47,17 @@ function init(root) {
     const bar = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
     const line = desk() ? hh + fh / 2 : hh + fh + (innerHeight - hh - fh - bar) / 2;
     const start = root.getBoundingClientRect().top + sy - hh;   // phones too: the frame leads, so the build starts on the first scroll
+    if (!desk()) {   // phones: the caption pins under the frame at `pin` and stays for the run row (hero.css)
+      root.style.setProperty('--cap', `${track.offsetHeight}px`);
+      const top = intro.getBoundingClientRect().bottom + sy, run = root.getBoundingClientRect().bottom + sy - top - track.offsetHeight;
+      marks = captionMarks(Math.max(0, start), top - hh - fh, run);
+      return;
+    }
     marks = [Math.max(0, start), ...cards.map((c) => { const r = c.getBoundingClientRect(); return r.top + sy + r.height / 2 - line; })];
   }
 
   function setMode() {
-    const m = heroMode({ reduced: reduced(), height: innerHeight });
+    const m = heroMode({ reduced: reduced(), height: innerHeight, width: innerWidth });
     if (m !== mode) {
       mode = m;
       html.classList.toggle('build-scroll', m === 'scroll');
@@ -75,7 +82,7 @@ function init(root) {
     now.innerHTML = '';
     if (n >= 1) { const b = document.createElement('b'); b.textContent = `Phase ${n}`; now.append(b, ` · ${names[n - 1]}`); }
     else now.textContent = 'Scroll to build it, phase by phase';
-    steps.forEach((s, i) => s.classList.toggle('is-current', i + 1 === n));
+    steps.forEach((s, i) => s.classList.toggle('is-current', i + 1 === Math.max(1, n)));   // phone caption: phase 1 waits in it
     if (mode === 'scroll' && !desk()) showInset(n);
     if (!gl) flipTo(n);
   }
@@ -168,6 +175,14 @@ function init(root) {
     history.replaceState(null, '', `#phase-${n}`);
   }
   dots.forEach((d, i) => d.addEventListener('click', (e) => goTo(i + 1, e)));
+  // phone caption: a hidden card's link takes focus (Tab, screen reader) -> go to that phase so the focused text shows
+  track.addEventListener('focusin', (e) => {
+    const n = steps.indexOf(e.target.closest('.build__step')) + 1;
+    if (mode !== 'scroll' || desk() || !marks || n < 1 || n === cur) return;
+    scrollTo(0, marks[n]);
+    phiT = phiD = n;
+    render(true);
+  });
   stepBtns.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b) goTo(Math.max(1, cur) + Number(b.dataset.step)); });
 
   // ---------- 3D stage: loads after first paint on the first scroll, pointer, key or idle moment ----------

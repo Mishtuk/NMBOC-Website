@@ -18,7 +18,8 @@
   .rail > .rail-body { grid-column: 5 / -1; }
   .rail > .rail-head.is-sticky, .rail-head.sticky { position: sticky; top: calc(var(--hdr-h) + var(--s-4)); align-self: start; }
 }
-@media (max-height: 34em) { .rail > .rail-head.is-sticky, .rail-head.sticky { position: static; } }
+/* site.css .sticky pins at every width: a rail head only pins beside its rail (820+), never over a one-column list on phones */
+@media (max-width: 819px), (max-height: 34em) { .rail > .rail-head.is-sticky, .rail-head.sticky { position: static; } }
 
 /* P2 offset pair: the photo bleeds to the viewport edge */
 .offset { align-items: center; }

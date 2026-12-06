@@ -165,15 +165,34 @@ html.build-scroll .build__inset:not([hidden]) { display: block; }
    Scroll mode: the frame pins from the start and the intro slides under it; tap and no-JS: the frame simply comes first. ---------- */
 @media (max-width: 1099px) {
   .build { --stage-h: clamp(220px, min(36svh, 100svh - 510px), 360px); }   /* 844 tall: 304 px; 740: 230 px (31%) */
+  html.build-scroll .build { --stage-h: clamp(220px, min(42svh, 100svh - 510px), 360px); }   /* tall phones give the model more: 844: 334 px, 932: 360 px */
   .build__intro { padding-top: var(--s-3); }
   .build__panel .actions { margin-top: var(--s-3); }
   .build__panel { display: flex; flex-direction: column; }
   .build__panel > :is(.lede, .emergency-line, .build__cue, .build__foot) { order: 1; }
   .build__eyebrow { margin-bottom: var(--s-1); }
   .build__dim, html.build-scroll .build__cue { display: none; }
-  html.build-scroll .build { grid-template-rows: var(--frame-h) auto auto; }
-  html.build-scroll .build__frame { grid-row: 1 / 4; }
+  /* scroll mode (owner 2026-12-05): only the model and its dots pin. The phase text sits in a caption right under them that
+     pins with them and crossfades in place, so no card slides under the model; the run row is empty scroll distance (6.5
+     steps: phase 1 lands as the caption pins, phase 7 holds half a step). A sticky grid item is held by the whole section, not
+     its grid area, so the frame keeps a bottom margin of the caption's height: both let go on the same frame and leave as
+     one block. --cap is the caption's real height (hero.js). */
+  html.build-scroll .build { --tl-h: 4.125rem; --cap-min: calc(100svh - var(--head-h) - var(--frame-h) - var(--bar-pad));
+    grid-template-rows: var(--frame-h) auto calc(6.5 * max(16rem, 46svh)) var(--cap, var(--cap-min)); }
+  html.build-scroll .build__frame { grid-row: 1 / 4; margin-bottom: var(--cap, var(--cap-min)); }
   html.build-scroll .build__intro { grid-row: 2; }
+  html.build-scroll .build__timeline { height: var(--tl-h); }
+  /* the intro still passes under the frame on its way up: it dissolves into a soft edge instead of a hard cut (over the
+     caption's top padding the edge is the page colour on the page colour, so it is invisible there) */
+  html.build-scroll .build__frame::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: var(--s-3); background: linear-gradient(var(--bg), transparent); pointer-events: none; }
+  html.build-scroll :is(.build__now, .build__tail) { display: none; }   /* the caption heading names the phase */
+  html.build-scroll .build__track { grid-row: 3 / 5; align-self: start; position: sticky; top: calc(var(--head-h) + var(--frame-h)); display: grid; min-height: var(--cap-min); background: var(--bg); }
+  html.build-scroll .build__step { grid-area: 1 / 1; display: block; min-height: 0; opacity: 0; pointer-events: none; }
+  html.build-scroll .build__step.is-current { opacity: 1; pointer-events: auto; }
+  html.build-scroll .build__card { border: 0; border-radius: 0; background: none; overflow: visible; }
+  html.build-scroll .build__body { max-width: 40rem; padding: var(--s-2) 0 var(--s-1); }
+  html.build-scroll .build .build__card h2 { margin-top: 0; }
+  html.build-scroll .build__body .covered { margin-top: var(--s-1); }
   html:not(.build-scroll) .build { display: flex; flex-direction: column; }
   html:not(.build-scroll) .build__frame { order: -1; }
   html:not(.build-scroll) .build__stage { aspect-ratio: auto; height: var(--stage-h); }
@@ -231,6 +250,12 @@ html.build-scroll .build__inset:not([hidden]) { display: block; }
   .build[data-gl] .build__paper { opacity: 0; }
   .build__flip img, .build__inset img { transition: opacity .6s ease-out; }
   .build__pip { transition: width .2s, height .2s, margin .2s, background-color .2s, border-color .2s; }
+  /* caption crossfade: the outgoing text clears first, the new one rises 8 px into place (opacity and translate only) */
+  @media (max-width: 1099px) {
+    html.build-scroll .build__step { transition: opacity .18s ease-in, translate .18s ease-in; }
+    html.build-scroll .build__step:not(.is-current) { translate: 0 8px; }
+    html.build-scroll .build__step.is-current { transition: opacity .38s .14s ease-out, translate .5s .14s cubic-bezier(.2, .7, .3, 1); }
+  }
 }
 .build[data-gl] .build__paper { opacity: 0; }
 @keyframes bp-lift { from { translate: 0 calc(-1 * var(--strip-h, 0px)); } to { translate: 0 0; } }
