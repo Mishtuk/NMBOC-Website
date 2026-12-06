@@ -417,6 +417,13 @@ export function newsGroups(items, jobs = []) {
   return [...groups].map(([ym, rows]) => ({ ym, label: monthName(ym), rows }));
 }
 
+/** Type chips for the News page: only types that have a post, in NEWS_TAG order. Default state: nothing pressed, every post shown. */
+export function renderNewsFilters(rows) {
+  const have = new Set(rows.map((r) => r.type));
+  const chips = Object.entries(NEWS_TAG).filter(([k]) => have.has(k)).map(([k, v]) => `<button type="button" class="chip" data-type="${esc(k)}" aria-pressed="false">${esc(v)}</button>`).join('');
+  return `<div class="wrap filters2" data-filters><div class="chips" role="group" aria-labelledby="f-type"><span class="chips-l" id="f-type">Type</span>${chips}</div><p class="fcount" data-count role="status">Showing ${rows.length} ${rows.length === 1 ? 'post' : 'posts'}</p><button type="button" class="btn-link" data-clear hidden>Clear filters</button></div>`;
+}
+
 export function renderNewsPage(n, all) {
   const groups = newsGroups(n.items, all.jobs);
   let seen = 0;   // the first row of reels loads at once, the rest lazily
@@ -437,8 +444,9 @@ ${crumbs(n.trail)}
 <h1>News</h1>
 <p class="lede">Project updates, events and team news, from NMBOC's own Instagram posts.</p>
 </div>
-${groups.length ? body : '<div class="wrap"><p class="pg-empty">No posts to show yet.</p></div>'}
+${groups.length ? renderNewsFilters(groups.flatMap((g) => g.rows)) + body : '<div class="wrap"><p class="pg-empty">No posts to show yet.</p></div>'}
 ${nextPair}
+<script type="module" src="/js/news.js"></script>
 ${foot}`;
 }
 

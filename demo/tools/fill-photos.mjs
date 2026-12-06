@@ -346,7 +346,7 @@ export function renderReels(posts, ctx, { sizes = '50vw', eagerFirst = 0, slide 
     const pic = ws.length ? picture(e.slug, ws, e.alt || '', { w: e.width || 480, h: e.height || 640, sizes, eager: i < eagerFirst }) : '';
     const fx = e ? focus(e).slice(1) : '';
     const sl = slide ? ` role="group" aria-roledescription="slide" aria-label="${i + 1} of ${posts.length}"` : '';
-    return `<${tag} class="reel${pic ? '' : ' reel-ph'}"${sl}${fx ? ` style="${fx}"` : ''}><article><div class="reel-img">${pic}</div>`
+    return `<${tag} class="reel${pic ? '' : ' reel-ph'}" data-type="${esc(p.type)}"${sl}${fx ? ` style="${fx}"` : ''}><article><div class="reel-img">${pic}</div>`
       + `<p class="reel-top"><time datetime="${esc(p.date)}">${esc(shortDate(p.date))}</time><span class="reel-chip">${esc(NEWS_TAG[p.type])}</span></p>`
       + `<div class="reel-bot"><h3>${esc(p.title)}</h3>${p.text ? `<p>${esc(p.text)}</p>` : ''}`
       + (p.path ? `<a class="reel-link" href="/${esc(p.path)}">View post<span class="vh">: ${esc(p.title)}, ${esc(shortDate(p.date))}</span></a>`
