@@ -105,7 +105,7 @@ export function build(b) {
   b.box({ p: [2, 4], m: 'accent' }, 1.0, 0.1, 2.0, 4.2, 3.15, -11);
 
   // ---- 3 MEP rough-in ----
-  b.rtu({ p: 3, m: 'steel', a: 'drop' }, 0, SH + 0.25, -19.5);
+  b.rtuUnit({ p: 3, a: 'drop' }, 0, SH + 0.25, -19.5, 2.2, 1.4, 1.15);   // 7.5 t
   b.cyl({ p: 3, m: 'steel', a: 'drop' }, 0.35, 0.6, 3.6, SH + 0.25, -22, 'y', 10);
   b.box({ p: 3, m: 'duct', a: 'drop' }, 0.85, 1.6, 0.85, 0, 4.45, -19.4);
   b.box({ p: 3, m: 'duct', a: 'drop' }, 0.9, 0.55, 18.8, 0, 4.3, -10.4);
@@ -154,7 +154,7 @@ export function build(b) {
   const slots = lot.flatMap((l) => l.slots);
   reserve(slots, 2.75, 19.15);   // phase 7: the service van's stall
   park(b, 6, rng(9), slots, [0, 2], 8, 40);
-  for (const x of [-32.4, 32.4]) b.tree({ p: 6 }, x, 16.5, 5.5);   // end caps (the far row's caps keep the poles' light clear)
+  for (const x of [-32.4, 32.4]) b.tree({ p: 6 }, x, 16.5, 5.5, 'deciduous');   // end caps (the far row's caps keep the poles' light clear)
   for (const x of [-9, 9]) b.box({ p: 6, m: 'concrete' }, 1.2, 0.7, 1.2, x, 0.15, 3.4);
 
   // ---- 7 Ongoing care ----

@@ -71,8 +71,18 @@ export function readPalette() {
     wood: mix(base.wall, base.accent, 0.28),
     warm: mix(base.accent, white, 0.55),
     // new-piece highlight in daylight: a mid blue that reads on white walls and on navy steel alike (W6 review 2)
+    car: base.wall,   // car paints are vertex-colour multipliers on it (kit.js PAINT)
+    tail: mix(new THREE.Color('#a8322b'), base.steel, dark ? 0.3 : 0.15),   // fire department connection, HQ roof hatch
+    gas: mix(new THREE.Color('#d4ad3a'), base.wall, dark ? 0.35 : 0.2),     // gas piping (safety yellow, muted)
+    snow: mix(base.wall, white, dark ? 0.22 : 0.45),                          // season-only snow caps
+    tint: mix(base.glass, base.line, dark ? 0.3 : 0.34),                      // car windows (tinted)
     glow: glowVar ? cssToColor(glowVar, '#4a7fc9') : mix(base.accent, new THREE.Color('#6fa8ff'), 0.45),   // --tour-glow if a palette sets one
   };
+  p.tarFaded = mix(p.tar, base.wall, dark ? 0.12 : 0.2);   // HQ: the re-roofed east section and membrane seams
+  // lot trees: canopy a shade deeper than the lawn green, evergreens deeper still, bark a warm grey-brown
+  p.leaf = dark ? mix(p.lawn, new THREE.Color('#3a5c3a'), 0.3) : mix(p.lawn, new THREE.Color('#4f7044'), 0.32);
+  p.conifer = mix(p.leaf, new THREE.Color(dark ? '#16281e' : '#2f4a3a'), 0.45);
+  p.bark = mix(mix(base.steel, new THREE.Color('#6e5a49'), 0.55), base.ground, dark ? 0.1 : 0.2);
   if (season === 'snow' || season === 'christmas') snowOver(p, base, dark);
   return p;
 }
@@ -88,8 +98,10 @@ function snowOver(p, base, dark) {
   p.asphalt = mix(p.asphalt, snow, dark ? 0.12 : 0.16);
   p.roof = cap;
   p.tar = mix(cap, p.tar, 0.12);
+  p.tarFaded = mix(cap, p.tarFaded, 0.1);
   p.foliage = mix(p.foliage, cap, 0.55);
   p.tree = mix(p.tree, cap, 0.5);
+  p.conifer = mix(p.conifer, cap, 0.3);   // snow-dusted evergreens (deciduous trees go bare: their crowns are summer-only)
 }
 
 // Calls fn whenever the page theme changes (data-theme / data-scheme / class / style on <html>, or OS scheme).

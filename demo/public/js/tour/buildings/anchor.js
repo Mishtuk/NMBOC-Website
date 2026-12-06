@@ -51,13 +51,27 @@ export function build(b) {
     b.cyl({ p: [1, 1], m: 'concrete', e: false }, s, s * 0.7, x, 0, z, 'y', 7, s * 0.25);
     b.box({ p: [1, 1], m: 'steel', e: false }, 1.4 + r() * 2, 0.4, 0.5, x + s * 0.6, 0, z + 1, r() * 3);
   }
-  // excavator
-  b.box({ p: [1, 1], m: 'line' }, 3.4, 0.8, 0.7, 6, 0, -24.9).box({ p: [1, 1], m: 'line' }, 3.4, 0.8, 0.7, 6, 0, -22.7);
-  b.box({ p: [1, 1], m: 'steel' }, 3, 1.6, 2.6, 6, 0.8, -23.8);
-  b.box({ p: [1, 1], m: 'glass', e: false }, 1.2, 1.1, 1.2, 5.2, 2.4, -23.2);
-  b.box({ p: [1, 1], m: 'steel' }, 4.2, 0.45, 0.45, 9.2, 2.4, -23.8);
-  b.box({ p: [1, 1], m: 'steel' }, 0.45, 2.4, 0.45, 11.1, 0.3, -23.8);
-  b.box({ p: [1, 1], m: 'steel' }, 1.1, 0.8, 1.2, 11.4, 0, -23.8);
+  // excavator: tracks with idlers, house and counterweight, cab, boom, stick and bucket
+  for (const z of [-24.9, -22.7]) {
+    b.box({ p: [1, 1], m: 'line' }, 3.4, 0.8, 0.7, 6, 0, z);
+    for (const x of [4.5, 7.5]) b.cyl({ p: [1, 1], m: 'steel', e: false }, 0.36, 0.74, x, 0.4, z, 'z', 8);
+  }
+  b.box({ p: [1, 1], m: 'steel' }, 3, 1.4, 2.6, 6, 0.8, -23.8);
+  b.box({ p: [1, 1], m: 'steel', e: false }, 0.8, 1.0, 2.5, 4.3, 1.0, -23.8);   // counterweight
+  b.box({ p: [1, 1], m: 'glass' }, 1.1, 1.2, 1.1, 6.9, 2.2, -22.9);
+  b.box({ p: [1, 1], m: 'steel', e: false }, 1.2, 0.1, 1.2, 6.9, 3.4, -22.9);
+  b.strut({ p: [1, 1], m: 'steel', e: false }, [7.2, 1.9, -23.9], [10.6, 4.6, -23.9], 0.42, 0.5);   // boom
+  b.strut({ p: [1, 1], m: 'steel', e: false }, [10.6, 4.6, -23.9], [12, 1.3, -23.9], 0.32, 0.4);    // stick
+  b.box({ p: [1, 1], m: 'steel', e: false }, 1.0, 0.8, 1.2, 12.1, 0.45, -23.9, 0, -0.5);            // bucket
+  b.pipe({ p: [1, 1], m: 'line', e: false, s: false }, [8.2, 2.5, -23.6], [10.2, 4.5, -23.6], 0.08);  // boom cylinder
+  // job-site trailer on blocks, portable toilet and storm pipe in the rear lot (until the walls close in)
+  b.box({ p: [1, 3], m: 'wall' }, 12, 2.8, 3.0, -14, 0.6, -53);
+  for (const x of [-19, -14, -9]) b.box({ p: [1, 3], m: 'line', e: false }, 0.5, 0.6, 2.6, x, 0, -53);
+  for (const x of [-18, -16, -12, -10]) b.box({ p: [1, 3], m: 'line', e: false }, 1.2, 0.8, 0.05, x, 2.0, -51.48);
+  b.box({ p: [1, 3], m: 'line', e: false }, 0.9, 2.1, 0.05, -14, 0.65, -51.48);
+  b.box({ p: [1, 3], m: 'line', e: false }, 1.4, 0.15, 1.2, -14, 0.45, -50.9);   // steps
+  b.box({ p: [1, 3], m: 'line', e: false }, 1.2, 2.3, 1.2, -5.5, 0, -54);
+  for (const [x, y, z] of [[30, 0.5, -52], [30, 0.5, -53.1], [30, 1.45, -52.55]]) b.cyl({ p: [1, 2], m: 'concrete', e: false }, 0.5, 2.4, x, y, z, 'x', 10);
   // site fence (until the storefront goes in) and dumpster
   for (const [x0, z0, x1, z1] of [[-27, -48, 27, -48], [-27, -48, -27, 4], [27, -48, 27, 4], [-27, 4, -6, 4], [6, 4, 27, 4]])
     b.wall({ p: [1, 4], m: 'duct', e: false, s: false, a: 'fade' }, x0, z0, x1, z1, 1.8, 0.05);
@@ -72,33 +86,129 @@ export function build(b) {
   b.wall(wo, -W, 0, -9.6, 0, H, 0.35);
   b.wall(wo, 9.6, 0, W, 0, H, 0.35);
   b.box({ p: 2, m: 'wall' }, 19.2, H - 5.4, 0.35, 0, 5.4, 0);
-  for (const x of [-15, -5, 5, 15]) for (const z of [-10, -19, -28, -37]) b.box({ p: 2, m: 'steel' }, 0.35, 7.3, 0.35, x, 0.15, z);
-  for (const z of [-10, -19, -28, -37]) b.box({ p: 2, m: 'steel', a: 'drop' }, 49.6, 0.55, 0.3, 0, 7.0, z);
-  for (let x = -22.5; x <= 22.6; x += 2.5) b.box({ p: 2, m: 'steel', e: false, a: 'drop' }, 0.12, 0.35, 45.6, x, 7.55, -23);
-  // entry tower frame
+  // tilt-up panels: caulked joints about every 7.6 m (25 ft) and a reveal at the roof line, on the sides and rear
+  const joint = { p: 2, m: 'roof', e: false, s: false, fine: true };
+  for (let k = 1; k < 6; k++) for (const sx of [-1, 1]) b.box(joint, 0.04, H - 0.02, 0.12, sx * (W + 0.19), 0, D + (k * -D) / 6);
+  for (let k = 1; k < 7; k++) b.box(joint, 0.12, H - 0.02, 0.04, -W + (k * 2 * W) / 7, 0, D - 0.19);
+  for (const sx of [-1, 1]) b.box(joint, 0.04, 0.1, 46.3, sx * (W + 0.19), 7.3, -23);
+  b.box(joint, 50.3, 0.1, 0.04, 0, 7.3, D - 0.19);
+  // temporary pipe braces holding the panels until the roof diaphragm is in (two per panel, inside)
+  const brace = { p: [2, 3], m: 'steel', e: false, a: 'drop', fine: true };
+  for (let k = 0; k < 6; k++) for (const f of [0.3, 0.7]) {
+    const z = D + ((k + f) * -D) / 6;
+    for (const sx of [-1, 1]) b.strut(brace, [sx * (W - 0.25), 5.6, z], [sx * (W - 4.6), 0.2, z], 0.09);
+  }
+  for (let k = 0; k < 7; k++) for (const f of [0.3, 0.7]) {
+    const x = -W + ((k + f) * 2 * W) / 7;
+    b.strut(brace, [x, 5.6, D + 0.25], [x, 0.2, D + 4.6], 0.09);
+  }
+  // steel: HSS columns on base plates, joist girders (Warren trusses, 1.1 m deep) on the column lines, open-web bar joists
+  // between them at 2.5 m, half a bay off the column lines so the roof units sit between joists
+  const web = { p: 2, m: 'steel', e: false, a: 'drop', fine: true };
+  for (const x of [-15, -5, 5, 15]) for (const z of [-10, -19, -28, -37]) {
+    b.box({ p: 2, m: 'steel' }, 0.35, 7.3, 0.35, x, 0.15, z);
+    b.box(web, 0.6, 0.05, 0.6, x, 0.15, z);    // base plate
+    b.box(web, 0.5, 0.06, 0.5, x, 7.39, z);    // cap plate
+  }
+  const gw = { p: 2, m: 'duct', e: false, a: 'drop', fine: true };   // girder webs: shop-primed grey like the joists
+  const JX = []; for (let x = -23.75; x <= 23.8; x += 2.5) JX.push(x);
+  for (const z of [-10, -19, -28, -37]) {
+    b.box({ p: 2, m: 'steel', a: 'drop' }, 49.6, 0.14, 0.3, 0, 7.41, z);   // top chord (joists bear on it)
+    b.box({ p: 2, m: 'steel', e: false, a: 'drop' }, 48.4, 0.12, 0.25, 0, 6.45, z);  // bottom chord
+    JX.forEach((x, i) => {
+      b.box(gw, 0.08, 0.84, 0.08, x, 6.57, z);
+      if (i < JX.length - 1) b.strut(gw, i % 2 ? [x, 6.57, z] : [x, 7.41, z], i % 2 ? [x + 2.5, 7.41, z] : [x + 2.5, 6.57, z], 0.08);
+    });
+  }
+  const jo = { p: 2, m: 'duct', e: false, a: 'drop' };   // bar joists come shop-primed grey
+  for (const x of JX) {
+    if (!b.fine) { b.box(jo, 0.12, 0.35, 45.6, x, 7.55, -23); continue; }   // small screens: a plain bar
+    b.box(jo, 0.12, 0.06, 45.6, x, 7.84, -23);   // top chord
+    b.box(jo, 0.1, 0.05, 45.2, x, 7.55, -23);    // bottom chord
+    for (let z = -45.2; z < -1.5; z += 2.2) b.strut(jo, [x, 7.58, z], [x, 7.84, z + 1.1], 0.05).strut(jo, [x, 7.84, z + 1.1], [x, 7.58, z + 2.2], 0.05);   // Warren web
+  }
+  // metal deck going down bay by bay from the rear (1.5 in type B, galvanized) and two bundles waiting on the joists
+  const deck = { p: [2, 3], m: 'duct', e: false, a: 'drop' };
+  b.box(deck, 50.2, 0.18, 18.1, 0, 7.9, -37);
+  for (const x of [-12, 9]) b.box(deck, 6.2, 0.35, 0.95, x, 7.9, -24);
+  // truck crane setting steel from the rear lot (construction yellow)
+  const crane = { p: [2, 2], m: 'gas', e: false, a: 'drop' }, cline = { p: [2, 2], m: 'line', e: false, a: 'drop' };
+  b.box(crane, 10, 1.3, 2.5, 6, 0.9, -54.5);
+  b.box(crane, 2.2, 1.4, 2.5, 12, 2.2, -54.5);
+  b.box(cline, 1.0, 0.9, 2.3, 12.4, 2.4, -54.5);   // cab glass
+  for (const x of [2, 4.2, 8, 10.2]) b.cyl(cline, 0.5, 2.6, x, 0.5, -54.5, 'z', 10);
+  for (const x of [1.5, 10.5]) for (const sz of [-1, 1]) b.box({ ...crane, e: false }, 0.3, 0.3, 2.3, x, 0.6, -54.5 + sz * 2.2);   // outriggers
+  b.box({ ...crane, e: false }, 3.4, 1.6, 2.4, 4.5, 2.2, -54.5);   // superstructure
+  b.strut({ ...crane, e: false }, [5, 3.4, -54.2], [1.5, 17, -40.5], 0.7, 0.55);   // boom over the rear wall
+  b.pipe(cline, [1.5, 16.8, -40.5], [1.5, 9.4, -40.5], 0.04);
+  b.box(cline, 0.5, 0.5, 0.4, 1.5, 9.0, -40.5);   // hook block
+  // entry tower frame, braced in its plane (hidden by the cladding from phase 4)
   for (const x of [-9.6, 9.6]) b.box({ p: 2, m: 'steel' }, 0.4, 12, 0.4, x, 0, 0.9);
   b.box({ p: 2, m: 'steel', a: 'drop' }, 19.6, 0.5, 0.4, 0, 11.5, 0.9);
   b.box({ p: 2, m: 'steel', a: 'drop' }, 19.6, 0.4, 0.4, 0, 8.6, 0.9);
+  for (const x of [-9.4, 0.2]) {
+    b.strut({ p: [2, 3], m: 'steel', e: false, a: 'drop' }, [x, 9.0, 0.9], [x + 9.2, 11.5, 0.9], 0.1);
+    b.strut({ p: [2, 3], m: 'steel', e: false, a: 'drop' }, [x + 9.2, 9.0, 0.9], [x, 11.5, 0.9], 0.1);
+  }
   // scissor lift
   b.box({ p: [2, 4], m: 'accent' }, 1.2, 0.6, 2.6, -12, 0.15, -16).box({ p: [2, 4], m: 'steel', e: false }, 0.2, 4.2, 0.2, -12, 0.75, -16);
   b.box({ p: [2, 4], m: 'accent' }, 1.3, 0.15, 2.8, -12, 4.95, -16);
+  for (const sz of [-1, 1]) b.box({ p: [2, 4], m: 'steel', e: false, fine: true }, 0.05, 1.0, 2.8, -12 + sz * 0.62, 5.1, -16);   // guard rails
 
   // ---- 3 MEP rough-in ----
-  const rtus = [[-15, -38], [0, -38], [15, -38], [-8, -30], [8, -30]];
-  for (const [x, z] of rtus) {
-    b.rtu({ p: 3, m: 'steel', a: 'drop' }, x, 8.05, z);
-    b.box({ p: 3, m: 'duct', a: 'drop' }, 0.9, 1.5, 0.9, x, 6.4, z);
+  // rooftop units on curbs, one per ~360 m2 of sales floor: five 12.5 t units on the second bay from the rear, one 5 t
+  // unit for the back of house; each centred between joists over its supply drop
+  const RTU = [[-20, -32.5], [-10, -32.5], [0, -32.5], [10, -32.5], [20, -32.5]];
+  const units = [];
+  for (const [x, z] of RTU) {
+    units.push(b.rtuUnit({ p: 3, a: 'drop' }, x, 8.1, z));
+    b.box({ p: 3, m: 'duct', e: false, a: 'drop' }, 0.9, 1.9, 0.9, x, 6.0, z);   // supply drop through the deck
   }
-  for (const x of [-15, 0, 15]) b.box({ p: 3, m: 'duct', a: 'drop' }, 1.1, 0.65, 30, x, 6.2, -23);
-  for (const z of [-12, -22]) b.box({ p: 3, m: 'duct', a: 'drop' }, 44, 0.45, 0.65, 0, 6.3, z);
-  for (const x of [-20, -10, 10, 20]) for (const z of [-12, -22]) b.box({ p: 3, m: 'duct', e: false, a: 'drop' }, 0.7, 0.3, 0.7, x, 6.0, z);
-  for (const z of [-6, -15, -24, -33, -42]) b.cyl({ p: 3, m: 'line', e: false, a: 'drop', s: false }, 0.09, 49, 0, 7.15, z, 'x', 6);
+  units.push(b.rtuUnit({ p: 3, a: 'drop' }, -12, 8.1, -41.5, 1.9, 1.2, 1.05));
+  b.box({ p: 3, m: 'duct', e: false, a: 'drop' }, 0.7, 1.8, 0.7, -12, 6.1, -41.5);
+  for (const [x, z] of [[17, -42.5], [20.5, -42.5], [-20, -43]]) b.exhaustFan({ p: 3, a: 'drop' }, x, 8.1, z);
+  // gas: meter set on the east wall, riser over the parapet, then along the roof on pipe supports with a drop to each unit;
+  // power: conduit beside it from the electrical room to each unit's disconnect
+  const gas = { p: 3, m: 'gas', e: false, s: false, a: 'drop' }, cond = { p: 3, m: 'steel', e: false, a: 'drop' }, wire = { ...cond, fine: true }, ln3 = { p: 3, m: 'line', e: false, s: false, a: 'drop' };
+  const GZ = -35.2, GY = 8.32;
+  b.box(cond, 0.3, 0.45, 0.35, W + 0.4, 0.9, -42);   // meter
+  b.box(gas, 0.25, 0.25, 0.25, W + 0.4, 1.5, -41.4);   // regulator
+  b.pipe(gas, [W + 0.35, 0.15, -42.6], [W + 0.35, H + 0.45, -42.6], 0.06);
+  b.pipe(gas, [W + 0.35, H + 0.45, -42.6], [W - 0.6, H + 0.45, -42.6], 0.06);
+  b.pipe(gas, [W - 0.6, H + 0.45, -42.6], [W - 0.6, GY, -42.6], 0.06);
+  b.pipe(gas, [W - 0.6, GY, -42.6], [W - 0.6, GY, GZ], 0.06);
+  b.pipe(gas, [W - 0.6, GY, GZ], [-21.5, GY, GZ], 0.06);
+  b.pipe(wire, [W - 0.6, GY, GZ + 0.35], [-21.5, GY, GZ + 0.35], 0.04);
+  for (let x = W - 1.5; x > -21.5; x -= 2.5) b.box({ ...ln3, fine: true }, 0.2, 0.2, 0.75, x, 8.1, GZ + 0.15);   // supports
+  for (const u of units) {
+    const [gx, , gz] = u.gas, [px, , pz] = u.power;
+    if (gz > GZ) {   // the sales-floor row, just in front of the run
+      b.pipe(gas, [gx, GY, GZ], [gx, GY, gz], 0.04).pipe(gas, [gx, GY, gz], [gx, 8.75, gz], 0.04);
+      b.pipe(wire, [px, GY, GZ + 0.35], [px, GY, pz], 0.03);
+    } else {         // back-of-house unit: a branch back to its +z side
+      b.pipe(gas, [gx, GY, GZ], [gx, GY, -40.5], 0.04).pipe(gas, [gx, GY, -40.5], [gx, 8.75, -40.5], 0.04);
+    }
+  }
+  // gas-meter bollards, transformer on its pad and the service switchboard on the rear wall
+  for (const z of [-43, -41]) b.cyl(gas, 0.11, 1.1, W + 1.2, 0, z, 'y', 8);
+  b.box({ p: 4, m: 'concrete', e: false, a: 'drop' }, 2.8, 0.15, 2.4, 20, 0, -49.6);   // its pad, poured with the site concrete
+  b.box({ p: 3, m: 'conifer' }, 2.0, 1.6, 1.7, 20, 0.15, -49.6);   // pad-mount transformer
+  b.box({ p: 3, m: 'conifer' }, 1.8, 0.3, 0.15, 20, 1.2, -48.68);
+  for (const [x, z] of [[18.4, -51.2], [21.6, -51.2], [18.4, -48], [21.6, -48]]) b.cyl(gas, 0.11, 1.1, x, 0, z, 'y', 8);
+  b.box(cond, 2.4, 2.1, 0.45, 15.5, 0, D - 0.4);   // switchboard / meter centre
+  b.pipe(cond, [15.5, 2.1, D - 0.4], [15.5, 4.2, D - 0.24], 0.06);
+  // inside: supply mains under each unit, branch runs and diffusers below the joist girders; sprinkler mains; the
+  // electrical room's panels and the fire riser
+  for (const x of [-20, -10, 0, 10, 20]) b.box({ p: 3, m: 'duct', e: Math.abs(x) < 15, a: 'drop' }, 1.1, 0.65, 25, x, 5.6, -20.3);   // three outlined, as before
+  for (const z of [-12, -22]) b.box({ p: 3, m: 'duct', a: 'drop' }, 44, 0.45, 0.65, 0, 5.7, z);
+  for (const x of [-15, -5, 5, 15]) for (const z of [-12, -22]) b.box({ p: 3, m: 'duct', e: false, a: 'drop' }, 0.7, 0.3, 0.7, x, 5.4, z);
+  for (const z of [-6, -15, -24, -34.5, -43.5]) b.cyl({ p: 3, m: 'line', e: false, a: 'drop', s: false }, 0.09, 49, 0, 7.15, z, 'x', 6);
   b.cyl({ p: 3, m: 'line', e: false, a: 'drop', s: false }, 0.14, 45, 23.6, 7.15, -23, 'z', 6);
-  b.box({ p: 3, m: 'line' }, 1.4, 2.1, 0.35, -20, 0.15, -45.6);
+  b.box(ln3, 1.4, 2.1, 0.35, -20, 0.15, -45.6);
   b.box({ p: 3, m: 'line', e: false, a: 'drop', s: false }, 40, 0.08, 0.08, 0, 6.0, -45.6);
-  for (const x of [-21, -19.5]) b.box({ p: 3, m: 'line', e: false, s: false }, 0.08, 5.8, 0.08, x, 0.3, -45.6);
-  for (const x of [19, 20.2, 21.4]) b.cyl({ p: 3, m: 'line', e: false, s: false }, 0.09, 8.6, x, 0.15, -45.5, 'y', 6);
-  b.cyl({ p: 3, m: 'steel' }, 0.4, 1.7, 23.4, 0.15, -44.8, 'y', 12);
+  for (const x of [-21, -19.5]) b.box(ln3, 0.08, 5.8, 0.08, x, 0.3, -45.6);
+  for (const x of [19, 20.2, 21.4]) b.cyl(ln3, 0.09, 8.6, x, 0.15, -45.5, 'y', 6);
+  b.cyl(cond, 0.4, 1.7, 23.4, 0.15, -44.8, 'y', 12);
 
   // ---- 4 Close-in and finishes ----
   b.box({ p: 4, m: 'floor', e: false, s: false, a: 'fade' }, 49.3, 0.03, 45.3, 0, 0.15, -23);
@@ -119,6 +229,86 @@ export function build(b) {
   b.box({ p: 4, m: 'roof', e: false, a: 'drop' }, 50.8, 0.3, 0.6, 0, H, 0.1);
   for (const x of [-17.5, 17.5]) b.box({ p: 4, m: 'roof' }, 12, 0.2, 0.2, x, 5.6, 0.25);
 
+  // coping on every parapet, EIFS cornice and split-face wainscot on the front, pilasters for rhythm
+  // phase-4 detail shares a few option sets, so each colour stays one merged mesh (draw calls)
+  const cope = { p: 4, m: 'roof', e: false, a: 'drop' }, C4 = { p: 4, m: 'concrete', e: false, a: 'drop' }, D4 = { p: 4, m: 'duct', e: false, a: 'drop' };
+  const L4 = { p: 4, m: 'line', e: false, s: false, a: 'drop' }, S4 = { p: 4, m: 'steel', e: false, s: false, a: 'drop' };
+  for (const sx of [-1, 1]) b.box(cope, 0.6, 0.3, 45.5, sx * W, H, -22.95);
+  b.box(cope, 50.8, 0.3, 0.6, 0, H, D);
+  for (const sx of [-1, 1]) {
+    b.box(cope, 14.9, 0.45, 0.3, sx * 17.7, 7.9, 0.3);       // cornice band
+    b.box(C4, 14.9, 0.9, 0.1, sx * 17.7, 0.15, 0.22);   // wainscot
+    for (const x of [17.5, 24.55]) b.box({ p: 4, m: 'wall', e: false }, 1.2, 9.3, 0.36, sx * x, 0, 0.32);   // pilasters
+  }
+  // overflow scuppers with conductor heads and downspouts on the rear (primary drains are inside; the sides abut the
+  // neighbours)
+  const rain = D4;
+  const spout = (x, z, nx, nz) => {   // (x, z): outer wall face; (nx, nz): outward normal
+    const o = (d) => [x + nx * d, z + nz * d];
+    let [u, v] = o(-0.1);
+    b.box({ ...rain, fine: true }, nz ? 0.35 : 0.6, 0.18, nz ? 0.6 : 0.35, u, 8.15, v);     // scupper through the parapet
+    [u, v] = o(0.22); b.box(rain, nz ? 0.5 : 0.36, 0.5, nz ? 0.36 : 0.5, u, 7.55, v);     // conductor head
+    [u, v] = o(0.16); b.box(rain, 0.18, 7.45, 0.18, u, 0.25, v);                           // downspout
+    [u, v] = o(0.35); b.box({ ...rain, fine: true }, nz ? 0.18 : 0.5, 0.18, nz ? 0.5 : 0.18, u, 0.15, v);   // shoe
+    [u, v] = o(0.75); b.box({ ...C4, fine: true }, nz ? 0.5 : 0.8, 0.08, nz ? 0.8 : 0.5, u, 0, v);   // splash block
+  };
+  for (const x of [-21, -3, 12, 23]) spout(x, D - 0.175, 0, -1);
+  // roof: walk pads from the hatch to the units, roof hatch with its safety rail, drains, vent stacks
+  const walk = C4;
+  b.box(walk, 43, 0.03, 0.75, 0, 8.1, -36.4);
+  b.box(walk, 0.75, 0.03, 5.4, 8, 8.1, -39.9);
+  b.box(D4, 0.95, 0.4, 1.15, 8, 8.1, -43.1);                  // hatch curb
+  b.box(D4, 1.05, 0.08, 1.25, 8, 8.5, -43.1);       // lid
+  const rail = { ...S4, fine: true };
+  for (const [x, z] of [[7.35, -43.85], [8.65, -43.85], [7.35, -42.35], [8.65, -42.35]]) b.box(rail, 0.06, 1.07, 0.06, x, 8.1, z);
+  for (const sx of [-1, 1]) b.box(rail, 0.05, 0.05, 1.5, 8 + sx * 0.65, 9.12, -43.1);
+  b.box(rail, 1.3, 0.05, 0.05, 8, 9.12, -43.85);
+  const drain = (p, x, z) => {
+    b.cyl({ p, m: 'line', e: false, s: false, a: 'drop' }, 0.32, 0.025, x, 8.1, z, 'y', 10);
+    b.cyl({ p, m: 'steel', e: false, s: false, a: 'drop' }, 0.18, 0.12, x, 8.1, z, 'y', 8, 0.05);   // dome strainer
+  };
+  for (const x of [-15, -5, 5, 15]) { drain([4, 7], x, -40); drain(6, x, -21); }
+  for (const [x, z] of [[14, -44], [12.5, -44.6], [-2, -44.5]]) b.cyl(L4, 0.08, 0.45, x, 8.1, z, 'y', 6);
+  // skylights over the sales floor (with the full roof): curbs and domes between the joists
+  for (const x of [-20, -10, 0, 10, 20]) for (const z of [-13, -22]) {
+    b.box({ p: 6, m: 'duct', e: false, a: 'drop' }, 1.4, 0.3, 2.6, x, 8.1, z);
+    b.frustum({ p: 6, m: 'tint', e: false, a: 'drop' }, 1.25, 2.45, 0.8, 2.0, 0.22, x, 8.4, z);   // tinted dome
+  }
+  // rear: two dock positions in a truck well (pit levelers, seals, bumpers, lights, a canopy), a man door, compactor,
+  // dumpster enclosure and the caged roof ladder
+  for (const x of [3, 7.5]) {
+    b.box(D4, 2.7, 3.0, 0.06, x, 1.25, D - 0.2);                         // sectional door
+    for (const sx of [-1, 1]) b.box(L4, 0.3, 3.5, 0.3, x + sx * 1.55, 1.2, D - 0.33);   // seal pads
+    b.box(L4, 3.4, 0.5, 0.3, x, 4.2, D - 0.33);                // head pad
+    b.box(C4, 3.0, 1.2, 0.12, x, 0, D - 0.24);              // dock face
+    b.box({ ...S4, fine: true }, 2.0, 0.05, 0.35, x, 1.18, D - 0.36);             // leveler lip
+    for (const sx of [-1, 1]) b.box(L4, 0.26, 0.5, 0.12, x + sx * 1.0, 0.6, D - 0.36);   // bumpers
+    b.strut({ ...S4, fine: true }, [x + 1.75, 4.0, D - 0.2], [x + 1.75, 4.0, D - 1.1], 0.06);   // dock light arm
+    b.box(S4, 0.25, 0.2, 0.25, x + 1.75, 3.8, D - 1.15);
+  }
+  b.box(S4, 8, 0.25, 2.2, 5.25, 5.2, D - 1.2);              // dock canopy
+  for (const x of [1.6, 8.9]) b.strut(S4, [x, 5.4, D - 2.2], [x, 7.6, D - 0.2], 0.05);
+  for (const sx of [-1, 1]) {   // truck-well wing walls stepping down with a pipe rail on top
+    const x = 5.25 + sx * 4.3;
+    b.box(C4, 0.3, 1.25, 4, x, 0, D - 2.2);
+    b.box(C4, 0.3, 0.75, 3, x, 0, D - 5.7);
+    b.box(rail, 0.06, 0.06, 4, x, 2.25, D - 2.2);
+    for (const z of [D - 0.6, D - 2.2, D - 3.9]) b.box(rail, 0.06, 1.0, 0.06, x, 1.25, z);
+  }
+  b.box(C4, 8.6, 0.06, 7.5, 5.25, 0, D - 4.0);   // concrete apron
+  b.box(S4, 1.0, 2.15, 0.06, -6, 0.15, D - 0.2);              // man door
+  b.box(S4, 1.6, 0.1, 0.9, -6, 2.6, D - 0.6);                 // its hood
+  b.box(S4, 0.35, 0.3, 0.25, -6, 3.0, D - 0.3);               // wall pack
+  b.box(S4, 0.3, 0.06, 0.2, -6, 2.96, D - 0.32);
+  // caged ladder to the roof
+  const lad = { ...S4, fine: true };
+  for (const sx of [-1, 1]) b.box(lad, 0.06, H + 1.0, 0.06, -15 + sx * 0.25, 0.15, D - 0.4);
+  for (let y = 0.5; y < H + 0.8; y += 0.6) b.box(lad, 0.5, 0.04, 0.04, -15, y, D - 0.4);
+  for (let y = 2.4; y < H + 1.1; y += 1.4) {
+    for (const sx of [-1, 1]) b.box(lad, 0.04, 0.05, 0.75, -15 + sx * 0.38, y, D - 0.75);
+    b.box(lad, 0.8, 0.05, 0.04, -15, y, D - 1.12);
+  }
+
   // ---- 5 Fixtures and storefront ----
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 17.6, 4.6, 0.12, 0, 0.15, 0.25);
   for (let x = -8.8; x <= 8.81; x += 2.2) b.box({ p: 5, m: 'line', e: false }, 0.12, 4.6, 0.2, x, 0.15, 0.3);
@@ -133,6 +323,45 @@ export function build(b) {
   for (const z of [-8, -14, -20, -26, -32]) b.box({ p: 5, m: 'light', e: false, s: false, a: 'drop' }, 44, 0.1, 0.35, 0, 6.7, z);
   b.box({ p: 5, m: 'wall' }, 3.4, 1.1, 1.6, -16, 0.15, 7.5);
 
+  // storefront detail: transom bar, the entrance pair (bi-parting sliders under one operator header, in at the right),
+  // canopy soffit lights and tie rods, a sign raceway on the band (no name, no logo), wall packs, bollards, FDC
+  const L5 = { p: 5, m: 'line', e: false }, S5 = { p: 5, m: 'steel', e: false }, LT5 = { p: 5, m: 'light', e: false, s: false, a: 'drop' };
+  b.box(L5, 17.6, 0.12, 0.2, 0, 2.5, 0.3);                  // transom
+  b.box(S5, 4.6, 0.32, 0.35, 0, 2.18, 0.5);                 // door operator header
+  for (const x of [-1.65, -0.55, 0.55, 1.65]) b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 1.0, 2.0, 0.05, x, 0.17, 0.45);   // slider leaves
+  for (const x of [-2.2, 2.2]) b.box(L5, 0.16, 2.2, 0.3, x, 0.15, 0.45);   // door jambs
+  b.box({ ...L5, fine: true }, 4.4, 0.02, 1.6, 0, 0.15, 1.2);         // walk-off mat
+  for (let x = -7.5; x <= 7.6; x += 2.5) for (const z of [1.5, 3.2]) b.box(LT5, 0.4, 0.04, 0.4, x, 4.86, z);
+  for (const x of [-7, -2.6, 2.6, 7]) b.strut(S5, [x, 5.2, 3.9], [x, 8.3, 1.82], 0.06);
+  b.box({ p: 5, m: 'wall', e: false }, 10.5, 0.28, 0.2, 0, 9.55, 2.06);     // raceway
+  const pack = (x, z, ry) => {
+    b.box(S5, 0.42, 0.34, 0.26, x, 5.8, z, ry);
+    b.box(LT5, 0.36, 0.04, 0.2, x - Math.sin(ry) * 0.02, 5.77, z - Math.cos(ry) * 0.02, ry);
+  };
+  for (const x of [-19, 1, 18.5]) pack(x, D - 0.3, Math.PI);   // rear wall packs (the sides abut the neighbours)
+  for (let x = -8.8; x <= 8.81; x += 1.6) {   // pipe bollards along the curb, covers in the accent
+    b.cyl({ p: 5, m: 'accent', e: false }, 0.13, 1.0, x, 0.15, 4.6, 'y', 8);
+    b.cyl({ p: 5, m: 'accent', e: false }, 0.13, 0.1, x, 1.15, 4.6, 'y', 8, 0.06);
+  }
+  b.box(S5, 0.45, 0.45, 0.05, 21.6, 0.75, 0.29);              // FDC wall plate
+  b.cyl({ p: 5, m: 'tail', e: false }, 0.13, 0.3, 21.6, 0.98, 0.45, 'z', 10);          // 5 in Storz, turned down
+  b.cyl({ p: 5, m: 'tail', e: false }, 0.16, 0.05, 21.6, 0.98, 0.62, 'z', 10);
+  b.box(S5, 1.0, 2.15, 0.06, 20.3, 0.15, 0.3);              // fire riser room door
+  b.box({ ...S5, fine: true }, 0.18, 0.22, 0.1, 19.55, 1.7, 0.22);             // key box
+  // rear: through-wall compactor with its roll-off container, CMU dumpster enclosure with gates
+  b.box(S5, 1.8, 1.6, 2.6, -11, 0.15, D - 1.4);
+  b.box(S5, 1.4, 0.8, 0.5, -11, 1.75, D - 0.4);            // chute through the wall
+  b.box(S5, 2.3, 2.2, 5.8, -11, 0.15, D - 5.6);
+  b.box(L5, 2.5, 0.2, 6.2, -11, 0.05, D - 5.6);              // rails
+  const cmu = { p: 5, m: 'wall', e: false, solid: true };
+  b.wall(cmu, -22.5, -49.5, -22.5, -53.5, 1.9, 0.2).wall(cmu, -17.5, -49.5, -17.5, -53.5, 1.9, 0.2).wall(cmu, -22.5, -49.5, -17.5, -49.5, 1.9, 0.2);
+  for (const x of [-21.25, -18.75]) b.box(S5, 2.3, 1.8, 0.06, x, 0.15, -53.6);   // gates
+  // checkout lane lights
+  for (const x of [-14, -10.5, -7, 7, 10.5, 14]) {
+    b.box(S5, 0.06, 1.3, 0.06, x + 0.35, 1.2, -4.6);
+    b.box(LT5, 0.24, 0.24, 0.08, x + 0.35, 2.5, -4.6);
+  }
+
   // ---- 6 Opening day ----
   const paint = { p: 6, m: 'stripe' };
   for (const [z, d] of [[8.5, 6], [26.65, 6.8], [44.95, 6.8]])   // zebra crossings on the walk line: fire lane and both aisles
@@ -140,10 +369,44 @@ export function build(b) {
   for (const sx of [-1, 1]) b.box(paint, 58, 0.01, 0.12, sx * 33, 0.04, 5.4);   // fire-lane line along the curb
   const slots = lot.flatMap((l) => l.slots);
   reserve(slots, 9.2, 20.15);   // phase 7: the service van's stall
+  // cart corrals: one stall wide at the run ends by the mid islands (parking-lots.md rule 11), open to the aisle
+  for (const [x, z, sd] of [[31.2, 14.85, -1], [-31.2, 14.85, -1], [31.2, 38.45, 1], [-31.2, 33.15, -1]]) {
+    reserve(slots, x, z);
+    const c = { p: 6, m: 'steel', e: false, s: false, a: 'drop' }, zb = z - sd * 2.3;   // closed end at the head line
+    for (const sx of [-1, 1]) {
+      b.box(c, 0.07, 0.07, 4.6, x + sx * 1.1, 1.0, z);
+      b.box({ ...c, fine: true }, 0.07, 0.07, 4.6, x + sx * 1.1, 0.5, z);
+      for (const dz of [-2.25, 0, 2.25]) b.box(c, 0.07, 1.05, 0.07, x + sx * 1.1, 0, z + dz);
+    }
+    b.box(c, 2.27, 0.07, 0.07, x, 1.0, zb);
+    b.box({ p: 6, m: 'car', e: false, a: 'drop', tint: '#ffffff' }, 1.6, 0.5, 0.05, x, 1.15, zb);   // blank sign panel
+    b.box({ p: 6, m: 'duct', e: false, a: 'drop' }, 0.6, 0.95, 2.4, x, 0.05, zb + sd * 1.4);   // nested carts
+  }
   park(b, 6, rng(4), slots, [0, 3], 10, 62);
-  for (const x of [-61.6, 61.6]) for (const z of BAYS) b.tree({ p: 6, a: 'grow' }, x, z, 6.5);   // outer end caps
-  for (const x of [-59, -47, -35, -23, -11, 11, 23, 35, 47, 59]) b.tree({ p: 6, a: 'grow' }, x, 63, 6);   // far landscape strip
-  for (const x of [-26, 26]) b.tree({ p: 6 }, x, 3.6, 5);
+  // the opening-day delivery: a box truck backed into the right dock
+  const tk = { p: 6, a: 'drop', e: false };
+  b.box({ ...tk, m: 'car', tint: '#ffffff' }, 2.5, 2.6, 7.2, 3, 1.15, D - 4.1);
+  b.box({ ...tk, m: 'line', s: false }, 2.3, 0.35, 9.6, 3, 0.8, D - 5.6);   // frame
+  b.box({ ...tk, m: 'car', tint: '#6f87a7' }, 2.4, 1.6, 2.0, 3, 0.9, D - 9.15);   // cab
+  b.box({ ...tk, m: 'car', tint: '#6f87a7' }, 2.3, 0.9, 1.0, 3, 0.75, D - 10.6);  // hood
+  b.box({ ...tk, m: 'tint' }, 2.2, 0.75, 0.06, 3, 1.75, D - 10.13);
+  for (const z of [D - 2.6, D - 3.9, D - 9.8]) b.pipe({ ...tk, m: 'line', s: false }, [1.85, 0.5, z], [4.15, 0.5, z], 0.5, 10);
+  b.contact(6, 3, D - 6.3, 2.6, 9.8, 0, 0.8);
+  // trees: shade trees in the end caps and the far strip, two by the storefront corners
+  for (const x of [-61.6, 61.6]) for (const z of BAYS) b.tree({ p: 6, a: 'grow' }, x, z, 6.5, 'deciduous');   // outer end caps
+  for (const x of [-59, -47, -35, -23, -11, 11, 23, 35, 47, 59]) b.tree({ p: 6, a: 'grow' }, x, 63, 6, 'deciduous');   // far landscape strip
+  for (const x of [-26, 26]) b.tree({ p: 6 }, x, 3.6, 5, 'deciduous');
+  // seasons: snow on the canopies and the unit tops; at Christmas wreaths on the pilasters and warm bulbs along the canopy
+  const snow = { p: 5, m: 'snow', e: false, s: false, a: 'fade', season: ['snow', 'christmas'] };
+  b.box(snow, 17.4, 0.08, 3.3, 0, 5.25, 2.4).box({ ...snow, p: 4 }, 7.8, 0.08, 2.1, 5.25, 5.45, D - 1.2);
+  for (const [x, z] of RTU) b.box({ ...snow, p: 3 }, 1.6, 0.06, 1.5, x - 0.45, 9.86, z);
+  b.box({ ...snow, p: 3 }, 1.15, 0.06, 1.1, -12 - 0.33, 9.61, -41.5);
+  const xmas = { p: 6, e: false, s: false, season: ['christmas'] };
+  for (const sx of [-1, 1]) {
+    b.ico({ ...xmas, m: 'conifer', s: true }, 0.55, sx * 17.5, 6.8, 0.85, 1);
+    b.box({ ...xmas, m: 'tail' }, 0.4, 0.22, 0.12, sx * 17.5, 6.2, 1.38);
+  }
+  for (let x = -8.6; x <= 8.61; x += 0.4) b.box({ ...xmas, m: 'light' }, 0.1, 0.1, 0.1, x, 4.78, 4.16);
 
   // ---- 7 Ongoing care: the service van comes in down the spine and parks in the free stall nearest the door (never the
   // fire lane); the handyman walks down the row, over the crossing and in through the doors ----
@@ -153,7 +416,7 @@ export function build(b) {
   // contact shadows: store (from the frame), entry tower, dimmed neighbours
   b.contact(2, 0, -23, 50, 46, 0, 3).contact(2, 0, 1, 21, 3, 0, 1.6).contact(0, -45, -20, 38, 40, 0, 3).contact(0, 45, -20, 38, 40, 0, 3);
 
-  b.anchor('site', 0, 1.5, -24).anchor('steel', -15, 8.2, -19).anchor('rtu', 0, 10.2, -38)
+  b.anchor('site', 0, 1.5, -24).anchor('steel', -15, 8.2, -19).anchor('rtu', 0, 10.2, -32.5)
     .anchor('interior', 0, 3.5, -36).anchor('storefront', 0, 3, 0.6).anchor('lot', -30, 1, 30)
     .anchor('roof', -18, 8.2, -40).anchor('lighting', 34, 9.6, 17.5).anchor('plumbing', 20.2, 8.9, -45.5)
     .anchor('fixtures', -10, 2.2, -20);

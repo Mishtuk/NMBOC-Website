@@ -20,3 +20,13 @@ for (const [name, mod, storeFront] of [['anchor', anchor, 0], ['inline', inline,
     assert.ok(Math.hypot(man[0][0] - vx, man[0][1] - vz) < 3, 'starts at the van');
   });
 }
+
+test('anchor: small screens leave out the sub-pixel detail, car paints ride as vertex colours on one mesh', () => {
+  const count = (fine) => { const b = new Builder(); b.fine = fine; anchor.build(b); return [...b.groups.values()].reduce((n, g) => n + g.geos.length, 0); };
+  assert.ok(count(false) < count(true) * 0.75, 'phones get far fewer pieces');
+  const b = new Builder();
+  anchor.build(b);
+  const cars = [...b.groups.values()].filter((g) => g.mat === 'car');
+  assert.equal(cars.length, 1, 'every car body in one group');
+  assert.ok(cars[0].vc && cars[0].geos.every((g) => g.attributes.color), 'each piece carries its paint');
+});

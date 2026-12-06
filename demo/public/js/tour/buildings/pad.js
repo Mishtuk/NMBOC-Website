@@ -58,8 +58,8 @@ export function build(b) {
   b.colliders.push({ x0: X0, x1: -3, z0: Z1 - 0.1, z1: Z1 + 0.1, from: 2, to: 7 });
 
   // ---- 3 MEP rough-in ----
-  b.rtu({ p: 3, m: 'steel', a: 'drop' }, -4.5, H + 0.25, -3.8);
-  b.rtu({ p: 3, m: 'steel', a: 'drop' }, 0.5, H + 0.25, -3.8);
+  b.rtuUnit({ p: 3, a: 'drop' }, -4.5, H + 0.25, -3.8, 1.9, 1.2, 1.05);   // 5 t
+  b.rtuUnit({ p: 3, a: 'drop' }, 0.5, H + 0.25, -3.8, 1.9, 1.2, 1.05);
   b.cyl({ p: 3, m: 'steel', a: 'drop' }, 0.4, 2.6, 5, 3.0, -5.1, 'y', 12);
   b.cyl({ p: 3, m: 'steel', a: 'drop' }, 0.7, 0.5, 5, 5.6, -5.1, 'y', 12, 0.5);
   b.box({ p: 3, m: 'duct', a: 'drop' }, 14, 0.45, 0.6, -1.5, 3.7, -2.2);
@@ -134,7 +134,7 @@ export function build(b) {
   for (const [x, z, ry] of [[12.4, 8.5, 0], [12.4, 0.6, 0], [12.4, -8, 0], [-6, -16, Math.PI / 2]]) b.car({ p: 6, a: 'drop' }, x, z, ry);
   reserve(lot.slots, -5.35, 17.15);   // phase 7: the service van's stall
   park(b, 6, rng(5), lot.slots, [2.5, 5], 8, 36);
-  for (const [x, z] of [[22, -10], [-29.6, 19.8], [-32.5, 4], [32.5, 28], [-32.5, -18]]) b.tree({ p: 6 }, x, z, 5.5);
+  for (const [x, z] of [[22, -10], [-29.6, 19.8], [-32.5, 4], [32.5, 28], [-32.5, -18]]) b.tree({ p: 6 }, x, z, 5.5, 'deciduous');
 
   // ---- 7 Ongoing care ----
   b.careVisit([[-38, 12.3], [-14, 12.3], [-8.2, 12.6], [-5.8, 14.2], [-5.35, 15.8], [-5.35, 17]],

@@ -55,9 +55,11 @@ export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 
 }
 
 /** Park cars in slots: share full by each slot's distance from the door (near 80 %, far 15 %). seed: rng.
- *  door [x, z]; near / far: distances (m) for those shares. Body colours mostly white, dark and grey. */
+ *  door [x, z]; near / far: distances (m) for those shares. Body colours by real paint shares. */
 export function park(b, p, r, slots, door, near = 12, far = 60) {
-  const bodies = ['wall', 'wall', 'wall', 'steel', 'steel', 'concrete'];
+  // US paint shares (white ~25 %, grey and silver ~30 %, black ~20 %, blue and red ~10 % each), tuned to the palette in theme.js
+  const bodies = ['wall', 'wall', 'wall', 'wall', 'wall', 'carSilver', 'carSilver', 'carSilver', 'carSilver', 'carSilver', 'carSilver',
+    'carDark', 'carDark', 'carDark', 'carDark', 'carBlue', 'carBlue', 'carRed', 'carRed'];
   for (const s of slots) {
     if (s.taken) continue;
     const d = Math.hypot(s.x - door[0], s.z - door[1]);

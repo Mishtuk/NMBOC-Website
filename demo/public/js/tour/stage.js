@@ -24,7 +24,8 @@ const PAD = 8;   // metres of contact-shadow texture around a building's bounds
 // refine-2 8.5: physically based materials (one look for every building), a soft room environment, a low warm sun.
 // Owner 2026-12-04 ("keep the lighting consistent and clean looking, even when it's fast and slow"): this one rig lights
 // every building and every phase, on the tour and the Home hero alike; only the theme changes its intensities.
-const SURF = { glass: { roughness: 0.15, metalness: 0.1 }, steel: { roughness: 0.45, metalness: 0.6 } };
+const PAINT = { roughness: 0.4, metalness: 0.25 };   // car clear coat
+const SURF = { glass: { roughness: 0.15, metalness: 0.1 }, steel: { roughness: 0.45, metalness: 0.6 }, car: PAINT, tint: { roughness: 0.12, metalness: 0.2 } };
 const SURF_DEFAULT = { roughness: 0.85, metalness: 0 };
 // Faces always sit a hair behind their own edge lines (no edge z-fighting while the camera moves).
 const XB_K = 0.2;   // a building swapping out stops writing depth below this opacity
@@ -233,13 +234,14 @@ export class Stage {
     if (!this.cache.has(id)) {
       const mod = BUILDINGS[id];
       const b = new Builder();
+      b.fine = !smallScreen();   // phones: sub-pixel detail left out (shimmer, triangles)
       mod.build(b);
       const res = b.finish();
       const root = new THREE.Group();
       root.rotation.y = mod.config.yaw || 0;   // HQ: yawed off the world axes (no real orientation)
       res.groups.forEach((g, i) => { g.order = (rank(g.mat) * 100 + i) / 1e4; });   // within a pass: build rank, then build order
       for (const g of res.groups) {
-        g.material = new THREE.MeshStandardMaterial({ ...(SURF[g.mat] || SURF_DEFAULT), ...OFFSET });
+        g.material = new THREE.MeshStandardMaterial({ ...(SURF[g.mat] || SURF_DEFAULT), ...OFFSET, vertexColors: !!g.vc });   // vc: car paints
         g.mesh.material = g.material;
         if (g.paint) {   // always blended, never writes depth, drawn just over the asphalt
           Object.assign(g.material, { alphaMap: bakePaint(g.paint, this.renderer.capabilities.getMaxAnisotropy()), transparent: true, depthWrite: false, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
@@ -433,7 +435,7 @@ export class Stage {
     const t = g.t;
     const ps = pose(g.anim, t, g.dir);
     const k = ps.opacity;
-    g.mesh.visible = t > 0.002;
+    g.mesh.visible = t > 0.002 && !(g.seasons && this.palette && !g.seasons.includes(this.palette.season));   // season-only pieces (snow caps, bare trees)
     const mid = t < 0.999 && k < 1;   // a spreading piece stays opaque
     g.material.opacity = k;
     if (g.pre) {

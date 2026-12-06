@@ -209,12 +209,29 @@ export function build(b) {
   const tan = { p, m: 'stucco' };
   b.box(tan, px0 - bx0 + 0.1, H, 0.2, (bx0 + px0) / 2 - 0.05, 0, bz1 + 0.1);   // split-face block skin on the wings' fronts
   b.box(tan, bx1 - px1 + 0.1, H, 0.2, (px1 + bx1) / 2 + 0.05, 0, bz1 + 0.1);
+  // roof (hq-roof-spec.md, Google Earth 9/2025): charcoal membrane, the east section past x 17.9 re-roofed lighter and
+  // faded, a seam line full length at z -15.9 and two fainter ones, tan ponding stains by the east parapet, a rust
+  // stain in the block's north-west inside corner, a ruled repair patch; 0.6 m parapets in the wall colours, light coping
   const roof = { p, m: 'tar', e: false, s: false, a: 'drop' };
-  b.box(roof, bx1 - bx0 - 0.3, 0.06, bz1 - bz0 - 0.3, (bx0 + bx1) / 2, H, (bz0 + bz1) / 2);
+  const EX = 17.9;
+  b.box(roof, EX - bx0 - 0.15, 0.06, bz1 - bz0 - 0.3, (bx0 + 0.15 + EX) / 2, H, (bz0 + bz1) / 2);
+  b.box({ ...roof, m: 'tarFaded' }, bx1 - 0.15 - EX, 0.06, bz1 - bz0 - 0.3, (EX + bx1 - 0.15) / 2, H, (bz0 + bz1) / 2);
   b.box(roof, px1 - px0 - 0.3, 0.06, pz1 - bz1 + 0.3, (px0 + px1) / 2, H, (bz1 + pz1) / 2 - 0.15);
-  const cap = { p, m: 'concrete', e: false, a: 'drop' };
-  for (const [x0, z0, x1, z1] of [[bx0, bz0, bx1, bz0], [bx0, bz0, bx0, bz1], [bx1, bz0, bx1, bz1], [bx0, bz1, px0, bz1], [px1, bz1, bx1, bz1],
-    [px0, bz1, px0, pz1], [px1, bz1, px1, pz1], [px0, pz1, px1, pz1]]) b.wall(cap, x0, z0, x1, z1, 0.3, 0.3, H);
+  const seam = { p, m: 'tarFaded', e: false, s: false, a: 'drop' };
+  b.box(seam, bx1 - bx0 - 0.4, 0.03, 0.1, 0, H + 0.06, -15.9);
+  for (const z of [-4.5, 3]) b.box(seam, EX - bx0 - 0.4, 0.03, 0.07, (bx0 + EX) / 2, H + 0.06, z);
+  b.box(seam, 5, 0.03, 3, 5.5, H + 0.06, 3.5);   // ruled repair patch
+  const stain = { p, m: 'wood', e: false, s: false, a: 'drop', season: ['normal'] };
+  for (const [w, d, x, z, ry] of [[1.6, 4.2, 35.2, -16.5, 0.1], [1.2, 3.4, 35.4, -11.5, -0.15], [3.2, 2.2, 34.4, 5.6, 0.3], [1.4, 1.1, -16.2, 8.6, 0.6]])
+    b.box(stain, w, 0.03, d, x, H + 0.06, z, ry);
+  const para = (m, x0, z0, x1, z1) => {   // centre line 0.15 in from the outer face, flush with it
+    b.wall({ p, m, e: false, a: 'drop' }, x0, z0, x1, z1, 0.6, 0.3, H);
+    b.wall({ p, m: 'concrete', e: false, a: 'drop' }, x0, z0, x1, z1, 0.1, 0.42, H + 0.6);   // coping
+  };
+  const k = 0.15;
+  para('clad', bx0 + k, bz0 + k, bx1 - k, bz0 + k); para('clad', bx0 + k, bz0 + k, bx0 + k, bz1 - k); para('clad', bx1 - k, bz0 + k, bx1 - k, bz1 - k);
+  para('stucco', bx0 + k, bz1 + 0.05, px0 + k, bz1 + 0.05); para('stucco', px1 - k, bz1 + 0.05, bx1 - k, bz1 + 0.05);   // wings: flush with the block skin
+  para('stucco', px0 + k, bz1 + k, px0 + k, pz1 - k); para('stucco', px1 - k, bz1 + k, px1 - k, pz1 - k); para('stucco', px0 + k, pz1 - k, px1 - k, pz1 - k);
 
   // arched recessed entries: block surround, dark recess, glass double door (the paths in the courtyards lead to them)
   const arch = (dir, wall, u) => {
@@ -226,14 +243,14 @@ export function build(b) {
     b.box({ p, m: 'glass' }, 2, 2.4, 0.1, x3, 0, z3, ry);
     b.box({ p, m: 'wall', e: false }, 0.08, 2.4, 0.14, x3, 0, z3, ry);
   };
-  arch('S', bz1 + 0.2, -26.8); arch('S', bz1 + 0.2, 27.4); arch('S', pz1, 2.8); arch('W', px0, 16.3); arch('E', px1, 14.7);
+  arch('S', bz1 + 0.2, -25.2); arch('S', bz1 + 0.2, 25.7); arch('S', pz1, 0.5); arch('W', px0, 15.8); arch('E', px1, 14.9);
 
   // tall narrow windows, downspouts at even spacing, small wall lights under the parapet
   const glass = { p, m: 'glass' };
   const win = (dir, wall, u) => { const [x, z, ry] = on(dir, wall, u, 0.05); b.box(glass, 0.8, 1.7, 0.1, x, 0.9, z, ry); };
   for (const u of [-33.3, -30.6, -21]) win('S', bz1 + 0.2, u);
   for (const u of [23, 31.5, 33.6]) win('S', bz1 + 0.2, u);
-  for (const u of [-4, -1.5, 6.8, 8.9]) win('S', pz1, u);
+  for (const u of [-8.5, -5.5, 6.5, 9.5]) win('S', pz1, u);   // symmetric about the arch
   for (const u of [11, 21]) { win('W', px0, u); win('E', px1, u - 1); }
   const pipe = { p, m: 'wall', e: false };
   const spout = (dir, wall, u) => { const [x, z, ry] = on(dir, wall, u, 0.1); b.box(pipe, 0.18, H - 0.1, 0.16, x, 0, z, ry); };
@@ -242,26 +259,55 @@ export function build(b) {
   for (const u of [-7.3, 11, 16.5]) spout('S', pz1, u);
   const lamp = { p, m: 'steel', e: false, s: false };
   for (const u of [-34, -24, 24, 34]) { const [x, z, ry] = on('S', bz1 + 0.2, u, 0.12); b.box(lamp, 0.4, 0.3, 0.22, x, 5.4, z, ry); }
-  for (const u of [-12, -3, 8, 15]) { const [x, z, ry] = on('S', pz1, u, 0.12); b.box(lamp, 0.4, 0.3, 0.22, x, 5.4, z, ry); }
+  for (const u of [-12, 0.5, 13]) { const [x, z, ry] = on('S', pz1, u, 0.12); b.box(lamp, 0.4, 0.3, 0.22, x, 5.4, z, ry); }
 
   // rear (yard) wall: dock doors at truck-bed height with dark seals, two drive-in doors, downspouts, the NMBOC sign
   const door = { p, m: 'wall' };
-  for (const u of [19, 11, -4.4, -8, -16.8, -21.2, -24.1]) {
+  for (const u of [19, 11, -4.4, -9.5, -16.8, -21.2, -24.1]) {
     b.box({ p, m: 'steel', e: false }, 3.3, 3.8, 0.12, u, 0.8, bz0 - 0.06);
     b.box(door, 2.7, 3, 0.16, u, 1.1, bz0 - 0.08);
   }
   for (const u of [32.1, -32.9]) b.box(door, 3.6, 4.3, 0.16, u, 0, bz0 - 0.08);
-  for (const u of [24.8, 2.2, -13.1, -30.7]) spout('N', bz0, u);
+  for (const u of [27.1, 7.1, -7.7, -28.8]) {   // rear drainage: scupper through the parapet, conductor head, downspout
+    spout('N', bz0, u);
+    let [x, z, ry] = on('N', bz0, u, 0);
+    b.box(pipe, 0.4, 0.2, 0.5, x, H + 0.12, z, ry);
+    [x, z, ry] = on('N', bz0, u, 0.22);
+    b.box(pipe, 0.5, 0.5, 0.36, x, H - 0.55, z, ry);
+  }
   b.box({ p, m: 'wall' }, 4.4, 2.4, 0.1, -5.1, 4.1, bz0 - 0.05);
   decal(4, 2, -5.1, 5.3, bz0 - 0.11, Math.PI, 0);
 
-  // rooftop units where the aerial shows them
-  for (const [x, z] of [[-30, -18], [-12, -15], [-3, -14], [5, -14], [14, -14], [19, -16], [-22, -7], [-26, -8], [-9, -8], [-1, -8],
-    [9, -9], [20, -9], [26, -5], [35, -6], [-28, -1], [13, -3], [34, 1], [-9, 6], [-27, 6], [12, 13], [-15, 16], [-3, 15], [2, 21],
-    [30, -19], [23, -21]]) b.rtu({ p, m: 'wall', a: 'drop' }, x, H, z, r() < 0.5 ? 0 : Math.PI / 2);
+  // roof equipment at the spec's positions: 15 packaged units (warm grey, one condenser fan; four turned along z), round
+  // exhaust fans, two small curb fans on pipe sleepers, two blank curbs, the red-orange hatch, vent stacks and flues, a
+  // grid of pitch pockets and some loose pipe and a ladder lying on the east section
+  const unit = { p, a: 'drop' };
+  for (const [x, z, lz] of [[-30.4, -18.4], [-12.7, -15], [-3.5, -14, 1], [4.5, -14.1, 1], [13.5, -14.1, 1], [-21.8, -7.5], [-0.8, -8.7], [12.2, -3.3],
+    [-28.1, -1.2], [-27.5, 6], [-9.6, 5.5], [33.5, 1.3, 1], [-15.6, 15.8], [12, 12.7], [1.1, 21.9]])
+    b.rtuUnit(unit, x, H + 0.06, z, 2.3, 1.6, 1.2, lz ? Math.PI / 2 : 0, { fans: 1, body: 'stone' });
+  for (const [x, z, k] of [[-26.4, -8.3, 1.1], [-9.6, -8.6, 1.1], [8.4, -8.9, 1.1], [20.2, -9.1, 1.5], [-13.4, -3.9, 0.7], [35.7, -8.6, 0.7],
+    [-1.7, 10.4, 1], [0.4, 10.4, 1], [-4, 14.2, 1], [-1.8, 13.5, 0.6]]) b.exhaustFan(unit, x, H + 0.06, z, k, 'wall');
+  const sleeper = (x, z) => b.box({ p, m: 'line', e: false, s: false, a: 'drop' }, 1.5, 0.15, 0.3, x, H + 0.06, z);
+  for (const x of [25.3, 34.3]) {
+    sleeper(x, -5.5);
+    b.box({ p, m: 'stone', e: false, a: 'drop' }, 0.6, 0.45, 0.6, x, H + 0.21, -5.5);
+    b.cyl({ p, m: 'line', e: false, s: false, a: 'drop' }, 0.22, 0.04, x, H + 0.66, -5.5, 'y', 10);
+  }
+  for (const x of [25.3, 34.4]) { sleeper(x, -2.1); b.box({ p, m: 'steel', e: false, a: 'drop' }, 0.9, 0.35, 0.9, x, H + 0.21, -2.1); }
+  b.box({ p, m: 'duct', e: false, a: 'drop' }, 1.1, 0.3, 1.5, 18.7, H + 0.06, -15.6);   // hatch curb
+  b.box({ p, m: 'tail', e: false, a: 'drop' }, 1.0, 0.08, 1.4, 18.7, H + 0.36, -15.6);  // red-orange lid
+  const vent = { p, m: 'line', e: false, s: false, a: 'drop' };
+  for (const [x, z, h] of [[-1.7, -18.1, 0.8], [3.3, -17.7, 0.8], [23, -20.8, 0.9], [24.1, -20.8, 0.9], [-18, -3.9, 0.7], [-17.7, -1.4, 0.7],
+    [-13.1, 1.9, 0.8], [-8.8, 1.3, 0.7], [1.9, 4.8, 0.7], [19.3, 5.5, 1], [20.5, 5.5, 1], [8.9, -21.5, 0.8]]) b.cyl(vent, 0.07, h, x, H + 0.06, z, 'y', 6);
+  b.cyl(vent, 0.15, 2, -13.8, H + 0.06, -8.6, 'y', 8);   // tall flue
+  b.cyl(vent, 0.17, 0.15, -13.8, H + 2.06, -8.6, 'y', 8);   // its cap
+  b.pipe(vent, [8.9, H + 0.86, -21.5], [8.9, H + 0.86, -21.1], 0.07);   // gooseneck
+  for (const x of [-6.5, -5.15, -3.8]) for (const z of [-9.3, -8.3]) b.box(vent, 0.3, 0.12, 0.3, x, H + 0.06, z);   // pitch pockets
+  for (const z of [-1.3, -1.0, -0.7]) b.pipe({ p, m: 'steel', e: false, s: false, a: 'drop' }, [28.4, H + 0.12, z], [30.5, H + 0.12, z + 0.05], 0.05);
+  for (const z of [0.3, 0.7]) b.box({ p, m: 'steel', e: false, s: false, a: 'drop' }, 2.1, 0.06, 0.06, 29.45, H + 0.06, z);   // ladder rails
 
   // ===== blue gable building: ribbed metal, stone wainscot, white trim, light grey metal roof =====
-  const gx0 = 38.8, gx1 = 59.8, gz0 = -23.7, gz1 = 23;
+  const gx0 = 38.2, gx1 = 57.7, gz0 = -23.7, gz1 = 23;   // 19.5 m wide, 1.7 m off the bar
   const gc = (gx0 + gx1) / 2, gw = gx1 - gx0, gl = gz1 - gz0, gzc = (gz0 + gz1) / 2;
   const EAVE = 5.3, RIDGE = 8.5, slope = (RIDGE - EAVE) / (gw / 2);
   prism(b, { p, m: 'clad' }, [[-gw / 2, 0], [gw / 2, 0], [gw / 2, EAVE], [0, RIDGE], [-gw / 2, EAVE]], gl, gc, 0, gzc, 0);
@@ -327,8 +373,8 @@ export function build(b) {
   slab('asphalt', Y0, bz0, bx0, -8);
   // walks
   slab('concrete', px0, pz1, px1, NZ, 0.06);
-  slab('concrete', -27.6, bz1, -26, NZ, 0.06); slab('concrete', bx0, 15.5, px0, 17.1, 0.06);
-  slab('concrete', 26.6, bz1, 28.2, NZ, 0.06); slab('concrete', px1, 13.9, bx1, 15.5, 0.06);
+  slab('concrete', -26, bz1, -24.4, NZ, 0.06); slab('concrete', bx0, 15, px0, 16.6, 0.06);
+  slab('concrete', 24.9, bz1, 26.5, NZ, 0.06); slab('concrete', px1, 14.1, bx1, 15.7, 0.06);
   slab('concrete', gc - 1.1, gz1 + pd, gc + 1.1, 29.5, 0.06);
   slab('concrete', 0.5, SZ, 2.1, RZ0, 0.06);
   // curbs
@@ -430,14 +476,9 @@ export function build(b) {
   for (const x of [-10, 30]) lightPole(b, p, x, FZ - 1, 8);
 
   // trees: three big ones by the front courtyards, young staked ones on the lawns, an evergreen belt to the west
-  const big = (x, z, s) => {
-    b.cyl({ p, m: 'steel', e: false }, 0.22 * s, 2.4 * s, x, 0, z, 'y', 6);
-    b.ico({ p, m: 'foliage' }, 2.3 * s, x, 4.3 * s, z, 1);
-  };
-  big(-36, 13.7, 1.9); big(-22.3, 24.3, 2); big(23.3, 24.3, 1.8);
+  b.tree({ p, a: 'drop' }, -37.4, 12.5, 12.5, 'deciduous'); b.tree({ p, a: 'drop' }, -21.1, 27.3, 13, 'deciduous'); b.tree({ p, a: 'drop' }, 22.3, 25.7, 12, 'deciduous');
   const young = (x, z) => {
-    b.cyl({ p, m: 'steel', e: false }, 0.06, 2.6, x, 0, z, 'y', 5);
-    b.ico({ p, m: 'foliage' }, 1.1, x, 3.1, z);
+    b.tree({ p, a: 'drop' }, x, z, 4.2, 'deciduous');
     b.cyl({ p, m: 'tar', e: false, s: false, a: 'fade' }, 0.8, 0.04, x, 0, z, 'y', 10);
     for (const d of [-0.5, 0.5]) b.cyl({ p, m: 'wood', e: false, s: false }, 0.03, 1.5, x + d, 0, z, 'y', 4);
   };
@@ -451,7 +492,8 @@ export function build(b) {
   for (const dx of [-1.35, 1.35]) b.box(navy, 0.16, 1.9, 0.16, MX + dx, 0, MZ);
   b.box(navy, 2.7, 1.38, 0.12, MX, 0.46, MZ);
   for (const sd of [1, -1]) decal(2.5, 1.25, MX, 1.15, MZ + sd * 0.065, sd > 0 ? 0 : Math.PI, 2);
-  for (const z of [38.6, 40.2, 41.8, 43.4]) b.cyl(post, 0.04, 1.2, 67.6, 0, z, 'y', 5);   // a short line of fence posts by the road
+  for (let i = 1; i <= 4; i++) b.cyl({ p, m: 'conifer', e: false }, 0.06, 1.1, MX + 1.6 + i * 1.1, 0, MZ - i * 0.75, 'y', 6);   // green posts toward the entry drive
+  b.box({ p, m: 'concrete', e: false, s: false, a: 'fade' }, 1.6, 0.06, 1.6, 60.5, 0, 39.6);   // vault lid on the lawn
 
   // flagpole on the lawn by the west (left) arched entry, a plain flag on it
   const FX = -32.5, FZ2 = 22.5, FH = 9;

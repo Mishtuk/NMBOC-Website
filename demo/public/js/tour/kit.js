@@ -1,21 +1,40 @@
 // Procedural geometry kit. Every piece is tagged with the phases it is visible in, a palette material and an
 // entry animation; pieces sharing those tags are merged into one mesh so a whole building stays ~50 draw calls.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
 const _e = new THREE.Euler();
-const _s = new THREE.Vector3(1, 1, 1);
 const _p = new THREE.Vector3();
+const _up = new THREE.Vector3(0, 1, 0);
+const _d = new THREE.Vector3();
 const FLAT = new Set(['ground', 'earth', 'asphalt', 'concrete', 'floor']);
+// car paints (sRGB) as multipliers on the scheme's wall colour, carried as vertex colours: every car body is one mesh, and
+// the paints follow the light, dark and colour schemes (US shares: white, grey and silver, black, blue, red)
+const PAINT = { wall: '#ffffff', carSilver: '#c3c7cc', carDark: '#5e646c', carBlue: '#6f87a7', carRed: '#ad6259', tail: '#c23a30' };
+const LEGACY = { steel: 'carDark', concrete: 'carSilver' };   // old car bodies -> car paints
+const SNOWY = ['snow', 'christmas'];
 
-function place(geo, x, y, z, ry = 0, rx = 0, rz = 0) {
+
+// Unit prototypes, cloned and scaled per piece: building each BoxGeometry / CylinderGeometry from scratch made the detailed
+// store's build ten times slower (151 ms vs 15 at 4x CPU throttle)
+const PROTO = new Map();
+function proto(key, make) {
+  let g = PROTO.get(key);
+  if (!g) { g = new THREE.BufferGeometry().copy(make()); g.deleteAttribute('uv'); PROTO.set(key, g); }   // plain: cloning a BoxGeometry rebuilds a box first
+  return g.clone();
+}
+const unitBox = () => proto('box', () => new THREE.BoxGeometry(1, 1, 1));
+const unitCyl = (r, seg, rTop) => proto(`cyl|${seg}|${rTop / r}`, () => new THREE.CylinderGeometry(rTop / r, 1, 1, seg));
+const _v = new THREE.Vector3();
+
+function place(geo, x, y, z, ry = 0, rx = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
   geo.deleteAttribute('uv');
   _e.set(rx, ry, rz);
   _q.setFromEuler(_e);
   _p.set(x, y, z);
-  geo.applyMatrix4(_m.compose(_p, _q, _s));
+  geo.applyMatrix4(_m.compose(_p, _q, _v.set(sx, sy, sz)));   // one transform: scale, turn, move
   return geo;
 }
 
@@ -33,25 +52,32 @@ export class Builder {
     this.anchors = {};
     this.pads = [];   // baked contact-shadow footprints (drawn into one texture by the stage)
     this.paint = new Map();   // lot markings per phase range: drawn into one mipmapped texture by the stage
+    this.fine = true;         // false on small screens: pieces tagged o.fine (sub-pixel there, they only shimmered) are left out
     this.paths = {};          // phase 7 care visit: { van: [[x,z],...], man: [[x,z],...] } (the stage moves the 'move' groups)
   }
 
   push(o, geo) {
+    if (o.fine && !this.fine) return;
     const [a, b] = range(o.p);
     const anim = o.a || 'grow';
-    const k = `${a}|${b}|${o.m}|${anim}|${o.v || ''}|${o.e === false ? 0 : 1}|${o.s === false ? 0 : 1}|${o.move || ''}`;
+    const k = `${a}|${b}|${o.m}|${anim}|${o.v || ''}|${o.e === false ? 0 : 1}|${o.s === false ? 0 : 1}|${o.move || ''}|${o.season || ''}|${o.tint ? 't' : ''}`;
+    if (o.tint) {   // per-piece colour multiplier (vertex colours)
+      const c = new THREE.Color(o.tint), n = geo.attributes.position.count, col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    }
     let g = this.groups.get(k);
     if (!g) {
-      g = { from: a, to: b, mat: o.m, anim, view: o.v || null, edges: o.e !== false, shadow: o.s !== false, move: o.move || null, geos: [] };
+      g = { from: a, to: b, mat: o.m, anim, view: o.v || null, edges: o.e !== false, shadow: o.s !== false, move: o.move || null, seasons: o.season || null, vc: !!o.tint, geos: [] };
       this.groups.set(k, g);
     }
     g.geos.push(geo);
   }
 
-  /** Axis-aligned-ish box sitting on y (its base). ry in radians. o.solid registers a walk collider. */
-  box(o, w, h, d, x, y, z, ry = 0) {
+  /** Axis-aligned-ish box sitting on y (its base). ry in radians (rz, rx tilt it about its centre). o.solid registers a walk collider. */
+  box(o, w, h, d, x, y, z, ry = 0, rz = 0, rx = 0) {
     if (o.m === 'stripe') return this.mark(o, w, d, x, z, ry);
-    this.push(o, place(new THREE.BoxGeometry(w, h, d), x, y + h / 2, z, ry));
+    this.push(o, place(unitBox(), x, y + h / 2, z, ry, rx, rz, w, h, d));
     if (o.solid) {
       const quarter = Math.abs(Math.round(ry / (Math.PI / 2))) % 2 === 1;
       const hw = (quarter ? d : w) / 2, hd = (quarter ? w : d) / 2;
@@ -63,11 +89,46 @@ export class Builder {
 
   /** Cylinder. axis 'y': (x,y,z) is the base centre; 'x' / 'z': (x,y,z) is the centre. */
   cyl(o, r, len, x, y, z, axis = 'y', seg = 10, rTop = r) {
-    const g = new THREE.CylinderGeometry(rTop, r, len, seg);
-    if (axis === 'y') place(g, x, y + len / 2, z);
-    else if (axis === 'x') place(g, x, y, z, 0, 0, Math.PI / 2);
-    else place(g, x, y, z, 0, Math.PI / 2, 0);
+    const g = unitCyl(r, seg, rTop);
+    if (axis === 'y') place(g, x, y + len / 2, z, 0, 0, 0, r, len, r);
+    else if (axis === 'x') place(g, x, y, z, 0, 0, Math.PI / 2, r, len, r);
+    else place(g, x, y, z, 0, Math.PI / 2, 0, r, len, r);
     this.push(o, g);
+    return this;
+  }
+
+  /** Bar of section w x d from point a to point b ([x,y,z]): braces, truss webs, booms, branches. */
+  strut(o, a, b, w, d = w) {
+    _d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const g = unitBox(), len = _d.length();
+    _q.setFromUnitVectors(_up, _d.normalize());
+    _p.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+    this.push(o, g.applyMatrix4(_m.compose(_p, _q, _v.set(w, len, d))));
+    return this;
+  }
+
+  /** Round pipe of radius r from a to b. */
+  pipe(o, a, b, r, seg = 6) {
+    _d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const g = unitCyl(r, seg, r), len = _d.length();
+    _q.setFromUnitVectors(_up, _d.normalize());
+    _p.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+    this.push(o, g.applyMatrix4(_m.compose(_p, _q, _v.set(r, len, r))));
+    return this;
+  }
+
+  /** Tapered box on y: base wb x db, top wt x dt, height h; dz shifts the top along z (a raked windshield). */
+  frustum(o, wb, db, wt, dt, h, x, y, z, ry = 0, dz = 0) {
+    const g = proto(`fr|${wb}|${db}|${wt}|${dt}|${h}|${dz}`, () => {
+      const f = new THREE.BoxGeometry(1, h, 1), pos = f.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const top = pos.getY(i) > 0;
+        pos.setXYZ(i, pos.getX(i) * (top ? wt : wb), pos.getY(i), pos.getZ(i) * (top ? dt : db) + (top ? dz : 0));
+      }
+      f.computeVertexNormals();
+      return f;
+    });
+    this.push(o, place(g, x, y + h / 2, z, ry));
     return this;
   }
 
@@ -121,18 +182,94 @@ export class Builder {
     return this;
   }
 
-  /** Simple car block facing ry. */
-  car(o, x, z, ry = 0, body = 'wall') {
+  /** Parked car facing ry (local +z = nose): a sedan, SUV or pickup (picked from its position unless kind is given), with a
+   *  tinted greenhouse under a painted roof, wheels, lamps, grille and mirrors. body: a paint in PAINT (carSilver, carDark,
+   *  carBlue, carRed, or wall for white); the old steel / concrete bodies map to dark and silver. No edge lines (dozens of small
+   *  outlined boxes shimmered in motion). In snow the roof and hood carry a snow cap. */
+  car(o, x, z, ry = 0, body = 'wall', kind) {
     const c = Math.cos(ry), s = Math.sin(ry);
+    const P = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz];
+    const paint = { ...o, m: 'car', e: false, tint: PAINT[LEGACY[body] || body] || PAINT.wall };
+    const glass = { ...o, m: 'tint', e: false }, dark = { ...o, m: 'steel', e: false, s: false };   // tyres, liner: mid grey (black shimmered)
+    const lamp = glass, tail = { ...paint, tint: PAINT.tail };
+    const snow = { ...o, m: 'snow', e: false, s: false, season: SNOWY };
+    const h = (Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
+    kind = kind || (Math.abs(h) < 0.3 ? 'sedan' : Math.abs(h) < 0.8 ? 'suv' : 'pickup');
+    // [length, width, body bottom, body top, wheel r, greenhouse: base len, top len, height, z offset, rake]
+    const K = { sedan: [4.7, 1.82, 0.3, 0.9, 0.33, 2.7, 1.5, 0.5, -0.2, -0.12], suv: [4.7, 1.9, 0.38, 1.08, 0.37, 3.1, 2.5, 0.6, -0.25, -0.05],
+      pickup: [5.4, 2.0, 0.45, 1.15, 0.4, 1.9, 1.45, 0.62, 0.55, -0.02] }[kind];
+    const [L, W, yb, yt, wr, gb, gt, gh, gz, rake] = K;
     this.contact(o.p, x, z, 2.1, 4.6, ry, 0.7);
-    this.box({ ...o, m: body, e: false }, 1.9, 0.8, 4.4, x, 0.25, z, ry);   // no edge lines: dozens of small outlined boxes shimmered in motion
-    this.box({ ...o, m: 'glass', e: false }, 1.6, 0.55, 2.2, x - s * 0.25, 1.05, z - c * 0.25, ry);
+    let [px, pz] = P(0, 0);
+    this.box(paint, W, yt - yb, L, px, yb, pz, ry);                                     // body
+    for (const a of [L / 2 - wr - 0.55, -L / 2 + wr + 0.6]) {   // one cylinder per axle: the wheels show below the body sides
+      const [ax, az] = P(-W / 2 + 0.02, a), [bx, bz] = P(W / 2 - 0.02, a);
+      this.pipe(dark, [ax, wr, az], [bx, wr, bz], wr, 8);
+    }
+    [px, pz] = P(0, gz);
+    this.frustum(glass, W - 0.1, gb, W - 0.4, gt, gh, px, yt, pz, ry, rake);            // greenhouse
+    this.box(paint, W - 0.36, 0.07, gt + 0.06, ...[P(0, gz + rake)].flatMap(([u, v]) => [u, yt + gh - 0.03, v]), ry);   // roof
+    this.box(snow, W - 0.42, 0.06, gt - 0.05, ...[P(0, gz + rake)].flatMap(([u, v]) => [u, yt + gh + 0.04, v]), ry);
+    for (const sx of [-1, 1]) {
+      [px, pz] = P(sx * (W / 2 - 0.25), L / 2); this.box({ ...lamp, fine: true }, 0.34, 0.13, 0.06, px, yt - 0.22, pz, ry);    // headlamps
+      [px, pz] = P(sx * (W / 2 - 0.2), -L / 2); this.box(tail, 0.3, 0.16, 0.06, px, yt - 0.24, pz, ry);    // tail lamps
+      [px, pz] = P(sx * (W / 2 + 0.05), gz + gb / 2 - 0.15); this.box({ ...paint, fine: true }, 0.12, 0.1, 0.16, px, yt + 0.06, pz, ry);   // mirrors
+      if (kind === 'suv') { [px, pz] = P(sx * (W / 2 - 0.3), gz + rake); this.box({ ...paint, fine: true }, 0.06, 0.05, gt - 0.2, px, yt + gh + 0.04, pz, ry); }   // roof rails
+    }
+    [px, pz] = P(0, L / 2); this.box({ ...glass, fine: true }, W - 0.9, 0.2, 0.06, px, yt - 0.3, pz, ry);   // grille
+    [px, pz] = P(0, L / 2 - 0.02); this.box(paint, W + 0.04, 0.16, 0.1, px, yb + 0.02, pz, ry);   // body-colour bumpers
+    [px, pz] = P(0, -L / 2 + 0.02); this.box(paint, W + 0.04, 0.16, 0.1, px, yb + 0.02, pz, ry);
+    if (kind === 'pickup') {   // open bed behind the cab: side rails and tailgate (the bed floor is the body top)
+      const b0 = gz - gb / 2 - 0.1, b1 = -L / 2 + 0.05, bl = b0 - b1;
+      for (const sx of [-1, 1]) { [px, pz] = P(sx * (W / 2 - 0.04), (b0 + b1) / 2); this.box(paint, 0.08, 0.42, bl, px, yt, pz, ry); }
+      [px, pz] = P(0, b1 + 0.04); this.box(paint, W, 0.42, 0.08, px, yt, pz, ry);
+      [px, pz] = P(0, (b0 + b1) / 2); this.box({ ...dark, fine: true }, W - 0.2, 0.02, bl - 0.12, px, yt, pz, ry);   // bed liner
+    } else {
+      [px, pz] = P(0, L / 2 - 0.6); this.box(snow, W - 0.3, 0.05, 0.9, px, yt, pz, ry);   // snow on the hood
+    }
     return this;
   }
 
-  tree(o, x, z, h = 6) {
-    this.cyl({ ...o, m: 'tree', e: false }, 0.15, h * 0.35, x, 0, z, 'y', 6);
-    this.cyl({ ...o, m: 'tree', e: false }, h * 0.32, h * 0.7, x, h * 0.3, z, 'y', 7, 0);
+  /** Lot tree, size varied from its position. kind 'deciduous' (shade tree: trunk, scaffold branches, a crown of leaf
+   *  clusters; bare branches in snow) or 'evergreen' (three tiers, snow-dusted in winter). h: nominal height. */
+  tree(o, x, z, h = 6, kind = 'evergreen') {
+    const r = Math.abs((Math.sin(x * 91.7 + z * 47.3) * 9631.7) % 1);
+    h *= 0.82 + 0.36 * r;
+    const bark = { ...o, m: 'bark', e: false };
+    if (kind === 'evergreen') {
+      this.cyl(bark, 0.16, h * 0.25, x, 0, z, 'y', 6, 0.1);
+      for (let i = 0; i < 3; i++) {
+        const w = h * (0.34 - i * 0.08), y = h * (0.16 + i * 0.22);
+        this.cyl({ ...o, m: 'conifer', e: false }, w, h * (0.42 - i * 0.06), x, y, z, 'y', 8, 0);
+      }
+      return this;
+    }
+    const leaf = { ...o, m: 'leaf', e: false, season: ['normal'] };
+    const blob = (rad, bx, by, bz, detail) => {   // smooth-shaded cluster: flat facets shimmered as the camera moved
+      const g = proto(`blob|${detail}`, () => {
+        const i = new THREE.IcosahedronGeometry(1, detail);
+        i.deleteAttribute('uv'); i.deleteAttribute('normal');
+        const m = mergeVertices(i);
+        m.computeVertexNormals();
+        return m;
+      });
+      this.push(leaf, place(g, bx, by, bz, 0, 0, 0, rad, rad, rad));
+    };
+    const th = h * 0.3;
+    this.cyl(bark, 0.17 * h / 6, th, x, 0, z, 'y', 6, 0.1 * h / 6);
+    // scaffold branches from the crotch, each with a fork; their tips sit inside the crown's clusters
+    const n = 4, t0 = r * Math.PI * 2;
+    for (let i = 0; i < n; i++) {
+      const a = t0 + (i * Math.PI * 2) / n, rr = h * (0.26 + 0.06 * ((i + r * 3) % 2));
+      const mid = [x + Math.cos(a) * rr * 0.55, th + h * 0.2, z + Math.sin(a) * rr * 0.55];
+      const tip = [x + Math.cos(a) * rr, th + h * 0.38, z + Math.sin(a) * rr];
+      this.strut(bark, [x, th - 0.1, z], mid, 0.11 * h / 6);
+      this.strut(bark, mid, tip, 0.07 * h / 6);
+      this.strut({ ...bark, fine: true }, mid, [x + Math.cos(a + 0.6) * rr * 0.8, th + h * 0.45, z + Math.sin(a + 0.6) * rr * 0.8], 0.05 * h / 6);
+      blob(h * 0.22, tip[0], tip[1] + h * 0.02, tip[2], 1);
+    }
+    blob(h * 0.32, x, th + h * 0.36, z, 1);   // crown core
+    blob(h * 0.2, x + Math.cos(t0) * h * 0.06, th + h * 0.5, z + Math.sin(t0) * h * 0.06, 1);
     return this;
   }
 
@@ -158,15 +295,58 @@ export class Builder {
 
   /** Low-poly ball (icosahedron) centred at (x,y,z): stylized tree crowns. */
   ico(o, r, x, y, z, detail = 0) {
-    this.push(o, place(new THREE.IcosahedronGeometry(r, detail), x, y, z));
+    this.push(o, place(proto(`ico|${detail}`, () => mergeVertices(new THREE.IcosahedronGeometry(1, detail).deleteAttribute('uv'))), x, y, z, 0, 0, 0, r, r, r));
     return this;
   }
 
-  /** Rooftop unit with curb and fan. */
-  rtu(o, x, y, z, ry = 0) {
-    this.box(o, 2.4, 0.3, 1.6, x, y, z, ry);
-    this.box(o, 2.2, 1.2, 1.4, x, y + 0.3, z, ry);
-    this.cyl({ ...o, e: false }, 0.45, 0.12, x + Math.cos(ry) * 0.5, y + 1.5, z - Math.sin(ry) * 0.5, 'y', 12);
+  /** Packaged rooftop unit, sized by tonnage: 12.5 t ~ 2.6 x 1.6 x 1.3 m, 5 t ~ 1.9 x 1.2 x 1.05 m. 14 in roof curb, base
+   *  rail, air-handler cabinet with service panels, condenser end behind louvred coil guards on three faces with fan
+   *  grilles on top, economizer hood on the return end, disconnect on the -z side. (x, y, z): roof surface under the
+   *  unit's centre; ry turns it (long axis along x at 0). opts: { fans (default 2, 1 below 1.3 m wide), body (casing
+   *  material, default 'duct') }. Returns where the gas and power connect: { gas: [x,y,z], power }. */
+  rtuUnit(o, x, y, z, L = 2.6, W = 1.6, H = 1.3, ry = 0, { fans = W > 1.3 ? 2 : 1, body = 'duct' } = {}) {
+    const c = Math.cos(ry), s = Math.sin(ry);
+    const bx = (oo, w, h, d, lx, yy, lz, rz = 0) => this.box(oo, w, h, d, x + c * lx + s * lz, yy, z - s * lx + c * lz, ry, rz);
+    const P = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz];
+    const f = { ...o, e: false }, C = 0.9 * L / 2.6;   // condenser section length
+    const yc = y + 0.36 + 0.1;                         // cabinet base, on the base rail over the curb
+    bx({ ...f, m: 'steel' }, L - 0.3, 0.36, W - 0.3, 0, y, 0);                       // curb
+    bx({ ...f, m: 'steel' }, L, 0.1, W, 0, y + 0.36, 0);                             // base rail
+    bx({ ...f, m: body }, L - C, H, W, -C / 2, yc, 0);                                // air handler cabinet (no edge lines: they crawled)
+    const cx = L / 2 - C / 2;
+    bx({ ...f, m: 'steel', s: false }, C - 0.08, H - 0.12, W - 0.08, cx, yc + 0.04, 0);         // condenser coil behind the guards
+    bx({ ...f, m: body }, C, 0.1, W, cx, yc + H - 0.1, 0);                            // top deck
+    for (const [px, pz] of [[C / 2 - 0.04, -1], [C / 2 - 0.04, 1], [-C / 2 + 0.04, -1], [-C / 2 + 0.04, 1]])
+      bx({ ...f, m: body }, 0.08, H - 0.1, 0.08, cx + px, yc, pz * (W / 2 - 0.04));   // corner posts
+    for (let i = 0; i < 4; i++) {                                                      // louvres on the end and both sides
+      const ly = yc + 0.18 + i * (H - 0.4) / 3;
+      bx({ ...f, m: body, fine: true }, 0.03, 0.07, W - 0.1, cx + C / 2 - 0.02, ly, 0);
+      for (const sz of [-1, 1]) bx({ ...f, m: body, fine: true }, C - 0.1, 0.07, 0.03, cx, ly, sz * (W / 2 - 0.02));
+    }
+    const fr = fans > 1 ? Math.min(0.34, W / 4 - 0.04) : Math.min(0.4, W / 2 - 0.12, C / 2 - 0.06);
+    for (const sz of (fans > 1 ? [-1, 1] : [0])) {                                     // condenser fan grilles and hubs
+      const [u, v] = P(cx, sz * W / 4);
+      this.cyl({ ...f, m: 'line', s: false }, fr, 0.06, u, yc + H, v, 'y', 12);
+      this.cyl({ ...f, m: body }, 0.07, 0.09, u, yc + H, v, 'y', 6);
+    }
+    const n = Math.max(2, Math.round((L - C) / 0.6));                                 // service panels on both long sides
+    for (let i = 0; i < n; i++) for (const sz of [-1, 1]) {
+      const px = -L / 2 + (L - C) * (i + 0.5) / n;
+      bx({ ...f, m: body, fine: true }, (L - C) / n - 0.08, H - 0.25, 0.025, px, yc + 0.12, sz * (W / 2 + 0.012));
+      bx({ ...f, m: 'line', s: false, fine: true }, 0.05, 0.14, 0.04, px + (L - C) / n / 2 - 0.12, yc + H / 2, sz * (W / 2 + 0.03));
+    }
+    bx({ ...f, m: body }, 0.32, 0.55, W - 0.25, -L / 2 - 0.1, yc + H - 0.75, 0, -0.45);   // economizer hood
+    bx({ ...f, m: 'steel', fine: true }, 0.22, 0.32, 0.14, cx, y + 0.08, -W / 2 + 0.05);              // disconnect on the curb
+    const at = (lx, lz) => { const [u, v] = P(lx, lz); return [u, y, v]; };
+    return { gas: at(-L / 2 + 0.5, -W / 2 - 0.25), power: at(cx, -W / 2 - 0.05) };
+  }
+
+  /** Upblast exhaust fan on its curb (restrooms, back of house); k scales it (1 ~ 0.8 m across the hood). */
+  exhaustFan(o, x, y, z, k = 1, m = 'duct') {
+    const f = { ...o, e: false };
+    this.box({ ...f, m: 'steel' }, 0.75 * k, 0.35, 0.75 * k, x, y, z);
+    this.cyl({ ...f, m }, 0.36 * k, 0.3 * k, x, y + 0.35, z, 'y', 10, 0.3 * k);
+    this.cyl({ ...f, m }, 0.2 * k, 0.22 * k, x, y + 0.35 + 0.3 * k, z, 'y', 10, 0.5 * k);   // windband
     return this;
   }
 
@@ -197,7 +377,7 @@ export class Builder {
         lines = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25));
         mesh.add(lines);
       }
-      out.push({ mesh, lines, from: g.from, to: g.to, mat: g.mat, anim: g.anim, view: g.view, mid: g.mid, move: g.move });
+      out.push({ mesh, lines, from: g.from, to: g.to, mat: g.mat, anim: g.anim, view: g.view, mid: g.mid, move: g.move, seasons: g.seasons, vc: g.vc });
     }
     for (const p of this.paint.values()) {   // one plane per phase range, just above the asphalt; the stage bakes p.rects
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;

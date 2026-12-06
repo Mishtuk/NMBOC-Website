@@ -13,7 +13,8 @@ export const SWAP_LEAD = 0.05;  // s before the new building starts rising: it c
 export const SWAP_STEP = 0.04;
 
 const RANK = { ground: 0, lawn: 0, earth: 0, asphalt: 0, concrete: 0, stripe: 0, floor: 0, steel: 1, line: 1, wall: 2, ghost: 2, wood: 2, tree: 2, foliage: 2,
-  roof: 3, duct: 3, accent: 3, glass: 4, ghostGlass: 4, light: 5 };
+  roof: 3, duct: 3, accent: 3, glass: 4, ghostGlass: 4, light: 5,
+  gas: 1, leaf: 2, bark: 2, conifer: 2, car: 2, tail: 2, snow: 3, tint: 4, tarFaded: 3 };
 export const rank = (mat) => RANK[mat] ?? 5;
 
 export const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
