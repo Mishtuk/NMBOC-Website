@@ -269,6 +269,12 @@
     "height": 630,
     "alt": "Ross, Sunnyside NY: brick storefront with new windows and opening-soon posters"
   },
+  "news/9-11-ceremony-and-our-25th-anniversary.html": {
+    "path": "/media/og/news-9-11-ceremony-and-our-25th-anniversary.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
   "news/neighbors-invited-to-our-9-11-ceremony.html": {
     "path": "/media/og/news-neighbors-invited-to-our-9-11-ceremony.jpg",
     "width": 1200,
@@ -416,7 +422,6 @@
     "news/b-blair-golf-outing.html",
     "news/icsc-retail-forward-philadelphia.html",
     "news/9-11-flag-raising-recap-and-25-years.html",
-    "news/9-11-ceremony-and-our-25th-anniversary.html",
     "news/team-birthdays-aug-2026.html",
     "news/were-hiring-construction-coordinator.html",
     "news/flags-for-veterans-with-northampton-township-police.html",

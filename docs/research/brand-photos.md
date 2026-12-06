@@ -67,3 +67,15 @@ Own tab in the owner's signed-in Chrome, read-only. Scrolled the grid in short s
 
 Brand evidence for dd's and Starbucks rests on NMBOC's own caption (no sign yet in the photos); Five Below shows its signs. Rejected: Five Below Gaithersburg slides 1 and 2 (bare floors, no brand), Starbucks slide 2 (worker in frame), Five Below Staten Island slide 3 (bare shell, stamp), CKhkIdSLa6W Five Below Andorra Philadelphia facade (Jan 2021, only 720 px wide and neighbours' tenant signs), CVOeqYwF3Xv Five Below Willow Grove start (not fetched, a start post), Club Champion DVgeTb4jsMz (collages, as before), Federal Realty DXhnXsqjsMG (Touch-a-Truck, people), Marshalls restroom CK2XMuwo8cg (not a storefront). HomeGoods and Marshalls posts in the grid (DYAbw0Plpnv, DYAf112Fjth, DYXjtisjmeU, Db8iyGVI5G0) are already jobs; no new clean storefront shot found.
 Still missing (no caption in all 341 names them): Advance Auto Parts, Allied, Chipotle, Federal Realty (only the truck day), Hallmark, Harbor Freight, Kimco Realty (only a small sign in the Five Below photo), Metro Commercial, Paramount Realty, Pretium, Verizon, Wilder, Club Champion (collages only). Instagram is done; Facebook and LinkedIn remain unsearched.
+
+## Pass 6 (Facebook/LinkedIn, 2026-12-05)
+Read-only, signed-in Chrome, one new tab (closed). No new brand photos saved.
+
+| Brand | Source / post | Date | Caption | Verdict |
+|---|---|---|---|---|
+| Club Champion | LinkedIn urn:li:activity:7435341828415201281 | ~Mar 2026 | "Just wrapped this project up for Club Champion in Springhouse, PA" | 2 slides at 800x800 (feed size); same post as Instagram DVgeTb4jsMz, already rejected as collage/before-after graphics. Not saved. |
+| Federal Realty | LinkedIn urn:li:activity:7453514673225678849 | ~May 2026 | "supported Federal Realty ... Take Your Kid to Work Day ... Touch-a-Truck", Wynnewood Shopping Center, PA | Event with NMBOC trucks and children, not a store job. Rejected. |
+
+- Other 12 brands: no post text on LinkedIn (68 posts, Jan 2026 to Dec 2026, company page `national-maintenance-&-build-out-company`) names them.
+- Facebook page (profile.php?id=100050520895835, 551 followers): scrolled back to Nov 2025; the feed is mostly birthday posts and mirrors Instagram project posts (Ocean City, Sunnyside, etc.). My text capture caught mostly comments, so post bodies were not fully read; no brand name from the list was seen. Facebook name search ("nmboc Chipotle") returns only unrelated posts. Older than Nov 2025 not scanned.
+- Goal B: IG DdFGCxtpA7m is a single-image post (no slides). Its image is 1440x754 (wide "Join Us ... Flag Raising Ceremony" flyer, 9/11/2026), saved as `downloads/media/news/DdFGCxtpA7m_1.jpg`. No 25th-anniversary logo is visible in this image, so it is a wider alternative cover, not a logo-complete one.
