@@ -46,10 +46,10 @@ function init(root) {
     const sy = scrollY, fh = frame.offsetHeight;
     const bar = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
     const line = desk() ? hh + fh / 2 : hh + fh + (innerHeight - hh - fh - bar) / 2;
-    const start = root.getBoundingClientRect().top + sy - hh;   // phones too: the frame leads, so the build starts on the first scroll
+    const start = root.getBoundingClientRect().top + sy - hh;   // the build starts on the first scroll (phones: the model teases under the intro)
     if (!desk()) {   // phones: the caption pins under the frame at `pin` and stays for the run row (hero.css)
       root.style.setProperty('--cap', `${track.offsetHeight}px`);
-      const top = intro.getBoundingClientRect().bottom + sy, run = root.getBoundingClientRect().bottom + sy - top - track.offsetHeight;
+      const top = intro.getBoundingClientRect().bottom + sy + fh, run = root.getBoundingClientRect().bottom + sy - top - track.offsetHeight;
       marks = captionMarks(Math.max(0, start), top - hh - fh, run);
       return;
     }
