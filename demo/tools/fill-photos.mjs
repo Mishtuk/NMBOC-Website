@@ -315,9 +315,9 @@ export function renderExamples(body, { root, warn }) {
   try { rows = JSON.parse(fs.readFileSync(path.join(root, 'data', 'joblog.json'), 'utf8')).rows || []; } catch { warn('examples: data/joblog.json missing'); return ''; }
   const pick = [...rows.filter((r) => r.service === a.service), ...rows].filter((r, i, l) => l.indexOf(r) === i);
   const seen = new Set(), top = [];
-  for (const r of pick) if (top.length < 3 && !seen.has(r.brand)) { seen.add(r.brand); top.push(r); }
+  for (const r of pick) if (top.length < 3 && !seen.has(r.brand) && !(a.skip || "").split(",").includes(r.brand)) { seen.add(r.brand); top.push(r); }
   for (const r of pick) if (top.length < 3 && !top.includes(r)) top.push(r);
-  return top.length ? `<div class="examples"><h2>Examples</h2><p class="sp-links">${top.map((r) => `<a class="arrow-link" href="/${esc(r.path)}">${esc(r.name)}</a>`).join(' ')}</p></div>` : '';
+  return top.length ? `<div class="examples"><h2>${esc(a.title || "Examples")}</h2><p class="sp-links">${top.map((r) => `<a class="arrow-link" href="/${esc(r.path)}">${esc(r.name)}</a>`).join(' ')}</p></div>` : '';
 }
 
 // [[areas]] -> About "Where we build" table (refine-2 7.3 row 6), from data/joblog.json "areas" (jobs.json only). State links to its page where one exists.
