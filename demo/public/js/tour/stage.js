@@ -27,6 +27,7 @@ const PAD = 8;   // metres of contact-shadow texture around a building's bounds
 const SURF = { glass: { roughness: 0.15, metalness: 0.1 }, steel: { roughness: 0.45, metalness: 0.6 } };
 const SURF_DEFAULT = { roughness: 0.85, metalness: 0 };
 // Faces always sit a hair behind their own edge lines (no edge z-fighting while the camera moves).
+const XB_K = 0.2;   // a building swapping out stops writing depth below this opacity
 const OFFSET = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
 // Draw order, fixed so it never depends on camera distance (a re-sort as the camera moved swapped overlapping pieces):
 // opaque pass, then lot paint, contact shadows, edge lines, drawing lines, pieces fading out, pieces fading in, rings.
@@ -294,16 +295,18 @@ export class Stage {
     const old = this.cur;
     this.cur = this.load(id);
     this.leaving.delete(this.cur);
+    for (const g of this.cur.groups) g.xb = false;
     if (old && old !== this.cur) {
       if (instant) this.drop(old);
       else {
         this.leaving.add(old);
-        for (const g of old.groups) { g.target = 0; g.hlTarget = 0; g.delay = 0; if (g.t === 1) g.dir = -1; }
+        for (const g of old.groups) { g.target = 0; g.hlTarget = 0; g.delay = 0; g.xb = true; if (g.t === 1) g.dir = -1; }
         for (const l of old.contact) { l.target = 0; l.delay = 0; }
       }
     }
     for (const o of [...this.leaving]) if (instant) this.drop(o);
     if (!this.cur.root.parent) this.scene.add(this.cur.root);
+    if (!this.cur.warm) { this.cur.warm = true; this.renderer.compile(this.scene, this.camera); this.clock.getDelta(); }   // first use: build the shaders now, not as pieces first appear (a 70 ms stall mid-fade jumped the whole frame)
     const cf = this.cur.config;
     // one sun direction for every building; while the old one sinks out, the shadow frame covers both (no shadow vanishes)
     this.frameSun(Math.max(cf.shadow.r, ...[...this.leaving].map((o) => o.config.shadow.r)));
@@ -440,13 +443,14 @@ export class Stage {
       // invisible roof coming in never blanks out what is still fading out below it.
       const out = mid && (this.prog ? g.dir < 0 : g.target < g.t);
       g.material.depthWrite = !mid;
-      g.pre.visible = mid;
+      g.pre.visible = mid && !(g.xb && k < XB_K);   // a building swapping out writes no depth: its nearly clear roof blanked the new building behind it until it vanished (a luma jump)
       g.mesh.renderOrder = (out ? ORDER.out : ORDER.in) + g.order;
       g.pre.renderOrder = g.mesh.renderOrder - 5e-5;
     }
     const gk = this.glowK(g);   // 0..1 share of the new-piece highlight
     if (g.lines && !this.lineArt) {   // --tour-line edges: drawn-model look; a landing group's edges take the accent briefly
       g.lines.material.opacity = Math.max((this.palette && this.palette.dark ? 0.4 : 0.5), 0.8 * gk) * k;
+      g.lines.material.depthWrite = !(g.xb && k < XB_K);   // same reason: a leaving building's nearly clear edges must not cut dark lines into the new one
       if (this.palette) g.lines.material.color.copy(this.palette.line).lerp(this.palette.accent, gk);
     }
     g.mesh.scale.y = mid ? ps.scaleY : 1;
