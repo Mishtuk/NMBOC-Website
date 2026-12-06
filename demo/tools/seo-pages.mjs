@@ -252,7 +252,7 @@ ${beforeAfter(j)}${sections}
 </section>
 <section class="sec tint" aria-labelledby="sp-more">
 <div class="wrap">
-<h2 id="sp-more">Related work</h2>
+<h2 id="sp-more">Related work to ${esc(j.name)}</h2>
 <ul class="sp-cards">
 ${more.map(card).join('\n')}
 </ul>
