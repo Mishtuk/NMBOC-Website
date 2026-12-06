@@ -129,6 +129,17 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   flipping the default reaches everyone else. Exposed as `html[data-season]`; `tour/theme.js` watches it.
   **Why:** owner: "make one that I can easily just ask you to switch it over to a snowy look. And a Christmas look".
 
+- **D27** (2026-12-06, Laptop: owner): the preview is **offline and private**. Owner: "make sure if I show it to
+  someone, they can't just rip the website completely off." Done: `Mishtuk/am-concept-d15` is now a private repo and
+  its GitHub Pages site is turned off (mishtuk.github.io/am-concept-d15 returns 404). Desktop may still push builds
+  there, but **never re-enable Pages or make it public without the owner**. Any build that will be shown or hosted
+  must run `node tools/protect-pages.mjs` after `build-pages.mjs`: minified JS/CSS, no comments, copyright line and
+  meta on every page, `LICENSE.txt` (all rights reserved), and a red "not licensed" banner + watermark on any host
+  not in `ALLOW_HOSTS`. Showing it: in person on the owner's own device first; a link only through a login-gated host
+  (planned: Cloudflare Pages + Access, owner creates the account) with its host added to `ALLOW_HOSTS`.
+  **Why:** a public repo let anyone download the whole site in one click; a browser can always save what it shows,
+  so the goal is control over who sees it, copies that are hard to reuse, and proof of authorship.
+
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
 - Hard rules in `CONTEXT.md` are never traded away.

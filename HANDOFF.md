@@ -20,6 +20,7 @@
 - Research done (2026-11-24): `docs/research/site-audit.md`, `competitors.md` (12 sites), `presence-and-buyers.md`. PROPOSAL.md v1 written.
 - Known gaps: LinkedIn, Blue Book, Levelset blocked (403); phone-width screenshot looked clipped but headless Chrome on Windows can't render 390px reliably, so check on a real phone before claiming any mobile layout bug.
 - Preview: none. Live: none (and nothing goes public, see CONTEXT rule 1).
+- **2026-12-06 Laptop (owner): preview taken offline (D27).** `am-concept-d15` is private, Pages off. Before showing or hosting any build: `node demo/tools/build-pages.mjs` then `node tools/protect-pages.mjs` (needs `cd tools && npm install --no-save --no-package-lock esbuild@0.24.2` once). Next for the owner: Cloudflare account for a login-gated link (optional).
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
