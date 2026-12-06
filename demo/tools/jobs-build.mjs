@@ -111,8 +111,8 @@ for(const [id,storeType,building,town,ph] of J){
   cnt[p]=(cnt[p]||0)+1;const slug=`job-${id}-p${p}-${cnt[p]}`;
   const meta=await sharp(D+IDX[i].file).rotate().metadata();
   let w0=meta.width,h0=meta.height;
-  for(const w of [480,960,1600]) await sharp(D+IDX[i].file).rotate().resize({width:w,withoutEnlargement:true}).toColourspace('srgb').webp({quality:72}).toFile(`${O}${slug}-${w}.webp`);
-  media.push({slug,sizes:[480,960,1600],width:w0,height:h0,source:'instagram',sourcePage:IDX[i].post,category:cat(p),phase:p,focal:{x:.5,y:.5},alt,job:id});
+  for(const w of [480,768,960,1600]) await sharp(D+IDX[i].file).rotate().resize({width:w,withoutEnlargement:true}).toColourspace('srgb').webp({quality:72}).toFile(`${O}${slug}-${w}.webp`);
+  media.push({slug,sizes:[480,768,960,1600],width:w0,height:h0,source:'instagram',sourcePage:IDX[i].post,category:cat(p),phase:p,focal:{x:.5,y:.5},alt,job:id});
   photos.push({slug,phase:p});
  }
  const mt=META[id]||{},client=mt.brand||mt.client;   // brand from job-meta.json (NMBOC's own post), else its client label ("Restaurant")

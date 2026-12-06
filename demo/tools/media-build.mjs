@@ -64,10 +64,10 @@ fs.mkdirSync(O,{recursive:true});
 const out=[];
 for(const [i,slug,category,phase,alt,fy,fx=.5] of P){
  const r=L[i], src=D+r.file;
- for(const w of [480,960,1600]){
+ for(const w of [480,768,960,1600]){
   await sharp(src).rotate().resize({width:w,withoutEnlargement:true}).toColourspace('srgb').webp({quality:72}).toFile(`${O}${slug}-${w}.webp`);
  }
- out.push({slug,sizes:[480,960,1600],width:r.w,height:r.h,source:r.url,sourcePage:r.pages.join(','),category,phase,focal:{x:fx,y:fy},alt});
+ out.push({slug,sizes:[480,768,960,1600],width:r.w,height:r.h,source:r.url,sourcePage:r.pages.join(','),category,phase,focal:{x:fx,y:fy},alt});
 }
 fs.writeFileSync('demo/data/media.json',JSON.stringify(out,null,1));
 // check
