@@ -219,7 +219,7 @@
    "state": "PA",
    "work": "Store project",
    "status": "In construction",
-   "path": "projects/dd-s-discounts-cheltenham-pa.html",
+   "path": "projects/dds-discounts-cheltenham-pa.html",
    "name": "dd's DISCOUNTS, Cheltenham, PA",
    "brand": "dd's DISCOUNTS",
    "service": "retail-build-outs.html"
@@ -305,7 +305,7 @@
   "anchor-lake-grove-ny": "projects/ross-lake-grove-ny.html",
   "strip-staten-island-ny": "projects/five-below-staten-island-ny.html",
   "strip-gaithersburg-md": "projects/five-below-gaithersburg-md.html",
-  "strip-cheltenham-pa": "projects/dd-s-discounts-cheltenham-pa.html",
+  "strip-cheltenham-pa": "projects/dds-discounts-cheltenham-pa.html",
   "pad-galloway-nj": "projects/starbucks-galloway-nj.html"
  }
 }

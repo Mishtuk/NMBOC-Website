@@ -144,7 +144,7 @@ export const shortDate = (d) => { const [y, m, day] = String(d).split('-'); retu
 export const shortMonth = (ym) => { const [y, m] = String(ym).split('-'); return `${MON[+m - 1]} ${y}`; };
 
 /** URL-safe slug. */
-export const slugify = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+export const slugify = (s) => String(s).toLowerCase().normalize('NFKD').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 /** The social site a post lives on, from its (allowlisted) URL: "Instagram". */
 export const sourceOf = (url) => { const h = (String(url).match(/^https:\/\/www\.(instagram|linkedin|facebook)\.com\//) || [])[1] || ''; return h && h[0].toUpperCase() + h.slice(1); };
 /**
