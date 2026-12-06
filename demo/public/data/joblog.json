@@ -195,18 +195,61 @@
    "name": "Five Below, Staten Island, NY",
    "brand": "Five Below",
    "service": "retail-build-outs.html"
+  },
+  {
+   "id": "pad-galloway-nj",
+   "month": "2023-05",
+   "client": "Starbucks",
+   "clientPage": "brands/starbucks.html",
+   "town": "Galloway",
+   "state": "NJ",
+   "work": "Store project",
+   "status": "In construction",
+   "path": "projects/starbucks-galloway-nj.html",
+   "name": "Starbucks, Galloway, NJ",
+   "brand": "Starbucks",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "strip-cheltenham-pa",
+   "month": "2023-04",
+   "client": "dd's DISCOUNTS",
+   "clientPage": "brands/dds-discounts.html",
+   "town": "Cheltenham",
+   "state": "PA",
+   "work": "Store project",
+   "status": "In construction",
+   "path": "projects/dd-s-discounts-cheltenham-pa.html",
+   "name": "dd's DISCOUNTS, Cheltenham, PA",
+   "brand": "dd's DISCOUNTS",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "strip-gaithersburg-md",
+   "month": "2022-07",
+   "client": "Five Below",
+   "clientPage": "brands/five-below.html",
+   "town": "Gaithersburg",
+   "state": "MD",
+   "work": "Store project",
+   "status": "Complete",
+   "path": "projects/five-below-gaithersburg-md.html",
+   "name": "Five Below, Gaithersburg, MD",
+   "brand": "Five Below",
+   "service": "retail-build-outs.html"
   }
  ],
  "areas": [
   {
    "abbr": "NJ",
-   "count": 5,
+   "count": 6,
    "towns": [
     "Howell",
     "Parsippany",
     "Somers Point",
     "Brick",
-    "Ocean City"
+    "Ocean City",
+    "Galloway"
    ],
    "name": "New Jersey",
    "path": "where-we-build/new-jersey.html"
@@ -226,19 +269,21 @@
   },
   {
    "abbr": "MD",
-   "count": 2,
+   "count": 3,
    "towns": [
     "Columbia",
-    "Montgomery Village"
+    "Montgomery Village",
+    "Gaithersburg"
    ],
    "name": "Maryland",
    "path": "where-we-build/maryland.html"
   },
   {
    "abbr": "PA",
-   "count": 2,
+   "count": 3,
    "towns": [
-    "Bridgeville"
+    "Bridgeville",
+    "Cheltenham"
    ],
    "name": "Pennsylvania",
    "path": "where-we-build/pennsylvania.html"
@@ -258,6 +303,9 @@
   "anchor-cheektowaga-ny": "projects/marshalls-cheektowaga-ny.html",
   "restaurant-ocean-city-nj": "projects/restaurant-ocean-city-nj.html",
   "anchor-lake-grove-ny": "projects/ross-lake-grove-ny.html",
-  "strip-staten-island-ny": "projects/five-below-staten-island-ny.html"
+  "strip-staten-island-ny": "projects/five-below-staten-island-ny.html",
+  "strip-gaithersburg-md": "projects/five-below-gaithersburg-md.html",
+  "strip-cheltenham-pa": "projects/dd-s-discounts-cheltenham-pa.html",
+  "pad-galloway-nj": "projects/starbucks-galloway-nj.html"
  }
 }

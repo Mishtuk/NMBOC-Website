@@ -120,6 +120,9 @@ for(const [id,storeType,building,town,ph] of J){
 }
 // Jobs whose photos are already in media.json (brand-photos.mjs, Instagram pass 5): listed, not rebuilt.
 jobs.push({id:'strip-staten-island-ny',storeType:S,building:'B',town:'Staten Island, NY',client:'Five Below',photos:[{slug:'brand-fivebelow-staten-island-front',phase:6},{slug:'brand-fivebelow-staten-island-inside',phase:6}]});
+jobs.push({id:'strip-gaithersburg-md',storeType:S,building:'B',town:'Gaithersburg, MD',client:'Five Below',photos:[{slug:'brand-fivebelow-gaithersburg-wall',phase:5},{slug:'brand-fivebelow-gaithersburg-floor',phase:5}]});
+jobs.push({id:'strip-cheltenham-pa',storeType:S,building:'B',town:'Cheltenham, PA',client:"dd's DISCOUNTS",photos:[{slug:'brand-dds-cheltenham-shell',phase:3},{slug:'brand-dds-cheltenham-floor',phase:4}]});
+jobs.push({id:'pad-galloway-nj',storeType:R,building:'C',town:'Galloway, NJ',client:'Starbucks',photos:[{slug:'brand-starbucks-galloway-demo',phase:1}]});
 fs.writeFileSync(mf,JSON.stringify(media,null,1));
 fs.mkdirSync('demo/public/data',{recursive:true});
 fs.writeFileSync('demo/public/data/jobs.json',JSON.stringify(jobs,null,1));

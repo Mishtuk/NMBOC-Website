@@ -63,15 +63,15 @@ test('brands.json: 27 colour logos that exist, https urls only, the icon-only ma
 test('brand pages: only brands with a CONFIRMED job, facts computed from the jobs, captions "Brand, Town, ST", no partner wording', () => {
   const models = buildModels();
   const slugs = models.brands.map((b) => b.slug).sort();
-  assert.deepEqual(slugs, ['burlington', 'five-below', 'homegoods', 'marshalls', 'ross-dress-for-less', 'sierra']);
+  assert.deepEqual(slugs, ['burlington', 'dds-discounts', 'five-below', 'homegoods', 'marshalls', 'ross-dress-for-less', 'sierra', 'starbucks']);
   for (const b of models.brands) {
     assert.ok(b.jobs.length >= 1);
     assert.ok(b.title.length <= 60 && b.desc.length <= 155, b.slug);
     assert.ok(brands.some((x) => x.slug === b.slug), 'brand slug is in brands.json');
     const html = renderBrandPage(b, models);
-    assert.ok(html.includes(`<h1>Our work for ${b.name}</h1>`));
+    assert.ok(html.includes(`<h1>Our work for ${b.name.replace(/'/g, "&#39;")}</h1>`));
     assert.ok(html.includes(`<dt>Jobs on this site</dt><dd>${b.jobs.length}</dd>`));
-    for (const j of b.jobs) assert.ok(html.includes(`<h3 class="label bp-cap">${j.name}</h3>`));   // one caption per job group, never repeated per photo
+    for (const j of b.jobs) assert.ok(html.includes(`<h3 class="label bp-cap">${j.name.replace(/'/g, "&#39;")}</h3>`));   // one caption per job group, never repeated per photo
     assert.doesNotMatch(html, /partner|trusted by|\bsince\b|square f|contract value/i);
     assert.doesNotMatch(html, /Stores<\/dt>/);
     if (b.brand.url) assert.match(html, /rel="noopener noreferrer"[^>]*>Visit [^<]*<span class="vh"> \(opens in a new tab\)/);

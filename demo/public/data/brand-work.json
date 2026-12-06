@@ -38,6 +38,22 @@
    "comp-burlington"
   ]
  },
+ "dds-discounts": {
+  "page": "/brands/dds-discounts.html",
+  "jobs": [
+   {
+    "id": "strip-cheltenham-pa",
+    "name": "dd's DISCOUNTS, Cheltenham, PA",
+    "path": "/projects/dd-s-discounts-cheltenham-pa.html",
+    "month": "2023-04",
+    "finished": false,
+    "photos": [
+     "brand-dds-cheltenham-floor",
+     "brand-dds-cheltenham-shell"
+    ]
+   }
+  ]
+ },
  "five-below": {
   "page": "/brands/five-below.html",
   "jobs": [
@@ -51,11 +67,18 @@
      "brand-fivebelow-staten-island-front",
      "brand-fivebelow-staten-island-inside"
     ]
+   },
+   {
+    "id": "strip-gaithersburg-md",
+    "name": "Five Below, Gaithersburg, MD",
+    "path": "/projects/five-below-gaithersburg-md.html",
+    "month": "2022-07",
+    "finished": true,
+    "photos": [
+     "brand-fivebelow-gaithersburg-wall",
+     "brand-fivebelow-gaithersburg-floor"
+    ]
    }
-  ],
-  "extras": [
-   "brand-fivebelow-gaithersburg-wall",
-   "brand-fivebelow-gaithersburg-floor"
   ]
  },
  "homegoods": {
@@ -226,6 +249,21 @@
    }
   ]
  },
+ "starbucks": {
+  "page": "/brands/starbucks.html",
+  "jobs": [
+   {
+    "id": "pad-galloway-nj",
+    "name": "Starbucks, Galloway, NJ",
+    "path": "/projects/starbucks-galloway-nj.html",
+    "month": "2023-05",
+    "finished": false,
+    "photos": [
+     "brand-starbucks-galloway-demo"
+    ]
+   }
+  ]
+ },
  "homesense": {
   "page": null,
   "jobs": [],
@@ -268,21 +306,6 @@
   "jobs": [],
   "extras": [
    "brand-petco-storefront"
-  ]
- },
- "dds-discounts": {
-  "page": null,
-  "jobs": [],
-  "extras": [
-   "brand-dds-cheltenham-shell",
-   "brand-dds-cheltenham-floor"
-  ]
- },
- "starbucks": {
-  "page": null,
-  "jobs": [],
-  "extras": [
-   "brand-starbucks-galloway-demo"
   ]
  }
 }
