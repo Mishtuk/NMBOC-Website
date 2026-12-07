@@ -276,12 +276,21 @@ export function mullions(b, p, cx, w, y0, h, z, doorAt = cx) {
   b.box(o, 0.05, tr - 0.1, 0.1, doorAt, y0 + 0.04, z + 0.14);
 }
 /** A blank sign band set back 5 cm in a 10 cm frame, with a dark raceway line underneath: it casts a contact line, not a flat sticker. */
-export function signBand(b, p, cx, y, w, h, z, panel = 'r_sign', a = 'drop') {
+export function signBand(b, p, cx, y, w, h, z, panel = 'r_sign', a = 'drop', text = false) {
   const o = { p, e: false, s: false, a }, f = { ...o, m: 'r_frame', s: true };
   b.box({ ...o, m: panel, s: true }, w, h, 0.05, cx, y, z);
   b.box(f, w + 0.2, 0.1, 0.14, cx, y + h, z); b.box(f, w + 0.2, 0.1, 0.14, cx, y - 0.1, z);
   for (const sx of [-1, 1]) b.box(f, 0.1, h + 0.2, 0.14, cx + sx * (w / 2 + 0.05), y - 0.1, z);
   b.box({ ...o, m: 'r_dark' }, w * 0.8, 0.1, 0.16, cx, y - 0.24, z - 0.02);   // raceway
+  if (text) {   // generic channel-letter blocks (a wordmark stand-in: no name, no logo): cream bars of varying width on the panel
+    let x = cx - w * 0.34;
+    for (let i = 0; i < 9 && x < cx + w * 0.34 - 0.2; i++) {
+      const lw = (0.22 + 0.12 * ((i * 5) % 4)) * (h / 1.0) + 0.1;
+      b.box({ ...o, m: 'r_white' }, lw, h * 0.46, 0.04, x + lw / 2, y + h * 0.27, z + 0.04);
+      if (i % 3 === 1) b.box({ ...o, m: panel }, lw * 0.4, h * 0.16, 0.05, x + lw / 2, y + h * 0.42, z + 0.045);   // counter of the letter
+      x += lw + 0.1 * (h / 1.0 + 0.5);
+    }
+  }
 }
 
 // ---------- demolition ----------

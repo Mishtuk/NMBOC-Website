@@ -23,7 +23,7 @@ export function build(b) {
   const X0 = -9, X1 = 9, Z0 = -6, Z1 = 5, H = 4.6;
   const R = (s, r) => (b.photo ? r : s);   // the drawn model's palette key, or the realistic material
   if (b.photo) { b.remap = { ...REMAP, wall: 'r_eifs' }; for (const k of KEEP_UV) b.keepUV.add(k); }
-  if (b.photo) b.hero = [[20, 34], [36, -14]];   // ground points under the hero cameras (cars within 25 m: full model; crowns within 20 m: denser cards)
+  if (b.photo) b.hero = [[20, 34], [36, -14]], b.cams = [[31, 24, 36], [-4, 1.7, 18], [20, 5, 34], [36, 6, -14], [3.8, 1.3, 17.2], [8, 1.2, 22.5]];   // cams: orbit, walk and shot cameras;   // ground points under the hero cameras (cars within 25 m: full model; crowns within 20 m: denser cards)
   const C1 = R('concrete', 'r_cast'), FR = R('line', 'r_frame'), KIT = R('steel', 'r_duct');   // formed concrete, bronze storefront, stainless kitchen
 
   // ---- context (p 0): road and two dimmed neighbour pads ----
@@ -129,6 +129,13 @@ export function build(b) {
     b.box(brick, 6.5, 1.2, 0.14, -5.75, 0, Z0 - 0.2); b.box(brick, 2.4, 1.2, 0.14, 7.8, 0, Z0 - 0.2);
     b.box(brick, 0.14, 1.2, 5.2, X1 + 0.2, 0, -3.4); b.box(brick, 0.14, 1.2, 1.6, X1 + 0.2, 0, 1.9);
   }
+  if (b.photo) {   // EIFS control joints (a reveal every 3 m, one horizontal at 3.4 m) on the rear and west walls, a darker 0.6 m base course on the rear run between the brick
+    const rv = { p: 4, m: 'r_dark', e: false, s: false, fine: true, a: 'drop' };
+    b.box(rv, 17.6, 0.05, 0.04, 0, 3.4, Z0 - 0.17); b.box(rv, 0.04, 0.05, 10.6, X0 - 0.17, 3.4, -0.5);
+    for (const x of [-6, -3, 3, 8]) b.box(rv, 0.05, H - 1.3, 0.04, x, 1.3, Z0 - 0.17);
+    for (const z of [-3, 0, 3]) b.box(rv, 0.04, H - 1.3, 0.05, X0 - 0.17, 1.3, z);
+    b.box({ p: 4, m: 'r_cast', a: 'drop' }, 7.9, 0.6, 0.14, 1.5, 0, Z0 - 0.2); b.box({ p: 4, m: 'r_cast', a: 'drop' }, 5.6, 0.6, 0.14, -6.2, 1.2, Z0 - 0.2);
+  }
   b.wall({ p: 4, m: 'wall', solid: true }, -1.5, -1, 4.5, -1, 3, 0.15).wall({ p: 4, m: 'wall', solid: true }, 6, -1, X1, -1, 3, 0.15);
   b.wall({ p: 4, m: 'wall', solid: true }, -1.5, Z0, -1.5, -1, 3, 0.15);
   b.wall({ p: 4, m: 'wall', solid: true }, X0, -2.5, -5, -2.5, 3, 0.15).wall({ p: 4, m: 'wall', solid: true }, -5, Z0, -5, -3.6, 3, 0.15);
@@ -158,13 +165,38 @@ export function build(b) {
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 0.1, 2.2, 4.6, X0 - 0.12, 0.8, -0.2);
   b.box({ p: 5, m: 'glass', e: false }, 0.1, 1.2, 1.5, X1 + 0.1, 1.1, 0);
   b.box({ p: 5, m: 'steel', a: 'drop' }, 1.8, 0.18, 3.4, X1 + 0.9, 3.0, 0);
-  if (b.photo) { signBand(b, 5, -6.4, 4.9, 4.8, 1.5, 5.93, 'r_accent'); signBand(b, 5, 2.5, 3.55, 10, 0.55, Z1 + 0.25, 'r_accent'); }
+  if (b.photo) { signBand(b, 5, -6.4, 4.9, 4.8, 1.5, 5.93, 'r_accent', 'drop', true); signBand(b, 5, 2.5, 3.55, 10, 0.55, Z1 + 0.25, 'r_accent', 'drop', true); }
   else {
     b.box({ p: 5, m: 'accent', a: 'drop' }, 4.8, 1.5, 0.14, -6.4, 4.9, 5.86);
     b.box({ p: 5, m: 'accent', a: 'drop' }, 10, 0.55, 0.12, 2.5, 3.55, Z1 + 0.2);
   }
-  b.box({ p: 5, m: 'line' }, 0.3, 2.0, 2.4, 16.6, 0.4, -6.5).cyl({ p: 5, m: 'steel', e: false }, 0.06, 0.5, 16.6, 0, -6.5, 'y', 6);
-  b.cyl({ p: 5, m: 'steel', e: false }, 0.12, 1.3, 16.2, 0, -10.5, 'y', 8);
+  if (b.photo) {   // generic drive-thru gear (no brand): menu board cabinet with a canopy, order-point speaker post 3.5 m ahead, height-clearance bar at the lane entry
+    const o = { p: 5, e: false, a: 'drop' }, D = { ...o, m: 'r_dark' }, mx = 16.7, mz = -6.5;
+    b.box({ ...o, m: 'r_cast' }, 0.9, 0.3, 3.0, mx, 0, mz);                                  // plinth
+    b.box({ ...o, m: 'r_frame', s: true }, 0.4, 2.2, 2.7, mx, 0.3, mz);                      // cabinet
+    b.box({ ...o, m: 'r_lamp', s: false }, 0.04, 1.8, 2.3, mx - 0.22, 0.5, mz);              // lit panel, facing the lane (-x)
+    for (let i = 1; i < 4; i++) b.box({ ...D, s: false }, 0.06, 1.8, 0.05, mx - 0.23, 0.5, mz - 1.15 + i * 0.575);   // 4 menu tiles
+    b.box({ ...D, s: false }, 0.06, 0.05, 2.3, mx - 0.23, 1.4, mz); b.box({ ...D, s: false }, 0.06, 0.4, 2.3, mx - 0.23, 1.95, mz);   // tile row break, header strip
+    b.box({ ...o, m: 'r_frame', s: true }, 1.2, 0.1, 3.0, mx - 0.25, 2.55, mz, 0, 0.12);    // canopy
+    const sx = 14.3, sz = mz + 3.5;                                                           // order point
+    b.box({ ...o, m: 'r_cast' }, 0.5, 0.2, 0.5, sx, 0, sz);
+    b.cyl({ ...o, m: 'r_frame' }, 0.1, 1.5, sx, 0.2, sz, 'y', 8);
+    b.box({ ...o, m: 'r_frame' }, 0.4, 0.5, 0.2, sx - 0.05, 1.3, sz); b.box({ ...o, m: 'r_lamp', s: false }, 0.02, 0.3, 0.14, sx - 0.26, 1.4, sz);
+    for (const px of [9.2, 15.0]) b.cyl({ ...o, m: 'r_frame' }, 0.1, 3.2, px, 0, -11, 'y', 8);   // clearance bar: two posts, a yellow bar hung at 2.6 m
+    b.box({ ...o, m: 'r_yellowm' }, 5.4, 0.18, 0.1, 12.1, 2.55, -11); b.box({ ...D, s: false }, 0.5, 0.2, 0.12, 9.9, 2.54, -11); b.box({ ...D, s: false }, 0.5, 0.2, 0.12, 14.3, 2.54, -11);
+  } else b.box({ p: 5, m: 'line' }, 0.3, 2.0, 2.4, 16.6, 0.4, -6.5).cyl({ p: 5, m: 'steel', e: false }, 0.06, 0.5, 16.6, 0, -6.5, 'y', 6);
+  if (b.photo) {   // service side (rear, -z): back door with a hood light and a kick plate, a grease bin, a dumpster enclosure with gates
+    const o = { p: 5, e: false, a: 'drop' };
+    b.box({ ...o, m: 'r_dark', s: true }, 1.0, 2.15, 0.08, 6.05, 0.15, Z0 - 0.13); b.box({ ...o, m: 'r_steel', s: false }, 0.05, 0.3, 0.05, 5.7, 1.0, Z0 - 0.19);
+    b.box({ ...o, m: 'r_frame' }, 0.4, 0.14, 0.3, 6.05, 2.45, Z0 - 0.3); b.box({ ...o, m: 'r_lamp', s: false }, 0.3, 0.04, 0.22, 6.05, 2.4, Z0 - 0.3);   // hood light
+    b.box({ ...o, m: 'r_cast' }, 2.0, 0.12, 1.6, 6.05, 0.15, Z0 - 1.0);                        // landing slab
+    b.box({ ...o, m: 'r_dark', s: true }, 1.3, 1.0, 0.9, 3.2, 0.15, Z0 - 0.7); b.box({ ...o, m: 'r_steel' }, 1.35, 0.06, 0.95, 3.2, 1.15, Z0 - 0.7);   // grease bin and lid
+    const ex = -3.5, ez = -12.5, W = 3.8, Dp = 3.0, ew = { ...o, m: 'r_cast', s: true };   // enclosure: three 1.8 m walls, double gate toward the lane
+    b.box(ew, W, 1.8, 0.2, ex, 0.15, ez - Dp / 2); for (const sx of [-1, 1]) b.box(ew, 0.2, 1.8, Dp, ex + sx * W / 2, 0.15, ez);
+    for (const sx of [-1, 1]) b.box({ ...o, m: 'r_dark', s: true }, W / 2 - 0.15, 1.7, 0.06, ex + sx * (W / 4), 0.2, ez + Dp / 2);
+    b.box({ ...o, m: 'r_steel', s: true }, 2.4, 1.2, 1.7, ex, 0.15, ez - 0.2); b.box({ ...o, m: 'r_dark' }, 2.5, 0.1, 1.8, ex + 0.05, 1.35, ez - 0.2, 0.1);   // the dumpster and its lid
+    b.box({ p: 5, m: 'r_cast', e: false, s: false, a: 'drop' }, W + 1, 0.05, Dp + 1.5, ex, 0.04, ez);   // pad
+  }
   // kitchen line, hood, walk-in, counter, dining
   b.box({ p: 5, m: KIT, a: 'drop' }, 4.6, 0.7, 1.3, 3.2, 2.2, -5.2);
   b.box({ p: 5, m: KIT, solid: true }, 4.4, 0.95, 0.9, 3.2, 0.15, -5.3);
@@ -185,7 +217,14 @@ export function build(b) {
   const lane = { p: b.photo ? 5 : 6, m: 'stripe', e: false, s: false, a: 'fade' };
   b.box(lane, 0.12, 0.012, 22, 12.0 - 2.4, 0.06, -3.5);
   b.box(lane, 26, 0.012, 0.12, 0, 0.06, -13.8);
-  for (const z of [-8, -2, 4]) b.box(lane, 0.5, 0.012, 1.6, 12.6, 0.06, z).box(lane, 1.3, 0.012, 0.4, 12.6, 0.06, z + 0.9);
+  if (b.photo) {   // lane striping: dashed outer edge, a solid stop bar at the clearance bar, painted arrows (shaft + two barbs) pointing the way to the window
+    for (let z = -10; z < 8; z += 2) b.box(lane, 0.12, 0.012, 1.0, 15.0, 0.06, z);
+    b.box(lane, 5.4, 0.012, 0.3, 12.3, 0.06, -12);
+    for (const z of [-8.6, -3.2, 3.2]) {
+      b.box(lane, 0.22, 0.012, 1.7, 12.4, 0.06, z);
+      for (const sg of [-1, 1]) b.box(lane, 0.2, 0.012, 0.8, 12.4 - sg * 0.28, 0.06, z + 0.58, sg * 0.785);
+    }
+  } else for (const z of [-8, -2, 4]) b.box(lane, 0.5, 0.012, 1.6, 12.6, 0.06, z).box(lane, 1.3, 0.012, 0.4, 12.6, 0.06, z + 0.9);
   // drive-thru queue: along the back lane toward +x, then up the right lane to the window (x 9.9, z 0)
   for (const [x, z, ry] of [[12.4, 8.5, 0], [12.4, 0.6, 0], [12.4, -8, 0], [-6, -16, Math.PI / 2]]) b.car({ p: 6, a: 'drop' }, x, z, ry);
   reserve(lot.slots, -5.35, 17.15);   // phase 7: the service van's stall

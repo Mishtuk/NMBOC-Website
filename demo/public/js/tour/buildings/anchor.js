@@ -24,7 +24,7 @@ export function build(b) {
   const ctx = { e: false, s: false };
   const R = (s, r) => (b.photo ? r : s);   // the drawn model's palette key, or the realistic material
   if (b.photo) { b.remap = { ...REMAP, wall: 'r_panel' }; for (const k of KEEP_UV) b.keepUV.add(k); }
-  if (b.photo) b.hero = [[34, 52]];   // ground points under the hero cameras (cars within 25 m: full model; crowns within 20 m: denser cards)
+  if (b.photo) b.hero = [[34, 52]], b.cams = [[60, 46, 70], [0, 1.7, 24], [34, 5.5, 52], [57.5, 1.3, 59.5], [61, 1.2, 51.4], [6, 1.8, 18]];   // cams: orbit, walk and shot cameras, so cars near any of them get the near model;   // ground points under the hero cameras (cars within 25 m: full model; crowns within 20 m: denser cards)
   const C1 = R('concrete', 'r_cast'), EX = R('steel', 'r_yellowm');   // formed concrete; excavator yellow
 
   // ---- existing context (p 0) ----

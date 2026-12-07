@@ -155,3 +155,19 @@ The real causes were in the profile and the LODs:
 1. The hero zones are still fixed ground points; an orbit to another corner shows far models (now with the right profile, but 0.5 to 1k triangles).
 2. SUV and crossover hoods are unchanged (hood 0.8 to 1.1 m, correct for crossovers by the AD's numbers).
 3. Aerial-only cars have no wheel arches and the excavator's tracks have only a soft contact pad, not a modelled shoe.
+
+---
+
+# Round 5 (3D builder, 2026-12-07): `bldg-realism-r4.md` fix list (A 8.1, B 7.9, C 7.9; bar 8)
+Photo build only; HQ untouched (all nine HQ shots byte-identical to `hq-r6`). Not committed. Shots: `.work/shots/bldg-r5/` (same set as r4, plus `car-*`, `A-crew-*`, `hq/`).
+1. **B neighbour roofs** (`inline.js`): each of the four neighbour bays has 1 to 2 RTUs (`rtuUnit` on curbs), a yellow gas line with supports and branches, three capped exhaust stubs, two drains, and a roof hatch on every second bay. Proof: `B-fin-aerial`, `B-p1-demo`.
+2. **C signs and drive-thru** (`pad.js`, `site.js`): `signBand(..., text)` adds generic letter blocks (cream bars with counters; no name, no logo) on both orange bands. Menu board is a plinth + framed cabinet + lit panel split into 4 tiles + header strip + canopy; order-point speaker post 3.5 m ahead; clearance bar (two posts, yellow bar) at the lane entry; lane striping: dashed outer edge, stop bar, three painted arrows (shaft + two barbs). Proof: `C-fin-dtlane`, `C-fin-aerial`, `C-fin-front`. Arrow barb direction judged from `C-fin-aerial` only.
+3. **Car LOD by camera** (`kit.js`, `anchor|inline|pad.js`): `b.cams` lists the real cameras per building (orbit, walk, every shot and car-closeup camera); `near()` now also tests the 3D distance from the car (0.8 m up) to each, at 0.4 of the radius (0.5 cost A +28k, B +12k; 0.4 costs A +0.8k). Cars within ~6 m (full) / ~10 m (near) of a real camera get rims and glass; `A-car-front34` / `A-car-side` now match `B-car-side`. Crown density and thinning use the same `near()`.
+4. **C facade and service side** (`pad.js`): reveal joints (every 3 m, one horizontal at 3.4 m) on the rear and west EIFS, darker 0.6 m base course on the rear, a back door with hood light and landing, a grease bin, a dumpster enclosure (three walls, double gate, dumpster) on a pad.
+Not done: the floating slab beside the excavator bucket (not found in the geometry; the cutting edge is attached) and the long diagonal soil streaks (tile repeat, untouched).
+
+## Triangles (finished p6; round 4 in brackets)
+A 94.5k (93.7k), B 51.8k (46.9k), C 38.7k (37.4k). B is slightly over its ~50k target because of the roof gear.
+
+## Checks
+`node --test` 189/189. check-site PASS on `/`, `/tour.html`, `/retail-build-outs.html` (run with `MSYS_NO_PATHCONV=1` and a `V:/` script path in Git Bash). No page errors in the shot runs.

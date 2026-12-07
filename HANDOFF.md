@@ -24,7 +24,7 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
-- **2026-12-07 Desktop: owner to-do `docs/TODO.md`.** Committed: items 3, 4, 9-12, 13 (menu, owner to review), 1 (HQ realism PASS 8.0 after 6 rounds; realism standard + speed cuts in docs/review/hq-realism-r6.md). Next: item 2 (other buildings to the HQ standard, same loop), 7-8 tour, 6 first-load speed (cut ~40-50k car tris per r6), 5 brand photos.
+- **2026-12-07 Desktop: owner to-do `docs/TODO.md`.** Committed: items 3, 4, 9-12, 13 (menu), 1 (HQ 8.0), 2 (A/B/C 8.1 each; reviews docs/review/bldg-realism-r*.md). Next: 7-8 tour, 6 first-load speed, 5 brand photos.
 - **2026-12-04 Desktop (owner: take over, keep working unattended, as many refinement loops as possible).**
   Desktop owns round 2. W5 copy prep done (`docs/design/copy-r2.md`, fact-check PASS, 07f9438). Running: W2 review 2
   (Opus/medium). Pipeline: W2 until PASS (3+ rounds) -> W3 -> W4 -> W5 -> close-out L12-20 -> jury -> extra loops.

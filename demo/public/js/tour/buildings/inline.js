@@ -56,7 +56,7 @@ export function build(b) {
   const ctx = { e: false, s: false };
   const R = (s, r) => (b.photo ? r : s);   // the drawn model's palette key, or the realistic material
   if (b.photo) { b.remap = { ...REMAP, wall: 'r_gyp', roof: 'r_cop' }; for (const k of KEEP_UV) b.keepUV.add(k); }
-  if (b.photo) b.hero = [[18, 22], [-22, 42]];   // ground points under the hero cameras (cars within 25 m: full model; crowns within 20 m: denser cards)
+  if (b.photo) b.hero = [[18, 22], [-22, 42]], b.cams = [[16, 32, 21], [0, 1.7, -1.6], [18, 4, 22], [-22, 5, 42], [11.5, 1.3, 19.5], [22, 1.2, 15.2], [-9, 1.7, 26], [2, 1.8, 25]];   // cams: orbit, walk and shot cameras;   // ground points under the hero cameras (cars within 25 m: full model; crowns within 20 m: denser cards)
   const C1 = R('concrete', 'r_cast'), FR = R('line', 'r_frame'), SPR = R('line', 'r_red');
 
   // ---- existing centre and shell (p 0) ----
@@ -197,6 +197,21 @@ export function build(b) {
     // AO at the shell's wall feet and the neighbours' fronts, roofs on the neighbours, a bed and shrubs at the planters, people by the door
     footRect(b, 0, -6, -24, 6, 0, 'EW'); footRect(b, 0, 6.15, -24, 30, 0, 'W'); footRect(b, 0, -30, -24, -6.15, 0, 'E');
     for (const sx of [-1, 1]) roofCap(b, sx * 18.075, -12, 23.85, 24, 6.8);
+    // rooftop gear on the neighbour roofs, two bays per side: 2 RTUs on curbs per bay, a yellow gas line with a branch to each, exhaust stubs, 2 drains per bay, a hatch on one bay each side
+    const ry = 6.88, rs = { p: 0, e: false, s: false };
+    [[-1, 24.1], [-1, 12.1], [1, 12.1], [1, 24.1]].forEach(([sx, ax], k) => {
+      const bx = sx * ax, u = (d) => bx + sx * d;   // bay centre, and an offset that mirrors across the strip
+      const rt = (x, z, L, W, H) => b.rtuUnit({ p: 0, a: 'fade' }, x, ry, z, L, W, H, 0);
+      rt(u(-1.8), -7 - (k % 2) * 1.5, 2.4, 1.5, 1.15); if (k % 2 === 0) rt(u(1.5), -16 + (k % 3) * 1.2, 2.0, 1.3, 1.05);   // 1 to 2 per bay
+      const gx = u(3.9), gz0 = -4, gz1 = -16 + (k % 3) * 1.2;
+      b.pipe({ ...rs, m: 'r_yellowm', fine: true }, [gx, ry + 0.25, gz0], [gx, ry + 0.25, gz1], 0.05, 6);
+      for (const z of [-5.5, -9, -12.5, gz1]) b.box({ ...rs, m: 'r_dark' }, 0.16, 0.2, 0.16, gx, ry, z);   // pipe supports
+      b.pipe({ ...rs, m: 'r_yellowm', fine: true }, [gx, ry + 0.25, -7 - (k % 2) * 1.5], [u(-1.8 + 0.7), ry + 0.25, -7 - (k % 2) * 1.5], 0.04, 6);
+      b.pipe({ ...rs, m: 'r_yellowm', fine: true }, [gx, ry + 0.25, gz1], [u(1.5 + 0.5), ry + 0.25, gz1], 0.04, 6);
+      for (const [x, z, h] of [[u(-4.6), -5, 0.55], [u(-4.2), -19.5, 0.7], [u(4.6), -21, 0.5]]) { b.cyl({ ...rs, m: 'r_steel' }, 0.14, h, x, ry, z, 'y', 6); b.cyl({ ...rs, m: 'r_dark' }, 0.22, 0.05, x, ry + h, z, 'y', 6); }   // exhaust stubs with caps
+      for (const [x, z] of [[u(-4), -11.5], [u(4), -11.5]]) { b.cyl({ ...rs, m: 'r_dark' }, 0.34, 0.025, x, ry, z, 'y', 10); b.cyl({ ...rs, m: 'r_steel' }, 0.19, 0.12, x, ry, z, 'y', 8, 0.05); }   // drains
+      if (k % 2 === 0) { b.box({ ...rs, m: 'r_steel' }, 0.95, 0.4, 1.15, u(-0.5), ry, -20.5); b.box({ ...rs, m: 'r_steel' }, 1.05, 0.08, 1.25, u(-0.5), ry + 0.4, -20.5); }   // roof hatch
+    });
     bed(b, 6, 11.5, 2.9, 15.5, 3.8, 1.4, 0.5, 0.15); bed(b, 6, -15.5, 2.9, -11.5, 3.8, 1.4, 0.5, 0.15);
     [[-2.6, 3.0, 0.4], [1.6, 2.6, 2.6], [10.2, 2.2, 1.0]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.41) % 1, 0.97 + 0.05 * (i % 3)));
     toilet(b, [1, 5], -17, 8.5, 0.1);

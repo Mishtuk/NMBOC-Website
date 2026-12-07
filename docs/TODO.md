@@ -4,7 +4,7 @@
 
 ## 3D models (realism first)
 1. [ ] (built 2026-12-07, art director 8.0/10 after 6 rounds; owner to review) **Headquarters model: realistic.** Rebuild the HQ 3D model so it looks like the real building (realism over style). Use Google Maps / Earth (street view, aerial) as reference for shape, proportions, materials and textures. Loop checks on realism until the art director passes it.
-2. [ ] **Other 3D models:** use the finished HQ as the reference standard for realism (materials, lighting, scale, detail) and bring the other buildings up to it, with the same realism loop checks.
+2. [ ] (built 2026-12-07, A/B/C all 8.1 after 5 rounds; optional polish: A side-view car, excavator slab, soil streaks; owner to review) **Other 3D models:** use the finished HQ as the reference standard for realism (materials, lighting, scale, detail) and bring the other buildings up to it, with the same realism loop checks.
 
 ## Home page
 3. [x] **"3 ways we work with you":** should not move down with the screen. It stays in place while scrolling.

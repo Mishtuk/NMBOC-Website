@@ -231,11 +231,12 @@ export class Builder {
     this.remap = null;        // { paletteKey: 'r_key' }: a realistic building maps the kit's palette keys (cars, trees, poles) to its own materials
     this.keepUV = new Set();  // r_ materials that bring their own UVs (alpha cards)
     this.uvSwap = new Set();  // r_ materials whose flat faces get (z, x) UVs (roof ribs running across the ridge)
+    this.cams = [];           // [[x, y, z], ...] real tour cameras (orbit, walk, shot cams): near() also measures the 3D distance to these, at 0.4 of the radius (a low camera sees every car in a short reach; a fixed hero point stands for a wide view)
     this.hero = [];           // [[x, z], ...] ground points under the hero cameras (retail builds): cars within 24 m get the near model (15 m: full), crowns within 20 m denser cards
   }
 
   /** True when (x, z) is within r metres of a hero camera point (retail builds). */
-  near(x, z, r) { return this.hero.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < r); }
+  near(x, z, r) { return this.hero.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < r) || this.cams.some(([cx, cy, cz]) => Math.hypot(x - cx, 0.8 - cy, z - cz) < r * 0.4); }
 
   /** A retail building (A, B, C photo build): its remap carries the leaf-card crown; the HQ shares b.photo and b.remap, but not this. */
   get retail() { return !!(this.remap && this.remap.leafc); }
