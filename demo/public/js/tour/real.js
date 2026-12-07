@@ -209,12 +209,12 @@ export function asphaltTex({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks
  *  fine per-pixel noise (+-7 %) and 1 px vertical streaks. Tile 20 x 20 m. */
 export function grassTex(seed = 6, S = 1024, lush = false) {   // lush: summer turf for the retail buildings (the HQ shows late autumn)
   const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), ppm = S / 20;
-  x.fillStyle = lush ? '#6b7b43' : '#707245'; x.fillRect(0, 0, S, S);
-  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(88,114,54,A)' : 'rgba(99,111,61,A)', 0.9, S, S);    // green patches #6c7a42 (rendered)
-  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(124,128,74,A)' : 'rgba(122,108,73,A)', 0.85, S, S);   // straw / brown #867650
-  for (let i = 0; i < 24; i++) blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? (lush ? 'rgba(78,104,48,A)' : 'rgba(96,110,60,A)') : (lush ? 'rgba(118,126,72,A)' : 'rgba(124,116,80,A)'), 0.1 + rand() * 0.12, S, S);
+  x.fillStyle = lush ? '#767a44' : '#707245'; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(104,114,58,A)' : 'rgba(99,111,61,A)', 0.9, S, S);    // green patches #6c7a42 (rendered)
+  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(132,126,74,A)' : 'rgba(122,108,73,A)', 0.85, S, S);   // straw / brown #867650
+  for (let i = 0; i < 24; i++) blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? (lush ? 'rgba(96,108,54,A)' : 'rgba(96,110,60,A)') : (lush ? 'rgba(118,126,72,A)' : 'rgba(124,116,80,A)'), 0.1 + rand() * 0.12, S, S);
   for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, 22 + rand() * 36, 'rgba(100,84,56,A)', 0.4, S, S);   // a few worn bare spots
-  const blades = lush ? ['#5f7340', '#72844a', '#566b38', '#7c8a50', '#667a42'] : ['#6a7040', '#79784a', '#5f6a38', '#82774d', '#6e7243'];
+  const blades = lush ? ['#6a7440', '#7a7e4a', '#62703a', '#848a50', '#6e7a44'] : ['#6a7040', '#79784a', '#5f6a38', '#82774d', '#6e7243'];
   for (let i = 0; i < 18000; i++) {
     const px = rand() * S, py = rand() * S, a = -Math.PI / 2 + (rand() - 0.5) * 1.6, l = 3 + rand() * 6;
     x.strokeStyle = blades[Math.floor(rand() * blades.length)]; x.globalAlpha = 0.18 + rand() * 0.2; x.lineWidth = 1;
@@ -329,11 +329,54 @@ export function twigTex(seed = 31) {
   return { alphaMap: t };
 }
 
+/** Summer crown card: about 60 pointed leaves on short twigs, thickest at the middle and gone at the edge (a soft round silhouette, so
+ *  mips of far cards fade to a haze, not a square). Returns { alphaMap (white leaves on black), map (grey leaf shades with a darker midrib) };
+ *  the colour comes from the material and the per-card vertex colours. */
+export function leafTex(seed = 33) {
+  const S = 256, rand = rng(seed), a = cv(S, S), ax = a.getContext('2d'), m = cv(S, S), mx = m.getContext('2d');
+  ax.fillStyle = '#000'; ax.fillRect(0, 0, S, S); mx.fillStyle = '#6a6a6a'; mx.fillRect(0, 0, S, S);
+  const leaf = (x, y, ang, len, wd, grey) => {
+    for (const [cx, fill] of [[ax, '#fff'], [mx, `rgb(${grey},${grey},${grey})`]]) {
+      cx.save(); cx.translate(x, y); cx.rotate(ang); cx.fillStyle = fill;
+      cx.beginPath(); cx.moveTo(0, 0); cx.quadraticCurveTo(len * 0.45, -wd, len, 0); cx.quadraticCurveTo(len * 0.45, wd, 0, 0); cx.fill();
+      if (cx === mx) { cx.strokeStyle = `rgb(${grey * 0.62},${grey * 0.62},${grey * 0.62})`; cx.lineWidth = 0.8; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(len * 0.9, 0); cx.stroke(); }
+      cx.restore();
+    }
+  };
+  const R = S * 0.47;
+  for (let t = 0; t < 24; t++) {   // short leafy twigs from random points, leaves pointing out along them
+    const th = rand() * 6.2832, r = Math.sqrt(rand()) * R * 0.8, px = S / 2 + Math.cos(th) * r, py = S / 2 + Math.sin(th) * r, ta = rand() * 6.2832;
+    for (let i = 0; i < 5; i++) {
+      const d = i * 9, bx = px + Math.cos(ta) * d, by = py + Math.sin(ta) * d;
+      if (Math.hypot(bx - S / 2, by - S / 2) > R) continue;
+      for (const sd of [-1, 1]) leaf(bx, by, ta + sd * (0.7 + rand() * 0.5), 18 + rand() * 14, 4.5 + rand() * 2.5, 130 + rand() * 110);
+    }
+  }
+  const f = ax.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S * 0.5);   // no square edge
+  f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,1)'); ax.fillStyle = f; ax.fillRect(0, 0, S, S);
+  const al = new THREE.CanvasTexture(a), mp = new THREE.CanvasTexture(m);
+  mp.colorSpace = THREE.SRGBColorSpace; mp.anisotropy = 4; al.anisotropy = 4;
+  return { alphaMap: al, map: mp };
+}
+
+/** A hedgerow card for the far tree line (alpha map, 256 x 128): one lumpy, wide ellipse of overlapping foliage balls with a soft rim. */
+export function hedgeTex(seed = 35) {
+  const W = 256, H = 128, rand = rng(seed), c = cv(W, H), x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 70; i++) {
+    const a = rand() * 6.2832, d = Math.sqrt(rand()), px = W / 2 + Math.cos(a) * d * W * 0.36, py = H * 0.55 + Math.sin(a) * d * H * 0.3, r = 12 + rand() * 20;
+    const g = x.createRadialGradient(px, py, r * 0.3, px, py, r); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.75, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2);
+  }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
+  return { alphaMap: t };
+}
+
 /** Farmland beyond the lot: big soft tone patches, a few field edges and furrow stripes. Tile 160 m. */
 export function farmTex(seed = 41, lush = false) {
   const S = 1024, rand = rng(seed), c = cv(S, S), x = c.getContext('2d');
-  x.fillStyle = lush ? '#6c7e44' : '#77784a'; x.fillRect(0, 0, S, S);   // dormant olive, to meet the lawn
-  const cols = lush ? ['rgba(86,110,54,A)', 'rgba(136,134,80,A)', 'rgba(78,100,48,A)', 'rgba(150,134,88,A)', 'rgba(96,116,60,A)'] : ['rgba(98,112,64,A)', 'rgba(134,126,84,A)', 'rgba(94,108,60,A)', 'rgba(128,112,78,A)', 'rgba(86,98,58,A)'];
+  x.fillStyle = lush ? '#777a46' : '#77784a'; x.fillRect(0, 0, S, S);   // dormant olive, to meet the lawn
+  const cols = lush ? ['rgba(100,110,56,A)', 'rgba(136,134,80,A)', 'rgba(92,104,52,A)', 'rgba(150,134,88,A)', 'rgba(104,114,60,A)'] : ['rgba(98,112,64,A)', 'rgba(134,126,84,A)', 'rgba(94,108,60,A)', 'rgba(128,112,78,A)', 'rgba(86,98,58,A)'];
   for (let i = 0; i < 26; i++) blotch(x, rand() * S, rand() * S, 120 + rand() * 260, cols[Math.floor(rand() * cols.length)], 0.3 + rand() * 0.3, S, S);
   for (let i = 0; i < 6; i++) {   // fields: a faint furrow direction per rectangle
     const fx = rand() * S, fy = rand() * S, fw = 160 + rand() * 260, fh = 120 + rand() * 200, ang = rand() < 0.5 ? 0 : Math.PI / 2;

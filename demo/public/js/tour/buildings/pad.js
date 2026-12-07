@@ -1,6 +1,7 @@
 // C. Ground-up retail pad building with a drive-thru lane. Building 18 x 11 m (x -9..9, z -6..5),
 // front faces +z toward the road; the drive-thru lane wraps the rear and right side to a pickup window.
 import { rng, bay, park, reserve, lightPole } from './common.js';
+import { excavator, pickup, toilet, crew, pallet, hung, joist, signBand } from './site.js';
 import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, roadRing, roofCap } from './retail.js';
 
 export const config = {
@@ -42,13 +43,19 @@ export function build(b) {
   const r = rng(3);
   for (const [x, z, s] of [[18, -14, 3.2], [22, 8, 2.4], [-22, -12, 2.6]]) b.cyl({ p: [1, 1], m: 'earth', e: false }, s, s * 0.8, x, 0, z, 'y', 7, s * 0.25);   // spoil heaps
   for (let i = 0; i < 14; i++) b.box({ p: [1, 1], m: R('accent', 'r_orange'), e: false, s: false }, 0.06, 0.7, 0.06, -28 + r() * 56, 0, -20 + r() * 46);   // survey stakes
-  b.box({ p: [1, 1], m: 'line' }, 3.4, 0.8, 0.7, 14, 0, -1.1).box({ p: [1, 1], m: 'line' }, 3.4, 0.8, 0.7, 14, 0, 1.1);
-  b.box({ p: [1, 1], m: R('steel', 'r_yellowm') }, 3, 1.6, 2.6, 14, 0.8, 0);
-  b.box({ p: [1, 1], m: 'glass', e: false }, 1.2, 1.1, 1.2, 13.2, 2.4, 0.6);
-  b.box({ p: [1, 1], m: R('steel', 'r_yellowm') }, 4.2, 0.45, 0.45, 11, 2.4, 0, Math.PI);
-  b.box({ p: [1, 1], m: R('steel', 'r_yellowm') }, 0.45, 2.4, 0.45, 9.1, 0.3, 0);
+  if (b.photo) excavator(b, [1, 1], 14, 0, Math.PI / 2 + 0.3);   // 20 t, digging the drive-thru lane
+  else {
+    b.box({ p: [1, 1], m: 'line' }, 3.4, 0.8, 0.7, 14, 0, -1.1).box({ p: [1, 1], m: 'line' }, 3.4, 0.8, 0.7, 14, 0, 1.1);
+    b.box({ p: [1, 1], m: R('steel', 'r_yellowm') }, 3, 1.6, 2.6, 14, 0.8, 0);
+    b.box({ p: [1, 1], m: 'glass', e: false }, 1.2, 1.1, 1.2, 13.2, 2.4, 0.6);
+    b.box({ p: [1, 1], m: R('steel', 'r_yellowm') }, 4.2, 0.45, 0.45, 11, 2.4, 0, Math.PI);
+    b.box({ p: [1, 1], m: R('steel', 'r_yellowm') }, 0.45, 2.4, 0.45, 9.1, 0.3, 0);
+  }
   for (const [x0, z0, x1, z1] of [[-31, -23, 31, -23], [-31, -23, -31, 29], [31, -23, 31, 29], [-31, 29, -8, 29], [0, 29, 31, 29]])
+  {
     b.wall({ p: [1, 3], m: R('duct', 'r_fab'), e: false, s: false, a: 'fade' }, x0, z0, x1, z1, 0.6, 0.04);   // silt fence
+    if (b.photo) { const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 2.4); for (let i = 0; i <= n; i++) b.box({ p: [1, 3], m: 'r_ply', e: false, s: false, fine: true }, 0.05, 0.9, 0.05, x0 + ((x1 - x0) * i) / n, 0, z0 + ((z1 - z0) * i) / n); }   // wood stakes every 2.4 m
+  }
 
   // ---- 2 Structure and framing ----
   b.box({ p: 2, m: 'concrete', s: false }, 18, 0.15, 11, 0, 0, -0.5);
@@ -57,9 +64,16 @@ export function build(b) {
   b.studs(so, X0, Z0, X0, Z1, H, []);
   b.studs(so, X1, Z0, X1, Z1, H, [[-0.8, 0.8], [3, 4]]);
   b.studs(so, X0, Z1, X1, Z1, H, [[-3, 8]]);
-  for (let x = -8.5; x <= 8.51; x += 1) b.box({ p: 2, m: R('steel', 'r_prim'), e: false, a: 'drop' }, 0.08, 0.3, 11, x, H - 0.3, -0.5);
+  if (b.photo) for (let x = -8.25; x <= 8.26; x += 1.5) joist(b, { p: [2, 5], m: 'r_prim', e: false, a: 'drop' }, 'z', -6, 5, x, H - 0.6);   // open-web bar joists, 0.6 m deep at 1.5 m centres
+  else for (let x = -8.5; x <= 8.51; x += 1) b.box({ p: 2, m: R('steel', 'r_prim'), e: false, a: 'drop' }, 0.08, 0.3, 11, x, H - 0.3, -0.5);
   for (const [x, z] of [[-9.4, 3.4], [-3.4, 3.4], [-9.4, 5.6], [-3.4, 5.6]]) b.box({ p: 2, m: R('steel', 'r_oxide') }, 0.22, 7.2, 0.22, x, 0, z);
   b.box({ p: 2, m: R('steel', 'r_oxide'), a: 'drop' }, 6.2, 0.25, 2.4, -6.4, 6.95, 4.5);
+  if (b.photo) {   // entry tower: girts at a third and two thirds of the height round all four sides, one X-brace in the front bay
+    const g = { p: 2, m: 'r_oxide', e: false, a: 'drop' };
+    for (const y of [2.4, 4.8]) { for (const z of [3.4, 5.6]) b.box(g, 6.0, 0.15, 0.12, -6.4, y, z); for (const x of [-9.4, -3.4]) b.box(g, 0.12, 0.15, 2.2, x, y, 4.5); }
+    b.strut(g, [-9.4, 0.3, 5.6], [-3.4, 2.4, 5.6], 0.09, 0.09); b.strut(g, [-3.4, 0.3, 5.6], [-9.4, 2.4, 5.6], 0.09, 0.09);
+    for (const [x, z] of [[-9.4, 3.4], [-3.4, 3.4], [-9.4, 5.6], [-3.4, 5.6]]) b.box(g, 0.5, 0.05, 0.5, x, 0, z);   // base plates
+  }
   // walk colliders around the framed shell (doorways left open)
   b.colliders.push({ x0: X0 - 0.1, x1: X1 + 0.1, z0: Z0 - 0.1, z1: Z0 + 0.1, from: 2, to: 7 });
   b.colliders.push({ x0: X0 - 0.1, x1: X0 + 0.1, z0: Z0, z1: Z1, from: 2, to: 7 });
@@ -67,12 +81,20 @@ export function build(b) {
   b.colliders.push({ x0: X0, x1: -3, z0: Z1 - 0.1, z1: Z1 + 0.1, from: 2, to: 7 });
 
   // ---- 3 MEP rough-in ----
-  b.rtuUnit({ p: 3, a: 'drop' }, -4.5, H + 0.25, -3.8, 1.9, 1.2, 1.05);   // 5 t
-  b.rtuUnit({ p: 3, a: 'drop' }, 0.5, H + 0.25, -3.8, 1.9, 1.2, 1.05);
+  const RY = b.photo ? H + 0.18 : H + 0.25;   // photo: the galvanized deck (0.18 m) goes on the joists first, and the units sit on their 0.36 m curbs over it
+  if (b.photo) b.box({ p: [3, 3], m: 'r_deck', e: false, a: 'drop' }, 18.4, 0.18, 11.4, 0, H, -0.5);
+  b.rtuUnit({ p: 3, a: 'drop' }, -4.5, RY, -3.8, 1.9, 1.2, 1.05);   // 5 t
+  b.rtuUnit({ p: 3, a: 'drop' }, 0.5, RY, -3.8, 1.9, 1.2, 1.05);
   b.cyl({ p: 3, m: R('steel', 'r_duct'), a: 'drop' }, 0.4, 2.6, 5, 3.0, -5.1, 'y', 12);   // grease exhaust duct
-  b.cyl({ p: 3, m: R('steel', 'r_duct'), a: 'drop' }, 0.7, 0.5, 5, 5.6, -5.1, 'y', 12, 0.5);
-  b.box({ p: 3, m: 'duct', a: 'drop' }, 14, 0.45, 0.6, -1.5, 3.7, -2.2);
-  b.box({ p: 3, m: 'duct', a: 'drop' }, 0.6, 0.45, 5, -6, 3.7, 1.2);
+  b.cyl({ p: 3, m: R('steel', 'r_duct'), a: 'drop' }, 0.7, 0.5, 5, b.photo ? 5.35 : 5.6, -5.1, 'y', 12, 0.5);
+  const DY = b.photo ? 3.0 : 3.7;   // photo: the ducts hang below the sprinkler main, which hangs below the joists
+  b.box({ p: 3, m: 'duct', a: 'drop' }, 14, 0.45, 0.6, -1.5, DY, -2.2);
+  b.box({ p: 3, m: 'duct', a: 'drop' }, 0.6, 0.45, 5, -6, DY, 1.2);
+  if (b.photo) {
+    const sp = { p: [3, 5], m: 'r_spr', e: false, s: false, a: 'drop' };
+    hung(b, sp, [-8.4, 3.72, 2.2], [8.4, 3.72, 2.2], 0.07, 4.0, 3);
+    for (const x of [-7.5, -3, 1.5, 6]) b.pipe({ ...sp, fine: true }, [x, 3.6, -5.4], [x, 3.6, 4.4], 0.035, 5);
+  }
   for (const [x, z] of [[2, -5.4], [3, -5.4], [4, -5.4], [6.5, -3], [-7.5, -5]]) b.cyl({ p: 3, m: 'line', e: false, s: false }, 0.06, 1.0, x, 0.15, z, 'y', 6);
   b.box({ p: 3, m: C1 }, 3, 0.3, 1.8, 6, 0, -9.2);
   b.box({ p: 3, m: C1 }, 2, 0.25, 2, -12.5, 0, -8).box({ p: 3, m: R('steel', 'r_pine') }, 1.5, 1.4, 1.5, -12.5, 0.25, -8);   // pad-mount transformer on its pad
@@ -107,12 +129,17 @@ export function build(b) {
   b.wall({ p: 4, m: 'wall', solid: true }, -1.5, Z0, -1.5, -1, 3, 0.15);
   b.wall({ p: 4, m: 'wall', solid: true }, X0, -2.5, -5, -2.5, 3, 0.15).wall({ p: 4, m: 'wall', solid: true }, -5, Z0, -5, -3.6, 3, 0.15);
   // paving and curbs
-  b.box({ p: 4, m: 'asphalt', e: false, s: false, a: 'fade' }, 62, 0.05, 53.5, 0, 0, 4.25);
-  const curb = { p: 4, m: 'concrete', s: false };
+  const PV = b.photo ? 5 : 4;   // photo: a compacted crushed-stone base at phase 4, asphalt, kerbs and striping from phase 5
+  if (b.photo) b.box({ p: [4, 4], m: 'r_gravel', e: false, s: false, a: 'fade' }, 62, 0.05, 53.5, 0, 0, 4.25);
+  b.box({ p: PV, m: 'asphalt', e: false, s: false, a: 'fade' }, 62, 0.05, 53.5, 0, 0, 4.25);
+  const curb = { p: PV, m: 'concrete', s: false };
   b.box(curb, 21, 0.15, 3.2, -0.5, 0, 6.6).box(curb, 2.4, 0.15, 13.5, -10.2, 0, -0.5);
   b.box(curb, 0.6, 0.2, 20, 15.4, 0, -0.5).box(curb, 30, 0.2, 0.6, 0, 0, -18.2);
   b.box(curb, 21, 0.15, 1.6, -0.5, 0, -7.6);
-  b.box({ p: 4, m: 'tree', e: false, s: false }, 6, 0.3, 4, 22, 0, -10);
+  if (b.photo) {   // a tree well flush with the asphalt: a kerb ring round turf
+    for (const [w, d, x, z] of [[6, 0.3, 22, -12], [6, 0.3, 22, -8], [0.3, 4, 19, -10], [0.3, 4, 25, -10]]) b.box({ p: PV, m: 'concrete', s: false, e: false }, w, 0.15, d, x, 0, z);
+    b.box({ p: PV, m: 'r_turf', s: false, e: false }, 5.6, 0.12, 3.8, 22, 0, -10);
+  } else b.box({ p: 4, m: 'tree', e: false, s: false }, 6, 0.3, 4, 22, 0, -10);
 
   // ---- 5 Fixtures, storefront and drive-thru ----
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 11, 3.0, 0.1, 2.5, 0.15, Z1 + 0.1);
@@ -121,8 +148,11 @@ export function build(b) {
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 0.1, 2.2, 4.6, X0 - 0.12, 0.8, -0.2);
   b.box({ p: 5, m: 'glass', e: false }, 0.1, 1.2, 1.5, X1 + 0.1, 1.1, 0);
   b.box({ p: 5, m: 'steel', a: 'drop' }, 1.8, 0.18, 3.4, X1 + 0.9, 3.0, 0);
-  b.box({ p: 5, m: 'accent', a: 'drop' }, 4.8, 1.5, 0.14, -6.4, 4.9, 5.86);
-  b.box({ p: 5, m: 'accent', a: 'drop' }, 10, 0.55, 0.12, 2.5, 3.55, Z1 + 0.2);
+  if (b.photo) { signBand(b, 5, -6.4, 4.9, 4.8, 1.5, 5.93, 'r_accent'); signBand(b, 5, 2.5, 3.55, 10, 0.55, Z1 + 0.25, 'r_accent'); }
+  else {
+    b.box({ p: 5, m: 'accent', a: 'drop' }, 4.8, 1.5, 0.14, -6.4, 4.9, 5.86);
+    b.box({ p: 5, m: 'accent', a: 'drop' }, 10, 0.55, 0.12, 2.5, 3.55, Z1 + 0.2);
+  }
   b.box({ p: 5, m: 'line' }, 0.3, 2.0, 2.4, 16.6, 0.4, -6.5).cyl({ p: 5, m: 'steel', e: false }, 0.06, 0.5, 16.6, 0, -6.5, 'y', 6);
   b.cyl({ p: 5, m: 'steel', e: false }, 0.12, 1.3, 16.2, 0, -10.5, 'y', 8);
   // kitchen line, hood, walk-in, counter, dining
@@ -141,15 +171,15 @@ export function build(b) {
 
   // ---- 6 Opening day ----
   // one head-to-head bay between a 6.1 m front aisle and a 5.7 m back aisle; islands and curbs come with the paving
-  const lot = bay(b, 6, 4, -29.6, 6.4, 19.8, { islands: [-11.6], ada: 1, adaAt: 6.4 });
-  const lane = { p: 6, m: 'stripe', e: false, s: false, a: 'fade' };
+  const lot = bay(b, b.photo ? 5 : 6, b.photo ? 5 : 4, -29.6, 6.4, 19.8, { islands: [-11.6], ada: 1, adaAt: 6.4 });
+  const lane = { p: b.photo ? 5 : 6, m: 'stripe', e: false, s: false, a: 'fade' };
   b.box(lane, 0.12, 0.012, 22, 12.0 - 2.4, 0.06, -3.5);
   b.box(lane, 26, 0.012, 0.12, 0, 0.06, -13.8);
   for (const z of [-8, -2, 4]) b.box(lane, 0.5, 0.012, 1.6, 12.6, 0.06, z).box(lane, 1.3, 0.012, 0.4, 12.6, 0.06, z + 0.9);
   // drive-thru queue: along the back lane toward +x, then up the right lane to the window (x 9.9, z 0)
   for (const [x, z, ry] of [[12.4, 8.5, 0], [12.4, 0.6, 0], [12.4, -8, 0], [-6, -16, Math.PI / 2]]) b.car({ p: 6, a: 'drop' }, x, z, ry);
   reserve(lot.slots, -5.35, 17.15);   // phase 7: the service van's stall
-  park(b, 6, rng(5), lot.slots, [2.5, 5], 8, 36);
+  park(b, 6, rng(5), lot.slots, [2.5, 5], 8, 36, 20, 52);
   for (const [x, z] of [[22, -10], [-29.6, 19.8], [-32.5, 4], [32.5, 28], [-32.5, -18]]) b.tree({ p: 6 }, x, z, 5.5, 'deciduous');
 
   // ---- 7 Ongoing care ----
@@ -162,6 +192,18 @@ export function build(b) {
     roofCap(b, -52, -2, 18, 14, 5.5); roofCap(b, 54, -6, 24, 16, 6.5);
     bed(b, 6, -2.9, 5.5, -1.0, 6.4, 1.1, 0.45, 0.15); bed(b, 6, 8.2, 5.5, 9.9, 6.4, 1.1, 0.45, 0.15);
     [[10.9, 3.4, -1.6], [-1.2, 8.2, 0.4], [4.8, 8.6, 2.0]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.43) % 1, 0.97 + 0.04 * i));
+    toilet(b, [1, 5], -14, -10, 0.2);
+    pickup(b, [1, 5], -20, 9, Math.PI / 2, '#d9dadb'); pickup(b, [2, 5], 24, 10, -Math.PI / 2 + 0.2, '#3d4a63');
+    crew(b, [1, 1], [[7, 4, 3.2], [-4, -2, 1.4], [12, -8, 0.6], [18, 3, 2.4], [-12, 6, 4.6]]);
+    pallet(b, [1, 1], -17, -4, 0.1, 'rebar');
+    crew(b, [2, 2], [[-3, 0.5, 0.4, 0.15], [4, -3, 2.2, 0.15], [-8, 3, 3.4], [-6.4, 8, 1.2], [10, -3, 2]]);
+    pallet(b, [2, 2], -15, -6.5, 0, 'joists');
+    crew(b, [3, 3], [[-3, 1, 0.4, 0.15], [5, 0, 2.2, 0.15], [-7, -2, 3.4, 0.15], [11, 4, 1.2], [8, 8, 2]]);
+    pallet(b, [3, 3], 14, 8, Math.PI / 2, 'duct'); pallet(b, [3, 3], -17, -4, 0, 'pipe');
+    crew(b, [4, 4], [[-12, 7, 0.4], [3, 7.5, 2.2], [14, 4, 3.4], [-1, 12, 1.2], [11, -3, 2]]);
+    pallet(b, [4, 4], -14, 6.6, 0.2, 'drywall'); pallet(b, [4, 4], 14, 9, 0.1, 'studs');
+    crew(b, [5, 5], [[-4, 8, 0.4], [3, 8, 2.2], [14, 3, 3.4], [-8, 11, 1.2], [9, 2, 2]]);
+    pallet(b, [5, 5], 5, 10, 0.3, 'glass');
     roadRing(b, -80, 80, -62, 43.5);
     farContext(b, 0, 2, rng);
   }

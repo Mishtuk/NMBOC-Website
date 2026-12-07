@@ -1,6 +1,7 @@
 // B. Inline store in a strip centre: a tenant build-out inside an existing shell. The bay is 12 x 24 m
 // (x -6..6, z -24..0); four dimmed neighbour bays share the walkway canopy. The interior is the point.
 import { rng, bay, park, reserve, lightPole } from './common.js';
+import { pickup, toilet, crew, pallet, joist, hung, mullions, signBand, rolloff, board } from './site.js';
 import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, roadRing, roofCap } from './retail.js';
 
 export const config = {
@@ -65,7 +66,8 @@ export function build(b) {
     b.box({ p: 0, m: R('ghost', sx < 0 ? 'r_nbr' : 'r_brick') }, 23.85, 6.8, 24, sx * 18.075, 0, -12);
     for (const cx of [12, 24]) {
       b.box({ p: 0, m: 'ghostGlass', e: false }, 10, 3, 0.1, sx * cx, 0.15, 0.05);
-      b.box({ p: 0, m: 'ghostGlass', e: false }, 7, 0.9, 0.1, sx * cx, 4.9, 0.05);
+      if (b.photo) { mullions(b, 0, sx * cx, 10, 0.15, 3, 0.05); signBand(b, 0, sx * cx, 4.6, 7, 0.9, 0.07, 'r_sign', 'fade'); }   // a door pair and a framed blank sign band on each bay
+      else b.box({ p: 0, m: 'ghostGlass', e: false }, 7, 0.9, 0.1, sx * cx, 4.9, 0.05);
     }
   }
   b.box({ p: 0, m: R('roof', 'r_trimP') }, 60.4, 0.35, 3, 0, 4.0, 1.5);
@@ -76,7 +78,11 @@ export function build(b) {
   b.wall(so, -6, Z, -6, 0, 6.8, 0.25);
   b.wall(so, 6, Z, 6, 0, 6.8, 0.25);
   b.box({ p: 0, m: R('wall', 'r_eifs') }, 12.25, 2.3, 0.3, 0, 4.5, 0);
-  for (let x = -4.5; x <= 4.51; x += 1.5) b.box({ p: 0, m: R('duct', 'r_prim'), e: false }, 0.1, 0.45, 23.7, x, SH - 0.45, -12);
+  if (b.photo) {   // grey CMU on the party walls and the rear wall's inner face; open-web bar joists across the 12 m span at 1.5 m centres (gone from the finished model)
+    for (const sx of [-1, 1]) b.box({ p: 0, m: 'r_cmu', e: false, s: false }, 0.06, 6.7, 23.7, sx * 5.845, 0, -12);
+    b.box({ p: 0, m: 'r_cmu', e: false, s: false }, 11.6, 6.7, 0.06, 0, 0, Z + 0.15);
+    for (let z = -23.3; z < -0.5; z += 1.5) joist(b, { p: [0, 5], m: 'r_prim', e: false, a: 'drop' }, 'x', -5.75, 5.75, z, SH - 0.6);
+  } else for (let x = -4.5; x <= 4.51; x += 1.5) b.box({ p: 0, m: R('duct', 'r_prim'), e: false }, 0.1, 0.45, 23.7, x, SH - 0.45, -12);
   b.box({ p: [0, 5], m: R('roof', 'r_tpo'), v: 'orbit', a: 'drop' }, 12.2, 0.25, 9, 0, SH, -19.5);
   b.box({ p: [0, 5], m: R('roof', 'r_tpo'), v: 'walk', a: 'fade' }, 12.2, 0.25, 24, 0, SH, -12);
   b.box({ p: 6, m: R('roof', 'r_tpo'), a: 'fade' }, 12.2, 0.25, 24, 0, SH, -12);
@@ -97,10 +103,15 @@ export function build(b) {
   for (const [x, z] of [[4.2, -6], [4.2, -7]]) b.box({ p: [1, 1], m: 'wall' }, 1.2, 0.8, 0.7, x, 0.15, z);
   // ceiling fragments hanging on from the old fit-out
   for (const z of [-21, -18.5]) b.box({ p: [1, 1], m: 'line', e: false, s: false, a: 'drop' }, 6, 0.04, 0.04, -2, CEIL, z);
-  const ply = { p: [1, 4], m: 'wood' };
-  b.box(ply, 4.6, 4.3, 0.08, -3.3, 0.15, 0.05).box(ply, 4.6, 4.3, 0.08, 3.3, 0.15, 0.05).box(ply, 2, 2.1, 0.08, 0, 2.35, 0.05);
-  b.box({ p: [1, 4], m: R('steel', 'r_cont') }, 2.4, 1.6, 6.5, 9, 0, 10);   // the roll-off dumpster
-  b.box({ p: [1, 1], m: R('concrete', 'r_gravel'), e: false }, 2.0, 0.8, 4.8, 9, 1.4, 10);   // broken concrete and drywall in it
+  if (b.photo) {   // the street side: plywood over the storefront, a 30-yard roll-off at the curb
+    board(b, [1, 4], -5.6, -1, 0.15, 4.3, 0.05); board(b, [1, 4], 1, 5.6, 0.15, 4.3, 0.05); board(b, [1, 4], -1, 1, 2.35, 4.3, 0.05);
+    rolloff(b, [1, 4], 12.5, 7.2, 0);
+  } else {
+    const ply = { p: [1, 4], m: 'wood' };
+    b.box(ply, 4.6, 4.3, 0.08, -3.3, 0.15, 0.05).box(ply, 4.6, 4.3, 0.08, 3.3, 0.15, 0.05).box(ply, 2, 2.1, 0.08, 0, 2.35, 0.05);
+    b.box({ p: [1, 4], m: R('steel', 'r_cont') }, 2.4, 1.6, 6.5, 9, 0, 10);   // the roll-off dumpster
+    b.box({ p: [1, 1], m: R('concrete', 'r_gravel'), e: false }, 2.0, 0.8, 4.8, 9, 1.4, 10);   // broken concrete and drywall in it
+  }
 
   // ---- 2 Metal-stud framing ----
   partition(b, -X, -16, X, -16, [[-1, 1]]);
@@ -122,8 +133,14 @@ export function build(b) {
     b.box({ p: 3, m: 'duct', a: 'drop' }, 9.4, 0.35, 0.5, 0, 4.4, z);
     for (const x of [-4.2, 4.2]) b.box({ p: 3, m: 'duct', e: false, a: 'drop' }, 0.3, 0.75, 0.3, x, 3.65, z);
   }
-  b.cyl({ p: 3, m: SPR, e: false, s: false, a: 'drop' }, 0.07, 23.4, -3, 5.2, -12, 'z', 6);
-  for (let z = -22; z <= -1; z += 3) b.cyl({ p: 3, m: SPR, e: false, s: false, a: 'drop' }, 0.04, 11.4, 0, 5.1, z, 'x', 5);
+  if (b.photo) {   // the main hangs 0.35 m under the joists on rod hangers; branch lines run across it, lower
+    const sp = { p: [3, 5], m: 'r_spr', e: false, s: false, a: 'drop' };
+    hung(b, sp, [-3, 5.05, -23.7], [-3, 5.05, -0.3], 0.07, 5.4, 3);
+    for (let z = -22; z <= -1; z += 3) b.pipe({ ...sp, fine: true }, [-5.6, 4.93, z], [5.6, 4.93, z], 0.04, 5);
+  } else {
+    b.cyl({ p: 3, m: SPR, e: false, s: false, a: 'drop' }, 0.07, 23.4, -3, 5.2, -12, 'z', 6);
+    for (let z = -22; z <= -1; z += 3) b.cyl({ p: 3, m: SPR, e: false, s: false, a: 'drop' }, 0.04, 11.4, 0, 5.1, z, 'x', 5);
+  }
   for (const x of [-5.75, 5.75]) b.box({ p: 3, m: 'line', e: false, s: false, a: 'drop' }, 0.06, 0.06, 23, x, 4.8, -12.3);
   b.box({ p: 3, m: 'line' }, 0.3, 1.9, 1.0, -5.65, 0.15, -22.8);
   b.box({ p: 3, m: 'line', e: false, s: false }, 0.06, 2.8, 0.06, -5.7, 2.05, -22.6);
@@ -147,7 +164,7 @@ export function build(b) {
   for (let x = -5.6; x <= 5.61; x += 1.4) b.box({ p: 5, m: FR, e: false }, 0.1, 4.1, 0.16, x, 0.15, 0.08);
   b.box({ p: 5, m: FR, e: false }, 11.2, 0.12, 0.16, 0, 2.3, 0.08);
   b.box({ p: 5, m: FR, e: false }, 11.2, 0.12, 0.16, 0, 0.15, 0.08);
-  b.box({ p: 5, m: 'accent', a: 'drop' }, 8.6, 1.1, 0.14, 0, 4.95, 0.24);
+  if (b.photo) signBand(b, 5, 0, 4.95, 8.6, 1.1, 0.3, 'r_accent'); else b.box({ p: 5, m: 'accent', a: 'drop' }, 8.6, 1.1, 0.14, 0, 4.95, 0.24);
   for (const sx of [-1, 1]) b.box({ p: 5, m: 'wall', solid: true }, 0.5, 2.2, 13.5, sx * 5.55, 0.15, -8.6);
   for (const x of [-2.4, 2.4]) {
     b.box({ p: 5, m: 'wall', solid: true }, 0.95, 1.6, 7.5, x, 0.15, -9.5);
@@ -163,7 +180,7 @@ export function build(b) {
   // ---- 6 Opening day ----
   const slots = lot.flatMap((l) => l.slots);
   reserve(slots, 2.75, 19.15);   // phase 7: the service van's stall
-  park(b, 6, rng(9), slots, [0, 2], 8, 40);
+  park(b, 6, rng(9), slots, [0, 2], 8, 40, 20, 52);
   for (const x of [-32.4, 32.4]) b.tree({ p: 6 }, x, 16.5, 5.5, 'deciduous');   // end caps (the far row's caps keep the poles' light clear)
   for (const x of [-9, 9]) b.box({ p: 6, m: 'concrete' }, 1.2, 0.7, 1.2, x, 0.15, 3.4);
 
@@ -177,6 +194,18 @@ export function build(b) {
     for (const sx of [-1, 1]) roofCap(b, sx * 18.075, -12, 23.85, 24, 6.8);
     bed(b, 6, 11.5, 2.9, 15.5, 3.8, 1.4, 0.5, 0.15); bed(b, 6, -15.5, 2.9, -11.5, 3.8, 1.4, 0.5, 0.15);
     [[-2.6, 3.0, 0.4], [1.6, 2.6, 2.6], [10.2, 2.2, 1.0]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.41) % 1, 0.97 + 0.05 * (i % 3)));
+    toilet(b, [1, 5], -17, 8.5, 0.1);
+    pickup(b, [1, 5], -8.5, 7.4, Math.PI / 2, '#d9dadb'); pickup(b, [2, 5], 20, 7.4, -Math.PI / 2, '#3d4a63');
+    crew(b, [1, 1], [[-3, -8, 0.5, 0.15], [2, -12, 2.2, 0.15], [0, -19, 3.3, 0.15], [3.6, -5, 1, 0.15], [9, 8.6, 2.5], [-11, 6.4, 1]]);
+    pallet(b, [1, 1], -12, 5.5, 0, 'studs');
+    crew(b, [2, 2], [[-3.4, -9, 0.4, 0.15], [1, -14, 2.6, 0.15], [3.6, -22, 3.3, 0.15], [-4.5, -4, 1.5, 0.15], [-14, 8.4, 0.5]]);
+    pallet(b, [2, 2], -12, 5.2, 0, 'studs'); pallet(b, [2, 2], 5, 6.4, 0.1, 'drywall');
+    crew(b, [3, 3], [[-2, -6, 0.9, 0.15], [4.2, -15, 2.2, 0.15], [0, -21, 3.4, 0.15], [2.4, -3, 1.2, 0.15], [-14, 8.6, 1]]);
+    pallet(b, [3, 3], -12, 5.2, 0, 'duct'); pallet(b, [3, 3], 6, 6.6, 0, 'pipe');
+    crew(b, [4, 4], [[-3.6, -10, 0.4, 0.15], [-1, -17, 2.2, 0.15], [4, -8, 3.4, 0.15], [2.6, -2.4, 1.1, 0.15], [11, 6, 1.6]]);
+    pallet(b, [4, 4], 6.6, -4.5, Math.PI / 2, 'drywall'); pallet(b, [4, 4], -3, 6.2, 0, 'drywall');
+    crew(b, [5, 5], [[-2, -5, 0.4, 0.15], [3.2, -8, 2.2, 0.15], [0, -2.2, 3.3, 0.15], [-8, 5, 1.1], [7, 5.4, 2]]);
+    pallet(b, [5, 5], -3.4, 6.4, 0, 'glass');
     roadRing(b, -51, 51, -47, 50);
     farContext(b, 0, -8, rng);
   }

@@ -3,7 +3,7 @@
 // shadows and AO decals. Everything is drawn in code (real.js); the HQ's cars, glass, asphalt, trees and people are reused as they are.
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { plasterTex, brickTex, soilTex, ribbedTex, membraneTex, concreteTex, grassTex, farmTex, blockTex, weather, std } from '../real.js';
+import { plasterTex, brickTex, soilTex, ribbedTex, membraneTex, concreteTex, grassTex, farmTex, blockTex, leafTex, hedgeTex, weather, std } from '../real.js';
 import { materials as HQM } from './hq.js';
 
 const lazy = (f) => { let v; return () => (v ||= f()); };
@@ -21,10 +21,10 @@ const hash = (m, fragment) => {   // world-position hash shader tweak (leaf brea
 export const REMAP = {
   trim: 'r_trim', rim: 'r_rim', steel: 'r_steel', line: 'r_dark', concrete: 'r_conc', light: 'r_lamp', car: 'r_car', blob: 'r_blob', ao: 'r_ao', tint: 'r_tintg',
   wall: 'r_panel', duct: 'r_duct', glass: 'r_glass', ghost: 'r_nbr', ghostGlass: 'r_glass', asphalt: 'r_asphL', earth: 'r_dirt', floor: 'r_floor', roof: 'r_cop',
-  gas: 'r_yellowm', accent: 'r_accent', conifer: 'r_pine', bark: 'r_bark', leaf: 'r_leaf', snow: 'r_snow', tail: 'r_red', wood: 'r_ply', tree: 'r_mulch', stone: 'r_stone',
+  gas: 'r_yellowm', accent: 'r_accent', conifer: 'r_pine', bark: 'r_bark', leaf: 'r_leaf', snow: 'r_snow', leafc: 'r_leafc', leafcore: 'r_core', tail: 'r_red', wood: 'r_ply', tree: 'r_mulch', stone: 'r_stone',
 };
 /** Materials that bring their own UVs (alpha-map decals) or swap the flat-face UVs. */
-export const KEEP_UV = ['r_blob', 'r_ao'];
+export const KEEP_UV = ['r_blob', 'r_ao', 'r_leafc', 'r_tlineC'];
 
 // ---- lighting rig (stage.applyRig): the HQ's overcast, soft light; the retail lots are fresher, so the paint is less worn ----
 export const RIG = {
@@ -48,7 +48,7 @@ export function makeMaterials(o = {}) {
     brick: lazy(() => brickTex({ base: brick, seed: 61 })), block: lazy(() => blockTex(block, 3, '#8a867e')), soil: lazy(() => soilTex()), gravel: lazy(() => soilTex({ base: '#8a8780', stones: 1.4, seed: 72 })),
     deck: lazy(() => ribbedTex({ base: '#aeb3b8', ribs: 4, pitch: 0.15, th: 1.2, W: 256, H: 256, seed: 8, dirt: 0.04 })),
     tpo: lazy(() => membraneTex('#a7aaa7', 27)), cast: lazy(() => concreteTex('#a4a198', 14, false)), floor: lazy(() => concreteTex('#b8b6ae', 24)),
-    farm: lazy(() => farmTex(41, true)),
+    farm: lazy(() => farmTex(41, true)), cmu: lazy(() => blockTex('#9a9893', 4, '#7f7b74')), leaf: lazy(() => leafTex()), hedge: lazy(() => hedgeTex()),
   };
   const WALL = { topY, base: 0.36, baseH: 0.7, band: 0.1, streak: 0.12 };
   const tex = (t, rough, metal, bump, e = {}) => () => {
@@ -57,6 +57,13 @@ export function makeMaterials(o = {}) {
     if (e.snow) m.userData.snow = e.snow;
     if (e.tint) { m.color.set(e.tint); m.userData.color = e.tint; }
     return e.weather ? weather(m, { key: t + (e.key || ''), ...e.weather }) : m;
+  };
+  const cards = (color, tag) => () => {   // alpha leaf cards (alpha to coverage, as the HQ's twig cards): vertex colours or the plain colour
+    const m = std(color, 1), t = T.leaf();
+    Object.assign(m, { map: t.map, alphaMap: t.alphaMap, alphaToCoverage: true, side: THREE.DoubleSide }); m.userData.color = color;
+    m.customProgramCacheKey = () => 'leafcards';
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a *= min(1.0, texture2D(alphaMap, vAlphaMapUv).g * 1.8);'); };
+    return m;
   };
   const keep = ['r_trim', 'r_rim', 'r_steel', 'r_dark', 'r_conc', 'r_lamp', 'r_car', 'r_blob', 'r_ao', 'r_tintg', 'r_duct', 'r_glass', 'r_asphL', 'r_asphR', 'r_pine', 'r_bark', 'r_birch',
     'r_red', 'r_yellow', 'r_white', 'r_frame', 'r_rtu', 'r_cop', 'r_stone', 'r_mulch', 'r_skin', 'r_sh1', 'r_sh2', 'r_sh3', 'r_sh4', 'r_jeans', 'r_ppant', 'r_chain', 'r_void', 'r_edge', 'r_ada', 'r_yel2',
@@ -70,12 +77,16 @@ export function makeMaterials(o = {}) {
     r_nbr: tex('panel', 0.9, 0, 0.4, { tint: nbr, weather: { ...WALL, key: 'n' } }),   // the neighbours' walls
     r_block: tex('block', 0.93, 0, 1.2, { weather: { ...WALL, topY: 1.2, band: 0, streak: 0, base: 0.2, baseH: 0.4, key: 'b' } }),   // split-face wainscot
     r_brick: tex('brick', 0.9, 0, 1.0, { weather: { ...WALL, key: 'k' } }),
+    r_cmu: tex('cmu', 0.93, 0, 1.0),   // grey CMU party walls (0.4 x 0.2 m coursing)
+    r_leafc: cards('#ffffff'),
+    r_tlineC: () => { const m = std('#33402e', 1); Object.assign(m, { alphaMap: T.hedge().alphaMap, alphaToCoverage: true, side: THREE.DoubleSide }); m.userData.color = '#33402e'; return m; },
     r_dirt: tex('soil', 1, 0, 1.2), r_gravel: tex('gravel', 1, 0, 1.4),
     r_deck: tex('deck', 0.45, 0.7, 0.6),   // galvanized 1.5 in metal deck
     r_tpo: tex('tpo', 0.55, 0, 0, { snow: '#eef2f6' }),   // white single-ply roof
     r_cast: tex('cast', 0.9, 0, 0.8),   // formed concrete (footings, walls, curbs): no joints
     r_floor: tex('floor', 0.4, 0, 0.3),
-    r_prim: plain('#868a8e', 0.55, 0.35), r_oxide: plain('#7a4a3b', 0.6, 0.3),   // shop-primed grey joists, red-oxide columns and beams
+    r_prim: plain('#8d8f8c', 0.55, 0.35), r_spr: plain('#7a2c24', 0.6, 0.3), r_vest: plain('#c9ea2e', 0.7), r_vesto: plain('#ff7a1a', 0.7), r_ptoilet: plain('#3f7f97', 0.55), r_screen: plain('#2a4333', 0.9), r_post: plain('#a3a7ab', 0.5, 0.6),
+    r_core: plain('#3b4c2b', 1), r_sign: plain('#8c949a', 0.6, 0.1), r_oxide: plain('#7a4a3b', 0.6, 0.3),   // shop-primed grey joists, red-oxide columns and beams
     r_stud: plain('#b8bdc2', 0.4, 0.85), r_gyp: plain('#e1dfd8', 0.95), r_ply: plain('#b08d58', 0.85), r_ceil: plain('#e6e5e0', 0.95),
     r_yellowm: plain('#d9a517', 0.55, 0.2), r_orange: plain('#d4631f', 0.7), r_accent: plain(accent, 0.45, 0.25), r_snow: plain('#eef2f6', 1),
     r_turf: plain('#66783f', 1, 0, '#e8eef5'), r_tlineS: plain('#46583a', 1), r_led: plain('#f1efe8', 0.5, 0.1), r_form: plain('#c2a574', 0.9), r_fab: plain('#232425', 0.9),
@@ -119,13 +130,13 @@ export function footRect(b, p, x0, z0, x1, z1, skip = '', gr = 1.8) {
   if (!skip.includes('W')) foot(b, p, x0, z0, x0, z1, -1, 0, gr);
 }
 /** A staked or standing person (1.75 m scale figure, small enough in frame that the rigid capsule does not matter). */
-export function person(b, p, x, z, ry, k, tall = 1) {
+export function person(b, p, x, z, ry, k, tall = 1, y = 0) {
   const f = (m) => ({ p, m, e: false, s: false, a: 'drop' });
   const shirt = 'r_sh' + (1 + Math.floor(k * 4) % 4), legs = k < 0.5 ? 'r_jeans' : 'r_ppant';
-  for (const sd of [-1, 1]) b.cyl(f(legs), 0.085, 0.82 * tall, x + Math.cos(ry) * sd * 0.1, 0, z - Math.sin(ry) * sd * 0.1, 'y', 6);
-  b.cyl(f(shirt), 0.2, 0.68 * tall, x, 0.8 * tall, z, 'y', 8, 0.17);
-  for (const sd of [-1, 1]) b.cyl(f(shirt), 0.055, 0.62 * tall, x + Math.cos(ry) * sd * 0.26, 0.82 * tall, z - Math.sin(ry) * sd * 0.26, 'y', 5);
-  b.ico(f('r_skin'), 0.115 * tall, x, 1.63 * tall, z, 1);
+  for (const sd of [-1, 1]) b.cyl(f(legs), 0.085, 0.82 * tall, x + Math.cos(ry) * sd * 0.1, y, z - Math.sin(ry) * sd * 0.1, 'y', 6);
+  b.cyl(f(shirt), 0.2, 0.68 * tall, x, y + 0.8 * tall, z, 'y', 8, 0.17);
+  for (const sd of [-1, 1]) b.cyl(f(shirt), 0.055, 0.62 * tall, x + Math.cos(ry) * sd * 0.26, y + 0.82 * tall, z - Math.sin(ry) * sd * 0.26, 'y', 5);
+  b.ico(f('r_skin'), 0.115 * tall, x, y + 1.63 * tall, z, 1);
   b.contact(p, x, z, 0.6, 0.45, ry, 0.25);
 }
 /** Shrub: a smooth squashed blob (r_shrub) on a mulch disc. */
@@ -147,12 +158,16 @@ export function bed(b, p, x0, z0, x1, z1, every = 1.4, r = 0.55, y = 0) {
 export function farContext(b, cx, cz, rng) {
   const p = 0, ts = rng(5);
   b.push({ p, m: 'r_farmX', s: false, a: 'fade' }, new THREE.RingGeometry(90, 700, 64, 3).rotateX(-Math.PI / 2).translate(cx, 0.05, cz));
-  for (let i = 0; i < 90; i++) {
+  const up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  for (let i = 0; i < 46; i++) {   // low, wide clusters of foliage cards, dark grey-green (the hedgerow seen from the lot)
     const a = ts() * Math.PI * 2, d = 220 + ts() * 90;
     if (Math.sin(a * 5 + 1) + Math.sin(a * 11) * 0.5 < -0.6) continue;
-    const tx = cx + Math.cos(a) * d, tz = cz + Math.sin(a) * d, th = 8 + ts() * 5, w = 2.6 + ts() * 1.6, o = { p, e: false, s: false, a: 'fade' };
-    if (ts() < 0.4) b.cyl({ ...o, m: 'r_tline' }, w * 0.8, th, tx, 0, tz, 'y', 6, 0.3);
-    else for (let q = 0; q < 3; q++) b.ico({ ...o, m: q ? 'r_tlineS' : 'r_tlineD' }, w * (1.1 - q * 0.15), tx + (ts() - 0.5) * w, th * (0.36 + q * 0.12), tz + (ts() - 0.5) * w, 0);   // a dark clump of three round crowns
+    const tx = cx + Math.cos(a) * d, tz = cz + Math.sin(a) * d, th = 7 + ts() * 5, w = 9 + ts() * 7, o = { p, m: 'r_tlineC', e: false, s: false, a: 'fade' };
+    for (let k = 0; k < 6; k++) {
+      const sz = w * (0.7 + ts() * 0.5), ox = (ts() - 0.5) * w * 1.1, oy = th * (0.35 + ts() * 0.45), oz = (ts() - 0.5) * w * 0.7;
+      q.setFromUnitVectors(up, v3.set((ts() - 0.5) * 0.8, 1, (ts() - 0.5) * 0.8).normalize());
+      b.push(o, new THREE.PlaneGeometry(sz, sz * 0.5).rotateY(ts() * 3.14).applyMatrix4(m4.compose(v3.set(tx + ox, oy, tz + oz), q, one)));
+    }
   }
 }
 /** A road round a rectangle (x0..x1, z0..z1 is its OUTER edge), width w, with a light concrete kerb on the inner edge: the site is a parcel, not an island. */

@@ -55,3 +55,37 @@ buildings made the load longer). Fixed in `css/tour.css` (`.tour-page .tour-load
 4. Leaf crowns are 6 smooth blobs with a position hash for breakup, not alpha cards; trees read as clumps up close. Interiors (B, A sales floor) have no product, signage or fixtures beyond boxes.
 5. Panel and EIFS colours render a little pale under the ACES exposure; no per-wall dirt, no tyre-wear band on the lot.
 6. The people are still rigid capsules.
+
+---
+
+# Round 2 (3D builder, 2026-12-07): the art director's fix list `bldg-realism-r1.md` (A 6.5, B 6.0, C 6.0; bar 8 each)
+Photo build only; the drawn build is untouched (A 52,962 / B 11,498 / C 10,994 triangles, same as round 1). Not committed. Shots: `.work/shots/bldg-r2/` (same 22 cameras as round 1; `qa/` has dark, snow, walk and an HQ check).
+
+## What changed, in fix-list order
+1. **Joists and pipes.** New `buildings/site.js` `joist()`: open-web bar joist (two 0.1 m chords, Warren web, 0.6 m deep, primer `#8d8f8c`). B: 16 joists across the 12 m span at 1.5 m centres; C: 12 along z at 1.5 m; A keeps its trusses. `hung()`: sprinkler mains 0.3 to 0.35 m under the bottom chord on rod hangers every 2.5 to 3 m, branch lines lower, new duller `r_spr` `#7a2c24` (A p3, B p3 and p4, C p3). Joists, mains and webs end at phase 5 (nothing inside the closed roof at p6).
+2. **Sequencing.** C p3: galvanized ribbed deck first, RTUs on 0.36 m curbs over it (ducts moved down under the main). C p2 tower: 4 columns plus base plates, girts at 1/3 and 2/3 height on all four sides, an X-brace in the front bay. C p4: the lot is a crushed-stone base (`r_gravel`), no paint and no kerbs; asphalt, kerbs, islands, striping and the flush tree well (kerb ring round turf, no raised slab) from p5. `tour.json`: C phase 4 and 5 text moved to match, hotspot `c-pave` is now p5 and a new `c-base` (stone base) is p4. B: party walls and the rear wall are grey CMU inside (`r_cmu`, 0.4 x 0.2 m coursing, `#9a9893`).
+3. **Crew and site life, phases 1 to 5, all three.** `worker()` (the kit person, a hi-vis vest in yellow-green or orange, white or yellow hard hat), 5 to 6 per phase; 1 to 2 pickups (crossover cab, open bed with liner), a portable toilet, and pallets per phase: rebar bundles (p1), joist bundles (p2), duct and pipe racks (p3), drywall (p4), glass crates (p5), stud bundles for B. A p1 fence: posts every 3 m with an opaque dark-green privacy screen. C silt fence has stakes every 2.4 m. B p1: 4 x 8 ft plywood sheets with furring over the storefront, a 30-yard roll-off container (ribs, skid rails, debris) at the curb.
+4. **Equipment.** `excavator()`: 20 t, 9.6 m long, tracks with rounded ends (2.9 m over the tracks), slew ring, house with rounded counterweight, glazed cab in a frame, two-part boom, stick, cylinders, toothed bucket (A p1, C p1). `crane()`: five-axle carrier, cab, four outriggers on timber pads, turret with operator cab and counterweight, three-section telescopic boom with luffing cylinder, hoist line and hook block (A p2).
+5. **Tree crowns.** `leafTex()` (alpha leaf card) and `Builder.leafCrown()`: about 110 cards in an ovoid, thicker toward the shell, vertex colours around `#5f7340` with a darker underside and a lighter top, plus a small dark core so the crown is a mass. Alpha to coverage as the HQ twig cards. Far tree line: 46 low wide hedge clusters (`hedgeTex`) in dark grey-green instead of cones. Leaf crowns still hide in snow.
+6. **A dock side.** Box truck rebuilt (cab with sloped hood and raked windscreen, wheels in arches, mirrors, ribbed roll-up rear door, body stripe), backed to the dock face. Four dock doors (was two) with seals, bumpers and levelers in a widened well; roll-off container and compactor stand on a concrete pad (no dark slab), ribs and a blob shadow; four yellow bollards; grime streaks under each scupper and the dock lights (scuppers moved clear of the new doors).
+7. **Glazing and sign bands.** `mullions()` (1.5 m grid, transom, door pair) on the B neighbours and A side tenants; `signBand()`: blank bands set back 5 cm in a 10 cm frame with a dark raceway line (B neighbours, A tower, B, C).
+8. **Cars and colour.** Retail lots use two notchback sedans (`sedan3`, `sedan3b`, flat trunk deck) and three crossovers instead of the fastback pair; rear bumper strip and plate on hero cars. Walls: A greige re-tinted (renders `#c3bcad`, was pale), lawn and farmland pulled toward olive (`#818f53` was lime-green; now nearer the HQ's).
+
+## Triangles (`node .work/bldg-count.mjs`; round 1 in brackets)
+| | finished (p6) | all phases | draw calls at p6 | cars |
+|---|---|---|---|---|
+| A | **90.0k** (145.5k) | 121.6k (149.2k) | 104 (90) | 66: 18 m hero, 18 to 52 m mid, beyond 52 m aerial-only |
+| B | 40.1k (61.6k) | 55.8k (63.9k) | 74 (70) | 18 |
+| C | 39.0k (55.0k) | 55.0k (57.5k) | 72 (73) | 15 |
+Car LODs (`kit.carLoft`/`carParts`): hero about 3.0k, far about 1.1k (8-sided tyres, flat rim discs), aerial-only about 0.6k (10 stations, 8-sided stubs). Hero radius 28 to 18 m for A. Leaf cards cost about 4k in A (was 8.6k of blobs). Phase 2 is now the heaviest A phase at 24.8k (open-web joists, crane, crew).
+
+## Checks
+`node --test` 189/189. check-site PASS on `/`, `/tour.html`, `/retail-build-outs.html` (needs `MSYS_NO_PATHCONV=1` and a `V:/` path in Git Bash). `.work/bldg-qa.mjs` (phases animated, walk mode, dark, snow on A, B, C): no page errors. Reduced motion unchanged (instant swaps).
+**HQ re-render:** `.work/hq-shots.mjs`, 3-aerial, 7-street-front, 8-street-se, 1-front-entry, 2-dock-side compared with `hq-r6`: pixel-identical. This also fixed a round-1 slip I found: `lightPole` in `common.js` switched on `b.remap`, which the HQ also sets, so the HQ had the retail bronze two-head poles since round 1 (it now keys on `Builder.retail`, true only for A, B, C). `b.photo` is also true for the HQ (stage `realCfg`), so retail-only changes must not key on it.
+
+## Still open (round 3 candidates)
+1. No reference photos yet (rule 1 of the standard); the new equipment, joists and crew are judged by eye.
+2. Workers are rigid capsules in one pose; no one is on the roof deck or the scissor lift. Foreground cars in `A-fin-front` are the far-LOD model (same as round 1); a camera-relative LOD would sharpen them.
+3. The crown core shows as dark facets through the thinnest gaps up close; hedge clusters have a faint pale rim against the haze.
+4. B p1 to p4 cameras are still top-down, so the boarded storefront shows only at the bottom edge; a street-level shot would show it better.
+5. A p6 draw calls are 104 (HQ 95); merging the per-phase pieces' anim variants would trim about 10.

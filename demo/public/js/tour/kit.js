@@ -59,7 +59,13 @@ const SEDAN = {
 };
 const scaleSpec = (s, kx, ky, kw) => ({ ...s, L: s.L * kx, W: s.W * kw, sill: s.sill * ky, wr: s.wr * (kx + ky) / 2, trim: s.trim * ky, ax: s.ax.map((a) => a * kx),
   top: s.top.map(([a, b]) => [a * kx, b * ky]), belt: s.belt.map(([a, b]) => [a * kx, b * ky]) });
-const CARSPEC = { sedan: SEDAN, sedan2: scaleSpec(SEDAN, 0.96, 1.05, 0.97), suv: SUV, csuv: scaleSpec(SUV, 4.4 / 4.95, 0.93, 1.82 / 1.98), xsuv: scaleSpec(SUV, 0.95, 0.96, 0.96) };
+// retail lots: a notchback sedan (windscreen, roof, short rear window, flat trunk deck), not the HQ's hatch-like profile
+const SEDAN3 = {
+  L: 4.85, W: 1.86, sill: 0.25, wr: 0.34, ax: [1.0, 3.85], trim: 0.1,
+  top: [[0, 0.64], [0.07, 0.77], [0.22, 0.88], [0.55, 0.95], [1.2, 1.0], [1.75, 1.03], [2.05, 1.16], [2.4, 1.33], [2.75, 1.43], [3.05, 1.47], [3.35, 1.45], [3.6, 1.32], [3.8, 1.14], [3.98, 1.07], [4.4, 1.05], [4.7, 1.04], [4.85, 0.99]],
+  belt: [[0, 0.96], [1.8, 0.96], [3.2, 0.99], [4.3, 1.02], [4.85, 1.0]],
+};
+const CARSPEC = { sedan3: SEDAN3, sedan3b: scaleSpec(SEDAN3, 1.03, 1.04, 1.02), sedan: SEDAN, sedan2: scaleSpec(SEDAN, 0.96, 1.05, 0.97), suv: SUV, csuv: scaleSpec(SUV, 4.4 / 4.95, 0.93, 1.82 / 1.98), xsuv: scaleSpec(SUV, 0.95, 0.96, 0.96) };
 const CARPARTS = new Map();
 /** Monotone cubic through keyframes [[x, y], ...]: no overshoot between keys. */
 function pchip(k) {
@@ -95,10 +101,13 @@ function halfSection(S, top, belt0, x) {
 function carLoft(S, lo = false) {
   const { L } = S, top = pchip(S.top), belt0 = pchip(S.belt), R = 22;
   // lo (far cars, about 40 % of the triangles): stations every 0.8 m, 45 deg round the arches, three at each end
-  const xs = lo ? [0, 0.12, 0.35] : [0, 0.015, 0.05, 0.1, 0.18, 0.3], n = lo ? Math.round((L - 1.2) / 0.8) : Math.round((L - 1.2) / 0.3), ar = S.wr + 0.04;
-  for (let i = 0; i <= n; i++) xs.push(0.6 + (i * (L - 1.2)) / n);
-  for (const a of S.ax) for (let k = 0; k <= (lo ? 4 : 8); k++) xs.push(a - ar * Math.cos((k * Math.PI) / (lo ? 4 : 8)));   // a station every 22.5 deg (45 deg far) round each wheel arch
-  for (const e of (lo ? [0.35, 0.12, 0] : [0.3, 0.18, 0.1, 0.05, 0.015, 0])) xs.push(L - e);
+  // lo 2 (cars only seen from the aerial, about 450 triangles): ten stations, no arch cut, wheels as 6-sided stubs
+  const xs = lo === 2 ? [0, 0.14, 0.5, 1.0, 1.9, 2.9, 3.7, 4.4, L - 0.12, L] : lo ? [0, 0.12, 0.35] : [0, 0.015, 0.05, 0.1, 0.18, 0.3], n = lo ? Math.round((L - 1.2) / 0.8) : Math.round((L - 1.2) / 0.3), ar = S.wr + 0.04;
+  if (lo !== 2) {
+    for (let i = 0; i <= n; i++) xs.push(0.6 + (i * (L - 1.2)) / n);
+    for (const a of S.ax) for (let k = 0; k <= (lo ? 4 : 8); k++) xs.push(a - ar * Math.cos((k * Math.PI) / (lo ? 4 : 8)));   // a station every 22.5 deg (45 deg far) round each wheel arch
+    for (const e of (lo ? [0.35, 0.12, 0] : [0.3, 0.18, 0.1, 0.05, 0.015, 0])) xs.push(L - e);
+  }
   xs.sort((u, v) => u - v);
   for (let i = xs.length - 1; i > 0; i--) if (xs[i] - xs[i - 1] < (lo ? 0.06 : 0.012)) xs.splice(i, 1);
   const N = xs.length, sec = xs.map((x) => halfSection(S, top, belt0, x)), P = new Float32Array((N * R + 2) * 3);
@@ -149,21 +158,21 @@ function carLoft(S, lo = false) {
   return { geo: Object.fromEntries(Object.entries(kinds).map(([k, v]) => [k, sub(v)])), sec, xs, xf, tmax, roof: { x0: roofX[0], x1: roofX[roofX.length - 1], y: tmax, hw: mid.u9 }, top };
 }
 const bx = (w, h, d, px, py, pz) => new THREE.BoxGeometry(w, h, d).deleteAttribute('uv').translate(px, py, pz);
-function carParts(kind, rails, lo = false) {
-  const key = kind + (rails ? 'r' : '') + (lo ? 'L' : '');
+function carParts(kind, rails, lo = false, photo = false) {
+  const key = kind + (rails ? 'r' : '') + (lo ? 'L' + lo : '') + (photo ? 'p' : '');
   if (CARPARTS.has(key)) return CARPARTS.get(key);
   const S = CARSPEC[kind], { L, W, wr, ax } = S, loft = carLoft(S, lo), parts = [];
   CARPARTS.set(key, parts);
-  const Z = (xf) => L / 2 - xf, hw = W / 2, ar = wr + 0.04, suv = kind !== 'sedan' && kind !== 'sedan2';
+  const Z = (xf) => L / 2 - xf, hw = W / 2, ar = wr + 0.04, suv = !kind.startsWith('sedan');
   for (const [role, g] of Object.entries(loft.geo)) parts.push([role === 'lamp' ? 'glass' : role, g]);
   // dark body between the wheels, so the arches do not show through the car
   const x0 = ax[0] - ar - 0.02, x1 = ax[1] + ar + 0.02, uh = wr + ar - 0.04;
   parts.push(['under', bx(W - 0.58, uh - 0.16, x1 - x0, 0, (uh + 0.16) / 2, Z((x0 + x1) / 2))]);
-  const cyl = (r, h, px, py, pz) => new THREE.CylinderGeometry(r, r, h, lo ? 12 : 16).deleteAttribute('uv').rotateZ(Math.PI / 2).translate(px, py, pz);
+  const cyl = (r, h, px, py, pz) => new THREE.CylinderGeometry(r, r, h, lo === 2 ? 8 : lo ? (photo ? 8 : 12) : 16).deleteAttribute('uv').rotateZ(Math.PI / 2).translate(px, py, pz);
   for (const sx of [-1, 1]) for (const a of ax) {   // tyre, then a five-spoke rim inset 4 cm behind the body face (far cars: tyre and a flat rim disc)
     const wx = sx * (hw - 0.16), fx = sx * (hw - 0.045), wz = Z(a);
     parts.push(['tyre', cyl(wr, 0.24, wx, wr, wz)]);
-    parts.push(['rim', cyl(wr * 0.74, 0.02, fx, wr, wz)]);
+    if (lo !== 2) parts.push(['rim', cyl(wr * 0.74, 0.02, fx, wr, wz)]);
     if (lo) continue;
     parts.push(['under', cyl(wr * 0.6, 0.022, fx + sx * 0.004, wr, wz)]);
     for (let k = 0; k < 5; k++) {
@@ -179,6 +188,10 @@ function carParts(kind, rails, lo = false) {
     const ty = zl.t - (suv ? 0.34 : 0.2);
     parts.push(['tail', suv ? bx(0.1, 0.36, 0.04, sx * (zl.hw - 0.12), ty - 0.1, -L / 2 - 0.004) : bx(0.34, 0.1, 0.04, sx * (zl.hw * 0.72), ty, -L / 2 - 0.004)]);
     if (rails) parts.push(['rail', bx(0.045, 0.05, loft.roof.x1 - loft.roof.x0 - 0.3, sx * (loft.roof.hw - 0.02), loft.tmax + 0.015, Z((loft.roof.x0 + loft.roof.x1) / 2))]);
+  }
+  if (photo && !lo) {   // retail lots: rear bumper strip, plate and a dark tailgate lip, so the back is not one white face
+    parts.push(['trim', bx(2 * zl.hw * 0.86, 0.12, 0.03, 0, zl.yb + 0.11, -L / 2 - 0.008)]);
+    parts.push(['under', bx(0.5, 0.12, 0.03, 0, zl.yb + 0.3, -L / 2 - 0.012)]);
   }
   parts.roof = { zc: Z((loft.roof.x0 + loft.roof.x1) / 2), len: loft.roof.x1 - loft.roof.x0, hw: loft.roof.hw, y: loft.tmax };
   return parts;
@@ -206,12 +219,15 @@ export class Builder {
     this.uvSwap = new Set();  // r_ materials whose flat faces get (z, x) UVs (roof ribs running across the ridge)
   }
 
+  /** A retail building (A, B, C photo build): its remap carries the leaf-card crown; the HQ shares b.photo and b.remap, but not this. */
+  get retail() { return !!(this.remap && this.remap.leafc); }
+
   push(o, geo) {
     if (o.fine && !this.fine) return;
     if (this.remap && this.remap[o.m]) o = { ...o, m: this.remap[o.m] };
     const [a, b] = range(o.p);
     const anim = o.a || 'grow';
-    const k = `${a}|${b}|${o.m}|${anim}|${o.v || ''}|${o.e === false ? 0 : 1}|${o.s === false ? 0 : 1}|${o.move || ''}|${o.season || ''}|${o.tint ? 't' : ''}`;
+    const k = `${a}|${b}|${o.m}|${anim}|${o.v || ''}|${o.e === false ? 0 : 1}|${o.s === false ? 0 : 1}|${o.move || ''}|${o.season || ''}|${o.tint || o.vcol ? 't' : ''}`;
     if (o.tint) {   // per-piece colour multiplier (vertex colours)
       const c = new THREE.Color(o.tint), n = geo.attributes.position.count, col = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
@@ -219,7 +235,7 @@ export class Builder {
     }
     let g = this.groups.get(k);
     if (!g) {
-      g = { from: a, to: b, mat: o.m, anim, view: o.v || null, e1: o.e !== false, edges: o.e !== false && !o.m.startsWith('r_'), shadow: o.s !== false, move: o.move || null, seasons: o.season || null, vc: !!o.tint, geos: [] };
+      g = { from: a, to: b, mat: o.m, anim, view: o.v || null, e1: o.e !== false, edges: o.e !== false && !o.m.startsWith('r_'), shadow: o.s !== false, move: o.move || null, seasons: o.season || null, vc: !!(o.tint || o.vcol), geos: [] };
       this.groups.set(k, g);
     }
     g.geos.push(geo);
@@ -388,7 +404,7 @@ export class Builder {
   carReal(o, x, z, ry, body, kind, lo = false) {
     const h = Math.abs((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1), h2 = Math.abs((Math.sin(x * 7.13 + z * 3.31) * 1000) % 1);
     kind = kind || (h < 0.4 ? 'sedan' : h < 0.75 ? 'suv' : 'csuv');
-    const tint = PAINT[LEGACY[body] || body] || PAINT.wall, parts = carParts(kind, h2 < 1 / 6 && !kind.startsWith('sedan') && !lo, lo);
+    const tint = PAINT[LEGACY[body] || body] || PAINT.wall, parts = carParts(kind, h2 < 1 / 6 && !kind.startsWith('sedan') && !lo, lo, this.retail);
     const paint = { ...o, m: 'car', e: false, tint }, tail = { ...o, m: 'car', e: false, tint: PAINT.rTail };
     const M = {
       paint, tail, trim: { ...o, m: 'trim', e: false, s: false }, under: { ...o, m: 'line', e: false, s: false },
@@ -396,7 +412,7 @@ export class Builder {
       rim: { ...o, m: 'rim', e: false, s: false }, rail: { ...o, m: 'steel', e: false, s: false },
     };
     this.contact(o.p, x, z, 2.2, 5.0, ry, 0.7);
-    if (!lo) this.contact(o.p, x, z, 1.8, 4.3, ry, 0.3);   // tighter, darker core under the body
+    if (!lo) this.contact(o.p, x, z, 1.8, 4.3, ry, 0.3);   // lo: 1 far, 2 aerial-only   // tighter, darker core under the body
     if (this.remap.blob) {   // a soft dark blob on the ground under the car (alpha map with its own UVs), the overcast-light contact shadow
       const c = Math.cos(ry), s = Math.sin(ry), zc = CARSPEC[kind].L * 0.02;
       this.push({ ...o, m: 'blob', e: false, s: false, a: 'fade' }, new THREE.PlaneGeometry(2.7, 5.9).rotateX(-Math.PI / 2).rotateY(ry).translate(x + s * zc, 0.06, z + c * zc));
@@ -421,7 +437,7 @@ export class Builder {
       }
       return this;
     }
-    const leaf = { ...o, m: 'leaf', e: false, season: ['normal'] };
+    const cards = !!(this.remap && this.remap.leafc), leaf = { ...o, m: cards ? 'leafc' : 'leaf', e: false, season: ['normal'], vcol: cards };
     const blob = (rad, bx, by, bz, detail) => {   // smooth-shaded cluster: flat facets shimmered as the camera moved
       const g = proto(`blob|${detail}`, () => {
         const i = new THREE.IcosahedronGeometry(1, detail);
@@ -443,10 +459,37 @@ export class Builder {
       this.strut(bark, [x, th - 0.1, z], mid, 0.11 * h / 6);
       this.strut(bark, mid, tip, 0.07 * h / 6);
       this.strut({ ...bark, fine: true }, mid, [x + Math.cos(a + 0.6) * rr * 0.8, th + h * 0.45, z + Math.sin(a + 0.6) * rr * 0.8], 0.05 * h / 6);
-      blob(h * 0.22, tip[0], tip[1] + h * 0.02, tip[2], 1);
+      if (!cards) blob(h * 0.22, tip[0], tip[1] + h * 0.02, tip[2], 1);
     }
+    if (cards) return this.leafCrown(leaf, x, th + h * 0.38, z, h * 0.4, h * 0.31, h, r);
     blob(h * 0.32, x, th + h * 0.36, z, 1);   // crown core
     blob(h * 0.2, x + Math.cos(t0) * h * 0.06, th + h * 0.5, z + Math.sin(t0) * h * 0.06, 1);
+    return this;
+  }
+
+  /** Summer crown for a realistic tree: about 85 leaf cards (alpha leaves) inside an ovoid, thicker toward the shell, each sprouting outward
+   *  and a little up, vertex-coloured mid-olive with a darker underside and a lighter top. o: the push options (material leafc, vcol). */
+  leafCrown(o, cx, cy, cz, Rh, Rv, h, seed) {
+    let a = Math.floor(seed * 4e6 + cx * 131 + cz * 17) >>> 0;
+    const rnd = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const base = new THREE.Color('#5f7340'), col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), q = new THREE.Quaternion();
+    const n = Math.round(80 + h * 5);
+    for (let i = 0; i < n; i++) {
+      const th = rnd() * 6.2832, ph = Math.acos(2 * rnd() - 1), k = 0.25 + 0.75 * Math.cbrt(rnd());
+      const dx = Math.sin(ph) * Math.cos(th), dy = Math.cos(ph) * (ph > 1.57 ? 0.8 : 1), dz = Math.sin(ph) * Math.sin(th), sz = h * 0.3 * (0.8 + rnd() * 0.45);
+      const px = cx + dx * Rh * k, py = cy + dy * Rv * k, pz = cz + dz * Rh * k, t = (dy * k + 1) / 2;   // 0 underside .. 1 top
+      d.set(dx, dy * 0.8 + 0.3, dz).normalize(); q.setFromUnitVectors(up, d);
+      const g = new THREE.PlaneGeometry(sz, sz).rotateY(rnd() * 6.2832).rotateX((rnd() - 0.5) * 1.3).rotateZ((rnd() - 0.5) * 1.3);
+      g.applyMatrix4(_m.compose(_p.set(px, py, pz), q, _v.set(1, 1, 1)));
+      const f = 0.62 + 0.7 * t * t + (rnd() - 0.5) * 0.18, hue = (rnd() - 0.5) * 0.05, cc = new Float32Array(12);
+      for (let j = 0; j < 4; j++) {
+        col.copy(base).offsetHSL(hue, 0, 0).multiplyScalar(f * (0.92 + rnd() * 0.16));
+        cc.set([col.r, col.g, col.b], j * 3);
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+      this.push(o, g);
+    }
+    this.ico({ ...o, m: 'leafcore', vcol: false }, Rv * 0.62, cx, cy - Rv * 0.15, cz, 1);   // a dark core, so the crown is a mass, not a see-through cage
     return this;
   }
 

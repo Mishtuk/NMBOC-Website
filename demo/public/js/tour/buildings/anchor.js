@@ -1,7 +1,8 @@
 // A. Anchor store in a shopping centre: ~25,000 sq ft box (50 x 46 m), tall parapet entry, dimmed neighbours, parking.
 // Units are metres. The storefront faces +z; the box spans x -25..25, z -46..0.
 import { rng, bay, park, reserve, lightPole } from './common.js';
-import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, roadRing, roofCap } from './retail.js';
+import { excavator, crane, pickup, boxTruck, toilet, crew, pallet, fence, hung, mullions, signBand } from './site.js';
+import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, aoStrip, footRect, person, bed, farContext, roadRing, roofCap } from './retail.js';
 
 export const config = {
   target: [0, 1, -12],
@@ -16,7 +17,7 @@ export const config = {
 };
 
 // painted tilt-up panels in a warm greige, EIFS entry tower, split-face wainscot, a dark teal sign band (no name, no logo)
-export const materials = makeMaterials({ panel: '#aaa496', trim: '#716b60', eifs: '#b9b2a0', accent: '#2f4f6e', nbr: '#bab4a7', topY: 8.9, center: [0, -10], block: '#8d8a84' });
+export const materials = makeMaterials({ panel: '#afa491', trim: '#716b60', eifs: '#b9b2a0', accent: '#2f4f6e', nbr: '#bab4a7', topY: 8.9, center: [0, -10], block: '#8d8a84' });
 
 export function build(b) {
   const W = 25, D = -46, H = 8.9;
@@ -34,6 +35,7 @@ export function build(b) {
     b.box({ p: 0, m: 'ghost' }, 38, 7, 40, cx, 0, -20);
     b.box({ p: 0, m: 'ghost' }, 14, 1.6, 1.2, cx + sx * 4, 7, -0.4);
     b.box({ p: 0, m: 'ghostGlass', e: false }, 28, 3.2, 0.1, cx, 0.15, 0.05);
+    if (b.photo) { mullions(b, 0, cx, 28, 0.15, 3.2, 0.05); signBand(b, 0, cx, 4.3, 10, 1.1, 0.07, 'r_sign', 'fade'); }
     b.box({ p: 0, m: 'ghost' }, 34, 0.3, 2.6, cx, 3.7, 1.3);
   }
   // the centre's lot (existing): storefront sidewalk z 0..5, fire lane z 5..12, three head-to-head bays with 7.3 m aisles,
@@ -59,19 +61,22 @@ export function build(b) {
     b.cyl({ p: [1, 1], m: R('concrete', 'r_gravel'), e: false }, s, s * 0.7, x, 0, z, 'y', 7, s * 0.25);
     b.box({ p: [1, 1], m: 'steel', e: false }, 1.4 + r() * 2, 0.4, 0.5, x + s * 0.6, 0, z + 1, r() * 3);
   }
-  // excavator: tracks with idlers, house and counterweight, cab, boom, stick and bucket
-  for (const z of [-24.9, -22.7]) {
-    b.box({ p: [1, 1], m: 'line' }, 3.4, 0.8, 0.7, 6, 0, z);
-    for (const x of [4.5, 7.5]) b.cyl({ p: [1, 1], m: 'steel', e: false }, 0.36, 0.74, x, 0.4, z, 'z', 8);
+  // excavator: 20 t, digging out the east side (drawn build: tracks, house, boom, stick, bucket)
+  if (b.photo) excavator(b, [1, 1], 4.5, -23.8, Math.PI / 2 + 0.25);
+  else {
+    for (const z of [-24.9, -22.7]) {
+      b.box({ p: [1, 1], m: 'line' }, 3.4, 0.8, 0.7, 6, 0, z);
+      for (const x of [4.5, 7.5]) b.cyl({ p: [1, 1], m: 'steel', e: false }, 0.36, 0.74, x, 0.4, z, 'z', 8);
+    }
+    b.box({ p: [1, 1], m: EX }, 3, 1.4, 2.6, 6, 0.8, -23.8);
+    b.box({ p: [1, 1], m: EX, e: false }, 0.8, 1.0, 2.5, 4.3, 1.0, -23.8);   // counterweight
+    b.box({ p: [1, 1], m: 'glass' }, 1.1, 1.2, 1.1, 6.9, 2.2, -22.9);
+    b.box({ p: [1, 1], m: EX, e: false }, 1.2, 0.1, 1.2, 6.9, 3.4, -22.9);
+    b.strut({ p: [1, 1], m: EX, e: false }, [7.2, 1.9, -23.9], [10.6, 4.6, -23.9], 0.42, 0.5);   // boom
+    b.strut({ p: [1, 1], m: EX, e: false }, [10.6, 4.6, -23.9], [12, 1.3, -23.9], 0.32, 0.4);    // stick
+    b.box({ p: [1, 1], m: EX, e: false }, 1.0, 0.8, 1.2, 12.1, 0.45, -23.9, 0, -0.5);            // bucket
+    b.pipe({ p: [1, 1], m: 'line', e: false, s: false }, [8.2, 2.5, -23.6], [10.2, 4.5, -23.6], 0.08);  // boom cylinder
   }
-  b.box({ p: [1, 1], m: EX }, 3, 1.4, 2.6, 6, 0.8, -23.8);
-  b.box({ p: [1, 1], m: EX, e: false }, 0.8, 1.0, 2.5, 4.3, 1.0, -23.8);   // counterweight
-  b.box({ p: [1, 1], m: 'glass' }, 1.1, 1.2, 1.1, 6.9, 2.2, -22.9);
-  b.box({ p: [1, 1], m: EX, e: false }, 1.2, 0.1, 1.2, 6.9, 3.4, -22.9);
-  b.strut({ p: [1, 1], m: EX, e: false }, [7.2, 1.9, -23.9], [10.6, 4.6, -23.9], 0.42, 0.5);   // boom
-  b.strut({ p: [1, 1], m: EX, e: false }, [10.6, 4.6, -23.9], [12, 1.3, -23.9], 0.32, 0.4);    // stick
-  b.box({ p: [1, 1], m: EX, e: false }, 1.0, 0.8, 1.2, 12.1, 0.45, -23.9, 0, -0.5);            // bucket
-  b.pipe({ p: [1, 1], m: 'line', e: false, s: false }, [8.2, 2.5, -23.6], [10.2, 4.5, -23.6], 0.08);  // boom cylinder
   if (b.photo) for (const x of [-15, -5, 5, 15]) for (const z of [-10, -19, -28, -37]) for (const [dx, dz] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]])
     b.cyl({ p: [1, 2], m: 'r_oxide', e: false, s: false }, 0.02, 0.9, x + dx, 0.4, z + dz, 'y', 5);   // rebar dowels standing out of each footing, until the columns are set
   // job-site trailer on blocks, portable toilet and storm pipe in the rear lot (until the walls close in)
@@ -80,11 +85,13 @@ export function build(b) {
   for (const x of [-18, -16, -12, -10]) b.box({ p: [1, 3], m: 'line', e: false }, 1.2, 0.8, 0.05, x, 2.0, -51.48);
   b.box({ p: [1, 3], m: 'line', e: false }, 0.9, 2.1, 0.05, -14, 0.65, -51.48);
   b.box({ p: [1, 3], m: 'line', e: false }, 1.4, 0.15, 1.2, -14, 0.45, -50.9);   // steps
-  b.box({ p: [1, 3], m: 'line', e: false }, 1.2, 2.3, 1.2, -5.5, 0, -54);
+  if (b.photo) toilet(b, [1, 5], -5.5, -54, 0.1); else b.box({ p: [1, 3], m: 'line', e: false }, 1.2, 2.3, 1.2, -5.5, 0, -54);
   for (const [x, y, z] of [[30, 0.5, -52], [30, 0.5, -53.1], [30, 1.45, -52.55]]) b.cyl({ p: [1, 2], m: C1, e: false }, 0.5, 2.4, x, y, z, 'x', 10);
   // site fence (until the storefront goes in) and dumpster
-  for (const [x0, z0, x1, z1] of [[-27, -48, 27, -48], [-27, -48, -27, 4], [27, -48, 27, 4], [-27, 4, -6, 4], [6, 4, 27, 4]])
-    b.wall({ p: [1, 4], m: R('duct', 'r_chain'), e: false, s: false, a: 'fade' }, x0, z0, x1, z1, 1.8, 0.05);
+  for (const [x0, z0, x1, z1] of [[-27, -48, 27, -48], [-27, -48, -27, 4], [27, -48, 27, 4], [-27, 4, -6, 4], [6, 4, 27, 4]]) {
+    if (b.photo) fence(b, [1, 4], x0, z0, x1, z1);   // posts every 3 m, dark-green privacy screen
+    else b.wall({ p: [1, 4], m: R('duct', 'r_chain'), e: false, s: false, a: 'fade' }, x0, z0, x1, z1, 1.8, 0.05);
+  }
   b.box({ p: [1, 4], m: R('steel', 'r_pine') }, 2.6, 1.8, 6.8, 33, 0, 8.5, Math.PI / 2);   // dumpster in the staging lane, clear of the stalls
 
   // ---- 2 Structure and framing ----
@@ -104,6 +111,7 @@ export function build(b) {
   b.box(joint, 50.3, 0.1, 0.04, 0, 7.3, D - 0.19);
   // temporary pipe braces holding the panels until the roof diaphragm is in (two per panel, inside)
   const brace = { p: [2, 3], m: R('steel', 'r_prim'), e: false, a: 'drop', fine: true };
+  const TOP = b.photo ? [2, 5] : 2;   // steel inside the closed roof: out of the finished model (no view of it from outside)
   for (let k = 0; k < 6; k++) for (const f of [0.3, 0.7]) {
     const z = D + ((k + f) * -D) / 6;
     for (const sx of [-1, 1]) b.strut(brace, [sx * (W - 0.25), 5.6, z], [sx * (W - 4.6), 0.2, z], 0.09);
@@ -114,13 +122,13 @@ export function build(b) {
   }
   // steel: HSS columns on base plates, joist girders (Warren trusses, 1.1 m deep) on the column lines, open-web bar joists
   // between them at 2.5 m, half a bay off the column lines so the roof units sit between joists
-  const web = { p: 2, m: R('steel', 'r_prim'), e: false, a: 'drop', fine: true };
+  const web = { p: TOP, m: R('steel', 'r_prim'), e: false, a: 'drop', fine: true };
   for (const x of [-15, -5, 5, 15]) for (const z of [-10, -19, -28, -37]) {
     b.box({ p: 2, m: R('steel', 'r_oxide') }, 0.35, 7.3, 0.35, x, 0.15, z);
     b.box(web, 0.6, 0.05, 0.6, x, 0.15, z);    // base plate
     b.box(web, 0.5, 0.06, 0.5, x, 7.39, z);    // cap plate
   }
-  const gw = { p: 2, m: R('duct', 'r_prim'), e: false, a: 'drop', fine: true };   // girder webs: shop-primed grey like the joists
+  const gw = { p: TOP, m: R('duct', 'r_prim'), e: false, a: 'drop', fine: true };   // girder webs: shop-primed grey like the joists
   const JX = []; for (let x = -23.75; x <= 23.8; x += 2.5) JX.push(x);
   for (const z of [-10, -19, -28, -37]) {
     b.box({ p: 2, m: R('steel', 'r_oxide'), a: 'drop' }, 49.6, 0.14, 0.3, 0, 7.41, z);   // top chord (joists bear on it)
@@ -130,7 +138,7 @@ export function build(b) {
       if (i < JX.length - 1) b.strut(gw, i % 2 ? [x, 6.57, z] : [x, 7.41, z], i % 2 ? [x + 2.5, 7.41, z] : [x + 2.5, 6.57, z], 0.08);
     });
   }
-  const jo = { p: 2, m: R('duct', 'r_prim'), e: false, a: 'drop' };   // bar joists come shop-primed grey
+  const jo = { p: TOP, m: R('duct', 'r_prim'), e: false, a: 'drop' };   // bar joists come shop-primed grey
   for (const x of JX) {
     if (!b.fine) { b.box(jo, 0.12, 0.35, 45.6, x, 7.55, -23); continue; }   // small screens: a plain bar
     b.box(jo, 0.12, 0.06, 45.6, x, 7.84, -23);   // top chord
@@ -142,16 +150,19 @@ export function build(b) {
   b.box(deck, 50.2, 0.18, 18.1, 0, 7.9, -37);
   for (const x of [-12, 9]) b.box(deck, 6.2, 0.35, 0.95, x, 7.9, -24);
   // truck crane setting steel from the rear lot (construction yellow)
-  const crane = { p: [2, 2], m: 'gas', e: false, a: 'drop' }, cline = { p: [2, 2], m: 'line', e: false, a: 'drop' };
-  b.box(crane, 10, 1.3, 2.5, 6, 0.9, -54.5);
-  b.box(crane, 2.2, 1.4, 2.5, 12, 2.2, -54.5);
-  b.box(cline, 1.0, 0.9, 2.3, 12.4, 2.4, -54.5);   // cab glass
-  for (const x of [2, 4.2, 8, 10.2]) b.cyl(cline, 0.5, 2.6, x, 0.5, -54.5, 'z', 10);
-  for (const x of [1.5, 10.5]) for (const sz of [-1, 1]) b.box({ ...crane, e: false }, 0.3, 0.3, 2.3, x, 0.6, -54.5 + sz * 2.2);   // outriggers
-  b.box({ ...crane, e: false }, 3.4, 1.6, 2.4, 4.5, 2.2, -54.5);   // superstructure
-  b.strut({ ...crane, e: false }, [5, 3.4, -54.2], [1.5, 17, -40.5], 0.7, 0.55);   // boom over the rear wall
-  b.pipe(cline, [1.5, 16.8, -40.5], [1.5, 9.4, -40.5], 0.04);
-  b.box(cline, 0.5, 0.5, 0.4, 1.5, 9.0, -40.5);   // hook block
+  if (b.photo) crane(b, [2, 2], 6, -54.5, [1.5, 17, -40.5]);
+  else {
+    const crane = { p: [2, 2], m: 'gas', e: false, a: 'drop' }, cline = { p: [2, 2], m: 'line', e: false, a: 'drop' };
+    b.box(crane, 10, 1.3, 2.5, 6, 0.9, -54.5);
+    b.box(crane, 2.2, 1.4, 2.5, 12, 2.2, -54.5);
+    b.box(cline, 1.0, 0.9, 2.3, 12.4, 2.4, -54.5);   // cab glass
+    for (const x of [2, 4.2, 8, 10.2]) b.cyl(cline, 0.5, 2.6, x, 0.5, -54.5, 'z', 10);
+    for (const x of [1.5, 10.5]) for (const sz of [-1, 1]) b.box({ ...crane, e: false }, 0.3, 0.3, 2.3, x, 0.6, -54.5 + sz * 2.2);   // outriggers
+    b.box({ ...crane, e: false }, 3.4, 1.6, 2.4, 4.5, 2.2, -54.5);   // superstructure
+    b.strut({ ...crane, e: false }, [5, 3.4, -54.2], [1.5, 17, -40.5], 0.7, 0.55);   // boom over the rear wall
+    b.pipe(cline, [1.5, 16.8, -40.5], [1.5, 9.4, -40.5], 0.04);
+    b.box(cline, 0.5, 0.5, 0.4, 1.5, 9.0, -40.5);   // hook block
+  }
   // entry tower frame, braced in its plane (hidden by the cladding from phase 4)
   for (const x of [-9.6, 9.6]) b.box({ p: 2, m: R('steel', 'r_oxide') }, 0.4, 12, 0.4, x, 0, 0.9);
   b.box({ p: 2, m: R('steel', 'r_oxide'), a: 'drop' }, 19.6, 0.5, 0.4, 0, 11.5, 0.9);
@@ -212,8 +223,15 @@ export function build(b) {
   for (const x of [-20, -10, 0, 10, 20]) b.box({ p: 3, m: 'duct', e: Math.abs(x) < 15, a: 'drop' }, 1.1, 0.65, 25, x, 5.6, -20.3);   // three outlined, as before
   for (const z of [-12, -22]) b.box({ p: 3, m: 'duct', a: 'drop' }, 44, 0.45, 0.65, 0, 5.7, z);
   for (const x of [-15, -5, 5, 15]) for (const z of [-12, -22]) b.box({ p: 3, m: 'duct', e: false, a: 'drop' }, 0.7, 0.3, 0.7, x, 5.4, z);
-  for (const z of [-6, -15, -24, -34.5, -43.5]) b.cyl({ p: 3, m: R('line', 'r_red'), e: false, a: 'drop', s: false }, 0.09, 49, 0, 7.15, z, 'x', 6);
-  b.cyl({ p: 3, m: R('line', 'r_red'), e: false, a: 'drop', s: false }, 0.14, 45, 23.6, 7.15, -23, 'z', 6);
+  if (b.photo) {   // sprinkler mains hang 0.35 m below the joists' bottom chords on rod hangers; branch lines drop lower, between the mains
+    const sp = { p: [3, 5], m: 'r_spr', e: false, a: 'drop', s: false };
+    for (const z of [-6, -15, -24, -34.5, -43.5]) hung(b, sp, [-24.6, 7.2, z], [24.6, 7.2, z], 0.09, 7.55, 2.5);
+    hung(b, sp, [23.6, 7.2, -44.5], [23.6, 7.2, -5], 0.14, 7.55, 2.5);
+    for (let x = -21.5; x < 22; x += 4) for (const [z0, z1] of [[-14.5, -6.5], [-23.5, -15.5], [-34, -24.5], [-43, -35]]) b.pipe({ ...sp, fine: true }, [x, 6.95, z0], [x, 6.95, z1], 0.035, 5);
+  } else {
+    for (const z of [-6, -15, -24, -34.5, -43.5]) b.cyl({ p: 3, m: 'line', e: false, a: 'drop', s: false }, 0.09, 49, 0, 7.15, z, 'x', 6);
+    b.cyl({ p: 3, m: 'line', e: false, a: 'drop', s: false }, 0.14, 45, 23.6, 7.15, -23, 'z', 6);
+  }
   b.box(ln3, 1.4, 2.1, 0.35, -20, 0.15, -45.6);
   b.box({ p: 3, m: 'line', e: false, a: 'drop', s: false }, 40, 0.08, 0.08, 0, 6.0, -45.6);
   for (const x of [-21, -19.5]) b.box(ln3, 0.08, 5.8, 0.08, x, 0.3, -45.6);
@@ -262,7 +280,7 @@ export function build(b) {
     [u, v] = o(0.35); b.box({ ...rain, fine: true }, nz ? 0.18 : 0.5, 0.18, nz ? 0.5 : 0.18, u, 0.15, v);   // shoe
     [u, v] = o(0.75); b.box({ ...C4, fine: true }, nz ? 0.5 : 0.8, 0.08, nz ? 0.8 : 0.5, u, 0, v);   // splash block
   };
-  for (const x of [-21, -3, 12, 23]) spout(x, D - 0.175, 0, -1);
+  for (const x of (b.photo ? [-21, -9, 17, 23] : [-21, -3, 12, 23])) spout(x, D - 0.175, 0, -1);
   // roof: walk pads from the hatch to the units, roof hatch with its safety rail, drains, vent stacks
   const walk = C4;
   b.box(walk, 43, 0.03, 0.75, 0, 8.1, -36.4);
@@ -286,7 +304,8 @@ export function build(b) {
   }
   // rear: two dock positions in a truck well (pit levelers, seals, bumpers, lights, a canopy), a man door, compactor,
   // dumpster enclosure and the caged roof ladder
-  for (const x of [3, 7.5]) {
+  const DOCKS = b.photo ? [-1.5, 3, 7.5, 12] : [3, 7.5], DW = b.photo ? 17.6 : 8.6;   // dock positions; width of the truck well
+  for (const x of DOCKS) {
     b.box({ ...D4, m: R('duct', 'r_door') }, 2.7, 3.0, 0.06, x, 1.25, D - 0.2);                         // sectional door
     for (const sx of [-1, 1]) b.box(L4, 0.3, 3.5, 0.3, x + sx * 1.55, 1.2, D - 0.33);   // seal pads
     b.box(L4, 3.4, 0.5, 0.3, x, 4.2, D - 0.33);                // head pad
@@ -296,16 +315,16 @@ export function build(b) {
     b.strut({ ...S4, fine: true }, [x + 1.75, 4.0, D - 0.2], [x + 1.75, 4.0, D - 1.1], 0.06);   // dock light arm
     b.box(S4, 0.25, 0.2, 0.25, x + 1.75, 3.8, D - 1.15);
   }
-  b.box(S4, 8, 0.25, 2.2, 5.25, 5.2, D - 1.2);              // dock canopy
-  for (const x of [1.6, 8.9]) b.strut(S4, [x, 5.4, D - 2.2], [x, 7.6, D - 0.2], 0.05);
+  b.box(S4, DW - 0.6, 0.25, 2.2, 5.25, 5.2, D - 1.2);              // dock canopy
+  for (const x of (b.photo ? [-2.5, 5.25, 13] : [1.6, 8.9])) b.strut(S4, [x, 5.4, D - 2.2], [x, 7.6, D - 0.2], 0.05);
   for (const sx of [-1, 1]) {   // truck-well wing walls stepping down with a pipe rail on top
-    const x = 5.25 + sx * 4.3;
+    const x = 5.25 + sx * (DW / 2);
     b.box(C4, 0.3, 1.25, 4, x, 0, D - 2.2);
     b.box(C4, 0.3, 0.75, 3, x, 0, D - 5.7);
     b.box(rail, 0.06, 0.06, 4, x, 2.25, D - 2.2);
     for (const z of [D - 0.6, D - 2.2, D - 3.9]) b.box(rail, 0.06, 1.0, 0.06, x, 1.25, z);
   }
-  b.box(C4, 8.6, 0.06, 7.5, 5.25, 0, D - 4.0);   // concrete apron
+  b.box(C4, DW, 0.06, 7.5, 5.25, 0, D - 4.0);   // concrete apron
   b.box(S4, 1.0, 2.15, 0.06, -6, 0.15, D - 0.2);              // man door
   b.box(S4, 1.6, 0.1, 0.9, -6, 2.6, D - 0.6);                 // its hood
   b.box(S4, 0.35, 0.3, 0.25, -6, 3.0, D - 0.3);               // wall pack
@@ -323,7 +342,8 @@ export function build(b) {
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 17.6, 4.6, 0.12, 0, 0.15, 0.25);
   for (let x = -8.8; x <= 8.81; x += 2.2) b.box({ p: 5, m: R('line', 'r_frame'), e: false }, 0.12, 4.6, 0.2, x, 0.15, 0.3);
   b.box({ p: 5, m: R('line', 'r_frame'), e: false }, 17.6, 0.18, 0.22, 0, 4.6, 0.3);
-  b.box({ p: 5, m: 'accent', a: 'drop' }, 13, 1.7, 0.22, 0, 8.9, 1.85);   // storefront band: the one accent (no name, no logo)
+  if (b.photo) signBand(b, 5, 0, 8.9, 13, 1.7, 1.93, 'r_accent');   // storefront band: the one accent (no name, no logo), set back in a frame
+  else b.box({ p: 5, m: 'accent', a: 'drop' }, 13, 1.7, 0.22, 0, 8.9, 1.85);
   for (let x = -19.5; x <= 19.6; x += 3) {
     if (Math.abs(x) < 3) continue;
     b.box({ p: 5, m: R('wall', 'r_gyp'), solid: true }, 1.0, 1.8, 20, x, 0.15, -22);
@@ -359,10 +379,22 @@ export function build(b) {
   b.box(S5, 1.0, 2.15, 0.06, 20.3, 0.15, 0.3);              // fire riser room door
   b.box({ ...S5, fine: true }, 0.18, 0.22, 0.1, 19.55, 1.7, 0.22);             // key box
   // rear: through-wall compactor with its roll-off container, CMU dumpster enclosure with gates
-  b.box(S5, 1.8, 1.6, 2.6, -11, 0.15, D - 1.4);
-  b.box(S5, 1.4, 0.8, 0.5, -11, 1.75, D - 0.4);            // chute through the wall
-  b.box(S5, 2.3, 2.2, 5.8, -11, 0.15, D - 5.6);
-  b.box(L5, 2.5, 0.2, 6.2, -11, 0.05, D - 5.6);              // rails
+  if (b.photo) {   // on a concrete pad (no dark slab under it): compactor, chute, a roll-off container on skid rails with ribs, a blob shadow
+    const P5 = { p: 5, e: false, a: 'drop' };
+    b.box({ ...P5, m: 'r_cast' }, 3.6, 0.1, 9.4, -11, 0, D - 4.9);
+    b.box({ ...P5, m: 'r_steel' }, 1.8, 1.6, 2.6, -11, 0.1, D - 1.4); b.box({ ...P5, m: 'r_dark' }, 1.4, 0.8, 0.5, -11, 1.75, D - 0.4);
+    b.box({ ...P5, m: 'r_dark' }, 1.0, 0.7, 0.05, -11, 0.5, D - 2.72);   // compactor's ram door
+    for (const sx of [-1, 1]) b.box({ ...P5, m: 'r_dark' }, 0.16, 0.12, 6.6, -11 + sx * 0.9, 0.1, D - 6.0);
+    b.box({ ...P5, m: 'r_pine' }, 2.35, 1.9, 6.0, -11, 0.22, D - 6.0);   // container
+    for (let i = 0; i < 6; i++) b.box({ ...P5, m: 'r_dark' }, 2.45, 1.75, 0.08, -11, 0.3, D - 3.3 - i * 1.1);   // ribs
+    b.box({ ...P5, m: 'r_dark' }, 2.45, 0.08, 6.1, -11, 2.12, D - 6.0);   // top rail
+    b.contact(5, -11, D - 4.9, 3.8, 9.6, 0, 0.5);
+  } else {
+    b.box(S5, 1.8, 1.6, 2.6, -11, 0.15, D - 1.4);
+    b.box(S5, 1.4, 0.8, 0.5, -11, 1.75, D - 0.4);            // chute through the wall
+    b.box(S5, 2.3, 2.2, 5.8, -11, 0.15, D - 5.6);
+    b.box(L5, 2.5, 0.2, 6.2, -11, 0.05, D - 5.6);              // rails
+  }
   const cmu = { p: 5, m: R('wall', 'r_block'), e: false, solid: true };
   b.wall(cmu, -22.5, -49.5, -22.5, -53.5, 1.9, 0.2).wall(cmu, -17.5, -49.5, -17.5, -53.5, 1.9, 0.2).wall(cmu, -22.5, -49.5, -17.5, -49.5, 1.9, 0.2);
   for (const x of [-21.25, -18.75]) b.box(S5, 2.3, 1.8, 0.06, x, 0.15, -53.6);   // gates
@@ -392,16 +424,19 @@ export function build(b) {
     b.box({ p: 6, m: 'car', e: false, a: 'drop', tint: '#ffffff' }, 1.6, 0.5, 0.05, x, 1.15, zb);   // blank sign panel
     b.box({ p: 6, m: 'duct', e: false, a: 'drop' }, 0.6, 0.95, 2.4, x, 0.05, zb + sd * 1.4);   // nested carts
   }
-  park(b, 6, rng(4), slots, [0, 3], 10, 62, 28);
+  park(b, 6, rng(4), slots, [0, 3], 10, 62, 18, 52);
   // the opening-day delivery: a box truck backed into the right dock
-  const tk = { p: 6, a: 'drop', e: false };
-  b.box({ ...tk, m: 'car', tint: '#ffffff' }, 2.5, 2.6, 7.2, 3, 1.15, D - 4.1);
-  b.box({ ...tk, m: 'line', s: false }, 2.3, 0.35, 9.6, 3, 0.8, D - 5.6);   // frame
-  b.box({ ...tk, m: 'car', tint: '#6f87a7' }, 2.4, 1.6, 2.0, 3, 0.9, D - 9.15);   // cab
-  b.box({ ...tk, m: 'car', tint: '#6f87a7' }, 2.3, 0.9, 1.0, 3, 0.75, D - 10.6);  // hood
-  b.box({ ...tk, m: 'tint' }, 2.2, 0.75, 0.06, 3, 1.75, D - 10.13);
-  for (const z of [D - 2.6, D - 3.9, D - 9.8]) b.pipe({ ...tk, m: 'line', s: false }, [1.85, 0.5, z], [4.15, 0.5, z], 0.5, 10);
-  b.contact(6, 3, D - 6.3, 2.6, 9.8, 0, 0.8);
+  if (b.photo) { boxTruck(b, 6, 3, D - 5.3, Math.PI); b.contact(6, 3, D - 5.3, 2.8, 9.8, 0, 0.8); }   // backed against the dock face, nose away from the wall
+  else {
+    const tk = { p: 6, a: 'drop', e: false };
+    b.box({ ...tk, m: 'car', tint: '#ffffff' }, 2.5, 2.6, 7.2, 3, 1.15, D - 4.1);
+    b.box({ ...tk, m: 'line', s: false }, 2.3, 0.35, 9.6, 3, 0.8, D - 5.6);   // frame
+    b.box({ ...tk, m: 'car', tint: '#6f87a7' }, 2.4, 1.6, 2.0, 3, 0.9, D - 9.15);   // cab
+    b.box({ ...tk, m: 'car', tint: '#6f87a7' }, 2.3, 0.9, 1.0, 3, 0.75, D - 10.6);  // hood
+    b.box({ ...tk, m: 'tint' }, 2.2, 0.75, 0.06, 3, 1.75, D - 10.13);
+    for (const z of [D - 2.6, D - 3.9, D - 9.8]) b.pipe({ ...tk, m: 'line', s: false }, [1.85, 0.5, z], [4.15, 0.5, z], 0.5, 10);
+    b.contact(6, 3, D - 6.3, 2.6, 9.8, 0, 0.8);
+  }
   // trees: shade trees in the end caps and the far strip, two by the storefront corners
   for (const x of [-61.6, 61.6]) for (const z of BAYS) b.tree({ p: 6, a: 'grow' }, x, z, 6.5, 'deciduous');   // outer end caps
   for (const x of [-59, -47, -35, -23, -11, 11, 23, 35, 47, 59]) b.tree({ p: 6, a: 'grow' }, x, 63, 6, 'deciduous');   // far landscape strip
@@ -431,6 +466,22 @@ export function build(b) {
     bed(b, 6, -24.3, 0.7, -10.9, 2.4, 1.4, 0.55, 0.15); bed(b, 6, 10.9, 0.7, 24.3, 2.4, 1.4, 0.55, 0.15);
     [[-3.2, 6.4, 0.3], [2.6, 7.6, -0.5], [-9.4, 3.2, 1.2], [5.4, 3.0, 2.2], [13.2, 8.2, 0.8]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.37) % 1, 0.96 + 0.05 * (i % 3)));
     for (const sx of [-1, 1]) roofCap(b, sx * 45, -20, 38, 40, 7);
+    // dock side: bollards at the well, grime streaks under each scupper and the dock lights
+    for (const [x, z] of [[-4.6, D - 1.4], [15.2, D - 1.4], [-4.6, D - 7.6], [15.2, D - 7.6]]) b.cyl({ p: 5, m: 'r_yellow', e: false, a: 'drop' }, 0.13, 1.0, x, 0, z, 'y', 8);
+    for (const x of [-21, -9, 17, 23]) aoStrip(b, 4, x - 0.3, D - 0.19, x + 0.3, D - 0.19, 7.7, 0, -5.4, 0);
+    for (const x of DOCKS) aoStrip(b, 4, x + 1.55, D - 0.34, x + 1.95, D - 0.34, 3.7, 0, -2.6, 0);
+    // crew, pickups, a portable toilet (above) and the material for each phase
+    crew(b, [1, 1], [[10.5, -21, 3.4], [-8, -25, 1.2], [-2, -31, 0.3], [14, -31, 2.2], [-16, -14, 4.2], [20, -42, 1]]);
+    pickup(b, [1, 5], 12, -56, Math.PI / 2, '#d9dadb'); pickup(b, [1, 5], -26, -56, -Math.PI / 2 + 0.2, '#3d4a63');
+    pallet(b, [1, 1], 21, -26, 0.2, 'rebar'); pallet(b, [1, 1], -21, -36, -0.1, 'rebar');
+    crew(b, [2, 2], [[-14, -30, 0.6, 0.15], [3, -18, 3.5, 0.15], [12, -32, 1, 0.15], [-6, -52, 1.8], [9, -50.5, 4], [-3, -42, 2.4, 0.15]]);
+    pallet(b, [2, 2], -14, -58.5, 0, 'joists'); pallet(b, [2, 2], -12, -61, 0.1, 'joists');
+    crew(b, [3, 3], [[-3, -40, 0.6, 0.15], [14, -16, 2.2, 0.15], [20, -52, 1.2], [-25, -58, 0.4], [4, -24, 3, 0.15]]);
+    pallet(b, [3, 3], 22, -57, Math.PI / 2, 'duct'); pallet(b, [3, 3], -19, -57, 0, 'pipe');
+    crew(b, [4, 4], [[-12, -12, 0.4, 0.2], [8, -20, 2, 0.2], [17, -8, 3.4, 0.2], [30, -50, 2.4], [-3, 12, 0.3]]);
+    pallet(b, [4, 4], -10, -14, Math.PI / 2, 'drywall'); pallet(b, [4, 4], 9, -24, 0.3, 'drywall'); pallet(b, [4, 4], 18, -12, -0.2, 'drywall');
+    crew(b, [5, 5], [[-6, 7, 0.2], [5, 7.5, 3.1], [12, 4, 2], [-12, 5, 1], [-9, -10, 0.5, 0.2]]);
+    pallet(b, [5, 5], -14, 9, 0.2, 'glass'); pallet(b, [5, 5], 14, 9.5, -0.3, 'glass');
     roadRing(b, -92, 92, -74, 84);
     farContext(b, 0, -10, rng);
   }
