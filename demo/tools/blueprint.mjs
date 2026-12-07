@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch } from './qa/cdp.mjs';
 import { HERO_K } from '../public/js/hero-core.js';
+import { heroHash } from './shoot-models.mjs';   // data-model: the model sources this drawing was made from (tests/hero-model.test.mjs)
 
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'partials', 'blueprint-a.html');
 const base = process.argv[2] || 'http://127.0.0.1:4321';
@@ -105,6 +106,6 @@ const pathD = (list) => {
   return d.replace(/l(-?\d+) (-?\d+)/g, (m, x, y) => `l${x}${y.startsWith('-') ? '' : ' '}${y}`);
 };
 const paths = ORDER.filter((k) => byCls.get(k).length).map((k) => `<path class="bp-l ${k}" pathLength="1" d="${pathD(byCls.get(k))}"/>`).join('');
-const svg = `<svg class="bp draw" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true">${paths}</svg>`;
+const svg = `<svg class="bp draw" data-model="${heroHash()}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true">${paths}</svg>`;
 writeFileSync(OUT, svg);
 console.log(`blueprint: ${segs.out.length} segments, ${seen.size} kept, ${Math.round(svg.length / 1024)} KB -> ${path.relative(process.cwd(), OUT)}`);

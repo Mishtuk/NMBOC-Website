@@ -24,6 +24,7 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
+- **2026-12-07 Desktop ROUND 6 (owner feedback on to-do items 7, 4 and r5 list).** Brief `docs/review/r6/brief.md` (T1 tour layout + buttons, T2 vibrant buildings, T3 first-load swap, T4 per-store models, T5 Home latest jobs scattered/smaller, T6 Home careers sizing + Careers depth, T7 site buttons). Boss writes `docs/review/r6/orders.md`; researcher writes `docs/research/store-refs/` (Chrome in use by it); builds follow the orders; log `docs/review/r6/log.md`. Resume: read orders.md + log.md, run the next unbuilt order.
 - **2026-12-07 Desktop: owner to-do `docs/TODO.md` ALL 13 ITEMS BUILT.** Done: 3, 4, 9-12. Built, waiting on owner's look: 1 (HQ 8.0), 2 (A/B/C 8.1), 5 (only brands with real job photos clickable; 12 plain logos until photos exist; no public photos of NMBOC work for them), 6 (speed, numbers in docs/review/todo-6-speed.md; 4G phone slightly slower), 7-8 (tour stepper + recent projects), 13 (services mega menu). Optional polish: A side-view car, excavator slab, soil streaks; unused .ph-tag CSS.
 - **2026-12-04 Desktop (owner: take over, keep working unattended, as many refinement loops as possible).**
   Desktop owns round 2. W5 copy prep done (`docs/design/copy-r2.md`, fact-check PASS, 07f9438). Running: W2 review 2

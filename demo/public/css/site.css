@@ -1207,6 +1207,70 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .about-hero .offset-fig { align-self: stretch; margin-bottom: 0; }
 @media (min-width: 820px) { .about-hero .offset-fig .fig, .about-hero .offset-fig .frame { height: 100%; } .about-hero .offset-fig .frame { aspect-ratio: auto; min-height: 26rem; } }
 .about-hero .frame::before { display: none; }
+
+/* ---------- round 6 T6: Home career sizing, Careers depth ---------- */
+.home-career .offset { align-items: stretch; }
+.home-career .offset > .offset-fig { margin-inline: 0; }
+.home-career .offset-fig .frame { width: 100%; aspect-ratio: 16 / 9; max-height: 18rem; }
+@media (min-width: 820px) {
+  .home-career .offset > .offset-fig { grid-column: 1 / span 5; align-self: stretch; }
+  .home-career .offset > .offset-text { grid-column: 7 / -1; padding-block: var(--s-4); }
+  .home-career .offset-fig .fig, .home-career .offset-fig .frame { height: 100%; }
+  .home-career .offset-fig .frame { aspect-ratio: auto; max-height: none; min-height: 13rem; }
+}
+@media (min-width: 1100px) {
+  .home-career .offset > .offset-fig { grid-column: 1 / span 4; }
+  .home-career .offset > .offset-text { grid-column: 6 / span 6; }
+}
+body.careers .owner-ph { display: inline-block; max-width: 100%; padding: 8px 12px; border: 1px dashed var(--field); border-radius: 4px; background: var(--bg2); color: var(--muted); font: 400 .8125rem/1.4 var(--font-mono); overflow-wrap: anywhere; }
+.careers .tint .owner-ph { background: var(--surface); }
+.kinds-grid { display: grid; gap: 24px; margin: 0; padding: 0; list-style: none; grid-template-columns: minmax(0, 1fr); }
+.kind { display: flex; flex-direction: column; gap: var(--s-1); }
+.kind .frame::before { display: none; }
+.kind h3 { margin-top: var(--s-1); }
+.kind p { color: var(--muted); }
+.kind .arrow-link { margin-top: auto; }
+@media (min-width: 560px) and (max-width: 819px) { .kind { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 24px; align-content: start; } .kind > .fig { grid-row: 1 / span 4; } .kind > :not(.fig) { grid-column: 2; } .kind h3 { margin-top: 0; } }
+@media (min-width: 820px) { .kinds-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .kinds-grid > .kind:nth-child(2) { margin-top: 32px; } }
+.field-sec .ph-tag { margin-top: var(--s-1); }
+.field-strip { margin-top: var(--s-4); }
+.fs-row { display: flex; gap: 12px; margin: 0; padding: 0 0 var(--s-1); list-style: none; overflow-x: auto; scroll-snap-type: x proximity; }
+.fs-row:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.fs-row > li { flex: 0 0 78%; scroll-snap-align: start; }
+.fs-row .frame { aspect-ratio: 4 / 3; }
+.fs-row .frame::before { display: none; }
+.fs-quote { margin-top: var(--s-3); }
+@media (min-width: 640px) {
+  .field-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+  .fs-row { display: contents; }
+  .fs-row > li:nth-child(even) { margin-top: 40px; }
+  .fs-quote { margin: 0; align-self: center; }
+}
+@media (min-width: 1100px) {
+  .field-strip { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .fs-row > li:nth-child(n) { margin-top: 0; grid-row: 1; }
+  .fs-row > .fs1 { grid-column: 1 / span 4; } .fs-row > .fs1 .frame { aspect-ratio: 4 / 5; }
+  .fs-row > .fs2 { grid-column: 5 / span 3; margin-top: 64px; }
+  .fs-row > .fs3 { grid-column: 8 / span 2; margin-top: 16px; } .fs-row > .fs3 .frame { aspect-ratio: 4 / 5; }
+  .fs-row > .fs4 { grid-column: 10 / span 3; margin-top: 96px; }
+  .fs-row > .fs5 { grid-column: 2 / span 3; grid-row: 2; }
+  .fs-quote { grid-column: 7 / -1; grid-row: 2; }
+}
+.hire h2 { margin-bottom: var(--s-4); }
+.hire .actions .btn { max-width: 100%; overflow-wrap: anywhere; }
+.hire-steps { counter-reset: n; display: grid; gap: var(--s-4) 24px; margin: 0; padding: 0; list-style: none; grid-template-columns: minmax(0, 1fr); }
+.hire-steps > li { counter-increment: n; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); column-gap: var(--s-1); align-content: start; padding-top: var(--s-2); border-top: 2px solid var(--text); }
+.hire-steps > li::before { content: counter(n, decimal-leading-zero); grid-column: 1; grid-row: 1 / span 3; color: var(--accent); font: 600 2.75rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.hire-steps > li > * { grid-column: 2; }
+.hire-steps p { margin-top: var(--s-1); color: var(--muted); }
+@media (min-width: 640px) {
+  .hire-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hire-steps > li { grid-template-columns: minmax(0, 1fr); }
+  .hire-steps > li::before { grid-row: auto; margin-bottom: var(--s-1); }
+  .hire-steps > li > * { grid-column: 1; }
+}
+@media (min-width: 1100px) { .hire-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 819px) { .about-hero .offset-fig { order: 2; margin-top: 0; } .about-hero .offset-text { padding-bottom: var(--s-4); } }
 /* Leadership: compact rows, a 64px initials frame beside name, role and one line (stand-ins are labelled, never a face) */
 .team { display: grid; gap: var(--s-3) var(--s-5); grid-template-columns: minmax(0, 1fr); }
@@ -1325,6 +1389,31 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .jobcard h3 a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .jobcard h3 a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .jobcard .label { margin: 0 0 var(--s-1); color: var(--muted); white-space: normal; }
+/* Home "Latest jobs" (#job-log only; the tour's [[jobcards]] keeps the rules above): small, staggered, left-weighted */
+#job-log .jobs-head { max-width: 38ch; margin-bottom: 2rem; }
+#job-log .jobs-head .sec-lede { margin: var(--s-1) 0 0; }
+#job-log .jobcards { margin-top: 0; gap: 40px 24px; }
+#job-log .jobcard { gap: 10px; }
+#job-log .jobcard-b { overflow-wrap: anywhere; }   /* 200% text at 390: a long town line wraps inside its column */
+#job-log .jobcard .frame { border-radius: 4px; }
+#job-log .jobcard .label { margin: 0; font-size: .8125rem; }
+#job-log .jobcard h3 { font-size: var(--step-0); font-weight: 600; line-height: 1.3; }
+@media (max-width: 639.98px) {
+  #job-log .jobcards { gap: var(--s-4); }
+  #job-log .jobcard { grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; column-gap: 12px; }
+}
+@media (min-width: 640px) and (max-width: 1099.98px) {
+  #job-log .jobcard:nth-child(even) { margin-top: 48px; }
+}
+@media (min-width: 1100px) {
+  #job-log .jobcards { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px 24px; align-items: start; }
+  #job-log .jobcard:nth-child(1) { grid-area: 1 / 1 / auto / span 4; max-width: 360px; }
+  #job-log .jobcard:nth-child(2) { grid-area: 1 / 6 / auto / span 3; margin-top: 88px; }
+  #job-log .jobcard:nth-child(3) { grid-area: 1 / 10 / auto / span 3; margin-top: 32px; }
+  #job-log .jobcard:nth-child(4) { grid-area: 2 / 2 / auto / span 3; }
+  #job-log .jobcard:nth-child(5) { grid-area: 2 / 5 / auto / span 4; max-width: 360px; margin-top: 56px; }
+  #job-log .jobcard:nth-child(6) { grid-area: 2 / 9 / auto / span 3; margin-top: 16px; }
+}
 /* Brand viewer: brand listed, photos not in yet */
 .ph-tag { display: inline-block; padding: .125rem .625rem; border: 1px solid currentColor; border-radius: 999px; color: var(--muted); font: 600 var(--step--1)/1.4 var(--font-body); }
 /* About: what you can count on */

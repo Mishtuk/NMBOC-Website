@@ -17,7 +17,7 @@ export const config = {
 };
 
 // a brick-and-EIFS drive-thru pad: brick base and entry tower, cream EIFS walls, bronze storefront, a rust-orange sign panel (no name, no logo)
-export const materials = makeMaterials({ panel: '#c9bfa9', trim: '#7e7366', eifs: '#b8ad94', accent: '#9a4a2c', brick: '#7f4838', nbr: '#a69d8b', topY: 5.2, center: [0, 2] });
+export const materials = makeMaterials({ panel: '#c9bfa9', trim: '#7e7366', eifs: '#b8ad94', accent: '#b44e26', brick: '#7f4838', nbr: '#a69d8b', topY: 5.2, center: [0, 2] });
 
 export function build(b) {
   const X0 = -9, X1 = 9, Z0 = -6, Z1 = 5, H = 4.6;

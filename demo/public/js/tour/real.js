@@ -209,12 +209,12 @@ export function asphaltTex({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks
  *  fine per-pixel noise (+-7 %) and 1 px vertical streaks. Tile 20 x 20 m. */
 export function grassTex(seed = 6, S = 1024, lush = false) {   // lush: summer turf for the retail buildings (the HQ shows late autumn)
   const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), ppm = S / 20;
-  x.fillStyle = lush ? '#767a44' : '#707245'; x.fillRect(0, 0, S, S);
-  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(104,114,58,A)' : 'rgba(99,111,61,A)', 0.9, S, S);    // green patches #6c7a42 (rendered)
-  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(132,126,74,A)' : 'rgba(122,108,73,A)', 0.85, S, S);   // straw / brown #867650
-  for (let i = 0; i < 24; i++) blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? (lush ? 'rgba(96,108,54,A)' : 'rgba(96,110,60,A)') : (lush ? 'rgba(118,126,72,A)' : 'rgba(124,116,80,A)'), 0.1 + rand() * 0.12, S, S);
+  x.fillStyle = lush ? '#5e8438' : '#707245'; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(78,124,48,A)' : 'rgba(99,111,61,A)', 0.9, S, S);    // green patches #6c7a42 (rendered)
+  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(122,138,66,A)' : 'rgba(122,108,73,A)', 0.85, S, S);   // straw / brown #867650
+  for (let i = 0; i < 24; i++) blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? (lush ? 'rgba(74,112,44,A)' : 'rgba(96,110,60,A)') : (lush ? 'rgba(108,138,64,A)' : 'rgba(124,116,80,A)'), 0.1 + rand() * 0.12, S, S);
   for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, 22 + rand() * 36, 'rgba(100,84,56,A)', 0.4, S, S);   // a few worn bare spots
-  const blades = lush ? ['#6a7440', '#7a7e4a', '#62703a', '#848a50', '#6e7a44'] : ['#6a7040', '#79784a', '#5f6a38', '#82774d', '#6e7243'];
+  const blades = lush ? ['#5a8236', '#6c9042', '#4f7430', '#7a9a4c', '#628a3c'] : ['#6a7040', '#79784a', '#5f6a38', '#82774d', '#6e7243'];
   for (let i = 0; i < 18000; i++) {
     const px = rand() * S, py = rand() * S, a = -Math.PI / 2 + (rand() - 0.5) * 1.6, l = 3 + rand() * 6;
     x.strokeStyle = blades[Math.floor(rand() * blades.length)]; x.globalAlpha = 0.18 + rand() * 0.2; x.lineWidth = 1;
@@ -375,8 +375,8 @@ export function hedgeTex(seed = 35) {
 /** Farmland beyond the lot: big soft tone patches, a few field edges and furrow stripes. Tile 160 m. */
 export function farmTex(seed = 41, lush = false) {
   const S = 1024, rand = rng(seed), c = cv(S, S), x = c.getContext('2d');
-  x.fillStyle = lush ? '#777a46' : '#77784a'; x.fillRect(0, 0, S, S);   // dormant olive, to meet the lawn
-  const cols = lush ? ['rgba(100,110,56,A)', 'rgba(136,134,80,A)', 'rgba(92,104,52,A)', 'rgba(150,134,88,A)', 'rgba(104,114,60,A)'] : ['rgba(98,112,64,A)', 'rgba(134,126,84,A)', 'rgba(94,108,60,A)', 'rgba(128,112,78,A)', 'rgba(86,98,58,A)'];
+  x.fillStyle = lush ? '#64853f' : '#77784a'; x.fillRect(0, 0, S, S);   // dormant olive (HQ) / summer green (retail, r6 T2), to meet the lawn
+  const cols = lush ? ['rgba(86,124,52,A)', 'rgba(138,146,78,A)', 'rgba(76,112,46,A)', 'rgba(156,144,90,A)', 'rgba(98,132,58,A)'] : ['rgba(98,112,64,A)', 'rgba(134,126,84,A)', 'rgba(94,108,60,A)', 'rgba(128,112,78,A)', 'rgba(86,98,58,A)'];
   for (let i = 0; i < 26; i++) blotch(x, rand() * S, rand() * S, 120 + rand() * 260, cols[Math.floor(rand() * cols.length)], 0.3 + rand() * 0.3, S, S);
   for (let i = 0; i < 6; i++) {   // fields: a faint furrow direction per rectangle
     const fx = rand() * S, fy = rand() * S, fw = 160 + rand() * 260, fh = 120 + rand() * 200, ang = rand() < 0.5 ? 0 : Math.PI / 2;
@@ -433,10 +433,15 @@ const sph = (r, fn) => {
   return g;
 };
 /** Procedural sky: { env (PMREM, for reflections and fill), bg (equirect background), horizon (THREE.Color for the fog) }. sunDir: unit [x,y,z]. */
-export function makeSky(renderer, sunDir, dark = false) {
-  const stops = dark
-    ? [[-1, '#1a1c20'], [-0.02, '#2a2d34'], [0, '#46506a'], [0.25, '#26324f'], [1, '#0f1730']]
-    : [[-1, '#c9ccce'], [-0.02, '#d6d9dc'], [0, '#dfe3e6'], [0.12, '#d3d6dc'], [0.45, '#c9ced5'], [1, '#bcc3cc']];   // overcast, as in the photos
+/** clear (owner r6 T2 "more vibrant, not so gloomy"): a clear summer day (blue dome, a few fair-weather cumulus, warm low sun) and a
+ *  blue-hour dusk in the dark theme; without it the HQ keeps the overcast of its own photos. */
+export function makeSky(renderer, sunDir, dark = false, clear = false) {
+  const stops = clear
+    ? (dark ? [[-1, '#1c1f22'], [-0.02, '#2c323a'], [0, '#6a7896'], [0.2, '#34507e'], [1, '#162a55']]
+      : [[-1, '#8f9478'], [-0.02, '#b8bea6'], [0, '#e2ecf3'], [0.1, '#bcd7ef'], [0.4, '#8fbbe6'], [1, '#5f98d4']])
+    : dark
+      ? [[-1, '#1a1c20'], [-0.02, '#2a2d34'], [0, '#46506a'], [0.25, '#26324f'], [1, '#0f1730']]
+      : [[-1, '#c9ccce'], [-0.02, '#d6d9dc'], [0, '#dfe3e6'], [0.12, '#d3d6dc'], [0.45, '#c9ced5'], [1, '#bcc3cc']];   // overcast, as in the photos
   const at = (y, out) => {
     let i = 0; while (i < stops.length - 2 && y > stops[i + 1][0]) i++;
     const [y0, c0] = stops[i], [y1, c1] = stops[i + 1], t = Math.min(1, Math.max(0, (y - y0) / (y1 - y0)));
@@ -454,9 +459,9 @@ export function makeSky(renderer, sunDir, dark = false) {
   // background (2048 x 1024 equirect canvas): dark = the same gradient as the env; light = broken cumulus over blue gaps with a hazy
   // horizon band (photos 100711 / 100736). The env map above stays a uniform overcast so the lighting stays soft.
   const W = 3072, H = 1536, K = W / 2048, c0 = cv(W, H), x0 = c0.getContext('2d'), rand = rng(21);
-  const bgStops = dark ? null : [[-1, '#dfe3e6'], [0.1, '#dcdfe3'], [0.3, '#d3d6dc'], [1, '#d3d6dc']];   // overcast deck #d3d6dc over the dome, hazy at the horizon (photos 100711 / 100736)
+  const bgStops = dark || clear ? null : [[-1, '#dfe3e6'], [0.1, '#dcdfe3'], [0.3, '#d3d6dc'], [1, '#d3d6dc']];   // overcast deck #d3d6dc over the dome, hazy at the horizon (photos 100711 / 100736)
   const bgAt = (y, out) => {
-    if (dark) return at(y, out);
+    if (dark || clear) return at(y, out);
     let i = 0; while (i < bgStops.length - 2 && y > bgStops[i + 1][0]) i++;
     const [y0, c0_] = bgStops[i], [y1, c1] = bgStops[i + 1], t = Math.min(1, Math.max(0, (y - y0) / (y1 - y0)));
     return out.set(c0_).lerp(new THREE.Color(c1), t);
@@ -464,7 +469,25 @@ export function makeSky(renderer, sunDir, dark = false) {
   const g = x0.createLinearGradient(0, 0, 0, H);
   for (let i = 0; i <= 32; i++) { const v = i / 32, y = Math.sin((0.5 - v) * Math.PI), col = bgAt(y, new THREE.Color()); g.addColorStop(v, `#${col.getHexString(THREE.SRGBColorSpace)}`); }
   x0.fillStyle = g; x0.fillRect(0, 0, W, H);
-  if (!dark) {
+  if (clear && !dark) {
+    // fair-weather cumulus: sparse flat-based puffs low over the horizon (white tops, a soft blue-grey base), blue sky between
+    const layer = cv(W, H), lx = layer.getContext('2d');
+    for (let i = 0; i < 70; i++) {
+      const el = 4 + Math.pow(rand(), 1.6) * 30, cx = rand() * W, cy = H * (0.5 - el / 180), sc = (0.5 + rand()) * (1.2 - el / 60) * K;
+      for (let j = 0; j < 7; j++) {
+        const dx = (rand() - 0.5) * 220 * sc, dy = -rand() * 30 * sc, r = (26 + rand() * 34) * sc;
+        for (const ox of [-W, 0, W]) {
+          lx.globalAlpha = 0.5; lx.fillStyle = '#c3cfdc'; lx.beginPath(); lx.ellipse(cx + dx + ox, cy + dy + r * 0.25, r * 1.5, r * 0.55, 0, 0, Math.PI * 2); lx.fill();
+          lx.globalAlpha = 0.75; lx.fillStyle = '#fbfcfd'; lx.beginPath(); lx.ellipse(cx + dx + ox, cy + dy - r * 0.2, r * 1.3, r * 0.75, 0, 0, Math.PI * 2); lx.fill();
+        }
+      }
+    }
+    lx.globalAlpha = 1;
+    x0.filter = 'blur(6px)';
+    for (const ox of [-W, 0, W]) x0.drawImage(layer, ox, 0);
+    x0.filter = 'none';
+  }
+  if (!dark && !clear) {
     // overcast stratocumulus deck: thin irregular blue gaps (#9fb3cc, only above 30 deg), then big soft rolls (4:1 ellipses, all roughly
     // parallel, blur 24 px, no hard edges): a grey underside (#a9b0b9) drawn first, lighter tops (#eceef1) just above it
     const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };

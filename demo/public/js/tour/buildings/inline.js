@@ -17,7 +17,7 @@ export const config = {
 };
 
 // a brick-veneer strip centre: brick shell and right-hand neighbour, EIFS on the left-hand neighbour, painted drywall inside, a slate-teal accent
-export const materials = makeMaterials({ panel: '#b9b0a0', trim: '#a39a89', eifs: '#b3aa97', accent: '#3f5f5a', brick: '#8b5642', nbr: '#a99c84', topY: 6.8, center: [0, -8] });
+export const materials = makeMaterials({ panel: '#b9b0a0', trim: '#a39a89', eifs: '#b3aa97', accent: '#23726a', brick: '#8b5642', nbr: '#a99c84', topY: 6.8, center: [0, -8] });
 
 const CEIL = 3.3;
 

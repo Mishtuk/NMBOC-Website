@@ -77,12 +77,14 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
   </div>
     ${compact ? '' : `
     <div class="tour-tools">
-      <fieldset class="tour-views"><legend class="tour-vh">${esc(t.view)}</legend>
+      <fieldset class="tour-views btn-group"><legend class="tour-vh">${esc(t.view)}</legend>
         <label class="tour-seg"><input type="radio" name="${id}-v" value="orbit" checked><span>${esc(t.orbit)}</span></label>
         <label class="tour-seg"><input type="radio" name="${id}-v" value="walk"><span>${esc(t.walk)}</span></label>
       </fieldset>
-      <button type="button" class="tour-btn tour-icon-btn" data-act="zoomin" aria-label="${esc(t.zoomIn)}">${icon('plus')}</button>
-      <button type="button" class="tour-btn tour-icon-btn" data-act="zoomout" aria-label="${esc(t.zoomOut)}">${icon('minus')}</button>
+      <span class="btn-group">
+        <button type="button" class="tour-btn tour-icon-btn" data-act="zoomin" aria-label="${esc(t.zoomIn)}">${icon('plus')}</button>
+        <button type="button" class="tour-btn tour-icon-btn" data-act="zoomout" aria-label="${esc(t.zoomOut)}">${icon('minus')}</button>
+      </span>
       <button type="button" class="tour-btn" data-act="reset">${icon('reset')}<span>${esc(t.reset)}</span></button>
       ${pauseBtn}
     </div>
@@ -101,8 +103,10 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
   <div class="tour-phasebar">
     <div class="tour-prevnext">
       ${playAll ? `<button type="button" class="tour-btn" data-act="play" hidden>${icon('play')}<span>${esc(t.playAll)}</span></button>` : ''}
+      ${compact ? '' : '<span class="btn-group">'}
       <button type="button" class="tour-btn" data-act="prev">${icon('prev')}<span>${short(t.prev)}</span></button>
       <button type="button" class="tour-btn" data-act="next"><span>${short(t.next)}</span>${icon('next')}</button>
+      ${compact ? '' : '</span>'}
     </div>
   </div>
   <div class="tour-info">

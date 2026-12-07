@@ -17,7 +17,7 @@ export const config = {
 };
 
 // painted tilt-up panels in a warm greige, EIFS entry tower, split-face wainscot, a dark teal sign band (no name, no logo)
-export const materials = makeMaterials({ panel: '#afa491', trim: '#716b60', eifs: '#b9b2a0', accent: '#2f4f6e', nbr: '#bab4a7', topY: 8.9, center: [0, -10], block: '#8d8a84' });
+export const materials = makeMaterials({ panel: '#afa491', trim: '#716b60', eifs: '#b9b2a0', accent: '#245f96', nbr: '#bab4a7', topY: 8.9, center: [0, -10], block: '#8d8a84' });
 
 export function build(b) {
   const W = 25, D = -46, H = 8.9;

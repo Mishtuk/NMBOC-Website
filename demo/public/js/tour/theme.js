@@ -79,10 +79,18 @@ export function readPalette() {
     glow: glowVar ? cssToColor(glowVar, '#4a7fc9') : mix(base.accent, new THREE.Color('#6fa8ff'), 0.45),   // --tour-glow if a palette sets one
   };
   p.tarFaded = mix(p.tar, base.wall, dark ? 0.12 : 0.2);   // HQ: the re-roofed east section and membrane seams
-  // lot trees: canopy a shade deeper than the lawn green, evergreens deeper still, bark a warm grey-brown
-  p.leaf = dark ? mix(p.lawn, new THREE.Color('#3a5c3a'), 0.3) : mix(p.lawn, new THREE.Color('#4f7044'), 0.32);
-  p.conifer = mix(p.leaf, new THREE.Color(dark ? '#16281e' : '#2f4a3a'), 0.45);
   p.bark = mix(mix(base.steel, new THREE.Color('#6e5a49'), 0.55), base.ground, dark ? 0.1 : 0.2);
+  // owner r6 T2 ("more vibrant, not so gloomy"): the drawn model sits in a clear day, a soft blue sky over green ground, glass
+  // that carries the sky's blue (a blue-hour dusk in the dark theme). The page's own --tour-sky stays the drawing's paper.
+  p.paper = base.sky;
+  p.sky = mix(base.sky, new THREE.Color(dark ? '#1f3558' : '#a6cdef'), dark ? 0.75 : 0.72);
+  p.ground = mix(base.ground, new THREE.Color(dark ? '#243a26' : '#a3c784'), dark ? 0.6 : 0.7);
+  p.glass = mix(base.glass, new THREE.Color(dark ? '#3a5f8a' : '#7fb2e0'), 0.55);
+  p.lawn = mix(p.lawn, new THREE.Color(dark ? '#2c4a26' : '#7fae58'), 0.55);
+  p.foliage = mix(p.foliage, new THREE.Color(dark ? '#355a34' : '#76a35a'), 0.55);
+  // lot trees: canopy a shade deeper than the lawn green, evergreens deeper still, bark a warm grey-brown
+  p.leaf = dark ? mix(p.lawn, new THREE.Color('#3a5c3a'), 0.3) : mix(p.lawn, new THREE.Color('#4f7a3c'), 0.3);
+  p.conifer = mix(p.leaf, new THREE.Color(dark ? '#16281e' : '#2f4a3a'), 0.45);
   if (season === 'snow' || season === 'christmas') snowOver(p, base, dark);
   return p;
 }

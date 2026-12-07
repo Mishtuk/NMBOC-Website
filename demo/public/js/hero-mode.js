@@ -11,8 +11,13 @@
   if (!scroll) {
     var l = document.createElement('link');
     l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp'; l.fetchPriority = 'high'; l.setAttribute('fetchpriority', 'high');
-    l.setAttribute('imagesrcset', '/media/model-a-6-480.webp 480w, /media/model-a-6-960.webp 960w, /media/model-a-6-1600.webp 1600w');
-    l.setAttribute('imagesizes', '(min-width: 1100px) 58vw, 100vw');
+    // dark theme: hero.css shows the dark render (image-set 1x / 2x) instead, so that is the one to start
+    var t = d.getAttribute('data-theme'), dark = t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) l.href = '/media/model-a-6-dark-' + (w < 700 ? (devicePixelRatio > 1.5 ? 960 : 480) : (devicePixelRatio > 1.5 ? 1600 : 960)) + '.webp';
+    else {
+      l.setAttribute('imagesrcset', '/media/model-a-6-480.webp 480w, /media/model-a-6-960.webp 960w, /media/model-a-6-1600.webp 1600w');
+      l.setAttribute('imagesizes', '(min-width: 1100px) 58vw, 100vw');
+    }
     document.head.appendChild(l);
   }
 })();

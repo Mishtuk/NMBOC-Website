@@ -26,16 +26,18 @@ export const REMAP = {
 /** Materials that bring their own UVs (alpha-map decals) or swap the flat-face UVs. */
 export const KEEP_UV = ['r_blob', 'r_ao', 'r_leafc', 'r_tlineC', 'r_pile', 'r_pileG'];
 
-// ---- lighting rig (stage.applyRig): the HQ's overcast, soft light; the retail lots are fresher, so the paint is less worn ----
+// ---- lighting rig (stage.applyRig): a clear summer day (owner r6 T2: "more vibrant, not so gloomy"): blue sky, a warm key sun with
+// crisper shadows, sky-blue fill; the dark theme is a blue-hour dusk. The retail lots are fresher, so the paint is less worn ----
 export const RIG = {
-  env: { light: 1.0, dark: 0.5 },
-  hemi: { light: ['#e4e8ee', '#8a8268', 1.2], dark: ['#5a6a94', '#2a261c', 0.9] },
-  sun: { light: ['#fff4e6', 1.4], dark: ['#c3d2ec', 1.4] },
+  sky: 'clear',
+  env: { light: 0.9, dark: 0.6 },
+  hemi: { light: ['#d4e4f4', '#7d8a58', 1.0], dark: ['#5f78a8', '#2a2c20', 1.0] },
+  sun: { light: ['#ffe6c2', 2.4], dark: ['#d6c3b0', 1.3] },
   amb: { light: 0.03, dark: 0.15 },
-  exposure: { light: 1.0, dark: 1.15 },
-  shadowR: 6, bg: 1, paint: 0.8,
+  exposure: { light: 1.08, dark: 1.2 },
+  shadowR: 3, bg: 1, paint: 0.8,
 };
-export const FOG = [150, 650];
+export const FOG = [200, 820];   // clear air: the haze starts further out than under the HQ's overcast
 const lawn = lazy(() => { const g = grassTex(6, 1024, true).map; g.repeat.set(1400 / 20, 1400 / 20); g.needsUpdate = true; return g; });
 export const ground = () => ({ map: lawn() });
 
@@ -86,12 +88,12 @@ export function makeMaterials(o = {}) {
     r_cast: tex('cast', 0.9, 0, 0.8),   // formed concrete (footings, walls, curbs): no joints
     r_floor: tex('floor', 0.4, 0, 0.3),
     r_prim: plain('#8d8f8c', 0.55, 0.35), r_spr: plain('#6e2a22', 0.6, 0.3), r_vest: plain('#c9ea2e', 0.7), r_vesto: plain('#ff7a1a', 0.7), r_ptoilet: plain('#3f7f97', 0.55), r_screen: plain('#2a4333', 0.9), r_post: plain('#a3a7ab', 0.5, 0.6),
-    r_core: plain('#465a30', 1), r_sign: plain('#8c949a', 0.6, 0.1), r_oxide: plain('#7a4a3b', 0.6, 0.3),   // shop-primed grey joists, red-oxide columns and beams
+    r_core: plain('#46692c', 1), r_sign: plain('#8c949a', 0.6, 0.1), r_oxide: plain('#7a4a3b', 0.6, 0.3),   // shop-primed grey joists, red-oxide columns and beams
     r_stud: plain('#b8bdc2', 0.4, 0.85), r_gyp: plain('#e1dfd8', 0.95), r_ply: plain('#b08d58', 0.85), r_ceil: plain('#e6e5e0', 0.95),
     r_yellowm: plain('#d9a517', 0.55, 0.2), r_orange: plain('#d4631f', 0.7), r_accent: plain(accent, 0.45, 0.25), r_snow: plain('#eef2f6', 1),
-    r_turf: plain('#6b7542', 1, 0, '#e8eef5'), r_tlineS: plain('#46583a', 1), r_led: plain('#f1efe8', 0.5, 0.1), r_form: plain('#c2a574', 0.9), r_fab: plain('#232425', 0.9),
-    r_leaf: () => hash(std('#58763c', 1), 'float lo = 0.5 + 0.5 * sin(vWp.x * 1.7 + sin(vWp.z * 1.3) * 2.0) * cos(vWp.y * 2.3 + vWp.z * 1.9); float ln = fract(sin(dot(floor(vWp * 7.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= (0.62 + 0.4 * lo + 0.2 * ln) * (0.62 + 0.45 * smoothstep(1.5, 8.0, vWp.y));'),
-    r_shrub: () => hash(std('#4a6a35', 1), 'vec3 lc = floor(vWp * 5.0); float ln = fract(sin(dot(lc, vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= 0.66 + 0.55 * ln;'),
+    r_turf: plain('#64883f', 1, 0, '#e8eef5'), r_tlineS: plain('#456a36', 1), r_led: plain('#f1efe8', 0.5, 0.1), r_form: plain('#c2a574', 0.9), r_fab: plain('#232425', 0.9),
+    r_leaf: () => hash(std('#5a8a38', 1), 'float lo = 0.5 + 0.5 * sin(vWp.x * 1.7 + sin(vWp.z * 1.3) * 2.0) * cos(vWp.y * 2.3 + vWp.z * 1.9); float ln = fract(sin(dot(floor(vWp * 7.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= (0.62 + 0.4 * lo + 0.2 * ln) * (0.62 + 0.45 * smoothstep(1.5, 8.0, vWp.y));'),
+    r_shrub: () => hash(std('#4a7a32', 1), 'vec3 lc = floor(vWp * 5.0); float ln = fract(sin(dot(lc, vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= 0.66 + 0.55 * ln;'),
     r_farmX: () => {   // fades out toward the lot: the lawn shows inside ~110 m, the farmland takes over beyond ~180 m
       const f = maps(std('#ffffff', 1), T.farm());
       Object.assign(f, { transparent: true, depthWrite: false }); f.userData.color = '#ffffff'; f.userData.snow = '#e8eef5';

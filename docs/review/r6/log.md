@@ -1,0 +1,31 @@
+# Round 6 log
+
+## O3 (T5 Home latest jobs) - coder, Sonnet/high
+- `.jobs-head` replaces the split head (uses existing `arrow-link`, spec's `link-arrow` does not exist); scoped `#job-log` block in site.css.
+- 1440: 360/286 px cards on a 12-col stagger, no equal adjacent tops; 640-1099: 2-col zig-zag; 390: 120x90 compact rows.
+- No horizontal overflow at 1440/768/390; node --test 189/189; shots .work/shots/r6/t5/.
+- Open: check-site `/` fails "overflow at 200% text: 35px at 390" from `.reel` (not O3) -> given to O4.
+- Tip: run check-site from Git Bash with MSYS_NO_PATHCONV=1.
+
+## O1 T1 tour layout (coder, 2026-12-07)
+- tour.html head unwrapped (h1 cols 1-5, lede cols 6-12); ui.js wraps zoom pair and Previous|Next in `.btn-group` (non-compact only), views fieldset gets `.btn-group`; tour.json hints rewritten (56 chars each, name on-screen arrows + drag/swipe; walkOn names buttons, W A S D, arrow keys).
+- tour.css: new Round 6 T1 block (+ old docked-grid/1280/tools/covered rules removed); T7 button look scoped to `.tour-page`. Grid only under `.js`, so the no-JS figure grid is unchanged.
+- 1440: rule 588 px, stage 0-1037 + panel 403 to the edge, picker docked on the panel, one control row (hint + Play + Previous|Next, same top +-14 px), no <44 px buttons; 1100 stacks hint then buttons; 390 no overflow, tap order unchanged. Panel scrolls inside by ~100 px at 1440x900.
+- Addendum A #2 says the walk hint "names only arrow keys or WASD", which contradicts the order and owner r5 #3; I named the on-screen arrows too (mediator may rule).
+- node --test 191/191; check-site /tour.html + /retail-build-outs.html PASS; shots .work/shots/r6/t1/.
+
+## Lead ruling (O1 hint conflict)
+- Owner r5 #3 is explicit: walk hint only says arrow keys or WASD. hintWalk = "Use the arrow keys or W A S D to move." Tests 191/191.
+
+## O2 T2+T3 (tour-builder, 2026-12-07)
+- T2: retail rig is a clear summer day (real.js makeSky `clear`: blue dome + fair-weather cumulus, blue-hour dusk in dark; RIG warm sun 2.4, crisper shadows, exposure 1.08, haze from 200 m), lush grass/farmland and leaves greener, storefront accents A #245f96 / B #23726a / C #b44e26. Drawn look (Home hero): theme.js keeps --tour-sky as the drawing paper (`p.paper`) and derives a blue sky, green ground, sky-blue glass, greener lawn/trees for every scheme; stage.js crossfades paper -> sky with the drawing; warmer SUN_DAY. HQ keeps its own overcast rig (matches its real photos).
+- T3: blueprint regenerated (now carries `data-model` hash); tap still `model-a-6-*` reshot from the hero's own Stage (drawn look, cameraAt(6), HERO_K, 2.4:1 so cover-crop equals the canvas at any aspect) via `node tools/shoot-models.mjs <base> hero`, plus a real dark still `model-a-6-dark-*` chosen by hero.css before paint (invert now only on the no-WebGL flipbook); hero-mode.js preloads the right one. New test `tests/hero-model.test.mjs` fails when model sources or --tour colours change without regenerating.
+- Measured MAD first vs settled: Home scroll 1440 light 0.54% / dark 0.52%; tap 390 still 3 s 0.40%, still->canvas after a touch 1.43% (dark 1.03%); tap 1440 still->canvas 1.27% / 0.98%; tour /tour.html 0.09%, #b=B&p=2 0.09%, ?phase=3 0.07% (tour needed no change). Flicker 390: p90 1608 vs 1541 same-load baseline (noise).
+- Tests: node --test 191/191. check-site / + /tour.html exit 1, both not O2: `/` 200%-text overflow from `.reel` in a `sec tint` section (586 px at 390), `/tour.html` h1 41 px under header (O1 layout).
+- Open: stills are the default scheme only (other schemes shift colour when WebGL takes over on touch); the light img still downloads in dark (index.html:28 could become a `<picture>` with a dark source, boss to schedule after O4); flipbook stills model-a-1..7 are still the tour look (no-WebGL fallback only). Shots: .work/shots/r6/t2/ (before-*, after-*, a3-tour-C, swap-*).
+
+## O4 (T6 Home career sizing + Careers depth) - coder, Sonnet/high
+- Home: section gets `home-career`; photo 389 px (32% of 1216) and exactly as tall as its text (227 px) at 1440; 768 one column 16:9 max 18rem; 390 358x201. Slides sizes attr updated. Rules in site.css ("round 6 T6").
+- Careers: new blocks Kinds of work (3 cards), A day in the field (5-photo scattered strip; 2-col 640+; sideways scroll row at 390), How hiring works (4 steps + Apply/Email buttons); 3 visible `[Owner: ...]` placeholders (`.owner-ph`, careers only). Facts only from CONTEXT/site; captions are short readings of media.json alt. Card links read "See retail build-outs" etc. (check-site bans repeated link text); `arrow-link` used.
+- Extra: check-site `/` 200% overflow was not `.reel` but O3's `#job-log .jobcard-b` (long label line); fixed with `overflow-wrap:anywhere`. Hire-step email button also wraps.
+- node --test green; check-site / and /careers.html PASS; shots .work/shots/r6/t6/. Not changed: careers.js (not needed), apply form/FAQ.

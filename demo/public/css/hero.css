@@ -40,9 +40,16 @@
 :is(.bp-0, .bp-1, .bp-2, .bp-3) { stroke-opacity: .9; }
 .bp-c { stroke-opacity: .7; }
 .build__still img, .build__flip img { width: 100%; height: 100%; object-fit: cover; }
-/* the 3D stills are daylight renders: in a dark theme they are shown as a negative, so a fallback never flashes a white page */
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.build__still, .build__flip) img { filter: invert(.9) hue-rotate(180deg); } }
-:root[data-theme="dark"] :is(.build__still, .build__flip) img { filter: invert(.9) hue-rotate(180deg); }
+/* tap-mode first paint: the hero's own Stage at phase 6 (tools/shoot-models.mjs hero: 2.4:1, centre-cropped exactly as the canvas
+   that replaces it). Dark theme: its own dark render, picked by CSS before first paint (the img keeps the alt text and the light file). */
+.build { --still-d: image-set(url(/media/model-a-6-dark-960.webp) 1x, url(/media/model-a-6-dark-1600.webp) 2x); }
+@media (max-width: 699px) { .build { --still-d: image-set(url(/media/model-a-6-dark-480.webp) 1x, url(/media/model-a-6-dark-960.webp) 2x); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .build__still { background: var(--still-d) center / cover no-repeat; } :root:not([data-theme="light"]) .build__still img { opacity: 0; } }
+:root[data-theme="dark"] .build__still { background: var(--still-d) center / cover no-repeat; }
+:root[data-theme="dark"] .build__still img { opacity: 0; }
+/* the per-phase stills (no-WebGL flipbook only) are daylight renders: in a dark theme they show as a negative, never a white flash */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .build__flip img { filter: invert(.9) hue-rotate(180deg); } }
+:root[data-theme="dark"] .build__flip img { filter: invert(.9) hue-rotate(180deg); }
 .build__canvas { display: block; width: 100%; height: 100%; opacity: 0; }
 .build[data-gl] .build__canvas { opacity: 1; }
 .build__flip { pointer-events: none; }

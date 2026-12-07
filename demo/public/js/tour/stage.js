@@ -40,7 +40,7 @@ const ORDER = { paint: 0.9, contact: 1, lines: 1.1, ghost: 1.2, out: 2, in: 3, r
 const PREPASS = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, ...OFFSET });
 const SUN_EL = (32 * Math.PI) / 180, SUN_AZ = (225 * Math.PI) / 180;   // compass azimuth, north = -z: low from the front-left
 const SUN_DIR = [Math.sin(SUN_AZ) * Math.cos(SUN_EL), Math.sin(SUN_EL), -Math.cos(SUN_AZ) * Math.cos(SUN_EL)];
-const SUN_DAY = 0xfff4e5, SUN_DUSK = 0xc9d6ea;
+const SUN_DAY = 0xffe7c6, SUN_DUSK = 0xd2d4e6;   // r6 T2: a warmer clear-day key; dusk a touch warmer than moonlight
 const SLOW_MS = 20, SLOW_FRAMES = 60;   // budget: steady frames slower than this drop to shadow map 1024 and pixel ratio 1
 const smallScreen = () => (window.innerWidth || 1280) < 820;
 
@@ -671,6 +671,10 @@ export class Stage {
     }
     if (this.cur.curves.van) this.placeCare(this.cur, { ...care, vanIn: 1, manIn: 1 });   // t already carries the appearing
     this.groundMat.color.copy(pal.ground).multiplyScalar(1 - draw);
+    if (this.scene.background && this.scene.background.isColor) {   // the drawing's paper (page colour) clears to the day sky as the store goes up
+      this.scene.background.copy(pal.sky).lerp(pal.paper || pal.sky, draw);
+      this.scene.fog.color.copy(this.scene.background);
+    }
     this.groundMat.emissive.copy(this.paperIn).multiplyScalar(draw);
     this.applyContact();
     this.grid.material.opacity = (pal.dark ? 0.16 : 0.12) * draw;
@@ -722,7 +726,7 @@ export class Stage {
       g.logo.needsUpdate = true;
     }
     if (this.prog) {
-      this.paperIn = unToneMap(p.sky);
+      this.paperIn = unToneMap(p.paper || p.sky);
       this.grid.material.color.copy(p.line);
       this.ringMat.color.copy(p.accent);
       for (const g of this.cur.groups) if (g.ghost) g.ghost.material.color.copy(p.line);
@@ -741,10 +745,10 @@ export class Stage {
     const tm = real ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
     const st = real ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // PCFSoft ignores shadow.radius; the HQ's overcast shadows need the wide blur
     if (real) {
-      const R = cf.rig, dark = p.dark, key = dark ? 'dark' : 'light';
-      if (!this.sky || this.sky.key !== key) {
+      const R = cf.rig, dark = p.dark, key = dark ? 'dark' : 'light', skyKey = key + (R.sky || '');
+      if (!this.sky || this.sky.key !== skyKey) {
         if (this.sky) { this.sky.env.dispose(); this.sky.bg.dispose(); }
-        this.sky = { key, ...makeSky(r, SUN_DIR, dark) };
+        this.sky = { key: skyKey, ...makeSky(r, SUN_DIR, dark, R.sky === 'clear') };
       }
       this.scene.environment = this.sky.env;
       this.scene.environmentIntensity = R.env[key];
