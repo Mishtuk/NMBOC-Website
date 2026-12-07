@@ -383,3 +383,20 @@
   .tour-stagebox > .tour-stage { grid-area: 1 / 1; }
   .tour-stagebox > .tour-pad, .tour-page .tour-stagebox > .tour-pad { grid-area: 1 / 1; align-self: end; justify-self: end; position: relative; z-index: 4; margin: 0 12px 12px 0; }
 }
+
+/* Seven phases: compact stepper (scrolls sideways on phones) over a tidy text panel */
+.phase-index .pi-steps { display: flex; gap: var(--s-1, .5rem); margin: var(--s-3, 1.5rem) 0 0; padding: 0 0 var(--s-1, .5rem); list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.phase-index .pi-steps li { flex: 0 0 auto; scroll-snap-align: center; }
+.phase-index .pi-steps button { display: flex; align-items: center; gap: .5rem; min-height: 48px; padding: 0 .875rem 0 .5rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface, #fff); color: var(--text); font: inherit; font-size: var(--step--1, .875rem); cursor: pointer; white-space: nowrap; }
+.phase-index .pi-n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--field, #e8ecf1); font-weight: 600; }
+.phase-index .pi-steps button:hover { border-color: var(--accent); }
+.phase-index .pi-steps button[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); font-weight: 600; }
+.phase-index .pi-steps button[aria-current] .pi-n { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.phase-index .pi-steps button:focus-visible, .phase-index .pi-acts .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+@media (max-width: 699px) { .phase-index .pi-t { display: none; } .phase-index .pi-steps button[aria-current] .pi-t { display: inline; } .phase-index .pi-steps button { padding-right: .5rem; } .phase-index .pi-steps button[aria-current] { padding-right: .875rem; } }
+.pi-panel { max-width: 44rem; margin-top: var(--s-3, 1.5rem); padding: var(--s-3, 1.5rem); background: var(--surface, #fff); border: 1px solid var(--line); border-radius: var(--radius, 8px); }
+.pi-panel h3 { margin: .25rem 0 var(--s-1, .5rem); font-size: var(--step-2, 1.5rem); line-height: 1.2; }
+.pi-panel p { text-wrap: pretty; }
+.pi-acts { display: flex; flex-wrap: wrap; gap: var(--s-1, .5rem); margin-top: var(--s-2, 1rem); }
+.pi-acts .btn[disabled] { opacity: .4; cursor: not-allowed; }
+.recent-projects { padding-block: var(--s-5, 3rem); }

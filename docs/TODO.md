@@ -13,8 +13,8 @@
 6. [ ] **First load speed:** the home page is slow the first time. Content should be there as soon as the page loads, so scrolling down shows it right away. Cut the load time.
 
 ## Virtual tour
-7. [ ] **"7 phases" tab:** reformat it. The layout is awkward and hard to look at.
-8. [ ] **Projects under the tour:** below "What you see in the virtual tour", show projects, like the most recent projects.
+7. [ ] (built 2026-12-07, owner to review) **"7 phases" tab:** reformat it. The layout is awkward and hard to look at.
+8. [ ] (built 2026-12-07, owner to review) **Projects under the tour:** below "What you see in the virtual tour", show projects, like the most recent projects.
 
 ## About
 9. [x] **"What you can count on":** looks bare (only "Safety"). Give it a real layout, with placeholder templates so the owner can see what the finished section will look like.

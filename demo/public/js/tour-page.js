@@ -155,35 +155,37 @@ if (frame && root && panel) {
     els.photo.setAttribute('data-ready', '');   // first photo is in: the panel photo may paint (refine-2 4.6)
   }
 
-  // 7-column phase index under the stepper: numeral, name, first sentence of the phase text; a click jumps the stage to that phase
+  // Seven phases: a numbered stepper (buttons, aria-current) with the chosen phase's text in a panel; steps drive the stage
+  const pi = { kicker: $('[data-pi-kicker]'), title: $('[data-pi-title]'), text: $('[data-pi-text]'), prev: $('[data-pi-prev]'), next: $('[data-pi-next]'), show: $('[data-pi-show]') };
+  let piPhase = 1;
+  const goPhase = (n) => { if (n >= 1 && n <= data.phases.length) tour?.setPhase(n); };
+  pi.prev.addEventListener('click', () => goPhase(piPhase - 1));
+  pi.next.addEventListener('click', () => goPhase(piPhase + 1));
+  pi.show.addEventListener('click', () => { frame.scrollIntoView({ block: 'start' }); els.title.focus({ preventScroll: true }); });
   function renderIndex(b, current) {
+    piPhase = current || 1;
     piList.textContent = '';
     for (const ph of data.phases) {
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
-      if (ph.n === current) btn.setAttribute('aria-current', 'true');   // current 0 (HQ): none
-      const n = document.createElement('span');
-      n.className = 'numeral';
-      n.setAttribute('aria-hidden', 'true');
-      n.textContent = String(ph.n).padStart(2, '0');
-      const name = document.createElement('strong');
-      name.textContent = ph.short;
-      const line = document.createElement('span');
-      line.className = 'pi-line';
-      line.textContent = firstSentence(b.phases[String(ph.n)] || '');
-      const vh = document.createElement('span');
-      vh.className = 'vh';
-      vh.textContent = `Phase ${ph.n}: `;
-      btn.append(n, vh, name, line);
-      btn.addEventListener('click', () => {
-        tour?.setPhase(ph.n);
-        frame.scrollIntoView({ block: 'start' });   // instant: nothing scrolls on its own
-        els.title.focus({ preventScroll: true });
-      });
+      if (ph.n === current) btn.setAttribute('aria-current', 'step');   // current 0 (HQ): none
+      btn.innerHTML = '<span class="pi-n" aria-hidden="true"></span><span class="pi-t"></span>';
+      btn.firstChild.textContent = ph.n;
+      btn.lastChild.textContent = ph.short;
+      btn.setAttribute('aria-label', `Phase ${ph.n}: ${ph.short}`);
+      btn.addEventListener('click', () => goPhase(ph.n));
       li.append(btn);
       piList.append(li);
     }
+    const ph = data.phases[piPhase - 1];
+    pi.kicker.textContent = data.ui.phaseOf.replace('{n}', piPhase).replace('{total}', data.phases.length);
+    pi.title.textContent = ph.title;
+    pi.text.textContent = b.phases[String(piPhase)] || '';
+    pi.prev.disabled = piPhase <= 1;
+    pi.next.disabled = piPhase >= data.phases.length;
+    const cur = piList.querySelector('[aria-current]');   // scroll only the step row, never the page
+    if (cur) { const r = cur.getBoundingClientRect(), l = piList.getBoundingClientRect(); piList.scrollLeft += r.left - l.left - (l.width - r.width) / 2; }
     index.hidden = false;
   }
 

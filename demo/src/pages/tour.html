@@ -45,9 +45,21 @@
 </aside>
 </div>
 <section class="sec tint phase-index" data-phase-index aria-labelledby="pi-h" hidden>
-<div class="wrap g12 rail">
-<div class="rail-head"><h2 id="pi-h">Seven phases</h2></div>
-<ol class="pi-list rail-body" data-pi-list></ol>
+<div class="wrap">
+<h2 id="pi-h">Seven phases</h2>
+<ol class="pi-steps" data-pi-list aria-label="Choose a phase"></ol>
+<div class="pi-panel" data-pi-panel aria-live="polite">
+<p class="label" data-pi-kicker></p>
+<h3 data-pi-title></h3>
+<p data-pi-text></p>
+<p class="pi-acts"><button type="button" class="btn btn-2" data-pi-prev>Previous phase</button><button type="button" class="btn btn-2" data-pi-next>Next phase</button><button type="button" class="btn btn-2" data-pi-show>Show on the model</button></p>
+</div>
+</div>
+</section>
+<section class="sec recent-projects" aria-labelledby="rp-h">
+<div class="wrap">
+<div class="split-head"><h2 id="rp-h">Recent projects</h2><p class="sec-lede">Real stores we have worked on lately, newest first. <a class="arrow-link" href="/projects.html">See every project</a></p></div>
+[[jobcards n=4]]
 </div>
 </section>
 <section class="sec models" data-models aria-labelledby="models-h" hidden>
