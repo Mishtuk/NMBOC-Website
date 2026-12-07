@@ -62,14 +62,15 @@ const scaleSpec = (s, kx, ky, kw) => ({ ...s, L: s.L * kx, W: s.W * kw, sill: s.
 // retail lots: a notchback sedan (windscreen, roof, short rear window, flat trunk deck), not the HQ's hatch-like profile
 const SEDAN3 = {
   L: 4.85, W: 1.86, sill: 0.25, wr: 0.34, ax: [1.0, 3.85], trim: 0.1,
-  top: [[0, 0.64], [0.07, 0.77], [0.22, 0.88], [0.55, 0.95], [1.2, 1.0], [1.75, 1.03], [2.05, 1.16], [2.4, 1.33], [2.75, 1.43], [3.05, 1.47], [3.35, 1.45], [3.6, 1.32], [3.8, 1.14], [3.98, 1.07], [4.4, 1.05], [4.7, 1.04], [4.85, 0.99]],
+  // round 4: measured nose. Bumper face vertical to a 0.74 m leading edge, hood 0.78 to 0.94 m over 1.5 m, cowl at 1.5 m, windscreen raked about 26 deg to the roof at 2.75 m
+  top: [[0, 0.74], [0.05, 0.78], [0.2, 0.82], [0.6, 0.87], [1.0, 0.9], [1.5, 0.94], [1.8, 1.07], [2.1, 1.2], [2.4, 1.34], [2.75, 1.43], [3.1, 1.47], [3.4, 1.45], [3.65, 1.32], [3.85, 1.14], [4.02, 1.07], [4.4, 1.05], [4.7, 1.04], [4.85, 0.99]],
   belt: [[0, 0.96], [1.8, 0.96], [3.2, 0.99], [4.3, 1.02], [4.85, 1.0]],
 };
 // retail lots only (the HQ keeps the specs above): a blunt nose (hood leading edge 0.74 m on a near-vertical bumper face, not a low point), a
 // raked rear window on the crossovers, and a rear face that is not one flat panel (dark lower bumper band, see carParts)
 const SUVR = { ...SUV };
 SUVR.top = [[0, 0.8], [0.05, 0.84], [0.22, 0.98], [0.55, 1.07], [1.25, 1.13], [1.9, 1.17], [2.3, 1.31], [2.65, 1.56], [2.95, 1.7], [3.4, 1.755], [4.0, 1.74], [4.25, 1.69], [4.45, 1.55], [4.62, 1.38], [4.78, 1.24], [4.88, 1.17], [4.95, 1.12]];
-const nose = (s) => ({ ...s, nw: 0.93, nl: 0.09, top: [[0, s.top[1][1] - 0.03], [0.05, s.top[1][1] + 0.01], ...s.top.slice(2)] });
+const nose = (s) => ({ ...s, nw: 0.93, nl: 0.06 });
 const SEDAN3R = nose(SEDAN3);
 const RETAIL = { sedan3: SEDAN3R, sedan3b: scaleSpec(SEDAN3R, 1.03, 1.04, 1.02), suv: { ...SUVR, nw: 0.93, nl: 0.1 }, csuv: scaleSpec({ ...SUVR, nw: 0.93, nl: 0.1 }, 4.4 / 4.95, 0.93, 1.82 / 1.98), xsuv: scaleSpec({ ...SUVR, nw: 0.93, nl: 0.1 }, 0.95, 0.96, 0.96) };
 const CARSPEC = { sedan3: SEDAN3, sedan3b: scaleSpec(SEDAN3, 1.03, 1.04, 1.02), sedan: SEDAN, sedan2: scaleSpec(SEDAN, 0.96, 1.05, 0.97), suv: SUV, csuv: scaleSpec(SUV, 4.4 / 4.95, 0.93, 1.82 / 1.98), xsuv: scaleSpec(SUV, 0.95, 0.96, 0.96) };
@@ -106,12 +107,13 @@ function halfSection(S, top, belt0, x) {
 }
 /** The lofted skin as { paint, glass, trim, under, lamp } geometries, plus the roof's size for the snow cap. */
 function carLoft(S, lo = false, photo = false) {
+  if (lo === 2 && photo) S = { ...S, ax: [] };   // aerial-only retail cars: ten stations cannot cut a wheel arch (it came out as a dark triangle), so none
   const { L } = S, top = pchip(S.top), belt0 = pchip(S.belt), R = 22;
   // lo (far cars, about 40 % of the triangles): stations every 0.8 m, 45 deg round the arches, three at each end
   // lo 2 (cars only seen from the aerial, about 450 triangles): ten stations, no arch cut, wheels as 6-sided stubs
   // lo 3 (retail lots, cars 12 to 25 m from a hero camera, about 1.5k): stations every 0.5 m, 30 deg round the arches, full blunt ends
   const far = lo === 1 || lo === 2, near = lo === 3, step = far ? (photo ? 1.0 : 0.8) : near ? 0.5 : 0.3, arc = far ? 4 : near ? 6 : 8;
-  const xs = lo === 2 ? [0, 0.18, 1.0, 2.1, 3.3, 4.3, L - 0.15, L] : far ? (photo ? [0, 0.2] : [0, 0.12, 0.35]) : near ? [0, 0.06, 0.25] : [0, 0.015, 0.05, 0.1, 0.18, 0.3], n = Math.round((L - 1.2) / step), ar = S.wr + 0.04;
+  const xs = lo === 2 ? (photo ? [0, 0.15, 0.9, 1.5, 2.4, 3.3, 3.95, 4.4, L - 0.15, L] : [0, 0.18, 1.0, 2.1, 3.3, 4.3, L - 0.15, L]) : far ? (photo ? [0, 0.2] : [0, 0.12, 0.35]) : near ? [0, 0.06, 0.25] : [0, 0.015, 0.05, 0.1, 0.18, 0.3], n = Math.round((L - 1.2) / step), ar = S.wr + 0.04;
   if (lo !== 2) {
     for (let i = 0; i <= n; i++) xs.push(0.6 + (i * (L - 1.2)) / n);
     for (const a of S.ax) for (let k = 0; k <= arc; k++) xs.push(a - ar * Math.cos((k * Math.PI) / arc));   // a station every 22.5 deg (30 near, 45 far) round each wheel arch
@@ -135,7 +137,7 @@ function carLoft(S, lo = false, photo = false) {
     for (let j = 0; j < R; j++) {
       const a = s * R + j, b = s * R + ((j + 1) % R), c = (s + 1) * R + ((j + 1) % R), d = (s + 1) * R + j, i = segI(j);
       let k = 'paint';
-      if (i === 0 && (far || near)) continue;   // the flat underbody is never seen on the far and near models
+      if (i === 0 && (far || near || photo)) continue;   // the flat underbody is never seen (retail: on any model)
       if (i <= 1) k = 'under';
       else if (i === 2) k = 'trim';
       else if ((i === 6 || i === 7) && hm >= 0.5 * hmax && xm >= xf && xm <= xr && Math.abs(xm - xB) > 0.04) k = 'glass';
@@ -180,7 +182,7 @@ function carParts(kind, rails, lo = false, photo = false) {
   parts.push(['under', bx(W - 0.58, uh - 0.16, x1 - x0, 0, (uh + 0.16) / 2, Z((x0 + x1) / 2))]);
   const cyl = (r, h, px, py, pz) => new THREE.CylinderGeometry(r, r, h, lo === 2 ? 6 : far ? (photo ? 8 : 12) : lo === 3 ? 12 : 16).deleteAttribute('uv').rotateZ(Math.PI / 2).translate(px, py, pz);
   for (const sx of [-1, 1]) for (const a of ax) {   // tyre, then a five-spoke rim inset 4 cm behind the body face (far cars: tyre and a flat rim disc)
-    const wx = sx * (hw - 0.16), fx = sx * (hw - 0.045), wz = Z(a);
+    const wx = sx * (hw - (lo === 2 && photo ? 0.04 : 0.16)), fx = sx * (hw - 0.045), wz = Z(a);
     parts.push(['tyre', cyl(wr, 0.24, wx, wr, wz)]);
     if (lo !== 2) parts.push(['rim', cyl(wr * 0.74, 0.02, fx, wr, wz)]);
     if (far) continue;
@@ -506,7 +508,7 @@ export class Builder {
       g.setAttribute('color', new THREE.BufferAttribute(cc, 3));
       this.push(o, g);
     }
-    this.ico({ ...o, m: 'leafcore', vcol: false }, Rv * 0.42, cx, cy - Rv * 0.12, cz, 1);   // a dark core, so the crown is a mass, not a see-through cage
+    if (!close) this.ico({ ...o, m: 'leafcore', vcol: false }, Rv * 0.3, cx, cy - Rv * 0.1, cz, 1);   // within 20 m of a hero camera: no core at all (it showed as a smooth green egg); far crowns get a small one, nothing opaque past the leaf envelope   // a dark core, so the crown is a mass, not a see-through cage
     return this;
   }
 

@@ -59,7 +59,7 @@ export function build(b) {
   for (const x of [-15, -5, 5, 15]) for (const z of [-10, -19, -28, -37]) b.box({ p: [1, 1], m: C1 }, 1.8, 0.4, 1.8, x, 0, z);
   const r = rng(11);
   for (const [x, z, s] of [[-14, -31, 3.2], [9, -13, 2.4], [17, -36, 2.8], [-6, -7, 1.6], [2, -40, 2]]) {
-    if (b.photo) pile(b, { p: [1, 1], m: 'r_dirt' }, x, z, s, s * 0.7, x);
+    if (b.photo) pile(b, { p: [1, 1], m: 'r_pile' }, x, z, s, s * 0.7, x);
     else b.cyl({ p: [1, 1], m: R('concrete', 'r_gravel'), e: false }, s, s * 0.7, x, 0, z, 'y', 7, s * 0.25);
     b.box({ p: [1, 1], m: 'steel', e: false }, 1.4 + r() * 2, 0.4, 0.5, x + s * 0.6, 0, z + 1, r() * 3);
   }

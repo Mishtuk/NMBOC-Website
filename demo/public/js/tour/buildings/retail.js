@@ -24,7 +24,7 @@ export const REMAP = {
   gas: 'r_yellowm', accent: 'r_accent', conifer: 'r_pine', bark: 'r_bark', leaf: 'r_leaf', snow: 'r_snow', leafc: 'r_leafc', leafcore: 'r_core', tail: 'r_red', wood: 'r_ply', tree: 'r_mulch', stone: 'r_stone',
 };
 /** Materials that bring their own UVs (alpha-map decals) or swap the flat-face UVs. */
-export const KEEP_UV = ['r_blob', 'r_ao', 'r_leafc', 'r_tlineC'];
+export const KEEP_UV = ['r_blob', 'r_ao', 'r_leafc', 'r_tlineC', 'r_pile', 'r_pileG'];
 
 // ---- lighting rig (stage.applyRig): the HQ's overcast, soft light; the retail lots are fresher, so the paint is less worn ----
 export const RIG = {
@@ -80,13 +80,13 @@ export function makeMaterials(o = {}) {
     r_cmu: tex('cmu', 0.93, 0, 1.0),   // grey CMU party walls (0.4 x 0.2 m coursing)
     r_leafc: cards('#ffffff'),
     r_tlineC: () => { const m = std('#3a4834', 1); Object.assign(m, { alphaMap: T.hedge().alphaMap, alphaToCoverage: true, alphaTest: 0.5, side: THREE.DoubleSide }); m.userData.color = '#3a4834'; return m; },
-    r_dirt: tex('soil', 1, 0, 1.2), r_gravel: tex('gravel', 1, 0, 1.4),
+    r_dirt: tex('soil', 1, 0, 1.2), r_gravel: tex('gravel', 1, 0, 1.4), r_pile: tex('soil', 1, 0, 1.2), r_pileG: tex('gravel', 1, 0, 1.4),   // piles bring planar world UVs
     r_deck: tex('deck', 0.45, 0.7, 0.6),   // galvanized 1.5 in metal deck
     r_tpo: tex('tpo', 0.55, 0, 0, { snow: '#eef2f6' }),   // white single-ply roof
     r_cast: tex('cast', 0.9, 0, 0.8),   // formed concrete (footings, walls, curbs): no joints
     r_floor: tex('floor', 0.4, 0, 0.3),
     r_prim: plain('#8d8f8c', 0.55, 0.35), r_spr: plain('#6e2a22', 0.6, 0.3), r_vest: plain('#c9ea2e', 0.7), r_vesto: plain('#ff7a1a', 0.7), r_ptoilet: plain('#3f7f97', 0.55), r_screen: plain('#2a4333', 0.9), r_post: plain('#a3a7ab', 0.5, 0.6),
-    r_core: plain('#3b4c2b', 1), r_sign: plain('#8c949a', 0.6, 0.1), r_oxide: plain('#7a4a3b', 0.6, 0.3),   // shop-primed grey joists, red-oxide columns and beams
+    r_core: plain('#465a30', 1), r_sign: plain('#8c949a', 0.6, 0.1), r_oxide: plain('#7a4a3b', 0.6, 0.3),   // shop-primed grey joists, red-oxide columns and beams
     r_stud: plain('#b8bdc2', 0.4, 0.85), r_gyp: plain('#e1dfd8', 0.95), r_ply: plain('#b08d58', 0.85), r_ceil: plain('#e6e5e0', 0.95),
     r_yellowm: plain('#d9a517', 0.55, 0.2), r_orange: plain('#d4631f', 0.7), r_accent: plain(accent, 0.45, 0.25), r_snow: plain('#eef2f6', 1),
     r_turf: plain('#6b7542', 1, 0, '#e8eef5'), r_tlineS: plain('#46583a', 1), r_led: plain('#f1efe8', 0.5, 0.1), r_form: plain('#c2a574', 0.9), r_fab: plain('#232425', 0.9),

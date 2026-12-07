@@ -120,3 +120,38 @@ Draw calls at p6: A 105, B 76, C 74. A pays for the 18 cars near the hero camera
 2. The orbit camera is free, so the hero zones are fixed ground points; a user who orbits to another corner sees the far models. A true per-frame LOD would need per-car meshes (draw calls).
 3. The sedan hood is still a gentle wedge from the side at a distance; the nose itself is blunt.
 4. Workers on the roof are in the standing pose when seeded 0 (stiff arms); crowns beyond 20 m of a hero camera keep the larger cards.
+
+---
+
+# Round 4 (3D builder, 2026-12-07): the art director's fix list `bldg-realism-r3.md` (A 7.7, B 7.3, C 7.6; bar 8 each)
+Photo build only; the drawn build and the HQ are untouched. Not committed. Shots: `.work/shots/bldg-r4/` (the round-3 cameras, `A-crew-closeup`, `A-crew-p3`, plus `A|B|C-car-front34` and `A|B|C-car-side` close-ups of a front-row sedan in each hero lot; `hq/` is the HQ check).
+
+## Car nose: root cause
+Checked in order: (1) which builder the scenes call: A, B, C all go `Builder.car` -> `carReal` -> `carParts(kind, ..., this.retail)` -> `carLoft` with the `RETAIL` specs (`.work/car-diag.mjs` logs retail = true, kinds `sedan3`/`sedan3b` for every sedan); the HQ's `sedan`/`sedan2` specs and `CARPARTS` keys (`kind|rails|lo|photo`) never collide with them. (2) LOD: hero-lot front-row cars do get the full / near model (B red at (8.4, 13.8), C navy at (0.3, 22.5) are lo 0). (3) Cache: no shared-geometry problem.
+The real causes were in the profile and the LODs:
+- **The "nose fix" of round 3 moved only the first 5 cm of the profile.** `nose()` rewrote the first two keyframes (hood leading edge 0.64 -> 0.74 m); the hood still ran 1.75 m at 0.77 to 1.03 m and the windscreen rose 0.44 m over 1.3 m (19 deg), so every sedan was still a long low wedge (that is the `B-fin-front` / `B-fin-lot` red, blue and grey).
+- **Mid-ground cars in a hero shot are aerial-only.** The hero zones are ground points under the camera (15 m full, 24 m near); the two grey sedans mid-left in `A-fin-front` are 27 to 35 m out, so they use the 8-station aerial model, which interpolated straight from the hood (x 1.0) to the roof (2.1) and from the roof (3.3) to the tail (4.3): a plain wedge by construction. Its arch cut was sampled by one station, which also cut dark triangles in the flanks.
+## Car fix
+`SEDAN3` profile measured and rebuilt (`top` keyframes, centreline): bumper face vertical to a 0.74 m leading edge (`nl` 0.06, nose width 0.93), hood 0.78 to 0.94 m over 1.5 m, cowl at 1.5 m, windscreen raked about 26 deg (0.94 to 1.43 m over 1.25 m) to the roof at 2.75 m, trunk deck 1.05 m. No station ahead of the front axle is below 0.6 m. Aerial-only retail cars (`lo 2`) now have ten stations (0, 0.15, 0.9, 1.5, 2.4, 3.3, 3.95, 4.4, L-0.15, L) so cowl, A-pillar and rear-glass base are sample points, no arch cut (it came out as a triangle), wheel stubs proud of the body so they read as wheels. The flat underbody is dropped on every retail model. Crossovers are unchanged. Proof: `B-car-side` / `A-car-side` (side profile), `A|B|C-car-front34`.
+
+## Other fixes, in fix-list order
+2. **Dirt piles.** `site.js` `pile()` is now a lumpy cone on a polar grid (6 rings x 20, about 230 triangles): about 30 deg slopes, round top, edge at ground level, smooth outline and height noise. It carries world XZ planar UVs (the same soil tile and scale as the ground), through new `r_pile` / `r_pileG` materials (in `KEEP_UV`, so no box projection), and vertex colours darker toward the base. No bands in `A-p1-site`, `C-p1-site`, `A-crew-closeup`.
+3. **Near crown core.** Crowns within 20 m of a hero point have no core (cards 1.8x denser cover it); far crowns keep a small one (0.3 of the crown height, `r_core` `#465a30`, nearer the mean leaf colour). `C-fin-dtlane` shows no opaque green shape.
+4. **B p1 ghost discs.** They were the rubble piles (`r_gravel` icospheres with the ring texture, translucent-looking among the joists); the new pile and material remove them (`B-p1-demo`).
+5. **Crew and excavator.** Torso is a taper (0.32 x 0.19 hips to 0.40 x 0.21 shoulders, leaning with the pose), the vest a shell 2 cm larger all round over its lower 0.1 to 0.47 m, a neck added. Excavator: glazed cab (sill, glass, posts, door line, handle; the glass was inside a solid block), pivots at the boom knuckle and stick (no gap), track frames start at the ground, a contact pad under it.
+6. **A budget.** A p6 97.9k -> **93.7k**: flat underbodies dropped (hero cars), and aerial-only cars more than 4 m past the 32 m ring thinned by a position hash after the lot's random draws (the other cars do not move; cars within 34 m of a hero point are never thinned).
+
+## Triangles (`node .work/bldg-count.mjs`; round 3 in brackets)
+| | finished (p6) | all phases | draw calls p6 | cars (hero / near / far / aerial) |
+|---|---|---|---|---|
+| A | **93.7k** (96.9k) | 133.3k (135.4k) | 105 | 7 / 11 / 15 / 25 |
+| B | 46.9k (48.8k) | 70.2k (71.2k) | 76 | 11 / 3 / 4 / 0 |
+| C | 37.4k (38.8k) | 60.2k (60.8k) | 74 | 8 / 0 / 7 / 0 |
+
+## Checks
+`node --test` 189/189. check-site PASS on `/`, `/tour.html`, `/retail-build-outs.html`. `.work/bldg-qa.mjs`: no page errors. `.work/bldg-keys.mjs`: no missing materials. Reduced motion, phase and hotspot logic untouched (`stage.js`, `real.js` not edited). **HQ re-render** (`.work/hq-shots.mjs`, all nine shots): pixel-identical to `hq-r6`. `.work/bldg-shots.mjs` takes `VIEWS=<json>` for extra cameras (`.work/car-views.json`); `.work/car-diag.mjs` lists each sedan's builder, kind and LOD.
+
+## Still open
+1. The hero zones are still fixed ground points; an orbit to another corner shows far models (now with the right profile, but 0.5 to 1k triangles).
+2. SUV and crossover hoods are unchanged (hood 0.8 to 1.1 m, correct for crossovers by the AD's numbers).
+3. Aerial-only cars have no wheel arches and the excavator's tracks have only a soft contact pad, not a modelled shoe.

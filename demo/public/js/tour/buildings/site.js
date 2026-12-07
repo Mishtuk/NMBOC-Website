@@ -53,7 +53,7 @@ export function hung(b, o, a, c, r, yc, every = 3) {
 export function excavator(b, p, x, z, ry = 0) {
   const f = local(b, x, z, ry), Y = { p, m: 'r_yellowm', e: false, a: 'drop' }, K = { ...Y, m: 'r_dark', s: false }, G = { ...Y, m: 'r_glass' }, S = { ...Y, m: 'r_steel' };
   for (const sx of [-1, 1]) {   // tracks: a frame between two rounded ends, the shoes darker on the outside
-    f.box(K, 0.6, 0.7, 3.5, sx * 1.15, 0.1, 0);
+    f.box(K, 0.6, 0.9, 3.5, sx * 1.15, 0, 0);
     for (const sz of [-1, 1]) f.axle(K, sx * 1.15, 0.45, sz * 1.75, 0.45, 0.6, 12);
     f.box(S, 0.06, 0.12, 3.8, sx * 1.46, 0.82, 0);   // track guard
   }
@@ -63,14 +63,17 @@ export function excavator(b, p, x, z, ry = 0) {
   f.box(Y, 2.6, 1.0, 1.25, 0, 1.4, -1.35);   // engine cover
   f.frustum(Y, 2.7, 1.0, 2.5, 0.8, 0.4, 0, 1.0, -2.1);   // rounded counterweight
   f.box(K, 2.4, 0.1, 0.3, 0, 2.4, -1.4);   // exhaust and air intake
-  f.box(Y, 1.25, 1.4, 1.3, -0.8, 1.4, 0.8);   // cab: lower sill, glazed frame, roof
-  f.box(G, 1.17, 1.15, 1.22, -0.8, 1.62, 0.82);
-  for (const [px, pz] of [[-1.4, 0.2], [-0.2, 0.2], [-1.4, 1.4], [-0.2, 1.4]]) f.box(K, 0.07, 1.3, 0.07, px, 1.45, pz);
+  f.box(Y, 1.25, 0.5, 1.3, -0.8, 1.4, 0.8);   // cab: lower sill, glazed frame, roof
+  f.box(G, 1.17, 0.88, 1.22, -0.8, 1.9, 0.82);
+  for (const [px, pz] of [[-1.4, 0.2], [-0.2, 0.2], [-1.4, 1.4], [-0.2, 1.4]]) f.box(K, 0.07, 0.9, 0.07, px, 1.9, pz);
+  f.box(K, 0.03, 0.8, 0.03, -1.42, 1.95, 0.8); f.box(K, 0.03, 0.03, 0.5, -1.43, 2.4, 0.55);   // door line and handle
   f.box(Y, 1.4, 0.08, 1.5, -0.8, 2.78, 0.8);
   f.box(K, 0.6, 0.06, 0.3, 0.2, 1.4, 1.4);   // boom foot
   // boom (two parts), stick, bucket, cylinders
   const A = [0.3, 1.45, 1.5], B = [0.3, 3.4, 3.8], C = [0.3, 4.05, 5.6], D = [0.3, 1.9, 6.9];
   f.strut(Y, A, B, 0.5, 0.46); f.strut(Y, B, C, 0.44, 0.4); f.strut(Y, C, D, 0.34, 0.32);
+  f.axle(Y, 0.3, B[1], B[2], 0.3, 0.5, 12); f.axle(Y, 0.3, C[1], C[2], 0.23, 0.42, 12);   // knuckle and stick pivot: no gaps at the joints
+  b.contact(p, x, z, 3.4, 4.6, ry, 0.5);   // tracks sit on the ground
   f.pipe(S, [0.3, 1.5, 1.95], [0.3, 3.0, 3.3], 0.1, 6); f.pipe(S, [0.3, 3.9, 4.6], [0.3, 3.0, 6.0], 0.09, 6);   // boom and stick cylinders
   f.pipe(K, [0.3, 3.3, 3.6], [0.3, 3.5, 3.9], 0.1, 6);
   const [dx, dy, dz] = D;
@@ -144,17 +147,32 @@ export function boxTruck(b, p, x, z, ry = 0) {
   }
 }
 
-/** A heap of spoil or rubble: an icosphere lumped by a smooth noise of its position (no radial streaks), flattened at the ground, s wide, h high. */
+/** A heap of spoil or rubble: a lumpy cone on a polar grid (about 30 deg slopes, round top, edge at ground level, smooth noise on the outline and the
+ *  height), world XZ planar UVs so it carries the same soil tile as the ground (no box-projection bands), vertex colours darker toward the base. s: radius, h: height. */
 export function pile(b, o, x, z, s, h = s * 0.7, seed = 1) {
-  const g = new THREE.IcosahedronGeometry(1, 2); g.deleteAttribute('uv'); g.deleteAttribute('normal');
-  const m = mergeVertices(g), P = m.attributes.position;
-  for (let i = 0; i < P.count; i++) {
-    const px = P.getX(i), py = P.getY(i), pz = P.getZ(i);
-    const n = 1 + 0.16 * Math.sin(3.1 * px + 1.7 * pz + seed) * Math.cos(2.3 * py + 2.9 * px) + 0.1 * Math.sin(7.3 * pz + 5.1 * py + seed * 2) + 0.06 * Math.sin(11 * px - 9 * pz);
-    P.setXYZ(i, px * n * s, Math.max(0, py * n) * h, pz * n * s);   // the lower half is flattened to the ground
+  const RG = 6, SG = 20, P = new Float32Array((1 + RG * SG) * 3), C = new Float32Array((1 + RG * SG) * 3), U = new Float32Array((1 + RG * SG) * 2), ix = [];
+  const put = (k, px, py, pz, dark) => {
+    P.set([px, py, pz], k * 3); U.set([x + px, z + pz], k * 2);
+    const c = dark * (0.93 + 0.14 * Math.sin(5.3 * px + 3.1 * pz + seed));
+    C.set([c, c, c], k * 3);
+  };
+  const top = h / 1.3;
+  put(0, 0, top * 1.3 * (1 + 0.05 * Math.sin(seed)), 0, 1);
+  for (let i = 1; i <= RG; i++) for (let j = 0; j < SG; j++) {
+    const th = (j / SG) * Math.PI * 2, rr = i / RG;
+    const R = s * (1 + 0.16 * Math.sin(3 * th + seed) + 0.09 * Math.sin(5 * th + 2 * seed) + 0.05 * Math.sin(8 * th - seed));
+    const px = Math.cos(th) * R * rr, pz = Math.sin(th) * R * rr;
+    const lump = 1 + 0.12 * Math.sin(2.1 * px + 1.3 * pz + seed) * Math.cos(1.7 * pz - px) + 0.06 * Math.sin(5.1 * px - 4.3 * pz);
+    const y = i === RG ? 0 : top * (1 - rr) * (1 + 0.3 * (1 - rr) * (1 - rr)) * lump;
+    put(1 + (i - 1) * SG + j, px, Math.max(0, y), pz, 0.7 + 0.3 * (1 - rr));
   }
-  m.computeVertexNormals();
-  b.push({ e: false, ...o }, m.translate(x, 0, z));
+  const at = (i, j) => (i === 0 ? 0 : 1 + (i - 1) * SG + (j % SG));
+  for (let j = 0; j < SG; j++) ix.push(0, at(1, j + 1), at(1, j));
+  for (let i = 1; i < RG; i++) for (let j = 0; j < SG; j++) ix.push(at(i, j), at(i + 1, j + 1), at(i + 1, j), at(i, j), at(i, j + 1), at(i + 1, j + 1));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+  g.setIndex(ix); g.computeVertexNormals();
+  b.push({ e: false, vcol: true, ...o }, g.translate(x, 0, z));
 }
 
 /** A portable toilet: a 1.15 x 1.15 m cabin, white roof, door seam. */
@@ -195,9 +213,14 @@ export function worker(b, p, x, z, ry, k = 0.3, tall = 1, y = 0) {
     b.box({ ...o, m: 'r_dark' }, 0.12 * tall, 0.08 * tall, 0.28 * tall, ...[f.P(...S([ank[0], 0, ank[2] + 0.06]))].flatMap((q) => [q[0], q[1] + 0, q[2]]), ry);   // boot
   }
   const hip = [0, hy + 0.02, hz], sh = hip.map((v, i) => v + tdir[i] * 0.5), neck = sh.map((v, i) => v + tdir[i] * 0.04);
-  b.strut({ ...o, m: shirt }, f.P(...S(hip)), f.P(...S(sh)), 0.4 * tall, 0.22 * tall);   // torso
-  const v0 = hip.map((v, i) => v + tdir[i] * 0.1), v1 = hip.map((v, i) => v + tdir[i] * 0.47);
-  b.strut({ ...o, m: k > 0.5 ? 'r_vesto' : 'r_vest' }, f.P(...S(v0)), f.P(...S(v1)), 0.42 * tall, 0.245 * tall);   // vest: a larger shell over the shirt
+  // torso: a taper from the hips (0.32 x 0.19) to the shoulders (0.40 x 0.21) leaning with the pitch; the vest is a shell 2 cm larger all round over its lower 0.1 to 0.47 m
+  const taper = (m, t0, t1, g) => {
+    const w = (t) => 0.32 + 0.16 * t, d = (t) => 0.19 + 0.04 * t, base = S(hip.map((v, i) => v + tdir[i] * t0)), q = f.P(...base), L = t1 - t0;
+    b.frustum({ ...o, m }, (w(t0) + g) * tall, (d(t0) + g) * tall, (w(t1) + g) * tall, (d(t1) + g) * tall, L * Math.cos(pitch) * tall, q[0], base[1], q[2], ry, L * Math.sin(pitch) * tall);
+  };
+  taper(shirt, 0, 0.5, 0);
+  taper(k > 0.5 ? 'r_vesto' : 'r_vest', 0.1, 0.47, 0.04);
+  pt(sh, neck.map((v, i) => v + tdir[i] * 0.14), 0.05, 'r_skin', 6);   // neck
   for (const [sd, hand] of [[-1, hL], [1, hR]]) {   // arms: upper arm 0.3, forearm 0.27, elbows bent back
     const [el, hh] = ik([sd * 0.22, sh[1] - 0.04, sh[2]], hand, 0.3, 0.27, [sd * 0.4, -0.2, -1]);
     const sw = [sd * 0.22, sh[1] - 0.04, sh[2]];

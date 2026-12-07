@@ -43,7 +43,7 @@ export function build(b) {
   b.cyl({ p: [1, 2], m: R('steel', 'r_dark'), e: false }, 0.2, 26, -14, 0.3, 17, 'z', 8);   // the new storm pipe, laid out beside its trench
   const r = rng(3);
   for (const [x, z, s] of [[18, -14, 3.2], [22, 8, 2.4], [-22, -12, 2.6]]) {   // spoil heaps
-    if (b.photo) pile(b, { p: [1, 1], m: 'r_dirt' }, x, z, s, s * 0.8, x);
+    if (b.photo) pile(b, { p: [1, 1], m: 'r_pile' }, x, z, s, s * 0.8, x);
     else b.cyl({ p: [1, 1], m: 'earth', e: false }, s, s * 0.8, x, 0, z, 'y', 7, s * 0.25);
   }
   for (let i = 0; i < 14; i++) b.box({ p: [1, 1], m: R('accent', 'r_orange'), e: false, s: false }, 0.06, 0.7, 0.06, -28 + r() * 56, 0, -20 + r() * 46);   // survey stakes

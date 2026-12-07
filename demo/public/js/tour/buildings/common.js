@@ -69,7 +69,11 @@ export function park(b, p, r, slots, door, near = 12, far = 60, lod = 40, lod2 =
     const d = Math.hypot(s.x - door[0], s.z - door[1]);
     const k = Math.min(1, Math.max(0, (d - near) / (far - near)));
     if (r() > 0.8 - 0.65 * k) continue;
-    if (real) b.car({ p, a: 'drop' }, s.x + (r() - 0.5) * 0.5, s.z + (r() - 0.5) * 0.5, s.ry + (r() - 0.5) * 0.087, bodies[Math.floor(r() * bodies.length)], (real ? RKINDS : KINDS)[Math.floor(r() * KINDS.length)], d > lod2 ? 2 : d > lod ? 1 : 0);   // yaw +-2.5 deg, offset +-0.25 m
+    if (real) {
+      const a = [s.x + (r() - 0.5) * 0.5, s.z + (r() - 0.5) * 0.5, s.ry + (r() - 0.5) * 0.087, bodies[Math.floor(r() * bodies.length)], RKINDS[Math.floor(r() * KINDS.length)]];   // yaw +-2.5 deg, offset +-0.25 m
+      if (d > lod2 + 4 && !b.near(a[0], a[1], 34) && Math.abs(Math.sin(s.x * 3.7 + s.z * 1.9) * 99) % 1 < 0.5) continue;   // aerial-only cars well past the lot's edge: thin them (budget), after the draws so the others do not move
+      b.car({ p, a: 'drop' }, ...a, d > lod2 ? 2 : d > lod ? 1 : 0);
+    }
     else b.car({ p, a: 'drop' }, s.x, s.z, s.ry, bodies[Math.floor(r() * bodies.length)]);
   }
 }

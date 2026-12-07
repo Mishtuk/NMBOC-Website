@@ -98,7 +98,7 @@ export function build(b) {
   // ---- 1 Interior demolition ----
   const r = rng(7);
   for (const [x, z, s] of [[-2.2, -8, 1.6], [2.8, -13, 1.3], [-3.4, -20, 1.4], [1.5, -4, 1.0], [3.6, -21, 1.0]]) {
-    if (b.photo) pile(b, { p: [1, 1], m: 'r_gravel' }, x, z, s, s * 0.75, x);
+    if (b.photo) pile(b, { p: [1, 1], m: 'r_pileG' }, x, z, s, s * 0.75, x);
     else b.cyl({ p: [1, 1], m: R('wood', 'r_gravel'), e: false }, s, s * 0.75, x, 0.15, z, 'y', 7, s * 0.2);   // rubble heaps (the lumber is the scraps on top)
     for (let i = 0; i < 3; i++) b.box({ p: [1, 1], m: 'wood', e: false }, 0.6 + r(), 0.06, 0.12, x + r() * 2 - 1, 0.15 + s * 0.4 * r(), z + r() * 2 - 1, r() * 3);
   }
