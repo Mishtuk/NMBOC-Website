@@ -143,6 +143,7 @@
 - Agents in `.claude/agents/` load only when a session starts in this folder; from elsewhere spawn general-purpose with the role file, model and effort from the CONTEXT team table.
 
 ## Next up
+0. **Owner's website to-do list: `docs/TODO.md` (13 items, 2026-12-06). Work it first, top to bottom; 3D HQ realism is item 1.**
 1. 5-juror vote on gift v8 (owner rule before a PDF rebuild), after `docs/review/factcheck-v8.md` says READY | owner: Desktop or Laptop | done when: `docs/review/jury-3.md` 5/5.
 2. Rebuild the PDF (`python tools/make-pdf.py`); the current PDF is STALE (v5 text; the note is now 4 ideas) | owner: Desktop (Laptop has no Python).
 2a. Bring `request-service-form.md`, `careers-template.md` and `site-requirements.md` in line with v6 (form = later step behind the gates) | owner: writer (Sonnet/high).

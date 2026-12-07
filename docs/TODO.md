@@ -1,0 +1,33 @@
+# Website To-do (owner list)
+
+**What this page is:** the owner's to-do list for the D15 concept site in `demo/`. Work it top to bottom. Each item is done when the owner has seen it and said yes. Added 2026-12-06 (Desktop).
+
+## 3D models (realism first)
+1. [ ] **Headquarters model: realistic.** Rebuild the HQ 3D model so it looks like the real building (realism over style). Use Google Maps / Earth (street view, aerial) as reference for shape, proportions, materials and textures. Loop checks on realism until the art director passes it.
+2. [ ] **Other 3D models:** use the finished HQ as the reference standard for realism (materials, lighting, scale, detail) and bring the other buildings up to it, with the same realism loop checks.
+
+## Home page
+3. [ ] **"3 ways we work with you":** should not move down with the screen. It stays in place while scrolling.
+4. [ ] **"Our latest jobs":** bigger image tabs, or a reformat so the images can be bigger. It looks plain now: pull photos from the latest jobs so every card has an image.
+5. [ ] **"Trusted by leading brands":** keep adding images. Every brand logo, when clicked, opens images for that brand. Goal: images for every single brand.
+6. [ ] **First load speed:** the home page is slow the first time. Content should be there as soon as the page loads, so scrolling down shows it right away. Cut the load time.
+
+## Virtual tour
+7. [ ] **"7 phases" tab:** reformat it. The layout is awkward and hard to look at.
+8. [ ] **Projects under the tour:** below "What you see in the virtual tour", show projects, like the most recent projects.
+
+## About
+9. [ ] **"What you can count on":** looks bare (only "Safety"). Give it a real layout, with placeholder templates so the owner can see what the finished section will look like.
+10. [ ] **"Where to meet us":** next to the address, add a small Google Maps section showing the location.
+
+## Careers
+11. [ ] **Open roles:** the roles list must not scroll with the screen. It stands still; only the image moves as you scroll.
+12. [ ] **Clickable images:** clicking a role's image opens it, the same as clicking the "link" text.
+
+## Menu
+13. [ ] **Services drop-down:** make it cleaner, not just text. Images may be the answer. Pick what works best for a business-casual company site (best practice, not personal taste) and show the owner.
+
+## How to work this list
+- Subagents with the right model and effort for each job (strongest model for the 3D realism direction and art review, cheaper models for mechanical work), always watching token use.
+- Realism loop for every 3D model: build, render shots, art-director review against the Google Maps / Earth reference, fix, repeat until it passes.
+- After each item: check-site exits 0, shots at 390 and 1280 px, HANDOFF updated, tick the box here.
