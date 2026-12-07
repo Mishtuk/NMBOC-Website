@@ -497,3 +497,27 @@
   .tour-page .tour-under { margin-block: 8px; }
   .tour-page .tour-phasebar { margin-inline: 0 24px; }
 }
+
+/* ---------- Round 6 T3b: first load. The loading state is the stage at its final size showing the tour's own first 3D frame
+   (Anchor, phase 6; stills from node tools/shoot-models.mjs <base> tour). The canvas comes up under the same still, which then
+   fades off; reduced motion swaps at 0.2 s with equal pixels. Another scheme, season or a deep link (js/tour/first.js): plain fill.
+   The still is drawn at the stage's height (100cqh; the camera keeps its vertical field). The live frame drops the model by half the
+   phase band (a fixed 50px, 35.5px under 700px) while the still was shot at the tallest stage (736px wide, 874px tall), so the
+   still moves down by band/2 * (1 - h/h0): --tf-k = band/2 / h0 in cqh. ---------- */
+.tour-page { --tf-l: url(/media/tour-first-light-wide.webp); --tf-d: url(/media/tour-first-dark-wide.webp); --tf-b: 50px; --tf-k: 6.7935cqh; }
+@media (max-width: 699px) { .tour-page { --tf-l: url(/media/tour-first-light-tall.webp); --tf-d: url(/media/tour-first-dark-tall.webp); --tf-b: 35.5px; --tf-k: 4.0618cqh; } }
+.tour-page { --tour-first: var(--tf-l); }
+:root[data-theme="dark"] .tour-page { --tour-first: var(--tf-d); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tour-page { --tour-first: var(--tf-d); } }
+:root[data-scheme] .tour-page, :root:not([data-season="normal"]) .tour-page, :root[data-tour-still="off"] .tour-page { --tour-first: none; }
+.tour-page .tour-loading { width: 100%; container-type: size; }
+.tour-page .tour-stage { container-type: size; }
+.tour-page .tour-loading::before, .tour-page .tour-stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--tour-first) no-repeat 50% calc(var(--tf-b) - var(--tf-k)) / auto 100cqh;
+}
+.tour-page .tour-loading::before { background: var(--tour-first) no-repeat 50% calc(var(--tf-b) - var(--tf-k)) / auto 100cqh, var(--tour-first) no-repeat 50% 0 / auto 100cqh; }   /* the strip the shift leaves at the top: the still's own sky */
+.tour-page .tour-stage::before { z-index: 2; animation: tour-first-out .5s ease .2s both; }
+@keyframes tour-first-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .tour-page .tour-stage::before { animation-duration: 0s; } }
+:root[data-motion="off"] .tour-page .tour-stage::before { animation-duration: 0s; }

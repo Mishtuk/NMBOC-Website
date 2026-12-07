@@ -1,6 +1,11 @@
 // 3D stills for photo slots nmboc.com can't fill (D16): headless Chrome shoots tour-dev.html, sharp writes WebP.
 //   node tools/shoot-models.mjs [baseUrl=http://127.0.0.1:4321] [a-4 b-6 ...]   (needs `npm run serve`)
 // Output: public/media/model-<a|b|c>-<1-7>-{480,960,1600}.webp, each at most MAX_KB, 4:3, no hotspots, reduced motion (no fly-to).
+//   node tools/shoot-models.mjs [baseUrl] tour  -> /tour.html's loading still (r6 T3b): tour-first-{light,dark}-{wide,tall}.webp, the
+// page's own first 3D frame (Anchor, phase 6) with the UI hidden. wide: the tallest desktop stage (736 px) shot 2800 px wide, cropped
+// to 2.6:1; tall: the tallest 4:5 phone stage (699 px wide). The camera keeps its vertical field and is posed before the stage has a
+// size, so the still drawn at the stage's height equals the canvas (tour.css "Round 6 T3b" corrects the phase band's fixed offset).
+// Re-shoot when the tour models, rig or --tour colours change.
 //   node tools/shoot-models.mjs [baseUrl] hero   -> the Home hero's tap-mode first paint (r6 T3): model-a-6{,-dark}-{480,960,1600}.webp
 // drawn by the hero's own Stage (drawn look, cameraAt(6), HERO_K, no shift) in the site palette, light and dark. The hero camera
 // keeps its vertical field at every aspect, so one 2.4:1 frame, shown object-fit: cover, equals the canvas at any stage up to 2.4:1.
@@ -34,6 +39,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
 async function main() {
 const [base = 'http://127.0.0.1:4321', ...only] = process.argv.slice(2);
 if (only[0] === 'hero') return hero(base);
+if (only[0] === 'tour') return tourFirst(base);
 const todo = only.length ? only : ['a', 'b', 'c'].flatMap((b) => [1, 2, 3, 4, 5, 6, 7].map((n) => `${b}-${n}`));
 
 async function webp(png, w, name) {
@@ -126,4 +132,34 @@ async function hero(base) {
   } finally {
     await b.close();
   }
+}
+
+// ---------- /tour.html loading stills (r6 T3b) ----------
+async function tourFirst(base) {
+  const SHOTS = [['wide', 2800, 1080, 1.5], ['tall', 699, 1500, 1.5]];
+  const report = [];
+  for (const theme of ['light', 'dark']) for (const [kind, W, H, dpr] of SHOTS) {
+    const b = await launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    try {
+      await b.goto(`${base}/404.html`, { width: W, height: H, dpr, reduce: true, dark: theme === 'dark' });
+      await b.ev(`localStorage.setItem('nmboc-theme', '${theme}'); localStorage.removeItem('nmboc-scheme'); localStorage.removeItem('nmboc-season'); true`);
+      await b.goto(`${base}/tour.html`, { width: W, height: H, dpr, reduce: true, dark: theme === 'dark' });
+      for (let i = 0; i < 300 && (await b.ev("document.querySelector('[data-stage]').dataset.state || ''")) !== '3d'; i++) await b.sleep(100);
+      await b.sleep(2500);
+      // visibility, not display: the band's height sets the camera's top inset
+      await b.ev(`(() => { const s = document.createElement('style'); s.textContent = 'body *{visibility:hidden!important}.tour-canvas{visibility:visible!important}'; document.head.append(s); return 1; })()`);
+      await b.sleep(300);
+      const r = await b.ev("(() => { const r = document.querySelector('.tour-stage').getBoundingClientRect(); return { x: r.x, y: r.y + scrollY, width: r.width, height: r.height }; })()");
+      let img = sharp(await b.shot(r));
+      if (kind === 'wide') { const h = Math.round(r.height * dpr), w = Math.round(h * 2.6); img = img.extract({ left: Math.round((r.width * dpr - w) / 2), top: 0, width: w, height: h }); }
+      const buf = await img.webp({ quality: 72, effort: 6 }).toBuffer();
+      const name = `tour-first-${theme}-${kind}.webp`;
+      fs.writeFileSync(path.join(OUT, name), buf);
+      report.push(`${name} ${Math.round(r.width)}x${Math.round(r.height)} ${Math.round(buf.length / 1024)}KB`);
+      if (b.logs.length) report.push('page errors: ' + b.logs.join(' | '));
+    } finally {
+      await b.close();
+    }
+  }
+  console.log(report.join('\n'));
 }

@@ -36,19 +36,21 @@ export const config = {
   walk: { x: walk[0], z: walk[2], yaw: YAW },
   bounds: [-60, 82, -68, 68],
   shadow: { r: 78, cx: rot([12, 0, -2])[0], cz: rot([12, 0, -2])[2] },
-  // lighting for this building (stage.applyRig): [value] per light / dark theme. Soft warm sun, sky fill from the procedural
-  // sky, a little bounce from the dormant lawn; ACES.
+  // lighting for this building (stage.applyRig): [value] per light / dark theme. r6 (owner: "more vibrant, not so gloomy"): the
+  // retail buildings' clear summer day (retail.js RIG, copied: retail.js imports this file) - blue sky, warm sun, sky-blue fill,
+  // crisper shadows; blue-hour dusk in the dark theme. The materials stay the photos' own; the lot paint stays worn.
   rig: {
-    env: { light: 1.0, dark: 0.5 },
-    hemi: { light: ['#e4e8ee', '#8a8268', 1.2], dark: ['#5a6a94', '#2a261c', 0.9] },
-    sun: { light: ['#fff4e6', 1.4], dark: ['#c3d2ec', 1.4] },
+    sky: 'clear',
+    env: { light: 0.9, dark: 0.6 },
+    hemi: { light: ['#d4e4f4', '#7d8a58', 1.0], dark: ['#5f78a8', '#2a2c20', 1.0] },
+    sun: { light: ['#ffe6c2', 2.4], dark: ['#d6c3b0', 1.3] },
     amb: { light: 0.03, dark: 0.15 },
-    exposure: { light: 1.0, dark: 1.15 },
-    shadowR: 6,            // soft overcast shadows
+    exposure: { light: 1.08, dark: 1.2 },
+    shadowR: 3,
     bg: 1,                 // sky background at full strength so it meets the fog at the horizon
     paint: 0.66,           // lot paint (#d9d8d0 x 0.66 = about #b4b3ac) worn through in places (stage.bakePaint)
   },
-  fog: [150, 650],        // haze from 150 m, solid at the sky's horizon colour by 650 m
+  fog: [200, 820],        // clear air, as retail.js FOG
   ground: () => ({ map: groundTex() }),
 };
 
@@ -57,11 +59,11 @@ const lazy = (f) => { let v; return () => (v ||= f()); };
 export const T = {
   tan: lazy(() => blockTex('#7e7468', 1, '#766c5f')), blue: lazy(() => ribbedTex({ base: '#42587f', ribs: 4, pitch: 0.3, th: 6.8 })),   // full wall height: real panels run floor to parapet
   mroof: lazy(() => ribbedTex({ base: '#c9ccd0', ribs: 3, pitch: 0.4, th: 4, W: 384, H: 512, seed: 9, dirt: 0.05 })),
-  stone: lazy(() => stoneTex()), conc: lazy(() => concreteTex()), grass: lazy(() => grassTex()),
+  stone: lazy(() => stoneTex()), conc: lazy(() => concreteTex()), grass: lazy(() => grassTex(6, 1024, true)),
   asphL: lazy(() => asphaltTex({ base: '#3a3b3e', m: 8, cracks: 3, patches: 2, blotches: 8, seed: 5, tracks: true })),   // fresh lot, as in 100736
   asphR: lazy(() => asphaltTex({ base: '#403d3a', m: 12, cracks: 4, patches: 2, blotches: 14, seed: 15, tracks: true, lightPatches: 3, stains: 8, sealed: 3 })),   // warm dark street, old patching, wet stains, sealed cracks (photos)
   asphY: lazy(() => asphaltTex({ base: '#65676a', m: 8, S: 512, cracks: 4, patches: 2, blotches: 10, seed: 25 })),
-  roof: lazy(() => membraneTex('#3b4048', 7)), roofF: lazy(() => membraneTex('#59606a', 17)), door: lazy(() => doorTex()), chain: lazy(() => chainTex()), twig: lazy(() => twigTex()), blob: lazy(() => blobTex()), aoStrip: lazy(() => aoTex()), farm: lazy(() => farmTex()), foam: lazy(() => foamTex()),
+  roof: lazy(() => membraneTex('#3b4048', 7)), roofF: lazy(() => membraneTex('#59606a', 17)), door: lazy(() => doorTex()), chain: lazy(() => chainTex()), twig: lazy(() => twigTex()), blob: lazy(() => blobTex()), aoStrip: lazy(() => aoTex()), farm: lazy(() => farmTex(41, true)), foam: lazy(() => foamTex()),
 };
 const maps = (m, t, bump = 0) => { m.map = t.map; if (t.bump && bump) { m.bumpMap = t.bump; m.bumpScale = bump; } return m; };
 const plain = (color, rough, metal = 0, snow) => () => { const m = std(color, rough, metal); m.userData.color = color; if (snow) m.userData.snow = snow; return m; };
@@ -106,7 +108,8 @@ export const materials = {
   r_car: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.32, metalness: 0.45, envMapIntensity: 0.9, clearcoat: 1, clearcoatRoughness: 0.08, vertexColors: true }); m.userData.color = '#ffffff'; return m; },
   // crown cards: an alpha map of fine twigs only (see twigTex), purple-grey, alpha-to-coverage (MSAA) so far cards fade to a thin haze
   // instead of snapping to leaf shapes; alpha is boosted 1.6x in the shader (an even 30 % grey haze at range, not dark specks)
-  r_twig: () => { const m = std('#403b3a', 1); m.alphaMap = T.twig().alphaMap; Object.assign(m, { alphaToCoverage: true, side: THREE.DoubleSide }); m.userData.color = '#403b3a';
+  r_twig: () => { const m = std('#4a6431', 1); m.alphaMap = T.twig().alphaMap; Object.assign(m, { alphaToCoverage: true, side: THREE.DoubleSide }); m.userData.color = '#4a6431';   // r6: summer leaf green (was bare purple-grey #403b3a)
+   
     m.customProgramCacheKey = () => 'twigcover';
     m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a *= min(1.0, texture2D(alphaMap, vAlphaMapUv).g * 1.6);'); };
     return m; },
@@ -121,7 +124,7 @@ export const materials = {
     };
     return m;
   },
-  r_neigh: plain('#b8b6ae', 0.9), r_neighR: plain('#8d8f92', 0.8), r_tline: plain('#3a4632', 1), r_tline2: plain('#6e665c', 1), r_tlineD: plain('#2c3224', 1),
+  r_neigh: plain('#b8b6ae', 0.9), r_neighR: plain('#8d8f92', 0.8), r_tline: plain('#3a4632', 1), r_tline2: plain('#55683a', 1), r_tlineD: plain('#2c3224', 1),
   r_seal: textured('foam', 0.6, 0, 0.5), r_void: plain('#0e1012', 0.5),
   r_pcoat: plain('#2b2f38', 0.9), r_ppant: plain('#23252a', 0.9), r_skin: plain('#c99a7c', 0.8),
   r_white: plain('#e9e9e4', 0.5, 0.05), r_frame: plain('#3a2f28', 0.45, 0.6), r_dark: plain('#1d1f22', 0.6, 0.2), r_steel: plain('#5d6269', 0.55, 0.4),
@@ -131,7 +134,7 @@ export const materials = {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <color_fragment>', '#include <color_fragment>\nvec3 bc = floor(vec3(vWp.x * 7.0, vWp.y * 26.0, vWp.z * 7.0)); float bn = fract(sin(dot(bc, vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= 1.0 - 0.72 * step(0.82, bn) * step(fract(vWp.y * 26.0), 0.55) - 0.08 * bn;');
     };
-    return m; }, r_edge: plain('#646843', 1), r_mh: plain('#4e4438', 0.9), r_mhR: plain('#3a3530', 0.9), r_mhC: plain('#8a8780', 0.9), r_yel2: plain('#c9a227', 0.7),
+    return m; }, r_edge: plain('#4f6a34', 1), r_mh: plain('#4e4438', 0.9), r_mhR: plain('#3a3530', 0.9), r_mhC: plain('#8a8780', 0.9), r_yel2: plain('#c9a227', 0.7),
   r_sh1: plain('#1d2a4a', 0.85), r_sh2: plain('#a89878', 0.85), r_sh3: plain('#6a6d72', 0.85), r_sh4: plain('#d8d8d4', 0.85), r_jeans: plain('#3c4a5e', 0.9),
   r_red: plain('#c23a30', 0.5, 0.1), r_yellow: plain('#e0b81c', 0.55), r_stain: plain('#625d52', 0.9), r_mulch: plain('#2a2118', 1),
   r_ada: plain('#3e63a8', 0.8), r_bluepaint: plain('#27559f', 0.45, 0.2), r_cont: plain('#2f5f9a', 0.6, 0.3), r_contR: plain('#8a8c8f', 0.6, 0.3),
@@ -596,7 +599,7 @@ export function build(b) {
   for (const x of [-14, 10]) b.box({ p, m: 'r_yellow', s: false, e: false }, 5, 0.255, 0.27, x, 0, RZ0);
   b.box({ p, m: 'r_yellow', s: false, e: false }, 0.27, 0.255, 5, RX0, 0, 15);
 
-  // dormant-turf edge strips (0.4 m, darker, 2 cm proud of the lawn) along the kerbs and walks; manholes on the street and the front lawn
+  // turf edge strips (0.4 m, darker, 2 cm proud of the lawn) along the kerbs and walks; manholes on the street and the front lawn
   const edge = (x0, z0, x1, z1) => b.wall({ p, m: 'r_edge', s: false, e: false, a: 'fade' }, x0, z0, x1, z1, 0.02, 0.4);
   edge(-34.4, SZ + 0.35, L1, SZ + 0.35); edge(-62, RZ0 - 0.35, RX0 - CR, RZ0 - 0.35); edge(RX0 - 0.35, -70, RX0 - 0.35, 29.5); edge(RX0 - 0.35, AZ1 + 2, RX0 - 0.35, RZ0 - CR);
   edge(0.5 - 0.2, SZ + 0.4, 0.5 - 0.2, RZ0 - 0.4); edge(2.1 + 0.2, SZ + 0.4, 2.1 + 0.2, RZ0 - 0.4);
