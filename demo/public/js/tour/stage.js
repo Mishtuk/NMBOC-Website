@@ -78,6 +78,11 @@ function bakePaint({ rects, bounds: [x0, x1, z0, z1] }, aniso) {
     g.rotate(-r.ry);
     g.fillRect(-r.w / 2, -r.d / 2, r.w, r.d);
   }
+  g.setTransform(1, 0, 0, 1, 0, 0);   // worn through: random dark flecks and a few scuffed patches (a deterministic hash, same every bake)
+  let sd = 7;
+  const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < c.width * c.height / 500; i++) { g.fillStyle = `rgba(0,0,0,${0.25 + rnd() * 0.5})`; g.fillRect(rnd() * c.width, rnd() * c.height, 1 + rnd() * 3, 1 + rnd() * 3); }
+  for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(0,0,0,${0.12 + rnd() * 0.2})`; g.beginPath(); g.ellipse(rnd() * c.width, rnd() * c.height, (0.4 + rnd()) * k, (0.2 + rnd() * 0.6) * k, rnd() * 3, 0, 6.3); g.fill(); }
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = aniso;
   return t;
@@ -654,7 +659,7 @@ export class Stage {
     this.grid.visible = draw > 0.004;
     // the tour's rig (applyPalette, setBuilding: sky, hemisphere, ambient, sun direction); only the drawing crossfade moves it
     if (this.envTex) this.scene.environmentIntensity = 0.35 * (1 - draw);
-    this.sun.intensity = (pal.dark ? 0.9 : 2.6) * (1 - draw);
+    this.sun.intensity = ((this.cur.config.realistic && this.cur.config.rig.sun[pal.dark ? 'dark' : 'light'][1]) || (pal.dark ? 0.9 : 2.6)) * (1 - draw);
     const rk = smooth((phi - 6.5) / 0.3);
     if (cam) {
       const c = cameraAt(phi), p = camPos(c, P.k);
@@ -716,6 +721,7 @@ export class Stage {
     const cf = this.cur && this.cur.config, real = !!(cf && cf.realistic), r = this.renderer, p = this.palette;
     if (!p) return;
     const tm = real ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
+    const st = real ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // PCFSoft ignores shadow.radius; the HQ's overcast shadows need the wide blur
     if (real) {
       const R = cf.rig, dark = p.dark, key = dark ? 'dark' : 'light';
       if (!this.sky || this.sky.key !== key) {
@@ -748,8 +754,8 @@ export class Stage {
       if (this.groundMat.map) { this.groundMat.map = null; this.groundMat.needsUpdate = true; }
     }
     this.applyAmbient();
-    if (r.toneMapping !== tm) {
-      r.toneMapping = tm;
+    if (r.toneMapping !== tm || r.shadowMap.type !== st) {
+      r.toneMapping = tm; r.shadowMap.type = st;
       for (const c of this.cache.values()) for (const g of c.groups) g.material.needsUpdate = true;
       this.groundMat.needsUpdate = true;
     }

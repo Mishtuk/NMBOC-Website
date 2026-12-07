@@ -267,43 +267,40 @@ export function chainTex() {
 export function foamTex() {
   const W = 128, H = 1024, c = cv(W, H), x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#3a3c40'); g.addColorStop(0.1, '#33353a'); g.addColorStop(0.14, '#2a2c2f'); g.addColorStop(1, '#26282b');
+  g.addColorStop(0, '#4a4c50'); g.addColorStop(0.1, '#3f4145'); g.addColorStop(0.14, '#2a2c2f'); g.addColorStop(1, '#26282b');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   for (let i = 0; i < 4; i++) { x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(i * 32, 0, 2, H); x.fillStyle = 'rgba(0,0,0,0.14)'; x.fillRect(i * 32 + 2, 0, 3, H); }
   grain(x, W, H, 6, rng(3));
   return { map: tex(c, { w: 0.48, h: 4.4 }) };
 }
 
-/** Winter crown card: a fractal twig spray growing from the bottom centre (6 levels, 2 to 3 children, +-35 deg, 0.72 x length, line width 4 px
- *  down to 1.2 px), a blurred copy underneath (so a minified card still holds alpha), radial falloff so no square edge shows. Alpha card, UV 0..1. */
+/** Winter crown card (alpha map, greyscale): fine twig sprays only, 1 px at the tips to 2 px at the base, about 15 % of the pixels, a
+ *  very light blur so the mip chain keeps a smooth 15 to 30 % haze for far cards (no halo copy: it minified into leaf blobs). The
+ *  colour (purple-grey) comes from the material, so there is no colour bleed from transparent pixels. Use as `alphaMap`. */
 export function twigTex(seed = 31) {
   const S = 512, rand = rng(seed), c = cv(S, S), x = c.getContext('2d');
-  x.clearRect(0, 0, S, S);
+  x.fillStyle = '#000'; x.fillRect(0, 0, S, S);
   x.lineCap = 'round';
   const twig = (px, py, a, len, depth, w) => {
     const ex = px + Math.cos(a) * len, ey = py + Math.sin(a) * len;
-    x.strokeStyle = rand() < 0.3 ? 'rgba(170,163,154,0.9)' : 'rgba(122,114,106,0.9)'; x.lineWidth = w;
+    x.strokeStyle = '#fff'; x.lineWidth = w;
     x.beginPath(); x.moveTo(px, py); x.lineTo(ex, ey); x.stroke();
     if (depth <= 0) return;
-    const n = depth < 4 ? 3 : 2 + (rand() < 0.45 ? 1 : 0);
-    for (let i = 0; i < n; i++) twig(ex, ey, a + ((i / (n - 1)) * 2 - 1) * 0.61 * (0.6 + rand() * 0.4) + (rand() - 0.5) * 0.25, len * 0.72, depth - 1, Math.max(1.2, w * 0.72));
+    const n = 2 + (rand() < 0.35 ? 1 : 0);
+    for (let i = 0; i < n; i++) twig(ex, ey, a + ((i / (n - 1)) * 2 - 1) * 0.55 * (0.55 + rand() * 0.45) + (rand() - 0.5) * 0.3, len * (0.7 + rand() * 0.08), depth - 1, Math.max(1, w * 0.78));
   };
-  for (let i = 0; i < 30; i++) {   // sprays from random points in the middle, any direction: an even mat of twigs, no fan or stem shape
-    const th = rand() * Math.PI * 2, r = Math.sqrt(rand()) * S * 0.26;
-    twig(S / 2 + Math.cos(th) * r, S / 2 + Math.sin(th) * r, rand() * Math.PI * 2, S * 0.12, 5, 3.2);
+  for (let i = 0; i < 12; i++) {   // sprays from random points, any direction: an even lace, no fan or stem shape
+    const th = rand() * Math.PI * 2, r = Math.sqrt(rand()) * S * 0.28;
+    twig(S / 2 + Math.cos(th) * r, S / 2 + Math.sin(th) * r, rand() * Math.PI * 2, S * 0.1, 5, 2.1);
   }
-  const sharp = cv(S, S); sharp.getContext('2d').drawImage(c, 0, 0);
-  x.clearRect(0, 0, S, S);
-  x.filter = 'blur(3px)'; x.globalAlpha = 0.6; x.drawImage(sharp, 0, 0);   // soft halo
-  x.filter = 'none'; x.globalAlpha = 1; x.drawImage(sharp, 0, 0);
-  x.globalCompositeOperation = 'destination-in';
-  const f = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S * 0.5);
-  f.addColorStop(0, 'rgba(0,0,0,1)'); f.addColorStop(0.7, 'rgba(0,0,0,0.95)'); f.addColorStop(1, 'rgba(0,0,0,0)');
+  const f = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S * 0.5);   // no square edge
+  f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(0.72, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,1)');
   x.fillStyle = f; x.fillRect(0, 0, S, S);
-  x.globalCompositeOperation = 'source-over';
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return { map: t };
+  const soft = cv(S, S), sx = soft.getContext('2d');
+  sx.filter = 'blur(0.6px)'; sx.drawImage(c, 0, 0);
+  const t = new THREE.CanvasTexture(soft);
+  t.anisotropy = 4;
+  return { alphaMap: t };
 }
 
 /** Farmland beyond the lot: big soft tone patches, a few field edges and furrow stripes. Tile 160 m. */
@@ -370,7 +367,7 @@ const sph = (r, fn) => {
 export function makeSky(renderer, sunDir, dark = false) {
   const stops = dark
     ? [[-1, '#1a1c20'], [-0.02, '#2a2d34'], [0, '#46506a'], [0.25, '#26324f'], [1, '#0f1730']]
-    : [[-1, '#c9ccce'], [-0.02, '#d6d9dc'], [0, '#dfe3e6'], [0.12, '#cdd5dd'], [0.45, '#b4c0cd'], [1, '#9fb0c4']];   // overcast, as in the photos
+    : [[-1, '#c9ccce'], [-0.02, '#d6d9dc'], [0, '#dfe3e6'], [0.12, '#d3d6dc'], [0.45, '#c9ced5'], [1, '#bcc3cc']];   // overcast, as in the photos
   const at = (y, out) => {
     let i = 0; while (i < stops.length - 2 && y > stops[i + 1][0]) i++;
     const [y0, c0] = stops[i], [y1, c1] = stops[i + 1], t = Math.min(1, Math.max(0, (y - y0) / (y1 - y0)));
@@ -388,7 +385,7 @@ export function makeSky(renderer, sunDir, dark = false) {
   // background (2048 x 1024 equirect canvas): dark = the same gradient as the env; light = broken cumulus over blue gaps with a hazy
   // horizon band (photos 100711 / 100736). The env map above stays a uniform overcast so the lighting stays soft.
   const W = 3072, H = 1536, K = W / 2048, c0 = cv(W, H), x0 = c0.getContext('2d'), rand = rng(21);
-  const bgStops = dark ? null : [[-1, '#dfe3e6'], [0.14, '#dfe3e6'], [0.3, '#a6b8cf'], [0.5, '#8ea6c4'], [1, '#7f99bb']];   // sine of elevation: 8 deg hazy, 17 deg onward blue gaps
+  const bgStops = dark ? null : [[-1, '#dfe3e6'], [0.1, '#dcdfe3'], [0.3, '#d3d6dc'], [1, '#d3d6dc']];   // overcast deck #d3d6dc over the dome, hazy at the horizon (photos 100711 / 100736)
   const bgAt = (y, out) => {
     if (dark) return at(y, out);
     let i = 0; while (i < bgStops.length - 2 && y > bgStops[i + 1][0]) i++;
@@ -399,22 +396,30 @@ export function makeSky(renderer, sunDir, dark = false) {
   for (let i = 0; i <= 32; i++) { const v = i / 32, y = Math.sin((0.5 - v) * Math.PI), col = bgAt(y, new THREE.Color()); g.addColorStop(v, `#${col.getHexString(THREE.SRGBColorSpace)}`); }
   x0.fillStyle = g; x0.fillRect(0, 0, W, H);
   if (!dark) {
-    // stratocumulus deck: many small cumulus cells, each a cluster of 6 to 12 overlapping discs, dark grey base drawn first, white tops
-    // offset up by a quarter of the radius; smaller and flatter toward the horizon (perspective); blue gaps left over about 25 % of the dome
+    // overcast stratocumulus deck: thin irregular blue gaps (#9fb3cc, only above 30 deg), then big soft rolls (4:1 ellipses, all roughly
+    // parallel, blur 24 px, no hard edges): a grey underside (#a9b0b9) drawn first, lighter tops (#eceef1) just above it
     const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-    const disc = (cx, cy, rx, ry, col, a) => {
-      x0.globalAlpha = a; x0.fillStyle = col;
-      for (const ox of [-W, 0, W]) { x0.beginPath(); x0.ellipse(cx + ox, cy, rx, ry, 0, 0, Math.PI * 2); x0.fill(); }   // wrapped across the seam
+    const layer = cv(W, H), lx = layer.getContext('2d');
+    const roll = (cx, cy, rx, ry, ang, col, a) => {
+      lx.globalAlpha = a; lx.fillStyle = col;
+      for (const ox of [-W, 0, W]) { lx.beginPath(); lx.ellipse(cx + ox, cy, rx, ry, ang, 0, Math.PI * 2); lx.fill(); }   // wrapped across the seam
     };
-    for (let i = 0; i < 1700; i++) {
-      const el = 8 + Math.pow(rand(), 0.9) * 62, cx = rand() * W, cy = H * (0.5 - el / 180);
-      const s = (0.45 + 0.55 * sm(8, 40, el)) * (0.8 + rand() * 0.5), ys = 0.35 + 0.65 * sm(8, 38, el), xs = Math.min(2.2, 1 / Math.max(0.45, Math.cos((el * Math.PI) / 180)));
-      const fade = sm(8, 13, el) * (1 - 0.4 * sm(55, 70, el)), n = 6 + Math.floor(rand() * 7), cl = [];
-      for (let k = 0; k < n; k++) { const r = (6 + rand() * 18) * s; cl.push([cx + (rand() - 0.5) * 60 * s * xs, cy + (rand() - 0.5) * 18 * s * ys, r]); }
-      for (const [px, py, r] of cl) disc(px, py, r * xs, r * ys, '#a4abb4', 0.95 * fade);          // dark base
-      for (const [px, py, r] of cl) disc(px, py - r * 0.25 * ys, r * xs, r * ys, '#f2f3f5', 0.95 * fade);   // sunlit top, up 25 % of r
+    const dims = (el) => { const ys = 0.4 + 0.6 * sm(5, 40, el), xs = Math.min(2.4, 1 / Math.max(0.42, Math.cos((el * Math.PI) / 180))); return [ys, xs]; };
+    for (let i = 0; i < 90; i++) {   // blue gaps: thin and ragged, above 30 deg
+      const el = 30 + rand() * 40, cx = rand() * W, cy = H * (0.5 - el / 180), [ys, xs] = dims(el), rx = (60 + rand() * 150) * xs, ry = rx / (5 + rand() * 3) * ys;
+      roll(cx, cy, rx, ry, (rand() - 0.5) * 0.25, '#9fb3cc', 0.55 * sm(30, 40, el));
     }
-    x0.globalAlpha = 1;
+    const ang0 = 0.05;
+    for (let i = 0; i < 460; i++) {
+      const el = 3 + Math.pow(rand(), 0.85) * 67, cx = rand() * W, cy = H * (0.5 - el / 180), [ys, xs] = dims(el);
+      const rx = (110 + rand() * 170) * xs, ry = (rx / xs / 4) * ys, ang = ang0 + (rand() - 0.5) * 0.18, fade = sm(3, 9, el);
+      roll(cx, cy + ry * 0.55, rx, ry, ang, '#9ea6b0', 0.62 * fade);          // grey underside
+      roll(cx, cy - ry * 0.15, rx * 0.92, ry * 0.8, ang, '#f1f2f4', 0.5 * fade);   // lighter top
+    }
+    lx.globalAlpha = 1;
+    x0.filter = 'blur(16px)';
+    for (const ox of [-W, 0, W]) x0.drawImage(layer, ox, 0);   // neighbours too, so the blur has no seam
+    x0.filter = 'none';
   }
   const c = cv(W, H), x = c.getContext('2d');
   x.filter = 'blur(1.5px)'; for (const ox of [-W, 0, W]) x.drawImage(c0, ox, 0);   // neighbours drawn too: no transparent seam column

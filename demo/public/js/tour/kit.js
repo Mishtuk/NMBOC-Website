@@ -44,12 +44,14 @@ function place(geo, x, y, z, ry = 0, rx = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
 // ---------- realistic cars: side profiles (front x, y up; origin at the front ground point) ----------
 // nose: from the front bottom up the bonnet; fb: windscreen base; rb: rear of the shoulder (backlight / tailgate base); tail: down the rear;
 // ft, rt: roof front and back. Lower body = the profile with the cabin cut off at the shoulder; the cabin is lofted separately.
-const SUV = { L: 4.9, W: 1.95, yb: 0.45, wr: 0.36, trim: 0.3, ax: [1.0, 3.95], nose: [[0, 0.45], [0.05, 0.9], [1.1, 1.06]], fb: [1.65, 1.1], rb: [4.85, 1.15], tail: [[4.9, 0.45]], ft: [2.35, 1.72], rt: [4.55, 1.7] };
-const scaleSpec = (s, kx, ky, kw) => ({ ...s, L: s.L * kx, W: s.W * kw, yb: s.yb * ky, trim: 0.28, wr: 0.34, ax: s.ax.map((a) => a * kx),
+// 2015+ shapes: a rounded, sloped nose with a high leading edge (0.9 m), a short hood, a fast windscreen (about 28 deg) running into the A-pillar,
+// a high beltline, short overhangs and big wheels (r 0.37 to 0.38) in tight arches.
+const SUV = { L: 4.9, W: 1.95, yb: 0.42, wr: 0.38, trim: 0.25, ax: [0.95, 3.9], nose: [[0, 0.42], [0, 0.6], [0.11, 0.92], [1.2, 1.04]], fb: [1.5, 1.08], rb: [4.78, 1.2], tail: [[4.9, 1.1], [4.9, 0.42]], ft: [2.62, 1.7], rt: [4.4, 1.69] };
+const scaleSpec = (s, kx, ky, kw) => ({ ...s, L: s.L * kx, W: s.W * kw, yb: s.yb * ky, trim: 0.23, wr: 0.36, ax: s.ax.map((a) => a * kx),
   nose: s.nose.map(([a, b]) => [a * kx, b * ky]), fb: [s.fb[0] * kx, s.fb[1] * ky], rb: [s.rb[0] * kx, s.rb[1] * ky], tail: s.tail.map(([a, b]) => [a * kx, b * ky]),
   ft: [s.ft[0] * kx, s.ft[1] * ky], rt: [s.rt[0] * kx, s.rt[1] * ky] });
 const CARSPEC = {
-  sedan: { L: 4.85, W: 1.85, yb: 0.35, wr: 0.33, trim: 0.22, ax: [0.95, 3.85], nose: [[0, 0.35], [0.05, 0.64], [0.9, 0.84]], fb: [1.75, 0.88], rb: [4.35, 0.98], tail: [[4.85, 0.92], [4.85, 0.35]], ft: [2.55, 1.42], rt: [3.6, 1.42] },
+  sedan: { L: 4.9, W: 1.87, yb: 0.36, wr: 0.36, trim: 0.18, ax: [0.98, 3.9], nose: [[0, 0.36], [0, 0.54], [0.1, 0.86], [1.15, 0.95]], fb: [1.65, 0.98], rb: [4.45, 1.03], tail: [[4.9, 1.0], [4.9, 0.36]], ft: [2.72, 1.46], rt: [3.85, 1.45] },
   suv: SUV,
   csuv: scaleSpec(SUV, 4.4 / 4.9, 1.62 / 1.75, 1.8 / 1.95),
 };
@@ -81,9 +83,9 @@ function carParts(kind) {
   if (CARPARTS.has(kind)) return CARPARTS.get(kind);
   const S = CARSPEC[kind], { L, W, yb, wr, trim, ax, nose, fb, rb, tail, ft, rt, hr } = S, hb = W / 2 - 0.1, parts = [];
   CARPARTS.set(kind, parts);
-  const Z = (xf) => L / 2 - xf, ar = wr + 0.08, yc = wr, th0 = Math.asin(Math.min(1, Math.max(-1, (yb - yc) / ar)));
+  const Z = (xf) => L / 2 - xf, ar = wr + 0.04, yc = wr, th0 = Math.asin(Math.min(1, Math.max(-1, (yb - yc) / ar)));
   // the lower body: nose, bonnet, shoulder, tail over the top (corners rounded), then the bottom with a wheel arch at each axle
-  const top = chaikin([...nose, fb, rb, ...tail.slice(0, -1), [tail[tail.length - 1][0], tail[tail.length - 1][1]]], 2);
+  const top = chaikin([...nose, fb, rb, ...tail.slice(0, -1), [tail[tail.length - 1][0], tail[tail.length - 1][1]]], 3);   // 3 passes: a rounded nose and a soft shoulder, no hard crease
   const bottom = [];
   for (const a of [...ax].reverse()) {
     for (let i = 0; i <= 10; i++) { const t = th0 + (i / 10) * (Math.PI - 2 * th0); bottom.push([a + ar * Math.cos(t), yc + ar * Math.sin(t)]); }
@@ -97,7 +99,7 @@ function carParts(kind) {
   const body = extr(sh([...top, ...bottom]), W, 0.06);
   const pos = body.attributes.position;   // tumblehome: the upper body narrows toward the shoulder line
   for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (y > 0.6) pos.setX(i, pos.getX(i) * (1 - (0.07 * Math.min(1, (y - 0.6) / 0.45)))); }
-  parts.push(['paint', crease(body)]);
+  parts.push(['paint', crease(body, 60)]);
   // cabin: roof, windscreen, backlight and sides, narrower at the roof
   const zf = Z(fb[0]), zr = Z(rb[0]), ztf = Z(ft[0]), ztr = Z(rt[0]), ctr = V3(0, (fb[1] + ft[1]) / 2, (zf + zr) / 2);
   const P = (s, f, r) => ({ fb: V3(s * hb, fb[1], zf), ft: V3(s * hr, ft[1], ztf), rt: V3(s * hr, rt[1], ztr), rb: V3(s * hb, rb[1], zr) });
@@ -107,7 +109,11 @@ function carParts(kind) {
     const at = (u, v) => lerp(lerp(c00, c10, u), lerp(c01, c11, u), v);
     return quadGeo(at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1), ctr, off);
   };
-  const paintQ = [quadGeo(L_.ft, R_.ft, R_.rt, L_.rt, ctr), quadGeo(L_.fb, R_.fb, R_.ft, L_.ft, ctr), quadGeo(L_.rb, R_.rb, R_.rt, L_.rt, ctr), quadGeo(L_.fb, L_.ft, L_.rt, L_.rb, ctr), quadGeo(R_.fb, R_.ft, R_.rt, R_.rb, ctr)];
+  const rl = ztf - ztr, roofG = new THREE.PlaneGeometry(2 * hr, rl, 6, 4).rotateX(-Math.PI / 2).deleteAttribute('uv');   // roof with a 5 cm crown across its width
+  const rp = roofG.attributes.position;
+  for (let i = 0; i < rp.count; i++) { const u = rp.getX(i) / hr, t = (rp.getZ(i) + rl / 2) / rl; rp.setXYZ(i, rp.getX(i), rt[1] + (ft[1] - rt[1]) * t + 0.05 * (1 - u * u), rp.getZ(i) + (ztf + ztr) / 2); }
+  roofG.computeVertexNormals();
+  const paintQ = [roofG, quadGeo(L_.fb, R_.fb, R_.ft, L_.ft, ctr), quadGeo(L_.rb, R_.rb, R_.rt, L_.rt, ctr), quadGeo(L_.fb, L_.ft, L_.rt, L_.rb, ctr), quadGeo(R_.fb, R_.ft, R_.rt, R_.rb, ctr)];
   parts.push(['paint', mergeGeometries(paintQ, false)]);
   const glass = [win(L_.fb, R_.fb, R_.ft, L_.ft, 0.05, 0.95, 0.07, 0.92, 0.02), win(L_.rb, R_.rb, R_.rt, L_.rt, 0.07, 0.93, 0.12, 0.86, 0.02)];
   for (const E of [L_, R_]) for (const [u0, u1] of [[0.05, 0.485], [0.515, 0.95]]) glass.push(win(E.fb, E.rb, E.rt, E.ft, u0, u1, 0.14, 0.9, 0.02));
@@ -129,19 +135,31 @@ function carParts(kind) {
   // underbody wall behind the wheels (dark inside the arches)
   const x0 = ax[0] - ar - 0.02, x1 = ax[1] + ar + 0.02, uh = yc + ar - 0.04;
   parts.push(['under', new THREE.BoxGeometry(W - 0.58, uh - 0.1, x1 - x0).translate(0, (uh + 0.1) / 2, Z((x0 + x1) / 2))]);
-  for (const sx of [-1, 1]) for (const a of ax) {   // tyre and rim, inset 4 cm behind the body face
-    parts.push(['tyre', new THREE.CylinderGeometry(wr, wr, 0.24, 20).deleteAttribute('uv').rotateZ(Math.PI / 2).translate(sx * (W / 2 - 0.16), wr, Z(a))]);
-    parts.push(['rim', new THREE.CylinderGeometry(0.22, 0.22, 0.02, 16).deleteAttribute('uv').rotateZ(Math.PI / 2).translate(sx * (W / 2 - 0.045), wr, Z(a))]);
+  const cyl = (r, h, px, py, pz) => new THREE.CylinderGeometry(r, r, h, 20).deleteAttribute('uv').rotateZ(Math.PI / 2).translate(px, py, pz);
+  for (const sx of [-1, 1]) for (const a of ax) {   // tyre, then a five-spoke rim: silver ring, dark well, spokes and a hub, inset 4 cm behind the body face
+    const wx = sx * (W / 2 - 0.16), fx = sx * (W / 2 - 0.045), wz = Z(a);
+    parts.push(['tyre', new THREE.CylinderGeometry(wr, wr, 0.24, 20).deleteAttribute('uv').rotateZ(Math.PI / 2).translate(wx, wr, wz)]);
+    parts.push(['rim', cyl(wr * 0.74, 0.02, fx, wr, wz)]);
+    parts.push(['under', cyl(wr * 0.6, 0.022, fx + sx * 0.004, wr, wz)]);
+    parts.push(['rim', cyl(0.045, 0.03, fx + sx * 0.008, wr, wz)]);
+    for (let k = 0; k < 5; k++) {
+      const an = (k * 2 * Math.PI) / 5 + 0.3, sp = new THREE.BoxGeometry(0.014, wr * 0.6, 0.04).deleteAttribute('uv').translate(0, wr * 0.3, 0).rotateX(an);
+      parts.push(['rim', sp.translate(fx + sx * 0.012, wr, wz)]);
+    }
   }
   const bx = (w, h, d, px, py, pz) => new THREE.BoxGeometry(w, h, d).deleteAttribute('uv').translate(px, py, pz);
+  // the fascia leans back 20 deg: lamps and grille sit on it (x of the nose profile at their height)
+  const fxAt = (y) => { const [p0, p1] = [nose[1], nose[2]]; return p0[0] + (p1[0] - p0[0]) * Math.min(1, Math.max(0, (y - p0[1]) / (p1[1] - p0[1]))); };
+  const ly = nose[2][1] - 0.13, gy = nose[2][1] - 0.3;
   for (const sx of [-1, 1]) {
-    parts.push(['lamp', bx(0.28, 0.1, 0.04, sx * (W / 2 - 0.3), nose[1][1] - 0.06, L / 2 + 0.005)]);
+    parts.push(['lamp', bx(0.3, 0.09, 0.05, sx * (W / 2 - 0.3), ly, Z(fxAt(ly)) - 0.012)]);
     const ty = tail[0][1] - 0.14;
     parts.push(['tail', bx(0.3, 0.1, 0.04, sx * (W / 2 - 0.24), ty, -L / 2 - 0.005)]);
     parts.push(['paint', bx(0.16, 0.11, 0.12, sx * (W / 2 + 0.02), fb[1] + 0.1, zf - 0.08)]);   // mirrors at the A-pillar base
     if (kind !== 'sedan') parts.push(['rail', bx(0.05, 0.05, rt[0] - ft[0] - 0.3, sx * (hr - 0.06), ft[1] + 0.025, (ztf + ztr) / 2)]);   // roof rails
   }
-  parts.push(['trim', bx(W - 0.9, 0.14, 0.04, 0, nose[1][1] - 0.2, L / 2 + 0.01)]);   // grille
+  if (kind !== 'sedan') parts.push(['paint', bx(2 * hr - 0.16, 0.05, 0.16, 0, rt[1] + 0.03, ztr - 0.07)]);   // rear spoiler lip over the tailgate glass
+  parts.push(['trim', bx(W - 0.9, 0.14, 0.04, 0, gy, Z(fxAt(gy)) - 0.012)]);   // grille
   return parts;
 }
 

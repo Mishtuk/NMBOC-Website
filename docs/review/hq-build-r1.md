@@ -152,3 +152,23 @@ Shots in `.work/shots/hq-r4/` (identical cameras, dark `0-home-view-dark`, `3-ae
 8. **People.** Shirts navy, khaki, grey, white; jeans or dark trousers; two figures stand on the front walk turned along it.
 
 Known gaps: car glass and trim are very dark in the aerial; clouds are cumulus not overcast stratocumulus; crown cards read as flat leaves from under 15 m; no shoulder crease on the cars; hotspot, fallback and reduced-motion code untouched.
+
+## Round 5 (3D builder, 2026-12-07): art-director fix list (hq-realism-r4.md, 7.7/10) applied
+Files: `real.js`, `kit.js`, `stage.js`, `buildings/hq.js`. Procedural only, nothing committed. `node --test` 189/189, check-site PASS on `/tour.html`.
+Shots in `.work/shots/hq-r5/` (identical cameras, dark `0-home-view-dark`, `3-aerial-dark`).
+
+1. **Trees.** `twigTex` is now a greyscale alpha map (`alphaMap`, no colour channel, so no bleed): 12 fine sprays, 1 px tips to 2 px base, light 0.6 px blur, no halo copy. Crown
+   material `r_twig`: purple-grey `#37333d`, `alphaToCoverage` (MSAA) with alpha boosted 2.2x in the shader so far cards fade to a thin haze, not leaf shapes. 70 cards per tree (was 130).
+   A fifth skeleton level of thin twigs (about 2 cm) added; bark `#4a423c`, trunk and first limbs `#756e66`. Sky shows through the crown in shot 6; shot 8 reads as lace.
+2. **Overcast sky.** `makeSky`: base `#d3d6dc` over the dome, hazy horizon, 460 elongated soft rolls (4:1, blur 16 px, grey underside `#9ea6b0`, lighter tops), a few thin `#9fb3cc` gaps only above 30 deg,
+   no puffs, no drop shadows; env map greyed to match. Rig: sun 2.2 to 1.4, hemisphere 0.75 to 1.2, env 0.8 to 1.0. three r170 `PCFSoftShadowMap` ignores `shadow.radius`, so `applyRig` switches to
+   `PCFShadowMap` for realistic buildings (radius 6, diffuse smudges) and back for the others. The Home hero's per-frame sun line now uses the rig value for realistic buildings.
+3. **Cars.** New 2015+ specs: nose leading edge 0.92 m on a fascia leaning back 20 deg, short hood, windscreen about 28 deg, high beltline, rear tailgate with a spoiler lip, 3 Chaikin passes
+   (rounded nose and shoulder), crease angle 60 so no hard shoulder crease, roof with a 5 cm crown (subdivided plane), wheels r 0.36 to 0.38 in arches 4 cm larger, five-spoke rims
+   (silver ring, dark well, hub), lamps and grille follow the leaning fascia, cladding thinner (0.25 / 0.18 m), glass `#1c232b` env 1.4, paint rough 0.32 metal 0.45.
+4. **Lot.** Base `#3a3b3e` (measured `#3a3c40` to `#414348`), paint multiplier 0.8, worn-through flecks and scuffs baked into the paint alpha (`stage.bakePaint`), ADA discs `#3e63a8`.
+5. **Wall colour.** The pale west wall was the sun-lit side of a brighter rig, not a different material. Blue base `#42587f`, rough 0.8: west `#546e9a`, dock `#334a74` (targets `#506589` / `#3b527a`). Block base `#7e7468` after the rig change.
+6. **Dock seals.** Head pad top `#4a4c50`, pad roughness 0.6, 4 cm dark shadow strips where each pad meets the wall.
+
+Known gaps: cars are still a little long and low in the greenhouse (cabin sides are flat quads, no arched roof profile); crowns lit from above look pale lavender in the aerial; cloud rolls have no
+parallax or motion; hotspot, fallback and reduced-motion code untouched.

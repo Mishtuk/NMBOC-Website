@@ -39,14 +39,14 @@ export const config = {
   // lighting for this building (stage.applyRig): [value] per light / dark theme. Soft warm sun, sky fill from the procedural
   // sky, a little bounce from the dormant lawn; ACES.
   rig: {
-    env: { light: 0.8, dark: 0.5 },
-    hemi: { light: ['#dfe8f4', '#8a8268', 0.75], dark: ['#5a6a94', '#2a261c', 0.9] },
-    sun: { light: ['#fff0d9', 2.2], dark: ['#c3d2ec', 1.4] },
+    env: { light: 1.0, dark: 0.5 },
+    hemi: { light: ['#e4e8ee', '#8a8268', 1.2], dark: ['#5a6a94', '#2a261c', 0.9] },
+    sun: { light: ['#fff4e6', 1.4], dark: ['#c3d2ec', 1.4] },
     amb: { light: 0.03, dark: 0.15 },
     exposure: { light: 1.0, dark: 1.15 },
-    shadowR: 4,            // soft overcast shadows
+    shadowR: 6,            // soft overcast shadows
     bg: 1,                 // sky background at full strength so it meets the fog at the horizon
-    paint: 0.66,           // lot paint is faded, not fresh white
+    paint: 0.8,            // lot paint (#d9d8d0 x 0.8) worn through in places (stage.bakePaint)
   },
   fog: [150, 650],        // haze from 150 m, solid at the sky's horizon colour by 650 m
   ground: () => ({ map: groundTex() }),
@@ -55,10 +55,10 @@ export const config = {
 // ---------- materials: textures are built on first use (the HQ only), shared by every material clone ----------
 const lazy = (f) => { let v; return () => (v ||= f()); };
 const T = {
-  tan: lazy(() => blockTex('#857b6d', 1, '#7c7264')), blue: lazy(() => ribbedTex({ base: '#54698e', ribs: 4, pitch: 0.3, th: 6.8 })),   // full wall height: real panels run floor to parapet
+  tan: lazy(() => blockTex('#7e7468', 1, '#766c5f')), blue: lazy(() => ribbedTex({ base: '#42587f', ribs: 4, pitch: 0.3, th: 6.8 })),   // full wall height: real panels run floor to parapet
   mroof: lazy(() => ribbedTex({ base: '#c9ccd0', ribs: 3, pitch: 0.4, th: 4, W: 384, H: 512, seed: 9, dirt: 0.05 })),
   stone: lazy(() => stoneTex()), conc: lazy(() => concreteTex()), grass: lazy(() => grassTex()),
-  asphL: lazy(() => asphaltTex({ base: '#2c2e31', m: 8, cracks: 3, patches: 2, blotches: 8, seed: 5, tracks: true })),   // fresh lot, as in 100736
+  asphL: lazy(() => asphaltTex({ base: '#3a3b3e', m: 8, cracks: 3, patches: 2, blotches: 8, seed: 5, tracks: true })),   // fresh lot, as in 100736
   asphR: lazy(() => asphaltTex({ base: '#403d3a', m: 12, cracks: 4, patches: 2, blotches: 14, seed: 15, tracks: true, lightPatches: 3, stains: 8, sealed: 3 })),   // warm dark street, old patching, wet stains, sealed cracks (photos)
   asphY: lazy(() => asphaltTex({ base: '#65676a', m: 8, S: 512, cracks: 4, patches: 2, blotches: 10, seed: 25 })),
   roof: lazy(() => membraneTex('#3b4048', 7)), roofF: lazy(() => membraneTex('#59606a', 17)), door: lazy(() => doorTex()), chain: lazy(() => chainTex()), twig: lazy(() => twigTex()), farm: lazy(() => farmTex()), foam: lazy(() => foamTex()),
@@ -76,7 +76,7 @@ const WALL = { topY: 6.8, base: 0.4, baseH: 0.6, band: 0.12, streak: 0.14 };
 export const materials = {
   r_tan: textured('tan', 0.93, 0, 1.4, { weather: WALL }),
   r_tanL: textured('tan', 0.9, 0, 1.6, { tint: '#ffffff', weather: { ...WALL, band: 0, streak: 0 } }),   // arch surrounds: same block, no weathering, so a touch lighter than the wall
-  r_blue: textured('blue', 0.6, 0.12, 0.45, { weather: { ...WALL, band: 0.06, streak: 0.12 } }),
+  r_blue: textured('blue', 0.8, 0.04, 0.45, { weather: { ...WALL, band: 0.06, streak: 0.12 } }),
   r_stone: textured('stone', 0.9, 0, 1.2, { weather: { ...WALL, topY: 0.9, band: 0, streak: 0, base: 0.2, baseH: 0.5 } }),
   r_conc: textured('conc', 0.88, 0, 0.8),
   r_cop: textured('conc', 0.8, 0, 0.5, { tint: '#f0eee8' }),
@@ -92,10 +92,15 @@ export const materials = {
     return m; },
   // glass: near black, Fresnel reflection of the sky (bright at grazing, dark head-on)
   r_glass: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#1c2329', roughness: 0.04, metalness: 0, envMapIntensity: 1.0, ior: 1.5, reflectivity: 0.5 }); m.userData.color = '#1c2329'; return m; },
-  r_tintg: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#101317', roughness: 0.05, metalness: 0, envMapIntensity: 1.2, ior: 1.5, reflectivity: 0.5 }); m.userData.color = '#101317'; return m; },
+  r_tintg: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#1c232b', roughness: 0.05, metalness: 0, envMapIntensity: 1.4, ior: 1.5, reflectivity: 0.5 }); m.userData.color = '#1c232b'; return m; },
   r_rim: plain('#9a9ea3', 0.35, 0.6), r_trim: plain('#2a2c2f', 0.8),
-  r_car: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.4, metalness: 0.35, envMapIntensity: 0.7, clearcoat: 1, clearcoatRoughness: 0.08, vertexColors: true }); m.userData.color = '#ffffff'; return m; },
-  r_twig: () => { const m = maps(std('#ffffff', 1), T.twig()); Object.assign(m, { alphaTest: 0.3, side: THREE.DoubleSide }); m.userData.color = '#ffffff'; return m; },
+  r_car: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.32, metalness: 0.45, envMapIntensity: 0.9, clearcoat: 1, clearcoatRoughness: 0.08, vertexColors: true }); m.userData.color = '#ffffff'; return m; },
+  // crown cards: an alpha map of fine twigs only (see twigTex), purple-grey, alpha-to-coverage (MSAA) so far cards fade to a thin haze
+  // instead of snapping to leaf shapes; alpha is boosted 2.2x in the shader so a mip-averaged 15 % coverage reads as 30 %
+  r_twig: () => { const m = std('#37333d', 1); m.alphaMap = T.twig().alphaMap; Object.assign(m, { alphaToCoverage: true, side: THREE.DoubleSide }); m.userData.color = '#37333d';
+    m.customProgramCacheKey = () => 'twigcover';
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a *= min(1.0, texture2D(alphaMap, vAlphaMapUv).g * 2.2);'); };
+    return m; },
   r_farm: () => {   // fades out toward the lot: the lawn's own texture shows inside ~120 m, the farmland takes over beyond ~190 m
     const m = maps(std('#ffffff', 1), T.farm()), c = rot([10, 0, 0]);
     Object.assign(m, { transparent: true, depthWrite: false }); m.userData.color = '#ffffff';
@@ -108,14 +113,14 @@ export const materials = {
     return m;
   },
   r_neigh: plain('#b8b6ae', 0.9), r_neighR: plain('#8d8f92', 0.8), r_tline: plain('#3a4632', 1), r_tline2: plain('#6e665c', 1), r_tlineD: plain('#2c3224', 1),
-  r_seal: textured('foam', 0.95, 0, 0.5), r_void: plain('#0e1012', 0.5),
+  r_seal: textured('foam', 0.6, 0, 0.5), r_void: plain('#0e1012', 0.5),
   r_pcoat: plain('#2b2f38', 0.9), r_ppant: plain('#23252a', 0.9), r_skin: plain('#c99a7c', 0.8),
   r_white: plain('#e9e9e4', 0.5, 0.05), r_frame: plain('#3a2f28', 0.45, 0.6), r_dark: plain('#1d1f22', 0.6, 0.2), r_steel: plain('#5d6269', 0.55, 0.4),
   r_rtu: plain('#b9b5aa', 0.55, 0.3), r_duct: plain('#a9aeb3', 0.42, 0.7), r_wood: plain('#6d5238', 0.9), r_navy: plain('#1d3566', 0.6),
-  r_lamp: plain('#d8d8d4', 0.5, 0.1), r_pine: plain('#2f4b35', 1), r_bark: plain('#6b625a', 1), r_birch: plain('#8a8279', 0.9), r_edge: plain('#646843', 1), r_mh: plain('#4e4438', 0.9), r_mhR: plain('#3a3530', 0.9), r_mhC: plain('#8a8780', 0.9), r_yel2: plain('#c9a227', 0.7),
+  r_lamp: plain('#d8d8d4', 0.5, 0.1), r_pine: plain('#2f4b35', 1), r_bark: plain('#4a423c', 1), r_birch: plain('#756e66', 0.9), r_edge: plain('#646843', 1), r_mh: plain('#4e4438', 0.9), r_mhR: plain('#3a3530', 0.9), r_mhC: plain('#8a8780', 0.9), r_yel2: plain('#c9a227', 0.7),
   r_sh1: plain('#1d2a4a', 0.85), r_sh2: plain('#a89878', 0.85), r_sh3: plain('#6a6d72', 0.85), r_sh4: plain('#d8d8d4', 0.85), r_jeans: plain('#3c4a5e', 0.9),
   r_red: plain('#c23a30', 0.5, 0.1), r_yellow: plain('#e0b81c', 0.55), r_stain: plain('#625d52', 0.9), r_mulch: plain('#2a2118', 1),
-  r_ada: plain('#2a58a8', 0.8), r_bluepaint: plain('#27559f', 0.45, 0.2), r_cont: plain('#2f5f9a', 0.6, 0.3), r_contR: plain('#8a8c8f', 0.6, 0.3),
+  r_ada: plain('#3e63a8', 0.8), r_bluepaint: plain('#27559f', 0.45, 0.2), r_cont: plain('#2f5f9a', 0.6, 0.3), r_contR: plain('#8a8c8f', 0.6, 0.3),
 };
 const groundTex = lazy(() => { const g = T.grass().map.clone(); g.repeat.set(1400 / 20, 1400 / 20); g.needsUpdate = true; return g; });   // beyond 125 m the farmland ring (build) covers it
 
@@ -417,9 +422,11 @@ export function build(b) {
     b.box({ p, m: 'r_door' }, 2.7, 3, 0.1, u, 1.1, bz0 - 0.07);
     for (const sd of [-1, 1]) {   // side seals: foam pads 0.30 m deep, bevelled, a yellow guide stripe low on the face
       foam(seal, 0.25, 3.2, 0.3, u + sd * 1.525, 1.1, bz0 - 0.15);
+      b.box({ p, m: 'r_void', e: false, s: false }, 0.33, 3.24, 0.04, u + sd * 1.525, 1.08, bz0 - 0.02);   // 4 cm shadow line where the pad meets the wall
       b.box({ p, m: 'r_yel2', e: false, s: false }, 0.05, 0.9, 0.012, u + sd * 1.525, 1.35, bz0 - 0.306);
     }
-    foam(seal, 3.3, 0.35, 0.32, u, 4.0, bz0 - 0.16);                                                               // head seal, 0.35 m
+    foam(seal, 3.3, 0.35, 0.32, u, 4.0, bz0 - 0.16);
+    b.box({ p, m: 'r_void', e: false, s: false }, 3.38, 0.39, 0.04, u, 3.98, bz0 - 0.02);                                                               // head seal, 0.35 m
     const inner = { p, m: 'r_void', e: false, s: false };
     b.box(inner, 0.05, 3.0, 0.29, u - 1.375, 1.1, bz0 - 0.15); b.box(inner, 0.05, 3.0, 0.29, u + 1.375, 1.1, bz0 - 0.15); b.box(inner, 2.7, 0.05, 0.29, u, 4.05, bz0 - 0.15);   // darker inner shadow strips
     b.box({ p, m: 'r_steel', e: false, s: false }, 2.4, 0.07, 0.9, u, 1.02, bz0 - 0.45);                         // dock plate
@@ -699,8 +706,8 @@ export function build(b) {
       b.push({ p, m: 'r_twig', e: false, s: false, a: 'drop' }, g);
     }
   };
-  const bigTree = (x, z, H, cards = 130) => {
-    const k = H / 16, lens = [0.17 * H, 0.37 * H, 0.26 * H, 0.18 * H, 0.127 * H], r0 = 0.28 * k;
+  const bigTree = (x, z, H, cards = 70) => {
+    const k = H / 16, lens = [0.17 * H, 0.37 * H, 0.26 * H, 0.18 * H, 0.127 * H, 0.09 * H], r0 = 0.28 * k;
     const grow = (p0, d0, level, r) => {
       const len = lens[level], m = level < 2 ? 'r_birch' : 'r_bark';
       let q = p0, d = d0, rr = r;
@@ -711,7 +718,7 @@ export function build(b) {
         seg(q, e, rr, r1, m);
         q = e; rr = r1; pts.push(q); rads.push(r1);
       }
-      if (level >= 4) return;
+      if (level >= 5) return;
       const n = level === 0 ? 2 + (tr() < 0.5 ? 1 : 0) : 3, az0 = tr() * 6.2832, [u, v] = (() => { const a = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], uu = vn(cross(d, a)); return [uu, cross(d, uu)]; })();
       for (let c = 0; c < n; c++) {
         const t = level === 0 ? 2 : [2, 1.45, 0.9][c % 3], i0 = Math.min(1, Math.floor(t)), f = t - i0;   // where on the limb the child leaves (the end, 3/4, 1/2)
