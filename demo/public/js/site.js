@@ -138,11 +138,18 @@ const panel = document.getElementById('svc-panel');
 if (sub && panel) {
   const set = (open) => { if (open) closeColors(false); sub.setAttribute('aria-expanded', String(open)); panel.hidden = !open; };
   closeSvc = () => set(false);
-  sub.addEventListener('click', () => set(panel.hidden));
+  sub.addEventListener('click', () => { set(h || panel.hidden); h = false; });
+  const li = panel.closest('.has-sub'); let t, h;   // hover opens it too (mouse only; touch and keyboard use the button)
+  li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(t); set(true); h = true; } });
+  li.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { h = false; t = setTimeout(() => set(false), 200); } });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { set(false); sub.focus(); } });
   document.addEventListener('click', (e) => { if (!panel.hidden && !e.target.closest('.has-sub')) set(false); });
   panel.closest('.has-sub').addEventListener('focusout', (e) => { if (!e.relatedTarget || !e.currentTarget.contains(e.relatedTarget)) set(false); });
 }
+
+// mobile menu: Services accordion
+const msb = document.querySelector('.menu-sub-btn');
+if (msb) msb.addEventListener('click', () => { const o = msb.getAttribute('aria-expanded') !== 'true'; msb.setAttribute('aria-expanded', String(o)); document.getElementById('menu-svc').hidden = !o; });
 
 // phone action bar: mark the current page's cell
 const here = location.pathname.replace(/\/$/, '/index.html');

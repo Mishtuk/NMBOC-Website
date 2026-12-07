@@ -25,7 +25,7 @@
 12. [x] **Clickable images:** clicking a role's image opens it, the same as clicking the "link" text.
 
 ## Menu
-13. [ ] **Services drop-down:** make it cleaner, not just text. Images may be the answer. Pick what works best for a business-casual company site (best practice, not personal taste) and show the owner.
+13. [ ] **Services drop-down:** make it cleaner, not just text. Images may be the answer. Pick what works best for a business-casual company site (best practice, not personal taste) and show the owner. (built 2026-12-06, owner to review)
 
 ## How to work this list
 - Subagents with the right model and effort for each job (strongest model for the 3D realism direction and art review, cheaper models for mechanical work), always watching token use.
