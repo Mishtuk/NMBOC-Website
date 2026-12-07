@@ -89,3 +89,34 @@ Car LODs (`kit.carLoft`/`carParts`): hero about 3.0k, far about 1.1k (8-sided ty
 3. The crown core shows as dark facets through the thinnest gaps up close; hedge clusters have a faint pale rim against the haze.
 4. B p1 to p4 cameras are still top-down, so the boarded storefront shows only at the bottom edge; a street-level shot would show it better.
 5. A p6 draw calls are 104 (HQ 95); merging the per-phase pieces' anim variants would trim about 10.
+
+---
+
+# Round 3 (3D builder, 2026-12-07): the art director's fix list `bldg-realism-r2.md` (A 7.4, B 7.0, C 7.3; bar 8 each)
+Photo build only; the drawn build is untouched. Not committed. Shots: `.work/shots/bldg-r3/` (the same 22 cameras as round 2, plus `B-p1-street`, `A-crew-closeup`, `A-crew-p3`, `A-car-closeup`, `B-car-closeup`; `hq/` has the HQ check).
+
+## What changed, in fix-list order
+1. **Cars in the hero shots.** `Builder.hero` (`[[x, z], ...]` per building: A [34, 52]; B [18, 22], [-22, 42]; C [20, 34], [36, -14], the ground points under the hero cameras) feeds `Builder.near()`. In `carReal` (retail only) a car within 15 m of a hero point gets the full model (about 3.0k), within 24 m a new near model (`lo` 3, about 1.6k: 0.5 m stations, 30 degree arches, 12-sided tyres, rim disc, mirrors, no spokes), else the distance LOD from the door as before. Nose: retail-only specs (`RETAIL` in `kit.js`; the HQ keeps its own) lift the hood leading edge to about 0.75 m, a 0.35 m near-vertical bumper face (`nl` 0.09 instead of 0.16, nose width 0.93 instead of 0.82), crossovers get a raked tailgate window (about 40 deg). Rear: a dark lower bumper band (0.15 m) on hero, near and far cars (not the aerial-only model), plus a lamp bar and plate on the hero. Far cars now use 1.0 m stations and two end stations (about 1.05k); aerial-only cars 8 stations and 6-sided stubs (about 0.48k); the flat underbody is skipped on far and near models.
+2. **Far tree line and crowns.** Each hedge cluster is sunk 15 percent of its height into the ground, with a dark blob decal (`r_blob`, 1.7 x 0.8 cluster widths) under it; `r_tlineC` alphaTest 0.5 with alpha to coverage (thin crisp edge, no pale rim) and a slightly lighter colour so the fog takes it. Leaf cards: `alphaTest` 0.45, the colour map's empty texels are the mean leaf grey (not darker than the leaves) and the leaf greys are 112 to 182 (were 130 to 240, the pale glints). Crowns within 20 m of a hero point: 1.8 x the cards at half the size; the dark core is now 0.42 of the crown height (was 0.62) so it no longer shows as a lump.
+3. **Workers.** `site.js` `worker()` is a jointed figure (two-bone IK, 1.75 m): thighs 0.43 / shins 0.45, upper arms 0.3 / forearms 0.27, boots, a shirt torso under a slightly larger vest shell, head, hard hat as a two-stage dome with a 3 cm brim and a short peak. Three poses by seed (standing with one leg 0.15 m forward and elbows bent 15 to 30 degrees, carrying a 1.9 m board in both hands, kneeling and bending), yaw from the crew list. A p3 has two workers on the roof deck (y 8.1); A p2 and p3 one on the scissor lift platform (y 5.1). About 500 triangles each; they exist only in phases 1 to 5.
+4. **B phases.** The cut roof over the open bay is a section (fluted deck 0.06, tan insulation 0.1, membrane 0.04) with a clean edge at z = -15, not a bare slab. The existing slab is dark (`r_asphL`), which removes the pale veil under the joists (it was pale floor and CMU behind pale joists, not a transparent layer; I checked every transparent group). Joist chords are pairs of 0.08 m angles (flat leg and upright leg, 1 cm steel, 3 cm gap), box not tube (B and C). New shot `B-p1-street`: street level, plywood, roll-off, pickup at the curb.
+5. **A p2 to p4.** The crane stands in the front lot beside the tower (14, 15) with its boom over the tower; carrier, cab and outriggers are in the p2 frame (left of the tower was off the frame at the p2 camera, so I used the right). Sprinkler mains `#6e2a22` (`r_spr`, all three buildings), 0.5 m under the bottom chord, half the A branch lines. P4: the front opening is closed in with plywood (to 1.6 m), a clear poly sheet above it and 1.8 m battens plus rails, gone at phase 5.
+6. **Ground and props.** `r_turf` (lot islands, lawns) `#6b7542` (renders about `#7f8a52`, was lime). Dirt, rubble and spoil piles: `pile()` in `site.js`, a lumped icosphere (smooth position noise, flat at the ground) with the box-projected soil texture, no radial streaks (A, B, C). C: a door pair (leaves, stiles, top rail, kick plate, pull bars) in the front glass. Cart-corral signs: dark panel with two light text bars. B p1 crew member moved off the pickup.
+
+## Triangles (`node .work/bldg-count.mjs`; round 2 in brackets)
+| | finished (p6) | all phases | cars (hero / near / far / aerial) |
+|---|---|---|---|
+| A | **96.9k** (90.0k) | 135.4k (121.6k) | 7 / 11 / 22 / 26 |
+| B | 48.8k (40.1k) | 71.2k (55.8k) | 11 / 3 / 4 / 0 |
+| C | 38.8k (39.0k) | 60.8k (55.0k) | 8 / 0 / 7 / 0 |
+Draw calls at p6: A 105, B 76, C 74. A pays for the 18 cars near the hero camera by moving cars beyond 32 m of the door to the aerial-only model (was 52 m). `node .work/cars-lod.mjs` counts cars by model.
+
+## Checks
+`node --test` (in `demo/`) 189/189. check-site PASS on `/tour.html`, `/`, `/retail-build-outs.html`. `.work/bldg-qa.mjs` (phases, walk, theme): no page errors. `.work/bldg-keys.mjs`: no missing materials. Reduced motion and phase/hotspot logic untouched (no changes to `stage.js`, `real.js` only in the leaf texture).
+**HQ re-render** (`.work/hq-shots.mjs`, all nine shots): pixel-identical to `hq-r6`.
+
+## Still open
+1. A is a little over its own budget only if the 25 m near zone is widened; the far cars are now blocky up close (they are only seen beyond 24 m of a hero camera).
+2. The orbit camera is free, so the hero zones are fixed ground points; a user who orbits to another corner sees the far models. A true per-frame LOD would need per-car meshes (draw calls).
+3. The sedan hood is still a gentle wedge from the side at a distance; the nose itself is blunt.
+4. Workers on the roof are in the standing pose when seeded 0 (stiff arms); crowns beyond 20 m of a hero camera keep the larger cards.

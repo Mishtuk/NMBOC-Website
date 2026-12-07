@@ -1,7 +1,7 @@
 // B. Inline store in a strip centre: a tenant build-out inside an existing shell. The bay is 12 x 24 m
 // (x -6..6, z -24..0); four dimmed neighbour bays share the walkway canopy. The interior is the point.
 import { rng, bay, park, reserve, lightPole } from './common.js';
-import { pickup, toilet, crew, pallet, joist, hung, mullions, signBand, rolloff, board } from './site.js';
+import { pickup, toilet, crew, pallet, joist, hung, mullions, signBand, rolloff, board, pile } from './site.js';
 import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, roadRing, roofCap } from './retail.js';
 
 export const config = {
@@ -56,6 +56,7 @@ export function build(b) {
   const ctx = { e: false, s: false };
   const R = (s, r) => (b.photo ? r : s);   // the drawn model's palette key, or the realistic material
   if (b.photo) { b.remap = { ...REMAP, wall: 'r_gyp', roof: 'r_cop' }; for (const k of KEEP_UV) b.keepUV.add(k); }
+  if (b.photo) b.hero = [[18, 22], [-22, 42]];   // ground points under the hero cameras (cars within 25 m: full model; crowns within 20 m: denser cards)
   const C1 = R('concrete', 'r_cast'), FR = R('line', 'r_frame'), SPR = R('line', 'r_red');
 
   // ---- existing centre and shell (p 0) ----
@@ -72,7 +73,7 @@ export function build(b) {
   }
   b.box({ p: 0, m: R('roof', 'r_trimP') }, 60.4, 0.35, 3, 0, 4.0, 1.5);
   for (let x = -30; x <= 30; x += 6) b.cyl({ p: 0, m: R('wall', 'r_trimP'), e: false }, 0.16, 4.0, x, 0.15, 2.8, 'y', 8);
-  b.box({ p: 0, m: 'concrete', s: false }, 11.75, 0.15, 23.75, 0, 0, -12);
+  b.box({ p: 0, m: R('concrete', 'r_asphL'), s: false }, 11.75, 0.15, 23.75, 0, 0, -12);   // the old slab, dark with age (it showed as a pale veil under the joists)
   const so = { p: 0, m: R('wall', 'r_brick'), solid: true };
   b.wall(so, -6, Z, 6, Z, 6.8, 0.25);
   b.wall(so, -6, Z, -6, 0, 6.8, 0.25);
@@ -83,7 +84,10 @@ export function build(b) {
     b.box({ p: 0, m: 'r_cmu', e: false, s: false }, 11.6, 6.7, 0.06, 0, 0, Z + 0.15);
     for (let z = -23.3; z < -0.5; z += 1.5) joist(b, { p: [0, 5], m: 'r_prim', e: false, a: 'drop' }, 'x', -5.75, 5.75, z, SH - 0.6);
   } else for (let x = -4.5; x <= 4.51; x += 1.5) b.box({ p: 0, m: R('duct', 'r_prim'), e: false }, 0.1, 0.45, 23.7, x, SH - 0.45, -12);
-  b.box({ p: [0, 5], m: R('roof', 'r_tpo'), v: 'orbit', a: 'drop' }, 12.2, 0.25, 9, 0, SH, -19.5);
+  if (b.photo) {   // the cut roof over the open bay, as a section: fluted deck, 0.1 m of insulation, membrane, with a clean cut edge at z = -15
+    const cut = { p: [0, 5], v: 'orbit', a: 'drop', e: false };
+    b.box({ ...cut, m: 'r_deck' }, 12.2, 0.06, 9, 0, SH, -19.5); b.box({ ...cut, m: 'r_form' }, 12.2, 0.1, 9, 0, SH + 0.06, -19.5); b.box({ ...cut, m: 'r_tpo' }, 12.2, 0.04, 9, 0, SH + 0.16, -19.5);
+  } else b.box({ p: [0, 5], m: R('roof', 'r_tpo'), v: 'orbit', a: 'drop' }, 12.2, 0.25, 9, 0, SH, -19.5);
   b.box({ p: [0, 5], m: R('roof', 'r_tpo'), v: 'walk', a: 'fade' }, 12.2, 0.25, 24, 0, SH, -12);
   b.box({ p: 6, m: R('roof', 'r_tpo'), a: 'fade' }, 12.2, 0.25, 24, 0, SH, -12);
   // the centre's lot (existing): sidewalk z 0..4, fire lane z 4..11, a head-to-head bay (11..22), a 7.3 m aisle and a
@@ -94,7 +98,8 @@ export function build(b) {
   // ---- 1 Interior demolition ----
   const r = rng(7);
   for (const [x, z, s] of [[-2.2, -8, 1.6], [2.8, -13, 1.3], [-3.4, -20, 1.4], [1.5, -4, 1.0], [3.6, -21, 1.0]]) {
-    b.cyl({ p: [1, 1], m: R('wood', 'r_gravel'), e: false }, s, s * 0.75, x, 0.15, z, 'y', 7, s * 0.2);   // rubble heaps (the lumber is the scraps on top)
+    if (b.photo) pile(b, { p: [1, 1], m: 'r_gravel' }, x, z, s, s * 0.75, x);
+    else b.cyl({ p: [1, 1], m: R('wood', 'r_gravel'), e: false }, s, s * 0.75, x, 0.15, z, 'y', 7, s * 0.2);   // rubble heaps (the lumber is the scraps on top)
     for (let i = 0; i < 3; i++) b.box({ p: [1, 1], m: 'wood', e: false }, 0.6 + r(), 0.06, 0.12, x + r() * 2 - 1, 0.15 + s * 0.4 * r(), z + r() * 2 - 1, r() * 3);
   }
   for (const [x, h] of [[-5.4, 1.4], [-4.2, 0.6], [-3.1, 1.9], [-1.6, 0.9], [1.2, 1.2], [2.4, 2.4], [4.6, 0.8]]) b.box({ p: [1, 1], m: C1 }, 1.0, h, 0.14, x, 0.15, -15);
@@ -196,7 +201,7 @@ export function build(b) {
     [[-2.6, 3.0, 0.4], [1.6, 2.6, 2.6], [10.2, 2.2, 1.0]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.41) % 1, 0.97 + 0.05 * (i % 3)));
     toilet(b, [1, 5], -17, 8.5, 0.1);
     pickup(b, [1, 5], -8.5, 7.4, Math.PI / 2, '#d9dadb'); pickup(b, [2, 5], 20, 7.4, -Math.PI / 2, '#3d4a63');
-    crew(b, [1, 1], [[-3, -8, 0.5, 0.15], [2, -12, 2.2, 0.15], [0, -19, 3.3, 0.15], [3.6, -5, 1, 0.15], [9, 8.6, 2.5], [-11, 6.4, 1]]);
+    crew(b, [1, 1], [[-3, -8, 0.5, 0.15], [2, -12, 2.2, 0.15], [0, -19, 3.3, 0.15], [3.6, -5, 1, 0.15], [9, 8.6, 2.5], [-3.4, 8.8, 1]]);
     pallet(b, [1, 1], -12, 5.5, 0, 'studs');
     crew(b, [2, 2], [[-3.4, -9, 0.4, 0.15], [1, -14, 2.6, 0.15], [3.6, -22, 3.3, 0.15], [-4.5, -4, 1.5, 0.15], [-14, 8.4, 0.5]]);
     pallet(b, [2, 2], -12, 5.2, 0, 'studs'); pallet(b, [2, 2], 5, 6.4, 0.1, 'drywall');

@@ -334,7 +334,7 @@ export function twigTex(seed = 31) {
  *  the colour comes from the material and the per-card vertex colours. */
 export function leafTex(seed = 33) {
   const S = 256, rand = rng(seed), a = cv(S, S), ax = a.getContext('2d'), m = cv(S, S), mx = m.getContext('2d');
-  ax.fillStyle = '#000'; ax.fillRect(0, 0, S, S); mx.fillStyle = '#6a6a6a'; mx.fillRect(0, 0, S, S);
+  ax.fillStyle = '#000'; ax.fillRect(0, 0, S, S); mx.fillStyle = '#8c8c8c'; mx.fillRect(0, 0, S, S);   // the colour map's empty texels carry the mean leaf grey, so mips of the edge never go pale or dark
   const leaf = (x, y, ang, len, wd, grey) => {
     for (const [cx, fill] of [[ax, '#fff'], [mx, `rgb(${grey},${grey},${grey})`]]) {
       cx.save(); cx.translate(x, y); cx.rotate(ang); cx.fillStyle = fill;
@@ -349,7 +349,7 @@ export function leafTex(seed = 33) {
     for (let i = 0; i < 5; i++) {
       const d = i * 9, bx = px + Math.cos(ta) * d, by = py + Math.sin(ta) * d;
       if (Math.hypot(bx - S / 2, by - S / 2) > R) continue;
-      for (const sd of [-1, 1]) leaf(bx, by, ta + sd * (0.7 + rand() * 0.5), 18 + rand() * 14, 4.5 + rand() * 2.5, 130 + rand() * 110);
+      for (const sd of [-1, 1]) leaf(bx, by, ta + sd * (0.7 + rand() * 0.5), 18 + rand() * 14, 4.5 + rand() * 2.5, 112 + rand() * 70);
     }
   }
   const f = ax.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S * 0.5);   // no square edge

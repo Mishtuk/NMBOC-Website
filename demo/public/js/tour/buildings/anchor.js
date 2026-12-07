@@ -1,7 +1,7 @@
 // A. Anchor store in a shopping centre: ~25,000 sq ft box (50 x 46 m), tall parapet entry, dimmed neighbours, parking.
 // Units are metres. The storefront faces +z; the box spans x -25..25, z -46..0.
 import { rng, bay, park, reserve, lightPole } from './common.js';
-import { excavator, crane, pickup, boxTruck, toilet, crew, pallet, fence, hung, mullions, signBand } from './site.js';
+import { excavator, crane, pickup, boxTruck, toilet, crew, pallet, fence, hung, mullions, signBand, pile, board } from './site.js';
 import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, aoStrip, footRect, person, bed, farContext, roadRing, roofCap } from './retail.js';
 
 export const config = {
@@ -24,6 +24,7 @@ export function build(b) {
   const ctx = { e: false, s: false };
   const R = (s, r) => (b.photo ? r : s);   // the drawn model's palette key, or the realistic material
   if (b.photo) { b.remap = { ...REMAP, wall: 'r_panel' }; for (const k of KEEP_UV) b.keepUV.add(k); }
+  if (b.photo) b.hero = [[34, 52]];   // ground points under the hero cameras (cars within 25 m: full model; crowns within 20 m: denser cards)
   const C1 = R('concrete', 'r_cast'), EX = R('steel', 'r_yellowm');   // formed concrete; excavator yellow
 
   // ---- existing context (p 0) ----
@@ -58,7 +59,8 @@ export function build(b) {
   for (const x of [-15, -5, 5, 15]) for (const z of [-10, -19, -28, -37]) b.box({ p: [1, 1], m: C1 }, 1.8, 0.4, 1.8, x, 0, z);
   const r = rng(11);
   for (const [x, z, s] of [[-14, -31, 3.2], [9, -13, 2.4], [17, -36, 2.8], [-6, -7, 1.6], [2, -40, 2]]) {
-    b.cyl({ p: [1, 1], m: R('concrete', 'r_gravel'), e: false }, s, s * 0.7, x, 0, z, 'y', 7, s * 0.25);
+    if (b.photo) pile(b, { p: [1, 1], m: 'r_dirt' }, x, z, s, s * 0.7, x);
+    else b.cyl({ p: [1, 1], m: R('concrete', 'r_gravel'), e: false }, s, s * 0.7, x, 0, z, 'y', 7, s * 0.25);
     b.box({ p: [1, 1], m: 'steel', e: false }, 1.4 + r() * 2, 0.4, 0.5, x + s * 0.6, 0, z + 1, r() * 3);
   }
   // excavator: 20 t, digging out the east side (drawn build: tracks, house, boom, stick, bucket)
@@ -150,7 +152,7 @@ export function build(b) {
   b.box(deck, 50.2, 0.18, 18.1, 0, 7.9, -37);
   for (const x of [-12, 9]) b.box(deck, 6.2, 0.35, 0.95, x, 7.9, -24);
   // truck crane setting steel from the rear lot (construction yellow)
-  if (b.photo) crane(b, [2, 2], 6, -54.5, [1.5, 17, -40.5]);
+  if (b.photo) { crane(b, [2, 2], 14, 15, [3, 15.5, 2.5]); b.contact(2, 14, 15, 12, 7.5, 0, 1.2); }   // in the front lot beside the tower (the p2 camera frames the right side), so the carrier and outriggers are in frame
   else {
     const crane = { p: [2, 2], m: 'gas', e: false, a: 'drop' }, cline = { p: [2, 2], m: 'line', e: false, a: 'drop' };
     b.box(crane, 10, 1.3, 2.5, 6, 0.9, -54.5);
@@ -225,8 +227,8 @@ export function build(b) {
   for (const x of [-15, -5, 5, 15]) for (const z of [-12, -22]) b.box({ p: 3, m: 'duct', e: false, a: 'drop' }, 0.7, 0.3, 0.7, x, 5.4, z);
   if (b.photo) {   // sprinkler mains hang 0.35 m below the joists' bottom chords on rod hangers; branch lines drop lower, between the mains
     const sp = { p: [3, 5], m: 'r_spr', e: false, a: 'drop', s: false };
-    for (const z of [-6, -15, -24, -34.5, -43.5]) hung(b, sp, [-24.6, 7.2, z], [24.6, 7.2, z], 0.09, 7.55, 2.5);
-    hung(b, sp, [23.6, 7.2, -44.5], [23.6, 7.2, -5], 0.14, 7.55, 2.5);
+    for (const z of [-6, -24, -43.5]) hung(b, sp, [-24.6, 7.05, z], [24.6, 7.05, z], 0.09, 7.55, 2.5);   // half the branch lines, 0.5 m under the bottom chord
+    hung(b, sp, [23.6, 7.05, -44.5], [23.6, 7.05, -5], 0.14, 7.55, 2.5);
     for (let x = -21.5; x < 22; x += 4) for (const [z0, z1] of [[-14.5, -6.5], [-23.5, -15.5], [-34, -24.5], [-43, -35]]) b.pipe({ ...sp, fine: true }, [x, 6.95, z0], [x, 6.95, z1], 0.035, 5);
   } else {
     for (const z of [-6, -15, -24, -34.5, -43.5]) b.cyl({ p: 3, m: 'line', e: false, a: 'drop', s: false }, 0.09, 49, 0, 7.15, z, 'x', 6);
@@ -254,6 +256,12 @@ export function build(b) {
   b.box({ p: 4, m: R('roof', 'r_trimP'), a: 'drop' }, 20.8, 0.4, 2.2, 0, 12, 0.9);
   b.box({ p: [4, 4], m: R('wall', 'r_prim'), a: 'drop' }, 17.6, 0.35, 3.4, 0, 4.9, 2.4);
   b.box({ p: 5, m: 'accent', a: 'fade' }, 17.6, 0.35, 3.4, 0, 4.9, 2.4);   // canopy takes the accent with the storefront
+  if (b.photo) {   // the front opening is closed in temporarily: plywood below, clear poly sheet above with battens (the glazing replaces it in phase 5)
+    board(b, [4, 4], -8.9, 8.9, 0.15, 1.6, 0.14);
+    b.box({ p: [4, 4], m: 'r_glass', e: false, s: false, a: 'fade' }, 17.8, 3.2, 0.02, 0, 1.6, 0.15);
+    for (let x = -8.9; x <= 8.91; x += 1.78) b.box({ p: [4, 4], m: 'r_wood', e: false, s: false, a: 'drop' }, 0.09, 3.2, 0.05, x, 1.6, 0.18);
+    for (const y of [1.6, 3.2, 4.75]) b.box({ p: [4, 4], m: 'r_wood', e: false, s: false, a: 'drop' }, 17.8, 0.09, 0.05, 0, y, 0.18);
+  }
   b.box({ p: 4, m: 'roof', e: false, a: 'drop' }, 50.8, 0.3, 0.6, 0, H, 0.1);
   for (const x of [-17.5, 17.5]) b.box({ p: 4, m: 'roof' }, 12, 0.2, 0.2, x, 5.6, 0.25);
 
@@ -421,10 +429,11 @@ export function build(b) {
       for (const dz of [-2.25, 0, 2.25]) b.box(c, 0.07, 1.05, 0.07, x + sx * 1.1, 0, z + dz);
     }
     b.box(c, 2.27, 0.07, 0.07, x, 1.0, zb);
-    b.box({ p: 6, m: 'car', e: false, a: 'drop', tint: '#ffffff' }, 1.6, 0.5, 0.05, x, 1.15, zb);   // blank sign panel
+    b.box({ p: 6, m: 'car', e: false, a: 'drop', tint: b.photo ? '#2c3a4a' : '#ffffff' }, 1.6, 0.5, 0.05, x, 1.15, zb);   // sign panel
+    if (b.photo) for (const dy of [0.17, 0.33]) b.box({ p: 6, m: 'r_white', e: false, a: 'drop' }, dy > 0.2 ? 0.8 : 1.1, 0.06, 0.02, x, 1.15 + dy, zb + sd * 0.035);   // two light text bars
     b.box({ p: 6, m: 'duct', e: false, a: 'drop' }, 0.6, 0.95, 2.4, x, 0.05, zb + sd * 1.4);   // nested carts
   }
-  park(b, 6, rng(4), slots, [0, 3], 10, 62, 18, 52);
+  park(b, 6, rng(4), slots, [0, 3], 10, 62, 18, 32);
   // the opening-day delivery: a box truck backed into the right dock
   if (b.photo) { boxTruck(b, 6, 3, D - 5.3, Math.PI); b.contact(6, 3, D - 5.3, 2.8, 9.8, 0, 0.8); }   // backed against the dock face, nose away from the wall
   else {
@@ -475,8 +484,9 @@ export function build(b) {
     pickup(b, [1, 5], 12, -56, Math.PI / 2, '#d9dadb'); pickup(b, [1, 5], -26, -56, -Math.PI / 2 + 0.2, '#3d4a63');
     pallet(b, [1, 1], 21, -26, 0.2, 'rebar'); pallet(b, [1, 1], -21, -36, -0.1, 'rebar');
     crew(b, [2, 2], [[-14, -30, 0.6, 0.15], [3, -18, 3.5, 0.15], [12, -32, 1, 0.15], [-6, -52, 1.8], [9, -50.5, 4], [-3, -42, 2.4, 0.15]]);
+    crew(b, [2, 4], [[-12, -16, 1.6, 5.1]]);   // on the scissor lift platform
     pallet(b, [2, 2], -14, -58.5, 0, 'joists'); pallet(b, [2, 2], -12, -61, 0.1, 'joists');
-    crew(b, [3, 3], [[-3, -40, 0.6, 0.15], [14, -16, 2.2, 0.15], [20, -52, 1.2], [-25, -58, 0.4], [4, -24, 3, 0.15]]);
+    crew(b, [3, 3], [[-3, -40, 0.6, 0.15], [14, -16, 2.2, 0.15], [20, -52, 1.2], [-25, -58, 0.4], [4, -24, 3, 0.15], [-5, -36.5, 0.7, 8.1], [15, -35.5, 3.9, 8.1]]);   // the last two on the roof deck
     pallet(b, [3, 3], 22, -57, Math.PI / 2, 'duct'); pallet(b, [3, 3], -19, -57, 0, 'pipe');
     crew(b, [4, 4], [[-12, -12, 0.4, 0.2], [8, -20, 2, 0.2], [17, -8, 3.4, 0.2], [30, -50, 2.4], [-3, 12, 0.3]]);
     pallet(b, [4, 4], -10, -14, Math.PI / 2, 'drywall'); pallet(b, [4, 4], 9, -24, 0.3, 'drywall'); pallet(b, [4, 4], 18, -12, -0.2, 'drywall');

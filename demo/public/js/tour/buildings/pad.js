@@ -1,7 +1,7 @@
 // C. Ground-up retail pad building with a drive-thru lane. Building 18 x 11 m (x -9..9, z -6..5),
 // front faces +z toward the road; the drive-thru lane wraps the rear and right side to a pickup window.
 import { rng, bay, park, reserve, lightPole } from './common.js';
-import { excavator, pickup, toilet, crew, pallet, hung, joist, signBand } from './site.js';
+import { excavator, pickup, toilet, crew, pallet, hung, joist, signBand, pile } from './site.js';
 import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, roadRing, roofCap } from './retail.js';
 
 export const config = {
@@ -23,6 +23,7 @@ export function build(b) {
   const X0 = -9, X1 = 9, Z0 = -6, Z1 = 5, H = 4.6;
   const R = (s, r) => (b.photo ? r : s);   // the drawn model's palette key, or the realistic material
   if (b.photo) { b.remap = { ...REMAP, wall: 'r_eifs' }; for (const k of KEEP_UV) b.keepUV.add(k); }
+  if (b.photo) b.hero = [[20, 34], [36, -14]];   // ground points under the hero cameras (cars within 25 m: full model; crowns within 20 m: denser cards)
   const C1 = R('concrete', 'r_cast'), FR = R('line', 'r_frame'), KIT = R('steel', 'r_duct');   // formed concrete, bronze storefront, stainless kitchen
 
   // ---- context (p 0): road and two dimmed neighbour pads ----
@@ -41,7 +42,10 @@ export function build(b) {
   b.box({ p: [1, 2], m: 'line', e: false, s: false, a: 'fade' }, 0.9, 0.08, 26, -14, 0, 17);
   b.cyl({ p: [1, 2], m: R('steel', 'r_dark'), e: false }, 0.2, 26, -14, 0.3, 17, 'z', 8);   // the new storm pipe, laid out beside its trench
   const r = rng(3);
-  for (const [x, z, s] of [[18, -14, 3.2], [22, 8, 2.4], [-22, -12, 2.6]]) b.cyl({ p: [1, 1], m: 'earth', e: false }, s, s * 0.8, x, 0, z, 'y', 7, s * 0.25);   // spoil heaps
+  for (const [x, z, s] of [[18, -14, 3.2], [22, 8, 2.4], [-22, -12, 2.6]]) {   // spoil heaps
+    if (b.photo) pile(b, { p: [1, 1], m: 'r_dirt' }, x, z, s, s * 0.8, x);
+    else b.cyl({ p: [1, 1], m: 'earth', e: false }, s, s * 0.8, x, 0, z, 'y', 7, s * 0.25);
+  }
   for (let i = 0; i < 14; i++) b.box({ p: [1, 1], m: R('accent', 'r_orange'), e: false, s: false }, 0.06, 0.7, 0.06, -28 + r() * 56, 0, -20 + r() * 46);   // survey stakes
   if (b.photo) excavator(b, [1, 1], 14, 0, Math.PI / 2 + 0.3);   // 20 t, digging the drive-thru lane
   else {
@@ -145,6 +149,12 @@ export function build(b) {
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 11, 3.0, 0.1, 2.5, 0.15, Z1 + 0.1);
   for (let x = -3; x <= 8.01; x += 1.375) b.box({ p: 5, m: FR, e: false }, 0.1, 3.0, 0.16, x, 0.15, Z1 + 0.12);
   b.box({ p: 5, m: FR, e: false }, 11, 0.1, 0.16, 2.5, 3.1, Z1 + 0.12);   // head rail
+  if (b.photo) for (const sx of [-1, 1]) {   // a door pair in the front glass: leaves with stiles, a top rail, a kick plate and a pull bar
+    const dx = 2.5 + sx * 0.5, o = { p: 5, e: false };
+    for (const e of [-1, 1]) b.box({ ...o, m: FR }, 0.07, 2.2, 0.1, dx + e * 0.46, 0.15, Z1 + 0.19);
+    b.box({ ...o, m: FR }, 0.96, 0.1, 0.1, dx, 2.25, Z1 + 0.19); b.box({ ...o, m: 'r_dark' }, 0.9, 0.28, 0.1, dx, 0.15, Z1 + 0.19);
+    b.box({ ...o, m: 'r_steel', s: false }, 0.03, 0.7, 0.05, 2.5 + sx * 0.12, 0.95, Z1 + 0.26);
+  }
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 0.1, 2.2, 4.6, X0 - 0.12, 0.8, -0.2);
   b.box({ p: 5, m: 'glass', e: false }, 0.1, 1.2, 1.5, X1 + 0.1, 1.1, 0);
   b.box({ p: 5, m: 'steel', a: 'drop' }, 1.8, 0.18, 3.4, X1 + 0.9, 3.0, 0);

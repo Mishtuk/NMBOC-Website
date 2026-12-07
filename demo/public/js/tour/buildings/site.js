@@ -2,7 +2,9 @@
 // below, a 20 t excavator, a mobile crane, a box truck, a pickup, workers in hi-vis, portable toilets, material pallets, fences.
 // All geometry is plain boxes, struts and pipes from the kit (merged by material), so every piece costs a few hundred triangles.
 // Units are metres; a "local" frame puts a piece at (x, z) turned ry, with +z as its nose (like the kit's cars).
-import { person } from './retail.js';
+
+import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** A frame to build one rigid piece in: boxes, struts and pipes are given in the piece's own coordinates (lx across, y up, lz along). */
 export function local(b, x, z, ry = 0) {
@@ -23,8 +25,12 @@ export function local(b, x, z, ry = 0) {
  *  y: bottom of the bottom chord. o: push options (material r_prim, a: 'drop'). The web is tagged fine (left out on small screens). */
 export function joist(b, o, ax, a0, a1, c, y, d = 0.6) {
   const pt = (t, yy) => (ax === 'x' ? [t, yy, c] : [c, yy, t]), mid = (a0 + a1) / 2, len = a1 - a0;
-  if (ax === 'x') { b.box(o, len, 0.06, 0.1, mid, y, c); b.box(o, len, 0.06, 0.1, mid, y + d - 0.06, c); }
-  else { b.box(o, 0.1, 0.06, len, c, y, mid); b.box(o, 0.1, 0.06, len, c, y + d - 0.06, mid); }
+  // each chord is a pair of 0.08 m angles (a flat leg and an upright leg, 1 cm steel) with a 3 cm gap, not one round-looking bar
+  const at = (w, h, yy, off) => (ax === 'x' ? b.box(o, len, h, w, mid, yy, c + off) : b.box(o, w, h, len, c + off, yy, mid));
+  for (const sd of [-1, 1]) {
+    at(0.08, 0.012, y, sd * 0.055); at(0.012, 0.08, y, sd * 0.02);   // bottom chord: flat leg out, upright leg up
+    at(0.08, 0.012, y + d - 0.012, sd * 0.055); at(0.012, 0.08, y + d - 0.08, sd * 0.02);   // top chord
+  }
   const n = Math.max(2, Math.round(len / 0.7)), w = { ...o, fine: true };
   for (let i = 0; i < n; i++) {
     const t0 = a0 + (len * i) / n, t1 = a0 + (len * (i + 1)) / n, lo = y + 0.06, hi = y + d - 0.06;
@@ -138,6 +144,19 @@ export function boxTruck(b, p, x, z, ry = 0) {
   }
 }
 
+/** A heap of spoil or rubble: an icosphere lumped by a smooth noise of its position (no radial streaks), flattened at the ground, s wide, h high. */
+export function pile(b, o, x, z, s, h = s * 0.7, seed = 1) {
+  const g = new THREE.IcosahedronGeometry(1, 2); g.deleteAttribute('uv'); g.deleteAttribute('normal');
+  const m = mergeVertices(g), P = m.attributes.position;
+  for (let i = 0; i < P.count; i++) {
+    const px = P.getX(i), py = P.getY(i), pz = P.getZ(i);
+    const n = 1 + 0.16 * Math.sin(3.1 * px + 1.7 * pz + seed) * Math.cos(2.3 * py + 2.9 * px) + 0.1 * Math.sin(7.3 * pz + 5.1 * py + seed * 2) + 0.06 * Math.sin(11 * px - 9 * pz);
+    P.setXYZ(i, px * n * s, Math.max(0, py * n) * h, pz * n * s);   // the lower half is flattened to the ground
+  }
+  m.computeVertexNormals();
+  b.push({ e: false, ...o }, m.translate(x, 0, z));
+}
+
 /** A portable toilet: a 1.15 x 1.15 m cabin, white roof, door seam. */
 export function toilet(b, p, x, z, ry = 0) {
   const f = local(b, x, z, ry), o = { p, e: false, a: 'drop' };
@@ -147,13 +166,56 @@ export function toilet(b, p, x, z, ry = 0) {
 }
 
 // ---------- people and materials ----------
-/** A worker: the kit's person with a hi-vis vest (yellow-green or orange) and a hard hat (white or yellow). */
+/** Two-bone IK: the joint (knee or elbow) between a and the target t for bones l1 and l2, bending toward `pole`. Returns [joint, reachable target]. */
+function ik(a, t, l1, l2, pole) {
+  let d = [t[0] - a[0], t[1] - a[1], t[2] - a[2]], D = Math.hypot(...d);
+  const R = l1 + l2 - 0.005;
+  if (D > R) { d = d.map((v) => (v * R) / D); D = R; t = a.map((v, i) => v + d[i]); }
+  const u = d.map((v) => v / D), a1 = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - a1 * a1));
+  const dot = pole[0] * u[0] + pole[1] * u[1] + pole[2] * u[2], pv = pole.map((v, i) => v - u[i] * dot), pl = Math.hypot(...pv) || 1;
+  return [a.map((v, i) => v + u[i] * a1 + (pv[i] / pl) * h), t];
+}
+/** A worker with joints (human proportions, 1.75 m): thighs and shins, upper arms and forearms bent at the knee and elbow, boots, a torso shirt under a
+ *  slightly larger hi-vis vest shell, a head, and a hard hat (a dome with a 3 cm brim and a short peak). Three poses by seed k: standing (one leg
+ *  0.15 m forward, elbows bent 15 to 30 degrees), carrying a board in both hands, kneeling and bending over the work. y: standing level. */
 export function worker(b, p, x, z, ry, k = 0.3, tall = 1, y = 0) {
-  person(b, p, x, z, ry, k, tall, y);
-  const o = { p, e: false, s: false, a: 'drop' };
-  b.cyl({ ...o, m: k > 0.5 ? 'r_vesto' : 'r_vest' }, 0.215, 0.5 * tall, x, y + 0.95 * tall, z, 'y', 8, 0.185);
-  b.cyl({ ...o, m: k * 7 % 1 > 0.5 ? 'r_white' : 'r_yellow' }, 0.13, 0.1, x, y + 1.66 * tall, z, 'y', 8, 0.11);
-  b.cyl({ ...o, m: 'r_white' }, 0.17, 0.02, x, y + 1.66 * tall, z, 'y', 8);   // brim
+  const f = local(b, x, z, ry), o = { p, e: false, s: false, a: 'drop' }, pose = Math.floor(k * 100) % 3;
+  const shirt = 'r_sh' + (1 + Math.floor(k * 4) % 4), legs = k < 0.5 ? 'r_jeans' : 'r_ppant', S = (v) => [v[0] * tall, y + v[1] * tall, v[2] * tall];
+  const pt = (A, B, r, m, seg = 6) => b.pipe({ ...o, m }, f.P(...S(A)), f.P(...S(B)), r * tall, seg);
+  // [hip height, hip z, torso pitch (rad, forward)], left and right ankle, left and right hand
+  const T = [[0.93, 0, 0.04, [-0.1, 0.05, 0.075], [0.1, 0.05, -0.075], [-0.28, 0.9, 0.2], [0.28, 0.93, 0.0]],
+    [0.93, 0, 0.1, [-0.1, 0.05, 0.1], [0.1, 0.05, -0.1], [-0.22, 1.03, 0.42], [0.22, 1.03, 0.42]],
+    [0.55, -0.12, 0.75, [-0.1, 0.05, -0.6], [0.1, 0.05, 0.4], [-0.2, 0.5, 0.45], [0.22, 0.46, 0.4]]][pose];
+  const [hy, hz, pitch, aL, aR, hL, hR] = T, tdir = [0, Math.cos(pitch), Math.sin(pitch)];
+  for (const [sd, ank0] of [[-1, aL], [1, aR]]) {   // legs: thigh 0.43, shin 0.45
+    const hip = [sd * 0.1, hy, hz];
+    let knee, ank = ank0;
+    if (pose === 2 && sd === -1) { knee = [-0.1, 0.07, hz + 0.12]; ank = [-0.1, 0.06, hz - 0.31]; } else [knee, ank] = ik(hip, ank0, 0.43, 0.45, [0, 0, 1]);
+    pt(hip, knee, 0.075, legs); pt(knee, ank, 0.06, legs);
+    b.box({ ...o, m: 'r_dark' }, 0.12 * tall, 0.08 * tall, 0.28 * tall, ...[f.P(...S([ank[0], 0, ank[2] + 0.06]))].flatMap((q) => [q[0], q[1] + 0, q[2]]), ry);   // boot
+  }
+  const hip = [0, hy + 0.02, hz], sh = hip.map((v, i) => v + tdir[i] * 0.5), neck = sh.map((v, i) => v + tdir[i] * 0.04);
+  b.strut({ ...o, m: shirt }, f.P(...S(hip)), f.P(...S(sh)), 0.4 * tall, 0.22 * tall);   // torso
+  const v0 = hip.map((v, i) => v + tdir[i] * 0.1), v1 = hip.map((v, i) => v + tdir[i] * 0.47);
+  b.strut({ ...o, m: k > 0.5 ? 'r_vesto' : 'r_vest' }, f.P(...S(v0)), f.P(...S(v1)), 0.42 * tall, 0.245 * tall);   // vest: a larger shell over the shirt
+  for (const [sd, hand] of [[-1, hL], [1, hR]]) {   // arms: upper arm 0.3, forearm 0.27, elbows bent back
+    const [el, hh] = ik([sd * 0.22, sh[1] - 0.04, sh[2]], hand, 0.3, 0.27, [sd * 0.4, -0.2, -1]);
+    const sw = [sd * 0.22, sh[1] - 0.04, sh[2]];
+    pt(sw, el, 0.05, shirt, 5); pt(el, hh, 0.042, 'r_skin', 5);
+    b.ico({ ...o, m: 'r_skin' }, 0.045 * tall, ...f.P(...S(hh)), 0);
+  }
+  const hd = neck.map((v, i) => v + tdir[i] * 0.15 + (i === 2 ? 0.03 : 0));   // head, ahead of the shoulders when bending
+  b.ico({ ...o, m: 'r_skin' }, 0.105 * tall, ...f.P(...S(hd)), 1);
+  const hat = { ...o, m: k * 7 % 1 > 0.5 ? 'r_white' : 'r_yellow' }, hq = f.P(...S([hd[0], hd[1] + 0.05, hd[2]]));
+  b.cyl(hat, 0.125 * tall, 0.05 * tall, hq[0], hq[1], hq[2], 'y', 10, 0.115 * tall);   // dome: two stacked tapers
+  b.cyl(hat, 0.115 * tall, 0.06 * tall, hq[0], hq[1] + 0.05 * tall, hq[2], 'y', 10, 0.04 * tall);
+  b.cyl(hat, 0.155 * tall, 0.02 * tall, hq[0], hq[1], hq[2], 'y', 10);   // brim, 3 cm wider than the dome
+  const pk = f.P(...S([hd[0], hd[1] + 0.05, hd[2] + 0.14]));
+  b.box(hat, 0.12 * tall, 0.02 * tall, 0.07 * tall, pk[0], pk[1], pk[2], ry);   // short peak
+  if (pose === 1) {   // a 1.9 m board carried across the front at hip height in both hands
+    b.strut({ ...o, m: 'r_ply' }, f.P(...S([-0.95, 1.03, 0.42])), f.P(...S([0.95, 1.03, 0.42])), 0.04, 0.16);
+  }
+  b.contact(p, x, z, 0.6, 0.45, ry, 0.25);
 }
 /** Workers at the listed spots: [x, z, ry, y?]. */
 export function crew(b, p, list) { list.forEach(([x, z, ry, y = 0], i) => worker(b, p, x, z, ry, ((i * 0.37 + 0.11) % 1), 0.97 + 0.04 * (i % 3), y)); }

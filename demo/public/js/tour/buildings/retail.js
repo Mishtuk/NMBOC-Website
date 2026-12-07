@@ -60,7 +60,7 @@ export function makeMaterials(o = {}) {
   };
   const cards = (color, tag) => () => {   // alpha leaf cards (alpha to coverage, as the HQ's twig cards): vertex colours or the plain colour
     const m = std(color, 1), t = T.leaf();
-    Object.assign(m, { map: t.map, alphaMap: t.alphaMap, alphaToCoverage: true, side: THREE.DoubleSide }); m.userData.color = color;
+    Object.assign(m, { map: t.map, alphaMap: t.alphaMap, alphaToCoverage: true, alphaTest: 0.45, side: THREE.DoubleSide }); m.userData.color = color;   // alphaTest with A2C: a crisp, thin edge (no pale fringe)
     m.customProgramCacheKey = () => 'leafcards';
     m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a *= min(1.0, texture2D(alphaMap, vAlphaMapUv).g * 1.8);'); };
     return m;
@@ -79,17 +79,17 @@ export function makeMaterials(o = {}) {
     r_brick: tex('brick', 0.9, 0, 1.0, { weather: { ...WALL, key: 'k' } }),
     r_cmu: tex('cmu', 0.93, 0, 1.0),   // grey CMU party walls (0.4 x 0.2 m coursing)
     r_leafc: cards('#ffffff'),
-    r_tlineC: () => { const m = std('#33402e', 1); Object.assign(m, { alphaMap: T.hedge().alphaMap, alphaToCoverage: true, side: THREE.DoubleSide }); m.userData.color = '#33402e'; return m; },
+    r_tlineC: () => { const m = std('#3a4834', 1); Object.assign(m, { alphaMap: T.hedge().alphaMap, alphaToCoverage: true, alphaTest: 0.5, side: THREE.DoubleSide }); m.userData.color = '#3a4834'; return m; },
     r_dirt: tex('soil', 1, 0, 1.2), r_gravel: tex('gravel', 1, 0, 1.4),
     r_deck: tex('deck', 0.45, 0.7, 0.6),   // galvanized 1.5 in metal deck
     r_tpo: tex('tpo', 0.55, 0, 0, { snow: '#eef2f6' }),   // white single-ply roof
     r_cast: tex('cast', 0.9, 0, 0.8),   // formed concrete (footings, walls, curbs): no joints
     r_floor: tex('floor', 0.4, 0, 0.3),
-    r_prim: plain('#8d8f8c', 0.55, 0.35), r_spr: plain('#7a2c24', 0.6, 0.3), r_vest: plain('#c9ea2e', 0.7), r_vesto: plain('#ff7a1a', 0.7), r_ptoilet: plain('#3f7f97', 0.55), r_screen: plain('#2a4333', 0.9), r_post: plain('#a3a7ab', 0.5, 0.6),
+    r_prim: plain('#8d8f8c', 0.55, 0.35), r_spr: plain('#6e2a22', 0.6, 0.3), r_vest: plain('#c9ea2e', 0.7), r_vesto: plain('#ff7a1a', 0.7), r_ptoilet: plain('#3f7f97', 0.55), r_screen: plain('#2a4333', 0.9), r_post: plain('#a3a7ab', 0.5, 0.6),
     r_core: plain('#3b4c2b', 1), r_sign: plain('#8c949a', 0.6, 0.1), r_oxide: plain('#7a4a3b', 0.6, 0.3),   // shop-primed grey joists, red-oxide columns and beams
     r_stud: plain('#b8bdc2', 0.4, 0.85), r_gyp: plain('#e1dfd8', 0.95), r_ply: plain('#b08d58', 0.85), r_ceil: plain('#e6e5e0', 0.95),
     r_yellowm: plain('#d9a517', 0.55, 0.2), r_orange: plain('#d4631f', 0.7), r_accent: plain(accent, 0.45, 0.25), r_snow: plain('#eef2f6', 1),
-    r_turf: plain('#66783f', 1, 0, '#e8eef5'), r_tlineS: plain('#46583a', 1), r_led: plain('#f1efe8', 0.5, 0.1), r_form: plain('#c2a574', 0.9), r_fab: plain('#232425', 0.9),
+    r_turf: plain('#6b7542', 1, 0, '#e8eef5'), r_tlineS: plain('#46583a', 1), r_led: plain('#f1efe8', 0.5, 0.1), r_form: plain('#c2a574', 0.9), r_fab: plain('#232425', 0.9),
     r_leaf: () => hash(std('#58763c', 1), 'float lo = 0.5 + 0.5 * sin(vWp.x * 1.7 + sin(vWp.z * 1.3) * 2.0) * cos(vWp.y * 2.3 + vWp.z * 1.9); float ln = fract(sin(dot(floor(vWp * 7.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= (0.62 + 0.4 * lo + 0.2 * ln) * (0.62 + 0.45 * smoothstep(1.5, 8.0, vWp.y));'),
     r_shrub: () => hash(std('#4a6a35', 1), 'vec3 lc = floor(vWp * 5.0); float ln = fract(sin(dot(lc, vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= 0.66 + 0.55 * ln;'),
     r_farmX: () => {   // fades out toward the lot: the lawn shows inside ~110 m, the farmland takes over beyond ~180 m
@@ -163,8 +163,9 @@ export function farContext(b, cx, cz, rng) {
     const a = ts() * Math.PI * 2, d = 220 + ts() * 90;
     if (Math.sin(a * 5 + 1) + Math.sin(a * 11) * 0.5 < -0.6) continue;
     const tx = cx + Math.cos(a) * d, tz = cz + Math.sin(a) * d, th = 7 + ts() * 5, w = 9 + ts() * 7, o = { p, m: 'r_tlineC', e: false, s: false, a: 'fade' };
+    b.push({ p, m: 'r_blob', e: false, s: false, a: 'fade' }, new THREE.PlaneGeometry(w * 1.7, w * 0.8).rotateX(-Math.PI / 2).translate(tx, 0.07, tz));   // dark ground band under the cluster
     for (let k = 0; k < 6; k++) {
-      const sz = w * (0.7 + ts() * 0.5), ox = (ts() - 0.5) * w * 1.1, oy = th * (0.35 + ts() * 0.45), oz = (ts() - 0.5) * w * 0.7;
+      const sz = w * (0.7 + ts() * 0.5), ox = (ts() - 0.5) * w * 1.1, oy = sz * 0.25 - th * 0.15 + ts() * th * 0.55, oz = (ts() - 0.5) * w * 0.7;   // sunk 15 % of the height into the ground
       q.setFromUnitVectors(up, v3.set((ts() - 0.5) * 0.8, 1, (ts() - 0.5) * 0.8).normalize());
       b.push(o, new THREE.PlaneGeometry(sz, sz * 0.5).rotateY(ts() * 3.14).applyMatrix4(m4.compose(v3.set(tx + ox, oy, tz + oz), q, one)));
     }
