@@ -195,8 +195,11 @@ function init(root) {
   async function loadGL() {
     if (gl || loading || !webgl2()) return;
     loading = true;
+    const t0 = performance.now();
+    let net = Infinity;
     try {
       const [{ Stage }, { readPalette, watchTheme }] = await Promise.all([import('./tour/stage.js'), import('./tour/theme.js')]);
+      net = performance.now() - t0;   // how long the module files took to arrive: the link-speed probe for the phone photos
       canvas.hidden = false;
       // MSAA on phones too (was desktop only): without it every 1 px edge crawled as the camera moved (flicker meter at
       // 390x844: p90 2497 -> 991); the phone canvas is small, so it cost about nothing (hero-perf 390, 4x CPU: 87 -> 82 fps)
@@ -226,6 +229,8 @@ function init(root) {
       console.warn('[hero] 3D view unavailable:', err);
       dropGL();
     }
+    // phones: the 3D module files came in fast = a fast link, so the photos follow at once; on a slow link they wait for the 12 s fallback
+    if (innerWidth < 700 && net < 1500) warmOnce();
   }
   function configureGL() {
     const c = gl.s.controls;
@@ -252,12 +257,56 @@ function init(root) {
     const n = cur; cur = -1; setCurrent(n);   // the flipbook takes over at the current phase
     render(true);
   }
+  // Below-the-fold photos: native lazy loading waits until they are near the screen, so a fast scroll met empty boxes. After load they
+  // are fetched 4 at a time (3 on phones, 8 in all), nearest to the screen first (so a scroll re-aims the queue at where the visitor is), not all at once, so
+  // the 3D files are not starved. Skipped on Save-Data and 2G, where the extra weight would cost the visitor real money.
+  // Returns a promise that settles once the 8 nearest photos are in (the 3D files wait for that, so they do not share a slow link with them).
+  function warmImages() {
+    if (reduced()) return Promise.resolve();   // reduced motion keeps the lighter page
+    const c = navigator.connection;
+    if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return Promise.resolve();
+    const q = [...document.querySelectorAll('img[loading="lazy"]')].filter((i) => !i.complete);
+    let busy = 0, settled = 0, first, phone = innerWidth < 700, budget = phone ? 8 : Infinity;   // phones: 8 photos ahead, 3 at a time, the rest stay natively lazy (data cost)
+    const firstEight = new Promise((r) => { first = r; });
+    const take = (k, urgent) => {
+      const i = q.splice(k, 1)[0], end = () => { busy--; if (++settled >= 8 || (!q.length && !busy)) first(); pump(); };
+      busy++;
+      i.addEventListener('load', end, { once: true });
+      i.addEventListener('error', end, { once: true });
+      if (urgent) i.fetchPriority = 'high';   // on screen (or one screen away) now: ahead of the background queue
+      i.loading = 'eager';
+    };
+    const pump = () => {
+      for (let k = q.length - 1; k >= 0; k--) { const r = q[k].getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight * 1.5) take(k, true); }
+      while (busy < (phone ? 3 : 4) && q.length && budget > 0) {
+        budget--;
+        const mid = innerHeight / 2, d = (i) => Math.abs(i.getBoundingClientRect().top - mid);
+        let n = 0;
+        q.forEach((i, k) => { if (d(i) < d(q[n])) n = k; });
+        take(n);
+      }
+    };
+    let tick = 0;
+    addEventListener('scroll', () => { if (q.length && !tick) tick = requestAnimationFrame(() => { tick = 0; pump(); }); }, { passive: true });
+    pump();
+    if (!q.length && !busy) first();
+    setTimeout(first, 4000);   // never hold the 3D back for long
+    return firstEight;
+  }
+  // phones start the photos after the 3D files have landed, if that was quick (else after 12 s), so the two never fight over a slow link
+  let warmed = null;
+  const warmOnce = () => (warmed ||= warmImages());
   function armGL() {
+    const phone = innerWidth < 700;
+    const photos = phone ? Promise.resolve() : warmOnce();
+    if (phone) setTimeout(warmOnce, 12000);
     const go = () => { off(); loadGL(); };
-    const evs = ['scroll', 'pointerdown', 'keydown'];
+    // reduced motion keeps the still (the lighter page) until the visitor touches the model: no idle or scroll start
+    const evs = reduced() ? ['pointerdown', 'keydown'] : ['scroll', 'pointerdown', 'keydown'];
     const off = () => { evs.forEach((ev) => removeEventListener(ev, go)); window.cancelIdleCallback?.(idle); };
     evs.forEach((ev) => addEventListener(ev, go, { once: true, passive: true }));
-    const idle = (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(go, { timeout: 1500 });
+    let idle = 0;
+    if (!reduced()) Promise.race([photos, new Promise((r) => setTimeout(r, 4000))]).then(() => { idle = (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(go, { timeout: 1500 }); });
   }
 
   // ---------- wiring ----------
