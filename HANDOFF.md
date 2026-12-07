@@ -24,7 +24,7 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
-- **2026-12-06 8 PM Desktop: owner to-do list `docs/TODO.md`.** Done + committed: items 3, 4, 9-12 (b18b892). Item 13 services mega menu built, fixer applying judge fixes (docs/review/todo-13-ruling.md), not committed. HQ realism loop: round 1 scored 6.5/10 (docs/review/hq-realism-r1.md); round 2 builder running (uncommitted edits in demo/public/js/tour/, shots .work/shots/hq-r2/). Next: Opus art director scores r2, repeat to 8+, commit; then item 2, 7-8, 6, 5. Restart timer set for 12:22 AM.
+- **2026-12-07 Desktop: owner to-do `docs/TODO.md`.** Committed: items 3, 4, 9-12, 13 (menu, owner to review), 1 (HQ realism PASS 8.0 after 6 rounds; realism standard + speed cuts in docs/review/hq-realism-r6.md). Next: item 2 (other buildings to the HQ standard, same loop), 7-8 tour, 6 first-load speed (cut ~40-50k car tris per r6), 5 brand photos.
 - **2026-12-04 Desktop (owner: take over, keep working unattended, as many refinement loops as possible).**
   Desktop owns round 2. W5 copy prep done (`docs/design/copy-r2.md`, fact-check PASS, 07f9438). Running: W2 review 2
   (Opus/medium). Pipeline: W2 until PASS (3+ rounds) -> W3 -> W4 -> W5 -> close-out L12-20 -> jury -> extra loops.

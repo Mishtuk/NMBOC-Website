@@ -66,21 +66,26 @@ function bakeContact([x0, x1, z0, z1], pads) {
 }
 
 // Lot markings: white rectangles on black (an alpha map), mipmapped and anisotropic so thin lines stay steady in motion.
-function bakePaint({ rects, bounds: [x0, x1, z0, z1] }, aniso) {
+function bakePaint({ rects, bounds: [x0, x1, z0, z1] }, aniso, gaps) {
   const k = Math.min(16, 4096 / Math.max(x1 - x0, z1 - z0));
   const c = document.createElement('canvas');
   c.width = Math.ceil((x1 - x0) * k); c.height = Math.ceil((z1 - z0) * k);
   const g = c.getContext('2d');
   g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   g.fillStyle = '#fff';
+  let sd = 7;
+  const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   for (const r of rects) {
     g.setTransform(k, 0, 0, k, (r.x - x0) * k, (r.z - z0) * k);
     g.rotate(-r.ry);
     g.fillRect(-r.w / 2, -r.d / 2, r.w, r.d);
+    if (gaps && r.d > 3 && r.w < 0.2) {   // a stripe: 5 to 20 cm of paint worn away in 3 to 5 places (wide enough to survive mipmapping)
+      g.fillStyle = '#000';
+      for (let n = 3 + Math.floor(rnd() * 3); n > 0; n--) { const gl = 0.05 + rnd() * 0.15; g.fillRect(-r.w / 2 - 0.01, -r.d / 2 + rnd() * (r.d - gl), r.w + 0.02, gl); }
+      g.fillStyle = '#fff';
+    }
   }
   g.setTransform(1, 0, 0, 1, 0, 0);   // worn through: random dark flecks and a few scuffed patches (a deterministic hash, same every bake)
-  let sd = 7;
-  const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < c.width * c.height / 500; i++) { g.fillStyle = `rgba(0,0,0,${0.25 + rnd() * 0.5})`; g.fillRect(rnd() * c.width, rnd() * c.height, 1 + rnd() * 3, 1 + rnd() * 3); }
   for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(0,0,0,${0.12 + rnd() * 0.2})`; g.beginPath(); g.ellipse(rnd() * c.width, rnd() * c.height, (0.4 + rnd()) * k, (0.2 + rnd() * 0.6) * k, rnd() * 3, 0, 6.3); g.fill(); }
   const t = new THREE.CanvasTexture(c);
@@ -252,12 +257,15 @@ export class Stage {
       res.groups.forEach((g, i) => { g.order = (rank(g.mat) * 100 + i) / 1e4; });   // within a pass: build rank, then build order
       for (const g of res.groups) {
         const mk = g.real && mod.materials && mod.materials[g.mat];   // a realistic building brings its own materials (textures, PBR values)
-        g.material = mk ? Object.assign(mk(), OFFSET, { vertexColors: !!g.vc }) : new THREE.MeshStandardMaterial({ ...(SURF[g.mat] || SURF_DEFAULT), ...OFFSET, vertexColors: !!g.vc });   // vc: car paints
+        g.material = mk ? ((m) => Object.assign(m, OFFSET, { vertexColors: !!g.vc }, m.userData.offset && { polygonOffsetFactor: m.userData.offset[0], polygonOffsetUnits: m.userData.offset[1] }))(mk()) : new THREE.MeshStandardMaterial({ ...(SURF[g.mat] || SURF_DEFAULT), ...OFFSET, vertexColors: !!g.vc });   // vc: car paints
         g.real = !!mk;
         g.mesh.material = g.material;
         if (g.paint) {   // always blended, never writes depth, drawn just over the asphalt
-          Object.assign(g.material, { alphaMap: bakePaint(g.paint, this.renderer.capabilities.getMaxAnisotropy()), transparent: true, depthWrite: false, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+          Object.assign(g.material, { alphaMap: bakePaint(g.paint, this.renderer.capabilities.getMaxAnisotropy(), !!mod.config.realistic), transparent: true, depthWrite: false, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
           g.mesh.renderOrder = ORDER.paint;
+        } else if (g.material.userData.overlay) {   // ground blobs and AO strips: always blended, never write depth, just over the lot paint
+          Object.assign(g.material, { transparent: true, depthWrite: false });
+          g.mesh.renderOrder = ORDER.paint + 0.05;
         } else {
           g.pre = new THREE.Mesh(g.mesh.geometry, PREPASS);
           g.pre.visible = false;
@@ -450,7 +458,7 @@ export class Stage {
     const k = ps.opacity;
     g.mesh.visible = t > 0.002 && !(g.seasons && this.palette && !g.seasons.includes(this.palette.season));   // season-only pieces (snow caps, bare trees)
     const mid = t < 0.999 && k < 1;   // a spreading piece stays opaque
-    g.material.opacity = k;
+    g.material.opacity = k * (g.material.userData.opacity ?? 1);
     if (g.pre) {
       if (g.material.transparent !== mid) { g.material.transparent = mid; g.material.needsUpdate = true; }
       if (g.mesh.customDepthMaterial) g.mesh.customDepthMaterial.opacity = k;

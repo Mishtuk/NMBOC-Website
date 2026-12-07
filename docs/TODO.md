@@ -3,7 +3,7 @@
 **What this page is:** the owner's to-do list for the D15 concept site in `demo/`. Work it top to bottom. Each item is done when the owner has seen it and said yes. Added 2026-12-06 (Desktop).
 
 ## 3D models (realism first)
-1. [ ] **Headquarters model: realistic.** Rebuild the HQ 3D model so it looks like the real building (realism over style). Use Google Maps / Earth (street view, aerial) as reference for shape, proportions, materials and textures. Loop checks on realism until the art director passes it.
+1. [ ] (built 2026-12-07, art director 8.0/10 after 6 rounds; owner to review) **Headquarters model: realistic.** Rebuild the HQ 3D model so it looks like the real building (realism over style). Use Google Maps / Earth (street view, aerial) as reference for shape, proportions, materials and textures. Loop checks on realism until the art director passes it.
 2. [ ] **Other 3D models:** use the finished HQ as the reference standard for realism (materials, lighting, scale, detail) and bring the other buildings up to it, with the same realism loop checks.
 
 ## Home page

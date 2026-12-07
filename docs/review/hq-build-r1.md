@@ -172,3 +172,34 @@ Shots in `.work/shots/hq-r5/` (identical cameras, dark `0-home-view-dark`, `3-ae
 
 Known gaps: cars are still a little long and low in the greenhouse (cabin sides are flat quads, no arched roof profile); crowns lit from above look pale lavender in the aerial; cloud rolls have no
 parallax or motion; hotspot, fallback and reduced-motion code untouched.
+
+## Round 6 (3D builder, 2026-12-07): art-director fix list (hq-realism-r5.md, 7.9/10) applied
+Files: `kit.js`, `real.js`, `stage.js`, `buildings/hq.js`. Procedural only, nothing committed. `node --test` 189/189, check-site PASS on `/tour.html`.
+Shots in `.work/shots/hq-r6/` (identical cameras; dark `0-home-view-dark`, `3-aerial-dark`; car close-ups `car-closeup-34.png`, `car-closeup-side.png`, and the set `.work/shots/hq-r6-cars/`,
+with the r5 car for comparison in `.work/shots/hq-r5-cars/`; scripts `.work/hq-car-closeup.mjs`, `.work/r6/*`). HQ: 95 draw calls, about 201k triangles (was 92 and 139k; cars about 2.8k each, crowns 130 cards).
+
+**Why the cars looked unchanged in r4 and r5 (root cause).** Not a stale build: the server sends `no-store`, `carParts` is an in-memory per-page cache, `hq.js park()` is the only caller and
+goes `b.car -> carReal -> carParts`, the shots' cameras do show the front-row cars, and a close-up of the r5 build shows the r5 details (five-spoke rims, leaning fascia). The new code WAS live. The
+problem is that r4 and r5 only re-tuned the numbers of one construction: a side-profile extrusion plus a cabin made of five flat quads (windscreen, backlight, two flat side quads, a flat roof)
+sitting on a full-width slab with a dark cladding band. Any spec change (nose 0.92 m, 28 deg windscreen, 3 Chaikin passes) moved vertices by centimetres but left the silhouette a tall flat
+glasshouse with square side glass on a box, so shot 7 still read as 80s wagons. Also visible in the r5 close-up: the roof rails and the mirrors floating as separate cubes.
+
+1. **Cars rebuilt (`kit.js carLoft`, `carParts`, `carReal`).** One lofted skin per car through about 48 cross-sections (every 22.5 deg round each wheel arch, dense at the ends), 22 points per section:
+   flat underbody, rounded lower corner, rocker cladding, widest point, beltline, glass with 11 deg of tumblehome (0.19 m in per m up), roof edge, arched roof. Side profile = monotone-cubic keyframes
+   for roof height, beltline and width taper, so the roof arches (peak over the front seats, falling to the tailgate), the rear glass kicks up and the beltline rises to the rear. Faces are sorted by
+   section and ring segment into paint, glass (side glass with a B-pillar, windscreen, backlight), cladding, dark underbody and headlamp lens, so the pillars are real paint. Five shapes: `sedan`, `sedan2`
+   (shorter, taller), `suv`, `csuv`, `xsuv` (2 sedan, 3 crossover; KINDS in hq.js). Roof rails on about 1 car in 6 (crossovers only), none elsewhere. Wheels 0.35 to 0.375 m in arches 4 cm larger,
+   cladding 0.1 m (sedan) to 0.2 m (crossover) following the arch flares so paint carries down the doors. Front row of shot 7 unchanged in order (black sedan, grey SUV, red and white compact SUV).
+   Verified by a close-up (side and 3/4) next to the r5 car: arched roof, small side glass in pillars, rounded shoulder and nose.
+2. **Tree crowns (`real.js twigTex`, `hq.js bigTree`, `r_twig`).** Crown cards: 130 per big tree, volume-filled (`0.2 + 0.8 cbrt`) in an ovoid 0.8 H wide with its base 0.29 H (4.6 m on 16 m), card
+   texture now has a faint soft 16 % haze under 14 fine sprays, colour `#403b3a` (the brief's `#6e6870` rendered near-white under this light), alpha boost 1.6x. Courtyard trees are birch: bark `#cfcac2`
+   with dark horizontal flecks from a world-space hash in the shader (trunk and first limbs).
+3. **Contact and AO (`kit.js`, `stage.js`, `hq.js`, `real.js`).** A soft dark blob decal under each car (`r_blob`, alpha map `blobTex`, 2.7 x 5.9 m, 80 %); gradient strips (`r_ao`, `aoTex`) on the ground
+   at the foot of every wall (1.8 m) and up the wall (0.6 m), and 0.55 m on the asphalt side of the lot and street kerbs. Both are `overlay` materials: stage.js blends them, no depth write, their own
+   polygon offset (`userData.offset`), opacity from `userData.opacity` times the fade. The existing baked contact pads stay under the cars (slightly larger footprint).
+4. **Lot paint (`stage.bakePaint`, `rig.paint`).** Stripes 10 cm, paint multiplier 0.66 (about `#b4b3ac`), 3 to 5 gaps of 5 to 20 cm worn out of each stall line (HQ only, flag `gaps`).
+5. **Windows (`r_glass`).** Vertical reflection gradient in the shader: sky-grey (`#333c45`) toward the top of the pane, dark at the sill.
+
+Not done: SSAO (decals instead), a 5 cm glass inset (the frames already stand proud of the glass), animated people. Known gaps: the cars' noses are still a little faceted at 22.5 deg stations, no door handles or
+shut lines, headlamps are plain dark lenses, crowns in the aerial read pale lavender, tri count rose by about 60k.
+

@@ -274,6 +274,26 @@ export function foamTex() {
   return { map: tex(c, { w: 0.48, h: 4.4 }) };
 }
 
+/** Soft contact-shadow blob (greyscale alpha map): a blurred rounded rectangle, 62 % x 78 % of the card, for the ground under a car. */
+export function blobTex() {
+  const W = 64, H = 128, c = cv(W, H), x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  x.filter = 'blur(5px)'; x.fillStyle = '#fff';
+  x.beginPath(); x.roundRect(W * 0.19, H * 0.11, W * 0.62, H * 0.78, 10); x.fill();
+  const t = new THREE.CanvasTexture(c);
+  return t;
+}
+
+/** Ambient-occlusion gradient (greyscale alpha map, 1 x 128): full at v = 0 (the wall foot), easing to nothing by v = 1. */
+export function aoTex() {
+  const c = cv(4, 128), x = c.getContext('2d'), g = x.createLinearGradient(0, 128, 0, 0);
+  g.addColorStop(0, '#fff'); g.addColorStop(0.25, '#9a9a9a'); g.addColorStop(0.6, '#2a2a2a'); g.addColorStop(1, '#000');
+  x.fillStyle = g; x.fillRect(0, 0, 4, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
+}
+
 /** Winter crown card (alpha map, greyscale): fine twig sprays only, 1 px at the tips to 2 px at the base, about 15 % of the pixels, a
  *  very light blur so the mip chain keeps a smooth 15 to 30 % haze for far cards (no halo copy: it minified into leaf blobs). The
  *  colour (purple-grey) comes from the material, so there is no colour bleed from transparent pixels. Use as `alphaMap`. */
@@ -289,7 +309,12 @@ export function twigTex(seed = 31) {
     const n = 2 + (rand() < 0.35 ? 1 : 0);
     for (let i = 0; i < n; i++) twig(ex, ey, a + ((i / (n - 1)) * 2 - 1) * 0.55 * (0.55 + rand() * 0.45) + (rand() - 0.5) * 0.3, len * (0.7 + rand() * 0.08), depth - 1, Math.max(1, w * 0.78));
   };
-  for (let i = 0; i < 12; i++) {   // sprays from random points, any direction: an even lace, no fan or stem shape
+  for (let i = 0; i < 9; i++) {   // faint soft haze under the sprays: fine twigs lose their tips at distance, this keeps an even grey fill
+    const bx = S / 2 + (rand() - 0.5) * S * 0.45, by = S / 2 + (rand() - 0.5) * S * 0.45, br = S * (0.12 + rand() * 0.1), hz = x.createRadialGradient(bx, by, 0, bx, by, br);
+    hz.addColorStop(0, 'rgba(255,255,255,0.16)'); hz.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = hz; x.fillRect(0, 0, S, S);
+  }
+  for (let i = 0; i < 14; i++) {   // sprays from random points, any direction: an even lace, no fan or stem shape
     const th = rand() * Math.PI * 2, r = Math.sqrt(rand()) * S * 0.28;
     twig(S / 2 + Math.cos(th) * r, S / 2 + Math.sin(th) * r, rand() * Math.PI * 2, S * 0.1, 5, 2.1);
   }

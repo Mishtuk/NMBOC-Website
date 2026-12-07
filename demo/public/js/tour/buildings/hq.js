@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, lightPole } from './common.js';
-import { blockTex, ribbedTex, stoneTex, concreteTex, asphaltTex, grassTex, membraneTex, doorTex, chainTex, twigTex, farmTex, foamTex, weather, std } from '../real.js';
+import { blockTex, ribbedTex, stoneTex, concreteTex, asphaltTex, grassTex, membraneTex, doorTex, chainTex, twigTex, blobTex, aoTex, farmTex, foamTex, weather, std } from '../real.js';
 
 const YAW = (20 * Math.PI) / 180;
 const rot = ([x, y, z]) => [x * Math.cos(YAW) + z * Math.sin(YAW), y, -x * Math.sin(YAW) + z * Math.cos(YAW)];
@@ -46,7 +46,7 @@ export const config = {
     exposure: { light: 1.0, dark: 1.15 },
     shadowR: 6,            // soft overcast shadows
     bg: 1,                 // sky background at full strength so it meets the fog at the horizon
-    paint: 0.8,            // lot paint (#d9d8d0 x 0.8) worn through in places (stage.bakePaint)
+    paint: 0.66,           // lot paint (#d9d8d0 x 0.66 = about #b4b3ac) worn through in places (stage.bakePaint)
   },
   fog: [150, 650],        // haze from 150 m, solid at the sky's horizon colour by 650 m
   ground: () => ({ map: groundTex() }),
@@ -61,7 +61,7 @@ const T = {
   asphL: lazy(() => asphaltTex({ base: '#3a3b3e', m: 8, cracks: 3, patches: 2, blotches: 8, seed: 5, tracks: true })),   // fresh lot, as in 100736
   asphR: lazy(() => asphaltTex({ base: '#403d3a', m: 12, cracks: 4, patches: 2, blotches: 14, seed: 15, tracks: true, lightPatches: 3, stains: 8, sealed: 3 })),   // warm dark street, old patching, wet stains, sealed cracks (photos)
   asphY: lazy(() => asphaltTex({ base: '#65676a', m: 8, S: 512, cracks: 4, patches: 2, blotches: 10, seed: 25 })),
-  roof: lazy(() => membraneTex('#3b4048', 7)), roofF: lazy(() => membraneTex('#59606a', 17)), door: lazy(() => doorTex()), chain: lazy(() => chainTex()), twig: lazy(() => twigTex()), farm: lazy(() => farmTex()), foam: lazy(() => foamTex()),
+  roof: lazy(() => membraneTex('#3b4048', 7)), roofF: lazy(() => membraneTex('#59606a', 17)), door: lazy(() => doorTex()), chain: lazy(() => chainTex()), twig: lazy(() => twigTex()), blob: lazy(() => blobTex()), aoStrip: lazy(() => aoTex()), farm: lazy(() => farmTex()), foam: lazy(() => foamTex()),
 };
 const maps = (m, t, bump = 0) => { m.map = t.map; if (t.bump && bump) { m.bumpMap = t.bump; m.bumpScale = bump; } return m; };
 const plain = (color, rough, metal = 0, snow) => () => { const m = std(color, rough, metal); m.userData.color = color; if (snow) m.userData.snow = snow; return m; };
@@ -91,15 +91,24 @@ export const materials = {
     m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>' + String.fromCharCode(10) + 'float vf = smoothstep(18.0, 40.0, length(vViewPosition)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuse, vf); diffuseColor.a = mix(diffuseColor.a, 0.12, vf);'); };
     return m; },
   // glass: near black, Fresnel reflection of the sky (bright at grazing, dark head-on)
-  r_glass: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#1c2329', roughness: 0.04, metalness: 0, envMapIntensity: 1.0, ior: 1.5, reflectivity: 0.5 }); m.userData.color = '#1c2329'; return m; },
+  r_glass: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#1c2329', roughness: 0.04, metalness: 0, envMapIntensity: 1.0, ior: 1.5, reflectivity: 0.5 }); m.userData.color = '#1c2329';
+    m.customProgramCacheKey = () => 'glassgrad';   // a vertical reflection gradient: sky-grey toward the top of the pane, dark at the sill (windows stop reading as flat black)
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.235, 0.27), smoothstep(0.9, 3.4, vWp.y) * 0.75);');
+    };
+    return m; },
   r_tintg: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#1c232b', roughness: 0.05, metalness: 0, envMapIntensity: 1.4, ior: 1.5, reflectivity: 0.5 }); m.userData.color = '#1c232b'; return m; },
+  // contact shadows: a soft dark blob under each car and gradient strips at wall bases (alpha maps), kept clear of the stage's polygon offset
+  r_blob: () => { const m = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 1, depthWrite: false, fog: false, alphaMap: T.blob() }); m.userData.color = '#000000'; m.userData.offset = [-3, -3]; m.userData.overlay = true; m.userData.opacity = 0.8; return m; },
+  r_ao: () => { const m = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 1, depthWrite: false, fog: false, alphaMap: T.aoStrip(), side: THREE.DoubleSide }); m.userData.color = '#000000'; m.userData.offset = [-3, -3]; m.userData.overlay = true; m.userData.opacity = 0.7; return m; },
   r_rim: plain('#9a9ea3', 0.35, 0.6), r_trim: plain('#2a2c2f', 0.8),
   r_car: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.32, metalness: 0.45, envMapIntensity: 0.9, clearcoat: 1, clearcoatRoughness: 0.08, vertexColors: true }); m.userData.color = '#ffffff'; return m; },
   // crown cards: an alpha map of fine twigs only (see twigTex), purple-grey, alpha-to-coverage (MSAA) so far cards fade to a thin haze
-  // instead of snapping to leaf shapes; alpha is boosted 2.2x in the shader so a mip-averaged 15 % coverage reads as 30 %
-  r_twig: () => { const m = std('#37333d', 1); m.alphaMap = T.twig().alphaMap; Object.assign(m, { alphaToCoverage: true, side: THREE.DoubleSide }); m.userData.color = '#37333d';
+  // instead of snapping to leaf shapes; alpha is boosted 1.6x in the shader (an even 30 % grey haze at range, not dark specks)
+  r_twig: () => { const m = std('#403b3a', 1); m.alphaMap = T.twig().alphaMap; Object.assign(m, { alphaToCoverage: true, side: THREE.DoubleSide }); m.userData.color = '#403b3a';
     m.customProgramCacheKey = () => 'twigcover';
-    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a *= min(1.0, texture2D(alphaMap, vAlphaMapUv).g * 2.2);'); };
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a *= min(1.0, texture2D(alphaMap, vAlphaMapUv).g * 1.6);'); };
     return m; },
   r_farm: () => {   // fades out toward the lot: the lawn's own texture shows inside ~120 m, the farmland takes over beyond ~190 m
     const m = maps(std('#ffffff', 1), T.farm()), c = rot([10, 0, 0]);
@@ -117,7 +126,12 @@ export const materials = {
   r_pcoat: plain('#2b2f38', 0.9), r_ppant: plain('#23252a', 0.9), r_skin: plain('#c99a7c', 0.8),
   r_white: plain('#e9e9e4', 0.5, 0.05), r_frame: plain('#3a2f28', 0.45, 0.6), r_dark: plain('#1d1f22', 0.6, 0.2), r_steel: plain('#5d6269', 0.55, 0.4),
   r_rtu: plain('#b9b5aa', 0.55, 0.3), r_duct: plain('#a9aeb3', 0.42, 0.7), r_wood: plain('#6d5238', 0.9), r_navy: plain('#1d3566', 0.6),
-  r_lamp: plain('#d8d8d4', 0.5, 0.1), r_pine: plain('#2f4b35', 1), r_bark: plain('#4a423c', 1), r_birch: plain('#756e66', 0.9), r_edge: plain('#646843', 1), r_mh: plain('#4e4438', 0.9), r_mhR: plain('#3a3530', 0.9), r_mhC: plain('#8a8780', 0.9), r_yel2: plain('#c9a227', 0.7),
+  r_lamp: plain('#d8d8d4', 0.5, 0.1), r_pine: plain('#2f4b35', 1), r_bark: plain('#4a423c', 1), r_birch: () => { const m = std('#cfcac2', 0.85); m.userData.color = '#cfcac2'; m.customProgramCacheKey = () => 'birch';
+    m.onBeforeCompile = (sh) => {   // birch: pale bark with short dark horizontal flecks (lenticels), from a world-space hash
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <color_fragment>', '#include <color_fragment>\nvec3 bc = floor(vec3(vWp.x * 7.0, vWp.y * 26.0, vWp.z * 7.0)); float bn = fract(sin(dot(bc, vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= 1.0 - 0.72 * step(0.82, bn) * step(fract(vWp.y * 26.0), 0.55) - 0.08 * bn;');
+    };
+    return m; }, r_edge: plain('#646843', 1), r_mh: plain('#4e4438', 0.9), r_mhR: plain('#3a3530', 0.9), r_mhC: plain('#8a8780', 0.9), r_yel2: plain('#c9a227', 0.7),
   r_sh1: plain('#1d2a4a', 0.85), r_sh2: plain('#a89878', 0.85), r_sh3: plain('#6a6d72', 0.85), r_sh4: plain('#d8d8d4', 0.85), r_jeans: plain('#3c4a5e', 0.9),
   r_red: plain('#c23a30', 0.5, 0.1), r_yellow: plain('#e0b81c', 0.55), r_stain: plain('#625d52', 0.9), r_mulch: plain('#2a2118', 1),
   r_ada: plain('#3e63a8', 0.8), r_bluepaint: plain('#27559f', 0.45, 0.2), r_cont: plain('#2f5f9a', 0.6, 0.3), r_contR: plain('#8a8c8f', 0.6, 0.3),
@@ -160,6 +174,17 @@ function on(dir, wall, u, off) {
   if (dir === 'N') return [u, wall - off, 0];
   if (dir === 'E') return [wall + off, u, Math.PI / 2];
   return [wall - off, u, Math.PI / 2];
+}
+
+// Ambient-occlusion strip (alpha-map gradient, darkest at the foot): from (x0,z0) to (x1,z1) at height y, reaching (dx,dy,dz) away from the line
+// (along the ground for a wall foot, up the face for a wall or a kerb). Material r_ao carries its own UVs.
+function aoStrip(b, p, x0, z0, x1, z1, y, dx, dy, dz) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, z0, x1, y, z1, x0 + dx, y + dy, z0 + dz, x1 + dx, y + dy, z1 + dz], 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2));
+  g.setIndex([0, 1, 3, 0, 3, 2]);
+  b.push({ p, m: 'r_ao', e: false, s: false, a: 'fade' }, g);
 }
 
 // One shared texture, four 1024 x 512 cells top to bottom: 0 the NMBOC logo (rear wall sign), 1 the wordmark (truck
@@ -292,8 +317,9 @@ export function build(b) {
   const p = 0;   // shown in every phase (as built)
   const r = rng(11), tr = rng(77);
   // the kit's own pieces (cars, rooftop units, light poles) ask for palette keys: map them to this building's materials
-  b.remap = { trim: 'r_trim', rim: 'r_rim', steel: 'r_steel', line: 'r_dark', concrete: 'r_conc', light: 'r_lamp', car: 'r_car', tint: 'r_tintg', wall: 'r_white', duct: 'r_duct', glass: 'r_glass', stone: 'r_stone' };
+  b.remap = { trim: 'r_trim', rim: 'r_rim', steel: 'r_steel', line: 'r_dark', concrete: 'r_conc', light: 'r_lamp', car: 'r_car', blob: 'r_blob', ao: 'r_ao', tint: 'r_tintg', wall: 'r_white', duct: 'r_duct', glass: 'r_glass', stone: 'r_stone' };
   b.uvSwap.add('r_mroof');
+  b.keepUV.add('r_blob'); b.keepUV.add('r_ao');   // ground blobs and AO strips carry their own UVs (alpha maps)
   b.keepUV.add('r_twig');   // crown cards use their own 0..1 UVs
   const decals = [];   // logo planes: one merged mesh, added after finish()
   const decal = (w, h, x, y, z, ry, cell) => {   // plane facing +z before ry; cell 0 logo, 1 wordmark, 2 monument, 3 flag
@@ -320,6 +346,14 @@ export function build(b) {
   plinth(bx0, bz0 - 0.06, bx1, bz0 - 0.06); plinth(bx0 - 0.06, bz0, bx0 - 0.06, bz1 + 0.2); plinth(bx1 + 0.06, bz0, bx1 + 0.06, bz1 + 0.2);
   plinth(bx0, bz1 + 0.26, px0, bz1 + 0.26); plinth(px1, bz1 + 0.26, bx1, bz1 + 0.26);
   plinth(px0, pz1 + 0.06, px1, pz1 + 0.06); plinth(px0 - 0.06, bz1 + 0.2, px0 - 0.06, pz1); plinth(px1 + 0.06, bz1 + 0.2, px1 + 0.06, pz1);
+  // ambient occlusion at the wall feet (the overcast light has no direct shade): a gradient on the ground (1.8 m) and up the wall (0.6 m)
+  const foot = (x0, z0, x1, z1, nx, nz) => {
+    aoStrip(b, p, x0 + nx * 0.2, z0 + nz * 0.2, x1 + nx * 0.2, z1 + nz * 0.2, 0.052, nx * 1.8, 0, nz * 1.8);
+    aoStrip(b, p, x0 + nx * 0.012, z0 + nz * 0.012, x1 + nx * 0.012, z1 + nz * 0.012, 0.14, 0, 0.6, 0);
+  };
+  foot(bx0, bz1 + 0.2, px0, bz1 + 0.2, 0, 1); foot(px1, bz1 + 0.2, bx1, bz1 + 0.2, 0, 1); foot(px0, pz1, px1, pz1, 0, 1);
+  foot(px0, bz1 + 0.2, px0, pz1, -1, 0); foot(px1, bz1 + 0.2, px1, pz1, 1, 0);
+  foot(bx0, bz0, bx0, bz1 + 0.2, -1, 0); foot(bx1, bz0, bx1, bz1 + 0.2, 1, 0); foot(bx0, bz0, bx1, bz0, 0, -1);
   // roof (hq-roof-spec.md, Google Earth 9/2025): charcoal membrane, the east section past x 17.9 re-roofed lighter and
   // faded, a seam line full length at z -15.9 and two fainter ones, tan ponding stains by the east parapet, a rust
   // stain in the block's north-west inside corner, a ruled repair patch; 0.6 m parapets in the wall colours, light coping
@@ -552,6 +586,9 @@ export function build(b) {
   run(L0, NZ, L1, NZ); run(-34.4, SZ, L1, SZ); run(L0, NZ, L0, RZ0); run(-34.4, SZ, -34.4, RZ0);
   run(L1, NZ, L1, 29.5); run(L1, AZ1, L1, SZ); run(L1, 29.5, RX0, 29.5); run(L1, AZ1, RX0, AZ1);
   run(-62, RZ0, L0, RZ0); run(-34.4, RZ0, RX0 - CR, RZ0); run(RX0, -70, RX0, -47); run(RX0, -38, RX0, 29.5); run(RX0, AZ1, RX0, RZ0 - CR);
+  // kerb foot AO on the asphalt side (the lot's two kerbs and the street kerbs)
+  const kao = (x0, z0, x1, z1, nx, nz) => aoStrip(b, p, x0 + nx * 0.125, z0 + nz * 0.125, x1 + nx * 0.125, z1 + nz * 0.125, 0.052, nx * 0.55, 0, nz * 0.55);
+  kao(L0, NZ, L1, NZ, 0, 1); kao(-34.4, SZ, L1, SZ, 0, -1); kao(-62, RZ0, L0, RZ0, 0, 1); kao(-34.4, RZ0, RX0 - CR, RZ0, 0, 1); kao(RX0, -70, RX0, RZ0 - CR, 1, 0);
   for (let i = 0; i < 6; i++) {   // the corner's curb in six chords
     const a = ((i + 0.5) / 6) * (Math.PI / 2);
     b.box(curb, 0.25, 0.15, 2 * CR * Math.sin(Math.PI / 24) + 0.1, RX0 - CR + CR * Math.sin(a), 0, RZ0 - CR + CR * Math.cos(a), a + Math.PI / 2);
@@ -575,11 +612,11 @@ export function build(b) {
   for (const R of rows) {
     let i = 0;
     for (let x = R.from; x + W <= L1 - 0.5; x += W, i++) {
-      b.box(paint, 0.12, 0.01, LEN, x, 0.04, R.z, R.ry);
+      b.box(paint, 0.1, 0.01, LEN, x, 0.04, R.z, R.ry);
       const zc = R.head + (R.s > 0 ? 1 : -1) * 2.6 * Math.cos(Math.PI / 6);   // car centre: nose 0.4 m from the head
       slots.push({ x: x + W / 2 + (zc - R.z) * TAN * R.s, z: zc, ry: R.ry, mid: x + W / 2, row: R, i });
     }
-    b.box(paint, 0.12, 0.01, LEN, R.from + i * W, 0.04, R.z, R.ry);
+    b.box(paint, 0.1, 0.01, LEN, R.from + i * W, 0.04, R.z, R.ry);
   }
   const blue = { p, m: 'r_ada', e: false, s: false };
   const ada = new Set();
@@ -607,7 +644,7 @@ export function build(b) {
   const bodies = [...Array(7).fill('rBlack'), ...Array(5).fill('rGrey'), ...Array(3).fill('rWhite'), ...Array(2).fill('rSilver'), ...Array(2).fill('rRed'), 'rSlate'];   // 35 / 25 / 15 / 10 / 10 / 5 %
   // front row left to right as in photo 100711: black sedan, dark-grey SUV, red compact SUV, white compact SUV
   const front = { 6: ['rBlack', 'sedan'], 7: ['rGrey', 'suv'], 8: ['rRed', 'csuv'], 9: ['rWhite', 'csuv'] };
-  const KINDS = ['sedan', 'sedan', 'suv', 'suv', 'csuv'];
+  const KINDS = ['sedan', 'sedan2', 'suv', 'csuv', 'xsuv'];   // two sedan and three crossover shapes
   const park = (x, z, ry, paintKey, kind) => b.car({ p, a: 'drop' }, x + (r() - 0.5) * 0.5, z + (r() - 0.5) * 0.5, ry + (r() - 0.5) * 0.087, paintKey, kind);   // yaw +-2.5 deg, offset +-0.25 m
   for (const s of slots) {
     const f = s.row === rows[1] && front[s.i];
@@ -696,7 +733,7 @@ export function build(b) {
   };
   const twigCards = (cx, cy, cz, Rh, Rv, n, size) => {   // n alpha cards inside the ellipsoid, each sprouting outward, 2.5 to 4 m (x size / 3.2)
     for (let i = 0; i < n; i++) {
-      const th = tr() * 6.2832, ph = Math.acos(2 * tr() - 1), k = 0.4 + 0.6 * Math.cbrt(tr());   // outer 60 % of the radius
+      const th = tr() * 6.2832, ph = Math.acos(2 * tr() - 1), k = 0.2 + 0.8 * Math.cbrt(tr());   // fills the whole dome, a little thicker toward the shell
       const d = [Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)], sz = (1.9 + tr() * 1.2) * size;
       const pt = [cx + d[0] * Rh * k, cy + d[1] * Rv * k, cz + d[2] * Rh * k];
       const up = vn([d[0], d[1] * 0.8 + 0.35, d[2]]);   // grows outward, a little upward
@@ -706,7 +743,7 @@ export function build(b) {
       b.push({ p, m: 'r_twig', e: false, s: false, a: 'drop' }, g);
     }
   };
-  const bigTree = (x, z, H, cards = 70) => {
+  const bigTree = (x, z, H, cards = 130) => {
     const k = H / 16, lens = [0.17 * H, 0.37 * H, 0.26 * H, 0.18 * H, 0.127 * H, 0.09 * H], r0 = 0.28 * k;
     const grow = (p0, d0, level, r) => {
       const len = lens[level], m = level < 2 ? 'r_birch' : 'r_bark';
@@ -729,7 +766,7 @@ export function build(b) {
       }
     };
     grow([x, 0, z], vn([(tr() - 0.5) * 0.12, 1, (tr() - 0.5) * 0.12]), 0, r0);
-    twigCards(x, 0.62 * H, z, 0.37 * H, 0.33 * H, cards, k * 1.0);
+    twigCards(x, 0.62 * H, z, 0.4 * H, 0.33 * H, cards, k * 1.0);   // crown dome: width 0.8 H, base about 0.29 H (4.6 m on 16 m)
   };
   bigTree(-37.4, 12.5, 16); bigTree(-21.1, 27.3, 17); bigTree(22.3, 25.7, 15);
   const young = (x, z) => {
