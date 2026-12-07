@@ -29,3 +29,9 @@
 - Careers: new blocks Kinds of work (3 cards), A day in the field (5-photo scattered strip; 2-col 640+; sideways scroll row at 390), How hiring works (4 steps + Apply/Email buttons); 3 visible `[Owner: ...]` placeholders (`.owner-ph`, careers only). Facts only from CONTEXT/site; captions are short readings of media.json alt. Card links read "See retail build-outs" etc. (check-site bans repeated link text); `arrow-link` used.
 - Extra: check-site `/` 200% overflow was not `.reel` but O3's `#job-log .jobcard-b` (long label line); fixed with `overflow-wrap:anywhere`. Hire-step email button also wraps.
 - node --test green; check-site / and /careers.html PASS; shots .work/shots/r6/t6/. Not changed: careers.js (not needed), apply form/FAQ.
+
+## O5 T7 buttons site-wide (coder, Sonnet/high, 2026-12-07)
+- site.css: `.btn` padding 0/1.25rem (secondary 1px less so both are as wide), 48px, icon 20px; new `.btn-icon`, `.btn-group` (joined, -1px overlap, inner corners square), selected state for aria-pressed/checked; header `.hbtns .btn-2` no longer uses `--line` (same `--field` border, same 48px box); `.seg` moved to the 1px system with a hover step.
+- Rows: `.actions` / `.still-actions` / `.step-actions` are a 2-col grid under 640 (3+ buttons one column; a lone button spans the row; text links span left-aligned), gap 12px; flex wrap from 640 unchanged. Applies to Home/Careers rows too (rule is global), shot Home 390 ok.
+- Pages: features and privacy rows now primary first, then secondary. No inline styles or variant-less `.btn` found in src/pages, partials or the seo-pages/fill-photos templates; `.tour-btn` and tour files untouched.
+- Probe over 14 pages at 390 and 1440: no `.btn` under 48 px, no lone wrapped button, no overlap, no horizontal scroll. Shots .work/shots/r6/t7/. Open: `.btn-call` head-alert stays 72px (spec exception); `.actionbar` bottom bar not changed.
