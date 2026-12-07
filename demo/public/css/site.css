@@ -337,6 +337,7 @@ main > .dark:last-child { padding-bottom: var(--s-5); }   /* a band closer sits 
 .logo-btn:has(.logo-name) img { max-height: 2.25rem; }
 .logo-name { overflow-wrap: anywhere; }
 .logo-btn:hover { border-color: var(--text); }
+.logo-plain, .logo-plain:hover { cursor: default; border-color: var(--line); }
 .logo-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 html:not(.js) .logo-btn { cursor: default; }
 html:not(.js) a.logo-btn { cursor: pointer; }
@@ -1325,8 +1326,6 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .jobcard h3 a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .jobcard .label { margin: 0 0 var(--s-1); color: var(--muted); white-space: normal; }
 /* Brand viewer: brand listed, photos not in yet */
-.bv-soon { display: grid; justify-items: start; gap: var(--s-2); padding: var(--s-4); border: 2px dashed var(--line); background: var(--bg2); max-width: 36rem; }
-.bv-soon-t { margin: 0; }
 .ph-tag { display: inline-block; padding: .125rem .625rem; border: 1px solid currentColor; border-radius: 999px; color: var(--muted); font: 600 var(--step--1)/1.4 var(--font-body); }
 /* About: what you can count on */
 .count-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin: var(--s-4) 0 0; padding: 0; list-style: none; }

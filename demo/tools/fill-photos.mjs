@@ -259,10 +259,11 @@ ${lis}
   return `<figure class="fig ${cls}" data-slides data-play="${play}"><div class="frame" style="--ratio:${ratio}">${vp}</div>${cap0 ? `<figcaption data-slides-cap>${esc(nbh(cap0))}</figcaption>` : ''}</figure>`;
 }
 
-/** One logo tile as <li>: a link to the brand's page when it has one, else a button. brand-viewer.js opens the brand's work on either. */
-export function brandTile(b, page) {
+/** One logo tile as <li>: a link to the brand's page when it has one, a button when it has only gallery photos, a plain logo when it has no photos. brand-viewer.js opens the brand's work on either. */
+export function brandTile(b, page, hasPhotos = true) {
   const label = `${esc(b.name)}: our work${b.url ? ' and their website' : ''}`;
   const img = `<img src="/${esc(b.file)}" alt="${esc(b.name)}" width="${+b.width}" height="${+b.height}"${b.nameLabel ? '' : ` style="--lw:${Math.round(50 * Math.sqrt(b.width / b.height))}px"`} loading="lazy" decoding="async">${b.nameLabel ? `<span class="logo-name">${esc(b.name)}</span>` : ''}`;
+  if (!hasPhotos) return `<li><span class="logo-btn logo-plain">${img}</span></li>`;   // no job photos yet: a plain logo, alt text only
   const link = !!page && /^\/brands\/[a-z0-9-]+\.html$/.test(page);
   const open = link
     ? `<a class="logo-btn" href="${esc(page)}" data-brand="${esc(b.slug)}" aria-label="${label}">`
@@ -283,7 +284,7 @@ export function renderBrands(body, { root, warn }) {
     const by = new Map(list.map((b) => [b.slug, b]));
     list = a.slugs.split(',').map((s) => s.trim()).map((s) => { if (!by.has(s)) warn(`brands: unknown slug "${s}"`); return by.get(s); }).filter(Boolean);
   }
-  const lis = list.map((b) => brandTile(b, work[b.slug]?.page));
+  const lis = list.map((b) => brandTile(b, work[b.slug]?.page, !!(work[b.slug]?.jobs?.length || work[b.slug]?.extras?.length)));
   if (a.more === true) lis.push('<li class="logos-more">and more</li>');
   return `<ul class="logos">${lis.join('')}</ul>`;
 }

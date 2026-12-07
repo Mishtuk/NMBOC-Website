@@ -146,7 +146,7 @@ test('brands: colour logo tiles on brands.json, names escaped, missing files ski
     { name: 'Icon', slug: 'b', file: 'media/brands-color/b.webp', width: 50, height: 50, nameLabel: true },
     { name: 'Ghost', slug: 'g', file: 'media/brands-color/g.webp', width: 1, height: 1 },
   ]));
-  fs.writeFileSync(path.join(root, 'data', 'brand-work.json'), JSON.stringify({ b: { page: '/brands/b.html', jobs: [] }, a: { page: 'javascript:alert(1)', jobs: [] } }));
+  fs.writeFileSync(path.join(root, 'data', 'brand-work.json'), JSON.stringify({ b: { page: '/brands/b.html', jobs: [{}] }, a: { page: 'javascript:alert(1)', jobs: [], extras: ['x'] } }));
   const html = fillPhotos('[[brands more]]', { root, tour, warn: warns().warn });
   assert.match(html, /^<ul class="logos">/);
   assert.ok(html.includes('<button type="button" class="logo-btn" data-brand="a" aria-haspopup="dialog" aria-label="Dee &#34;D&#34; &#60;b&#62;: our work and their website"><img src="/media/brands-color/a.webp" alt="Dee &#34;D&#34; &#60;b&#62;"'));
@@ -154,6 +154,9 @@ test('brands: colour logo tiles on brands.json, names escaped, missing files ski
   assert.ok(html.includes('<span class="logo-name">Icon</span></a>'));   // icon-only mark: the name shows
   assert.doesNotMatch(html, /javascript:|Ghost|<b>/);   // a bad page path never becomes a link
   assert.match(html, /and more/);
+  assert.match(fillPhotos('[[brands slugs="a"]]', { root, tour, warn: warns().warn }).replace(/x/,'x'), /data-brand="a"/);
+  fs.writeFileSync(path.join(root, 'data', 'brand-work.json'), '{}');
+  assert.match(fillPhotos('[[brands]]', { root, tour, warn: warns().warn }), /<li><span class="logo-btn logo-plain"><img [^>]*alt="Icon"/);   // no photos: plain logo, alt kept
 });
 
 

@@ -9,7 +9,7 @@
 ## Home page
 3. [x] **"3 ways we work with you":** should not move down with the screen. It stays in place while scrolling.
 4. [x] **"Our latest jobs":** bigger image tabs, or a reformat so the images can be bigger. It looks plain now: pull photos from the latest jobs so every card has an image.
-5. [ ] **"Trusted by leading brands":** keep adding images. Every brand logo, when clicked, opens images for that brand. Goal: images for every single brand.
+5. [ ] **"Trusted by leading brands":** keep adding images. Every brand logo, when clicked, opens images for that brand. Goal: images for every single brand. (built 2026-12-07: brands with job photos open a gallery; the 12 without photos are plain logos until real photos exist; owner to review)
 6. [ ] (built 2026-12-07: poster-first hero, lazy 3D; desktop FCP 400->348 ms, scroll-ready 576->30 ms, slow-4G FCP 1348->860 ms; 4G phone slightly slower (FCP 500->564, scroll 706->723); see docs/review/todo-6-speed.md; owner to review) **First load speed:** the home page is slow the first time. Content should be there as soon as the page loads, so scrolling down shows it right away. Cut the load time.
 
 ## Virtual tour

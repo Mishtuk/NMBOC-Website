@@ -24,7 +24,7 @@
 - Owner starts at NMBOC on 2026-11-30. 60-day review is around 2027-01-29. Nothing is shown to the company before then.
 
 ## Now working on
-- **2026-12-07 Desktop: owner to-do `docs/TODO.md`.** Committed: items 3, 4, 9-12, 13 (menu), 1 (HQ 8.0), 2 (A/B/C 8.1 each; reviews docs/review/bldg-realism-r*.md). Next: 7-8 tour, 6 first-load speed, 5 brand photos.
+- **2026-12-07 Desktop: owner to-do `docs/TODO.md` ALL 13 ITEMS BUILT.** Done: 3, 4, 9-12. Built, waiting on owner's look: 1 (HQ 8.0), 2 (A/B/C 8.1), 5 (only brands with real job photos clickable; 12 plain logos until photos exist; no public photos of NMBOC work for them), 6 (speed, numbers in docs/review/todo-6-speed.md; 4G phone slightly slower), 7-8 (tour stepper + recent projects), 13 (services mega menu). Optional polish: A side-view car, excavator slab, soil streaks; unused .ph-tag CSS.
 - **2026-12-04 Desktop (owner: take over, keep working unattended, as many refinement loops as possible).**
   Desktop owns round 2. W5 copy prep done (`docs/design/copy-r2.md`, fact-check PASS, 07f9438). Running: W2 review 2
   (Opus/medium). Pipeline: W2 until PASS (3+ rounds) -> W3 -> W4 -> W5 -> close-out L12-20 -> jury -> extra loops.

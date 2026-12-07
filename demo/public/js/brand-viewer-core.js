@@ -19,7 +19,7 @@ export const MAX_CARDS = 6;
 const clean = (t) => (typeof t === 'string' ? t : '');
 
 /**
- * What the dialog shows for a brand slug: { name, logo, nameLabel, url, page, cards: [{ name, href, line, slugs, finished }], empty }.
+ * What the dialog shows for a brand slug: { name, logo, nameLabel, url, page, cards: [{ name, href, line, slugs, finished }] }.
  * `brands` is brands.json, `work` is brand-work.json (jobs per brand slug, cover photo first), `photos` is an optional
  * Map slug -> photos.json entry (`cap`, `finish`). Order: finished-store photos first, then notable in-progress work;
  * each loose gallery photo is its own card, named by its caption (store, town) when known. Null for an unknown slug.
@@ -42,6 +42,5 @@ export function brandView(slug, brands, work, photos) {
   return {
     name: b.name, logo: safeLogo(b.file), width: +b.width || 0, height: +b.height || 0, nameLabel: b.nameLabel === true,
     url: safeUrl(b.url), page: safeBrandPath(w.page), cards,
-    empty: cards.length ? '' : `We have no photos of ${b.name} stores on this site yet.`,
   };
 }

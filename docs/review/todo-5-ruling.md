@@ -1,0 +1,3 @@
+# To-do 5 ruling: GO
+
+GO to commit item 5 (only photo brands clickable). The juror passed it with NITs only, kit check-site on `/` passed, and the demo diff is small and on-scope (8 files, +15/-19). Before committing, revert the `tour.html` lastmod in `demo/public/sitemap.xml` to `2026-12-04`, because tour content did not change and the bump does not belong in this commit. The other NITs are optional, cheap, and fine in the same commit: delete the unused `.ph-tag` rule and the no-op `.replace(/x/,'x')` in `demo/tests/fill-photos.test.mjs:125`. The screenshot re-shoot does not block the commit.

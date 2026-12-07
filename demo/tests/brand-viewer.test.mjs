@@ -26,12 +26,12 @@ test('brand viewer: a name with markup stays plain text in the model, a bad url 
   const v = brandView('x', b, {});
   assert.equal(v.name, '<img src=x onerror=alert(1)>');   // brand-viewer.js sets it with textContent, so it can never become an element
   assert.equal(v.url, null);
-  assert.equal(v.empty, 'We have no photos of <img src=x onerror=alert(1)> stores on this site yet.');
+  assert.deepEqual(v.cards, []);
   assert.equal(brandView('nope', b, {}), null);
   const w = { x: { page: '/brands/x.html', jobs: [{ name: 'A', path: '/projects/a.html', month: '2026-10', photos: ['p1', 'p2'] }, { name: 'bad', path: 'https://evil', month: '2026-10', photos: ['p'] }, { name: 'none', path: '/projects/n.html', month: '2026-10', photos: [] }] } };
   const v2 = brandView('x', b, w);
   assert.deepEqual(v2.cards.map((j) => [j.name, j.href, j.line]), [['A', '/projects/a.html', 'In construction · October 2026 · 2 photos']]);
-  assert.equal(v2.empty, ''); assert.equal(v2.page, '/brands/x.html');
+  assert.equal(v2.page, '/brands/x.html');
 });
 
 test('brand viewer: finished-store photos come first, then in-progress; loose photos are named by caption; capped', () => {
