@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Builder } from './kit.js';
+import { makeSky } from './real.js';
 import * as anchor from './buildings/anchor.js';
 import * as inline from './buildings/inline.js';
 import * as pad from './buildings/pad.js';
@@ -201,6 +202,10 @@ export class Stage {
     ground.receiveShadow = true;
     this.scene.add(ground);
     this.contactGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    this.skyDome = new THREE.Mesh(new THREE.SphereGeometry(1200, 48, 24), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false, toneMapped: false }));
+    this.skyDome.visible = false; this.skyDome.frustumCulled = false; this.skyDome.renderOrder = -1000;
+    this.skyDome.onBeforeRender = (r, sc, cam) => { this.skyDome.position.copy(cam.position); this.skyDome.updateMatrixWorld(); };
+    this.scene.add(this.skyDome);
 
     const c = (this.controls = new OrbitControls(this.camera, canvas));
     c.enableDamping = !reduced;
@@ -241,7 +246,9 @@ export class Stage {
       root.rotation.y = mod.config.yaw || 0;   // HQ: yawed off the world axes (no real orientation)
       res.groups.forEach((g, i) => { g.order = (rank(g.mat) * 100 + i) / 1e4; });   // within a pass: build rank, then build order
       for (const g of res.groups) {
-        g.material = new THREE.MeshStandardMaterial({ ...(SURF[g.mat] || SURF_DEFAULT), ...OFFSET, vertexColors: !!g.vc });   // vc: car paints
+        const mk = g.real && mod.materials && mod.materials[g.mat];   // a realistic building brings its own materials (textures, PBR values)
+        g.material = mk ? Object.assign(mk(), OFFSET, { vertexColors: !!g.vc }) : new THREE.MeshStandardMaterial({ ...(SURF[g.mat] || SURF_DEFAULT), ...OFFSET, vertexColors: !!g.vc });   // vc: car paints
+        g.real = !!mk;
         g.mesh.material = g.material;
         if (g.paint) {   // always blended, never writes depth, drawn just over the asphalt
           Object.assign(g.material, { alphaMap: bakePaint(g.paint, this.renderer.capabilities.getMaxAnisotropy()), transparent: true, depthWrite: false, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
@@ -308,11 +315,12 @@ export class Stage {
     }
     for (const o of [...this.leaving]) if (instant) this.drop(o);
     if (!this.cur.root.parent) this.scene.add(this.cur.root);
+    this.applyRig();   // tone mapping and environment first, so the shaders built below are the ones used
     if (!this.cur.warm) { this.cur.warm = true; this.renderer.compile(this.scene, this.camera); this.clock.getDelta(); }   // first use: build the shaders now, not as pieces first appear (a 70 ms stall mid-fade jumped the whole frame)
     const cf = this.cur.config;
     // one sun direction for every building; while the old one sinks out, the shadow frame covers both (no shadow vanishes)
     this.frameSun(Math.max(cf.shadow.r, ...[...this.leaving].map((o) => o.config.shadow.r)));
-    this.fogTo = [cf.maxD * 1.1, cf.maxD * 3.2];   // eased in tick: an instant fog jump changed the whole frame's exposure
+    this.fogTo = cf.fog ? [...cf.fog] : [cf.maxD * 1.1, cf.maxD * 3.2];   // eased in tick: an instant fog jump changed the whole frame's exposure
     if (instant) { this.scene.fog.near = this.fogTo[0]; this.scene.fog.far = this.fogTo[1]; this.fogTo = null; }
     this.controls.minDistance = cf.minD;
     this.controls.maxDistance = cf.maxD;
@@ -462,14 +470,26 @@ export class Stage {
       g.mesh.scale.x = g.mesh.scale.z = s;
       g.mesh.position.x = g.mid[0] * (1 - s); g.mesh.position.z = g.mid[1] * (1 - s);
     }
-    if (this.palette) {
+    if (g.real) this.applySeason(g);   // realistic materials ignore the scheme colours; only snow changes them
+    else if (this.palette) {
       const base = this.palette[g.mat] || this.palette.wall;
       g.material.color.copy(base).lerp(this.palette.accent, (HL[g.mat] ?? 0.42) * g.hl);
       // a landed group's highlight is a soft colour tint (mid blue in daylight, the accent in the dark theme), never added
       // light, so the scene's exposure holds while pieces land (owner 2026-12-04)
       if (gk > 0) g.material.color.lerp(this.palette.dark ? this.palette.accent : this.palette.glow, 0.3 * gk);
       this.applyEmissive(g);
+      if (g.paint && this.cur && this.cur.config.realistic) g.material.color.multiplyScalar(this.cur.config.rig.paint);   // faded lot paint
     }
+  }
+
+  /** Realistic materials in snow seasons: a plain snow colour instead of the texture (userData.snow = hex), else the texture. */
+  applySeason(g) {
+    const m = g.material, sn = m.userData.snow, on = !!sn && !!this.palette && (this.palette.season === 'snow' || this.palette.season === 'christmas');
+    if (on === !!m.userData.snowOn) return;
+    m.userData.snowOn = on;
+    if (on) { m.userData.maps = [m.map, m.bumpMap]; m.map = m.bumpMap = null; m.color.set(sn); }
+    else { [m.map, m.bumpMap] = m.userData.maps || [m.map, m.bumpMap]; m.color.set(m.userData.color || '#ffffff'); }
+    m.needsUpdate = true;
   }
 
   glowK(g) {
@@ -669,6 +689,7 @@ export class Stage {
       this.applyGroup(g);
     }
     this.applyLit();
+    this.applyRig();
     // season-only pieces (D26: the HQ's Christmas decorations) carry userData.seasons
     for (const c of this.cache.values()) c.root.traverse((o) => { if (o.userData.seasons) o.visible = o.userData.seasons.includes(p.season); });
     for (const c of this.cache.values()) for (const g of c.groups) if (g.logo && g.logo.dark !== p.dark) {
@@ -689,9 +710,55 @@ export class Stage {
     this.kick();
   }
 
+  /** Realistic buildings (config.realistic): ACES tone mapping, a procedural sky as background and reflections, a stronger
+   *  sun with soft sky fill, and their own ground. Every other building keeps the shared Neutral rig. */
+  applyRig() {
+    const cf = this.cur && this.cur.config, real = !!(cf && cf.realistic), r = this.renderer, p = this.palette;
+    if (!p) return;
+    const tm = real ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
+    if (real) {
+      const R = cf.rig, dark = p.dark, key = dark ? 'dark' : 'light';
+      if (!this.sky || this.sky.key !== key) {
+        if (this.sky) { this.sky.env.dispose(); this.sky.bg.dispose(); }
+        this.sky = { key, ...makeSky(r, SUN_DIR, dark) };
+      }
+      this.scene.environment = this.sky.env;
+      this.scene.environmentIntensity = R.env[key];
+      this.scene.background = this.sky.bg;
+      this.skyDome.material.map = this.sky.bg; this.skyDome.material.needsUpdate = true;
+      this.skyDome.visible = true;   // drawn as a plain sphere: three's equirect background shows a bright streak along the atan seam
+      this.scene.backgroundIntensity = R.bg ?? 0.85;
+      this.sun.shadow.radius = R.shadowR ?? 3;
+      this.scene.fog.color.copy(this.sky.horizon);
+      this.hemi.color.set(R.hemi[key][0]); this.hemi.groundColor.set(R.hemi[key][1]); this.hemi.intensity = R.hemi[key][2];
+      this.sun.color.set(R.sun[key][0]); this.sun.intensity = R.sun[key][1];
+      r.toneMappingExposure = R.exposure[key];
+      if (cf.ground) {
+        const snow = p.season === 'snow' || p.season === 'christmas', gm = snow ? { map: null } : cf.ground();
+        if (this.groundMat.map !== gm.map) { this.groundMat.map = gm.map; this.groundMat.needsUpdate = true; }
+        if (snow) this.groundMat.color.copy(p.ground); else this.groundMat.color.set('#ffffff');
+        this.groundMat.roughness = 1;
+      }
+    } else {
+      this.scene.backgroundIntensity = 1;
+      this.sun.shadow.radius = 3;
+      this.skyDome.visible = false;
+      if (this.scene.environment !== this.envTex) { this.scene.environment = this.envTex; this.scene.environmentIntensity = 0.35; }
+      r.toneMappingExposure = 1.0;
+      if (this.groundMat.map) { this.groundMat.map = null; this.groundMat.needsUpdate = true; }
+    }
+    this.applyAmbient();
+    if (r.toneMapping !== tm) {
+      r.toneMapping = tm;
+      for (const c of this.cache.values()) for (const g of c.groups) g.material.needsUpdate = true;
+      this.groundMat.needsUpdate = true;
+    }
+  }
+
   applyAmbient() {
     const d = this.palette && this.palette.dark;
-    this.amb.intensity = (d ? 0.25 : 0.35) + (this.mode === 'walk' ? (d ? 0.5 : 0.9) : 0);
+    const cf = this.cur && this.cur.config;
+    this.amb.intensity = (cf && cf.realistic ? cf.rig.amb[d ? 'dark' : 'light'] : d ? 0.25 : 0.35) + (this.mode === 'walk' ? (d ? 0.5 : 0.9) : 0);
   }
 
   applyLit() {
@@ -1050,6 +1117,7 @@ export class Stage {
     this.sun.castShadow = !on;
     this.scene.background = on ? this.lineArt : this.palette.sky.clone();
     this.scene.fog.color.copy(on ? this.lineArt : this.palette.sky);
+    if (on) this.skyDome.visible = false; else this.applyRig();
     this.shadowDirty = this.dirty = true;
     this.kick();
   }

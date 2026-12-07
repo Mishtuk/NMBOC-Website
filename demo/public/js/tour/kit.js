@@ -2,6 +2,7 @@
 // entry animation; pieces sharing those tags are merged into one mesh so a whole building stays ~50 draw calls.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { boxUV } from './real.js';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -12,7 +13,9 @@ const _d = new THREE.Vector3();
 const FLAT = new Set(['ground', 'earth', 'asphalt', 'concrete', 'floor']);
 // car paints (sRGB) as multipliers on the scheme's wall colour, carried as vertex colours: every car body is one mesh, and
 // the paints follow the light, dark and colour schemes (US shares: white, grey and silver, black, blue, red)
-const PAINT = { wall: '#ffffff', carSilver: '#c3c7cc', carDark: '#5e646c', carBlue: '#6f87a7', carRed: '#ad6259', tail: '#c23a30' };
+const PAINT = { wall: '#ffffff', carSilver: '#c3c7cc', carDark: '#5e646c', carBlue: '#6f87a7', carRed: '#ad6259', tail: '#c23a30',
+  // realistic mix (US lot, owner photo 100711): used by buildings that set b.remap
+  rBlack: '#1a1b1e', rGrey: '#6b6f74', rWhite: '#d9dadb', rSilver: '#a9adb2', rRed: '#8e1f1f', rNavy: '#1f2d4a', rSlate: '#4a5a6e' };
 const LEGACY = { steel: 'carDark', concrete: 'carSilver' };   // old car bodies -> car paints
 const SNOWY = ['snow', 'christmas'];
 
@@ -54,10 +57,14 @@ export class Builder {
     this.paint = new Map();   // lot markings per phase range: drawn into one mipmapped texture by the stage
     this.fine = true;         // false on small screens: pieces tagged o.fine (sub-pixel there, they only shimmered) are left out
     this.paths = {};          // phase 7 care visit: { van: [[x,z],...], man: [[x,z],...] } (the stage moves the 'move' groups)
+    this.remap = null;        // { paletteKey: 'r_key' }: a realistic building maps the kit's palette keys (cars, trees, poles) to its own materials
+    this.keepUV = new Set();  // r_ materials that bring their own UVs (alpha cards)
+    this.uvSwap = new Set();  // r_ materials whose flat faces get (z, x) UVs (roof ribs running across the ridge)
   }
 
   push(o, geo) {
     if (o.fine && !this.fine) return;
+    if (this.remap && this.remap[o.m]) o = { ...o, m: this.remap[o.m] };
     const [a, b] = range(o.p);
     const anim = o.a || 'grow';
     const k = `${a}|${b}|${o.m}|${anim}|${o.v || ''}|${o.e === false ? 0 : 1}|${o.s === false ? 0 : 1}|${o.move || ''}|${o.season || ''}|${o.tint ? 't' : ''}`;
@@ -68,7 +75,7 @@ export class Builder {
     }
     let g = this.groups.get(k);
     if (!g) {
-      g = { from: a, to: b, mat: o.m, anim, view: o.v || null, edges: o.e !== false, shadow: o.s !== false, move: o.move || null, seasons: o.season || null, vc: !!o.tint, geos: [] };
+      g = { from: a, to: b, mat: o.m, anim, view: o.v || null, edges: o.e !== false && !o.m.startsWith('r_'), shadow: o.s !== false, move: o.move || null, seasons: o.season || null, vc: !!o.tint, geos: [] };
       this.groups.set(k, g);
     }
     g.geos.push(geo);
@@ -187,6 +194,7 @@ export class Builder {
    *  carBlue, carRed, or wall for white); the old steel / concrete bodies map to dark and silver. No edge lines (dozens of small
    *  outlined boxes shimmered in motion). In snow the roof and hood carry a snow cap. */
   car(o, x, z, ry = 0, body = 'wall', kind) {
+    if (this.remap) return this.carReal(o, x, z, ry, body, kind);
     const c = Math.cos(ry), s = Math.sin(ry);
     const P = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz];
     const paint = { ...o, m: 'car', e: false, tint: PAINT[LEGACY[body] || body] || PAINT.wall };
@@ -226,6 +234,74 @@ export class Builder {
       [px, pz] = P(0, (b0 + b1) / 2); this.box({ ...dark, fine: true }, W - 0.2, 0.02, bl - 0.12, px, yt, pz, ry);   // bed liner
     } else {
       [px, pz] = P(0, L / 2 - 0.6); this.box(snow, W - 0.3, 0.05, 0.9, px, yt, pz, ry);   // snow on the hood
+    }
+    return this;
+  }
+
+  /** Realistic car (buildings that set b.remap): side profile extruded and bevelled (hood, deck, wheel arches), a raked
+   *  greenhouse narrower than the body under a painted roof, black tyres inset under the arches. Sedan 1.42 m, SUV 1.64 m,
+   *  pickup 1.76 m tall. */
+  carReal(o, x, z, ry, body, kind) {
+    const c = Math.cos(ry), s = Math.sin(ry);
+    const P = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz];
+    const paint = { ...o, m: 'car', e: false, tint: PAINT[LEGACY[body] || body] || PAINT.wall };
+    const glass = { ...o, m: 'tint', e: false }, tyre = { ...o, m: 'line', e: false, s: false }, steel = { ...o, m: 'steel', e: false, s: false };
+    const tail = { ...paint, tint: PAINT.tail }, snow = { ...o, m: 'snow', e: false, s: false, season: SNOWY };
+    const h = (Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
+    kind = kind || (Math.abs(h) < 0.3 ? 'sedan' : Math.abs(h) < 0.8 ? 'suv' : 'pickup');
+    const K = {
+      sedan: { L: 4.7, W: 1.82, yb: 0.28, wr: 0.33, hoodF: 0.8, deck: 0.92, belt: 0.95, roof: 1.42, zfb: 1.0, zft: 0.2, zrt: -0.85, zrb: -1.5, fo: 0.95, ro: 1.0 },
+      suv: { L: 4.7, W: 1.9, yb: 0.34, wr: 0.36, hoodF: 0.95, deck: 1.1, belt: 1.1, roof: 1.64, zfb: 0.95, zft: 0.3, zrt: -1.55, zrb: -1.8, fo: 0.95, ro: 0.95 },
+      pickup: { L: 5.4, W: 2.0, yb: 0.4, wr: 0.38, hoodF: 1.0, deck: 1.0, belt: 1.12, roof: 1.76, zfb: 1.0, zft: 0.45, zrt: -0.5, zrb: -0.65, fo: 1.0, ro: 1.1 },
+    }[kind];
+    const { L, W, yb, wr, hoodF, deck, belt, roof, zfb, zft, zrt, zrb, fo, ro } = K;
+    this.contact(o.p, x, z, 2.1, 4.6, ry, 0.7);
+    this.contact(o.p, x, z, 1.7, 3.9, ry, 0.3);   // tighter, darker core under the body
+    const side = (pts, d, bev) => {   // (z, y) outline -> extruded across the car, centred, width d
+      const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([u, v]) => new THREE.Vector2(u, v))),
+        bev ? { depth: d - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * 1.5, bevelSegments: 3 } : { depth: d, bevelEnabled: false });
+      g.deleteAttribute('uv');
+      g.translate(0, 0, bev ? -(d - 2 * bev) / 2 : -d / 2).rotateY(-Math.PI / 2);
+      return mergeVertices(g);
+    };
+    const fa = L / 2 - fo, ra = -L / 2 + ro, ar = wr + 0.08, pts = [[-L / 2, yb]];
+    for (const a of [ra, fa]) {
+      pts.push([a - ar, yb]);
+      for (let i = 0; i <= 8; i++) { const t = Math.PI - (i / 8) * Math.PI; pts.push([a + ar * Math.cos(t), wr + 0.04 + ar * Math.sin(t)]); }
+      pts.push([a + ar, yb]);
+    }
+    pts.push([L / 2, yb], [L / 2, yb + 0.36], [L / 2 - 0.06, hoodF - 0.12], [L / 2 - 0.2, hoodF], [zfb, belt - 0.03], [zrb, belt - 0.03]);
+    if (deck < belt - 0.03) pts.push([zrb, deck]);
+    pts.push([-L / 2 + 0.12, deck], [-L / 2, deck - 0.1]);
+    this.push(paint, place(side(pts, W - 0.04, 0.08), x, 0, z, ry));   // rounded shoulders: bevel 3 segments
+    this.push(glass, place(side([[zfb, belt - 0.03], [zft, roof - 0.04], [zrt, roof - 0.04], [zrb, belt - 0.03]], W * 0.86, 0), x, 0, z, ry));   // greenhouse
+    let [px, pz] = P(0, (zft + zrt) / 2);
+    this.box({ ...paint, tint: new THREE.Color(paint.tint).multiplyScalar(0.8).getStyle() }, W * 0.7, 0.07, zft - zrt + 0.05, px, roof - 0.07, pz, ry);   // roof: 70 % of the body width, a shade darker (it mirrors the bright sky)
+    this.box(snow, W * 0.64, 0.06, zft - zrt - 0.05, px, roof, pz, ry);
+    [px, pz] = P(0, (zft + zrt) / 2 - 0.1);
+    for (const sx of [-1, 1]) {
+      const [bx, bz] = P(sx * W * 0.43, (zrt + zrb) / 2 + 0.25); this.box(paint, 0.05, roof - belt, 0.12, bx, belt, bz, ry);   // C pillar
+      [px, pz] = P(sx * W * 0.43, (zft + zrt) / 2 + 0.1); this.box({ ...paint, fine: true }, 0.05, roof - belt - 0.05, 0.08, px, belt, pz, ry);   // B pillar
+      for (const a of [ra, fa]) {   // tyre with a lighter rim centre, inset under the arch
+        const [ax, az] = P(sx * (W / 2 - 0.34), a), [bx2, bz2] = P(sx * (W / 2 - 0.12), a);
+        this.pipe(tyre, [ax, wr, az], [bx2, wr, bz2], wr, 10);
+        const [cx, cz] = P(sx * (W / 2 - 0.19), a), [dx, dz] = P(sx * (W / 2 - 0.115), a);
+        this.pipe(steel, [cx, wr, cz], [dx, wr, dz], wr * 0.6, 8);
+      }
+      [px, pz] = P(sx * (W / 2 - 0.25), L / 2 - 0.02); this.box({ ...glass, fine: true }, 0.34, 0.12, 0.06, px, hoodF - 0.3, pz, ry);   // headlamps
+      [px, pz] = P(sx * (W / 2 - 0.2), -L / 2 + 0.01); this.box(tail, 0.3, 0.14, 0.06, px, deck - 0.32, pz, ry);   // tail lamps
+      [px, pz] = P(sx * (W / 2 + 0.07), zfb - 0.15); this.box({ ...paint, fine: true }, 0.12, 0.1, 0.16, px, belt - 0.02, pz, ry);   // mirrors
+      if (kind === 'suv') { [px, pz] = P(sx * (W / 2 - 0.35), (zft + zrt) / 2); this.box({ ...steel, fine: true }, 0.05, 0.05, zft - zrt - 0.2, px, roof + 0.04, pz, ry); }   // roof rails
+    }
+    [px, pz] = P(0, L / 2 - 0.2); this.box({ ...glass, fine: true }, W - 0.9, 0.18, 0.05, px, hoodF - 0.42, pz, ry);   // grille
+    const dk = { ...o, m: 'line', e: false, s: false };
+    [px, pz] = P(0, 0); this.box(dk, W - 0.3, yb - 0.1, L - 1.2, px, 0.1, pz, ry);   // underbody: dark behind the arches
+    if (kind === 'pickup') {   // bed rails and tailgate on the open bed
+      const b0 = zrb - 0.05, b1 = -L / 2 + 0.05, bl = b0 - b1;
+      for (const sx of [-1, 1]) { [px, pz] = P(sx * (W / 2 - 0.04), (b0 + b1) / 2); this.box(paint, 0.08, 0.4, bl, px, deck, pz, ry); }
+      [px, pz] = P(0, b1 + 0.04); this.box(paint, W, 0.4, 0.08, px, deck, pz, ry);
+      [px, pz] = P(0, b0 - 0.04); this.box(paint, W, 0.4, 0.08, px, deck, pz, ry);
+      [px, pz] = P(0, (b0 + b1) / 2); this.box({ ...tyre, fine: true }, W - 0.2, 0.02, bl - 0.12, px, deck + 0.005, pz, ry);   // bed liner
     }
     return this;
   }
@@ -368,6 +444,8 @@ export class Builder {
       const bb = geo.boundingBox;
       if (FLAT.has(g.mat) && bb.max.y - bb.min.y <= 0.2 && g.anim !== 'drop' && !g.move)
         Object.assign(g, { anim: 'spread', mid: [(bb.min.x + bb.max.x) / 2, (bb.min.z + bb.max.z) / 2] });
+      const real = typeof g.mat === 'string' && g.mat.startsWith('r_');   // realistic material: world-scale UVs, no edge lines
+      if (real && !this.keepUV.has(g.mat)) boxUV(geo, this.uvSwap.has(g.mat));
       const mesh = new THREE.Mesh(geo);
       mesh.castShadow = g.shadow;
       mesh.receiveShadow = true;
@@ -377,7 +455,7 @@ export class Builder {
         lines = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25));
         mesh.add(lines);
       }
-      out.push({ mesh, lines, from: g.from, to: g.to, mat: g.mat, anim: g.anim, view: g.view, mid: g.mid, move: g.move, seasons: g.seasons, vc: g.vc });
+      out.push({ mesh, lines, from: g.from, to: g.to, mat: g.mat, anim: g.anim, view: g.view, mid: g.mid, move: g.move, seasons: g.seasons, vc: g.vc, real });
     }
     for (const p of this.paint.values()) {   // one plane per phase range, just above the asphalt; the stage bakes p.rects
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;

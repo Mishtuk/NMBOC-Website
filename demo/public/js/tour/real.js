@@ -1,0 +1,389 @@
+// Realistic-look helpers for the tour (first user: the Ivyland HQ, hq.js; the standard for the other buildings).
+// Everything is drawn in code: no image files, no map imagery. 1 unit = 1 metre.
+//  - procedural canvas textures (split-face block, ribbed metal, fieldstone, concrete with joints, asphalt, dormant lawn,
+//    roof membrane, sectional door, chain-link), each with a bump map, at most 1024 px
+//  - weather(): a shader tweak for wall materials (darker base, darker band under the coping, rain streaks below it)
+//  - makeSky(): a procedural sky (gradient, soft clouds, a sun disc) as environment map and background
+//  - boxUV(): world-scale UVs for the kit's merged boxes (the kit strips UVs), so a texture tile has a size in metres
+import * as THREE from 'three';
+
+const rng = (seed) => {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+const cv = (w, h) => {   // software 2D canvases: the pixel passes (grain) read back, which is slow on a GPU-backed canvas
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const get = c.getContext.bind(c);
+  c.getContext = (t) => get(t, { willReadFrequently: true });
+  return c;
+};
+const hex = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+const rgb = (r, g, b) => `rgb(${Math.round(Math.max(0, Math.min(255, r)))},${Math.round(Math.max(0, Math.min(255, g)))},${Math.round(Math.max(0, Math.min(255, b)))})`;
+const shade = (c, k) => { const [r, g, b] = hex(c); return rgb(r * k, g * k, b * k); };
+
+/** Per-pixel luminance grain over the whole canvas (amp 0..255). */
+function grain(ctx, w, h, amp, rand, tintK = 0) {
+  const im = ctx.getImageData(0, 0, w, h), d = im.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (rand() - 0.5) * amp;
+    d[i] += n; d[i + 1] += n * (1 - tintK); d[i + 2] += n * (1 - tintK * 2);
+  }
+  ctx.putImageData(im, 0, 0);
+}
+/** Soft round blotch (radial gradient) in colour c at alpha a. */
+function blotch(ctx, x, y, r, c, a, w, h) {
+  for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {   // wrap so the tile has no seams
+    if (x + ox + r < 0 || x + ox - r > w || y + oy + r < 0 || y + oy - r > h) continue;
+    const g = ctx.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+    g.addColorStop(0, c.replace('A', a)); g.addColorStop(1, c.replace('A', 0));
+    ctx.fillStyle = g; ctx.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+  }
+}
+function tex(c, { w, h, srgb = true } = {}) {
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 16;   // clamped to the GPU maximum: ribs and block courses stay steady at grazing angles (no moire)
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  if (w) t.repeat.set(1 / w, 1 / h);   // tile size in metres: UVs are metres
+  return t;
+}
+
+// ---------- textures: each returns { map, bump } with the tile size (m) baked into repeat ----------
+/** Split-face block, running bond. Tile 1.6 x 1.6 m: 4 blocks of 0.4 across, 8 courses of 0.2. */
+export function blockTex(base = '#8f8576', seed = 1, mortar = '#857b6d') {
+  const S = 512, rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d');
+  const bw = S / 4, bh = S / 8, [r0, g0, b0] = hex(base);
+  x.fillStyle = mortar; x.fillRect(0, 0, S, S);   // mortar, close to the block (barely visible)
+  bx.fillStyle = '#303030'; bx.fillRect(0, 0, S, S);
+  for (let row = 0; row < 8; row++) for (let i = -1; i < 4; i++) {
+    const ox = i * bw + (row % 2 ? bw / 2 : 0), oy = row * bh, k = 0.98 + rand() * 0.04, warm = (rand() - 0.5) * 4;
+    x.fillStyle = rgb(r0 * k + warm, g0 * k, b0 * k - warm);
+    x.fillRect(ox + 1, oy + 1, bw - 2, bh - 2);
+    // split face: lighter upper edge, darker lower edge
+    x.fillStyle = 'rgba(255,255,255,0.04)'; x.fillRect(ox + 1, oy + 1, bw - 2, 3);
+    x.fillStyle = 'rgba(0,0,0,0.05)'; x.fillRect(ox + 1, oy + bh - 4, bw - 2, 3);
+    const hv = 118 + rand() * 40;
+    bx.fillStyle = rgb(hv, hv, hv); bx.fillRect(ox + 2, oy + 2, bw - 4, bh - 4);
+  }
+  for (let i = 0; i < 14; i++) blotch(x, rand() * S, rand() * S, 150 + rand() * 150, rand() < 0.5 ? 'rgba(255,250,240,A)' : 'rgba(70,60,45,A)', 0.03 + rand() * 0.03, S, S);
+  for (let i = 0; i < 3400; i++) {   // aggregate speckle and pits
+    const px = rand() * S, py = rand() * S, l = rand() < 0.5;
+    x.fillStyle = l ? 'rgba(255,248,235,0.22)' : 'rgba(40,30,20,0.28)';
+    x.fillRect(px, py, 1 + rand() * 2, 1 + rand() * 2);
+    bx.fillStyle = l ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.55)';
+    bx.fillRect(px, py, 1 + rand() * 3, 1 + rand() * 2);
+  }
+  grain(x, S, S, 16, rand, 0.2); grain(bx, S, S, 60, rand);
+  return { map: tex(c, { w: 1.6, h: 1.6 }), bump: tex(bc, { w: 1.6, h: 1.6, srgb: false }) };
+}
+
+/** Ribbed metal panel. Tile: width = ribs x pitch (m) across, height `th` m along the panel (a seam at the tile edge). */
+export function ribbedTex({ base = '#1f4f9e', ribs = 4, pitch = 0.3, th = 3.6, W = 512, H = 1024, seed = 2, dirt = 0.1 } = {}) {
+  const rand = rng(seed), c = cv(W, H), x = c.getContext('2d'), bc = cv(W, H), bx = bc.getContext('2d'), per = W / ribs;
+  const prof = (t) => (t < 0.32 ? 0 : t < 0.46 ? (t - 0.32) / 0.14 : t < 0.6 ? 1 : t < 0.74 ? 1 - (t - 0.6) / 0.14 : 0);   // trapezoid rib: 0 flat, 1 crest
+  for (let r = 0; r < ribs; r++) {
+    const jit = 0.97 + rand() * 0.06;
+    for (let px = 0; px < per; px++) {
+      const t = px / per, p = prof(t), slope = t >= 0.32 && t < 0.46 ? 1.06 : t >= 0.6 && t < 0.74 ? 0.9 : 1;
+      x.fillStyle = shade(base, jit * slope * (1 + 0.04 * p)); x.fillRect(r * per + px, 0, 1, H);
+      const hv = 90 + p * 110; bx.fillStyle = rgb(hv, hv, hv); bx.fillRect(r * per + px, 0, 1, H);
+    }
+  }
+  const seam = Math.max(3, Math.round(H * 0.004));
+  x.fillStyle = 'rgba(0,0,0,0.14)'; x.fillRect(0, 0, W, seam); x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(0, seam, W, 2);
+  bx.fillStyle = '#202020'; bx.fillRect(0, 0, W, seam);
+  for (let r = 0; r < ribs; r++) { x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillRect(r * per + per * 0.5 - 2, seam + 5, 4, 4); }   // fasteners along the seam
+  const g = x.createLinearGradient(0, H * 0.9, 0, H);   // dirt toward the bottom of a panel is subtle: the wall shader does the real base darkening
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(20,20,20,${dirt})`);
+  x.fillStyle = g; x.fillRect(0, H * 0.9, W, H * 0.1);
+  for (let i = 0; i < 40; i++) { const px = rand() * W, h = 80 + rand() * 300; x.fillStyle = `rgba(0,0,0,${0.015 + rand() * 0.03})`; x.fillRect(px, rand() * H, 2 + rand() * 6, h); }   // faint streaks
+  grain(x, W, H, 7, rand);
+  return { map: tex(c, { w: ribs * pitch, h: th }), bump: tex(bc, { w: ribs * pitch, h: th, srgb: false }) };
+}
+
+/** Fieldstone wainscot: irregular stones 0.15 to 0.45 m with dark recessed joints, a few warm tan ones. Tile 1.5 x 1.5 m. */
+export function stoneTex(base = '#7d8084', seed = 3) {
+  const S = 512, rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d');
+  x.fillStyle = '#55524d'; x.fillRect(0, 0, S, S); bx.fillStyle = '#383838'; bx.fillRect(0, 0, S, S);   // joints: dark, recessed
+  const split = (total, lo, hi) => { const a = []; let s = 0; while (s < total) { let v = lo + rand() * (hi - lo); if (total - s - v < lo) v = total - s; a.push(v); s += v; } return a; };
+  const cool = [[122, 123, 124], [149, 145, 137]], tan = [[138, 128, 110], [152, 140, 120]];   // stone range #7a7b7c to #959189, joints #55524d
+  let y = 0;
+  for (const rh of split(S, 52, 150)) {
+    let px = 0;
+    for (const rw of split(S, 60, 170)) {
+      const t = rand(), warm = rand() < 0.1, [a, b] = warm ? tan : cool, k = 0.96 + rand() * 0.08;
+      const col = rgb((a[0] + (b[0] - a[0]) * t) * k, (a[1] + (b[1] - a[1]) * t) * k, (a[2] + (b[2] - a[2]) * t) * k);
+      const cx = px + rw / 2, cy = y + rh / 2, n = 9, pts = [];
+      for (let i = 0; i < n; i++) {   // a jittered ellipse-ish polygon: no two stones alike
+        const an = (i / n) * Math.PI * 2, j = 0.84 + rand() * 0.16;
+        pts.push([cx + Math.cos(an) * (rw / 2 - 3) * j, cy + Math.sin(an) * (rh / 2 - 3) * j]);
+      }
+      const path = (ctx) => { ctx.beginPath(); pts.forEach(([qx, qy], i) => (i ? ctx.lineTo(qx, qy) : ctx.moveTo(qx, qy))); ctx.closePath(); };
+      x.fillStyle = col; path(x); x.fill();
+      x.save(); path(x); x.clip();
+      const g = x.createLinearGradient(0, y, 0, y + rh); g.addColorStop(0, 'rgba(255,255,255,0.06)'); g.addColorStop(1, 'rgba(0,0,0,0.09)');
+      x.fillStyle = g; x.fillRect(px, y, rw, rh); x.restore();
+      const hv = 150 + rand() * 80; bx.fillStyle = rgb(hv, hv, hv); path(bx); bx.fill();
+      px += rw;
+    }
+    y += rh;
+  }
+  for (let i = 0; i < 1400; i++) { x.fillStyle = rand() < 0.5 ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.2)'; x.fillRect(rand() * S, rand() * S, 1 + rand() * 2, 1 + rand() * 2); }
+  grain(x, S, S, 18, rand); grain(bx, S, S, 40, rand);
+  return { map: tex(c, { w: 1.5, h: 1.5 }), bump: tex(bc, { w: 1.5, h: 1.5, srgb: false }) };
+}
+
+/** Concrete flatwork: tile 3 x 3 m with an expansion joint on the tile edge and a saw cut every 1.5 m. */
+export function concreteTex(base = '#aaa79c', seed = 4) {
+  const S = 512, rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d');
+  x.fillStyle = base; x.fillRect(0, 0, S, S); bx.fillStyle = '#808080'; bx.fillRect(0, 0, S, S);
+  for (let i = 0; i < 70; i++) blotch(x, rand() * S, rand() * S, 40 + rand() * 120, rand() < 0.5 ? 'rgba(255,255,255,A)' : 'rgba(60,55,45,A)', 0.05 + rand() * 0.07, S, S);
+  for (let i = 0; i < 1800; i++) { x.fillStyle = rand() < 0.5 ? 'rgba(255,255,255,0.18)' : 'rgba(40,40,40,0.2)'; x.fillRect(rand() * S, rand() * S, 1 + rand() * 1.5, 1 + rand() * 1.5); }
+  grain(x, S, S, 14, rand); grain(bx, S, S, 30, rand);
+  // edges (expansion joint, wraps at the tile edge) and the middle (saw cut)
+  x.fillStyle = 'rgba(50,47,42,0.75)'; x.fillRect(0, 0, 3, S); x.fillRect(S - 3, 0, 3, S); x.fillRect(0, 0, S, 3); x.fillRect(0, S - 3, S, 3);
+  bx.fillStyle = '#101010'; bx.fillRect(0, 0, 3, S); bx.fillRect(S - 3, 0, 3, S); bx.fillRect(0, 0, S, 3); bx.fillRect(0, S - 3, S, 3);
+  x.fillStyle = 'rgba(55,52,46,0.5)'; x.fillRect(S / 2 - 1, 0, 2, S); x.fillRect(0, S / 2 - 1, S, 2);
+  bx.fillStyle = '#101010'; bx.fillRect(S / 2 - 1, 0, 2, S); bx.fillRect(0, S / 2 - 1, S, 2);
+  return { map: tex(c, { w: 3, h: 3 }), bump: tex(bc, { w: 3, h: 3, srgb: false }) };
+}
+
+/** Asphalt: aggregate speckle, soft dark repair blobs, faint short cracks, optional worn tyre tracks. Tile `m` metres square. */
+export function asphaltTex({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks = 5, patches = 3, blotches = 12, tracks = false } = {}) {
+  const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d'), [r0, g0, b0] = hex(base), ppm = S / m;
+  x.fillStyle = base; x.fillRect(0, 0, S, S); bx.fillStyle = '#707070'; bx.fillRect(0, 0, S, S);
+  for (let i = 0; i < blotches; i++) blotch(x, rand() * S, rand() * S, 60 + rand() * 200, 'rgba(5,5,6,A)', 0.06 + rand() * 0.08, S, S);
+  for (let i = 0; i < blotches; i++) blotch(x, rand() * S, rand() * S, 60 + rand() * 180, 'rgba(120,120,125,A)', 0.04 + rand() * 0.05, S, S);
+  if (tracks) for (const f of [0.25, 0.58]) {   // worn tyre tracks: two lighter bands 0.6 m wide per lane pair, soft edges
+    x.save(); x.filter = `blur(${Math.round(ppm * 0.18)}px)`; x.fillStyle = rgb(r0 * 1.06, g0 * 1.06, b0 * 1.06);
+    x.fillRect(0, S * f - ppm * 0.3, S, ppm * 0.6); x.restore();
+  }
+  for (let i = 0; i < patches; i++) {   // repair patches: irregular soft blobs, a touch darker than the surface (base x 0.85, blur 10 px)
+    const cx = rand() * S, cy = rand() * S, rw = 40 + rand() * 90, rh = 30 + rand() * 70, k = 10 + Math.floor(rand() * 5);
+    x.save(); x.filter = 'blur(10px)';
+    x.fillStyle = rgb(r0 * 0.85, g0 * 0.85, b0 * 0.86); x.beginPath();
+    for (let q = 0; q < k; q++) { const a = (q / k) * Math.PI * 2, j = 0.7 + rand() * 0.5, px = cx + Math.cos(a) * rw * j, py = cy + Math.sin(a) * rh * j; q ? x.lineTo(px, py) : x.moveTo(px, py); }
+    x.closePath(); x.fill(); x.restore();
+  }
+  const n = Math.round(S * S / 90);   // fine aggregate: many 1-2 px points
+  for (let i = 0; i < n; i++) { const g = 70 + rand() * 110; x.fillStyle = `rgba(${g},${g},${g + 4},${0.18 + rand() * 0.3})`; x.fillRect(rand() * S, rand() * S, 1 + (rand() < 0.2), 1 + (rand() < 0.2)); }
+  for (let i = 0; i < n / 3; i++) { bx.fillStyle = rand() < 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.4)'; bx.fillRect(rand() * S, rand() * S, 1 + (rand() < 0.3), 1 + (rand() < 0.3)); }
+  x.lineCap = 'round';
+  for (let i = 0; i < cracks; i++) {   // short faint hairline cracks (1 px, base x 0.8, alpha 0.5, under 1.5 m): wear, not lightning
+    let qx = rand() * S, qy = rand() * S, qa = rand() * Math.PI * 2;
+    x.beginPath(); x.moveTo(qx, qy);
+    const steps = 4 + Math.floor(rand() * 5), len = Math.min(10, ppm * 1.5 / steps);
+    for (let q = 0; q < steps; q++) { qa += (rand() - 0.5) * 0.8; qx += Math.cos(qa) * len; qy += Math.sin(qa) * len; x.lineTo(qx, qy); }
+    x.strokeStyle = `rgba(${r0 * 0.8},${g0 * 0.8},${b0 * 0.8},0.5)`; x.lineWidth = 1; x.stroke();
+  }
+  grain(x, S, S, 9, rand);
+  return { map: tex(c, { w: m, h: m }), bump: tex(bc, { w: m, h: m, srgb: false }) };
+}
+
+/** Lawn: green with a few big dry-patch blotches, fine per-pixel noise, short blades. Tile 20 x 20 m. */
+export function grassTex(seed = 6, S = 1024) {
+  const rand = rng(seed), c = cv(S, S), x = c.getContext('2d');
+  x.fillStyle = '#667f39'; x.fillRect(0, 0, S, S);
+  const dry = ['rgba(125,143,69,A)', 'rgba(140,138,85,A)', 'rgba(132,141,77,A)'];   // #7d8f45 .. #8c8a55
+  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, 220 + rand() * 200, dry[i % 3], 0.75, S, S);   // 3 big low-frequency dry patches per tile
+  for (let i = 0; i < 30; i++) blotch(x, rand() * S, rand() * S, 40 + rand() * 120, rand() < 0.5 ? 'rgba(88,120,48,A)' : 'rgba(128,136,76,A)', 0.1 + rand() * 0.12, S, S);
+  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, 25 + rand() * 40, 'rgba(112,96,62,A)', 0.4, S, S);   // a few worn bare spots
+  const blades = ['#6a8538', '#7b9444', '#5f7a33', '#82924a', '#728a3e'];
+  for (let i = 0; i < 40000; i++) {
+    const px = rand() * S, py = rand() * S, a = -Math.PI / 2 + (rand() - 0.5) * 1.6, l = 3 + rand() * 6;
+    x.strokeStyle = blades[Math.floor(rand() * blades.length)]; x.globalAlpha = 0.2 + rand() * 0.25; x.lineWidth = 1;
+    x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
+  }
+  x.globalAlpha = 1;
+  grain(x, S, S, 22, rand, 0.3);   // +-6 % per pixel
+  return { map: tex(c, { w: 20, h: 20 }) };
+}
+
+/** Membrane roofing: fine grain, roll seams every 1 m. Tile 4 x 4 m. */
+export function membraneTex(base = '#3b4048', seed = 7) {
+  const S = 512, rand = rng(seed), c = cv(S, S), x = c.getContext('2d');
+  x.fillStyle = base; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 30; i++) blotch(x, rand() * S, rand() * S, 60 + rand() * 160, rand() < 0.5 ? 'rgba(255,255,255,A)' : 'rgba(0,0,0,A)', 0.008 + rand() * 0.018, S, S);
+  for (let i = 0; i < 4; i++) { x.fillStyle = 'rgba(255,255,255,0.09)'; x.fillRect(i * S / 4, 0, 1.5, S); x.fillStyle = 'rgba(0,0,0,0.12)'; x.fillRect(i * S / 4 + 1.5, 0, 1.5, S); }
+  grain(x, S, S, 12, rand);
+  return { map: tex(c, { w: 4, h: 4 }) };
+}
+
+/** Sectional door: panel grooves every 0.6 m, a little wear. Tile 1.2 m across x 0.6 m high. */
+export function doorTex(base = '#eceeed', seed = 8) {
+  const W = 256, H = 128, rand = rng(seed), c = cv(W, H), x = c.getContext('2d');
+  x.fillStyle = base; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(0,0,0,0.30)'; x.fillRect(0, H - 6, W, 4); x.fillStyle = 'rgba(255,255,255,0.7)'; x.fillRect(0, H - 2, W, 2);
+  x.fillStyle = 'rgba(0,0,0,0.07)'; x.fillRect(8, 10, W - 16, 2); x.fillRect(8, H - 14, W - 16, 2);   // embossed panel
+  grain(x, W, H, 8, rand);
+  return { map: tex(c, { w: 1.2, h: 0.6 }) };
+}
+
+/** Chain-link: alpha-cut diamond mesh, thin wire (about 20 % coverage). Tile 0.25 m. */
+export function chainTex() {
+  const S = 1024, c = cv(S, S), x = c.getContext('2d');
+  x.clearRect(0, 0, S, S);
+  x.strokeStyle = '#8e9397'; x.lineWidth = 2; x.lineCap = 'butt';
+  const d = S / 2;
+  for (let k = -2; k <= 3; k++) {
+    x.beginPath(); x.moveTo(k * d, 0); x.lineTo(k * d + S, S); x.stroke();
+    x.beginPath(); x.moveTo(k * d + S, 0); x.lineTo(k * d, S); x.stroke();
+  }
+  const t = tex(c, { w: 0.25, h: 0.25 });
+  return { map: t };
+}
+
+/** Winter crown card: a soft fuzz of fine twigs, alpha fading radially (no square edges, no hole), alpha only (UV 0..1, not world scale). */
+export function twigTex(seed = 31) {
+  const S = 512, rand = rng(seed), c = cv(S, S), x = c.getContext('2d');
+  x.clearRect(0, 0, S, S);
+  const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);   // the haze: faint, so a distant crown does not vanish
+  g.addColorStop(0, 'rgba(107,95,85,0.08)'); g.addColorStop(0.6, 'rgba(107,95,85,0.04)'); g.addColorStop(1, 'rgba(107,95,85,0)');
+  x.fillStyle = g; x.fillRect(0, 0, S, S);
+  x.lineCap = 'round';
+  const twig = (px, py, a, len, depth) => {
+    const ex = px + Math.cos(a) * len, ey = py + Math.sin(a) * len;
+    const pale = rand() < 0.2, al = 0.6 + rand() * 0.35;
+    x.strokeStyle = pale ? `rgba(154,144,136,${al})` : `rgba(107,95,85,${al})`; x.lineWidth = depth > 1 ? 2.4 : 1.6;   // #9a9088 20 %, else #6b5f55
+    x.beginPath(); x.moveTo(px, py); x.lineTo(ex, ey); x.stroke();
+    if (depth <= 0) return;
+    for (let i = 0; i < 2 + (depth > 1); i++) twig(ex, ey, a + (rand() - 0.5) * 1.5, len * (0.55 + rand() * 0.2), depth - 1);
+  };
+  for (let i = 0; i < 90; i++) {   // start near the middle (it is filled, no hole), grow outward
+    const th = rand() * Math.PI * 2, r = rand() * S * 0.08;
+    twig(S / 2 + Math.cos(th) * r, S / 2 + Math.sin(th) * r, th + (rand() - 0.5) * 1.0, 34 + rand() * 30, 3);
+  }
+  x.globalCompositeOperation = 'destination-in';   // round-ish alpha falloff multiplied in: no square edge
+  const f = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  f.addColorStop(0, 'rgba(0,0,0,1)'); f.addColorStop(0.55, 'rgba(0,0,0,0.9)'); f.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = f; x.fillRect(0, 0, S, S);
+  x.globalCompositeOperation = 'source-over';
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return { map: t };
+}
+
+/** Farmland beyond the lot: big soft tone patches, a few field edges and furrow stripes. Tile 160 m. */
+export function farmTex(seed = 41) {
+  const S = 1024, rand = rng(seed), c = cv(S, S), x = c.getContext('2d');
+  x.fillStyle = '#86924e'; x.fillRect(0, 0, S, S);   // greener, to meet the lawn
+  const cols = ['rgba(112,134,70,A)', 'rgba(150,150,92,A)', 'rgba(100,124,64,A)', 'rgba(140,132,90,A)', 'rgba(92,112,62,A)'];
+  for (let i = 0; i < 26; i++) blotch(x, rand() * S, rand() * S, 120 + rand() * 260, cols[Math.floor(rand() * cols.length)], 0.3 + rand() * 0.3, S, S);
+  for (let i = 0; i < 6; i++) {   // fields: a faint furrow direction per rectangle
+    const fx = rand() * S, fy = rand() * S, fw = 160 + rand() * 260, fh = 120 + rand() * 200, ang = rand() < 0.5 ? 0 : Math.PI / 2;
+    x.save(); x.beginPath(); x.rect(fx, fy, fw, fh); x.clip(); x.strokeStyle = `rgba(80,70,50,${0.05 + rand() * 0.05})`; x.lineWidth = 2;
+    for (let q = 0; q < 70; q++) { x.beginPath(); if (ang) { x.moveTo(fx + q * 6, fy); x.lineTo(fx + q * 6, fy + fh); } else { x.moveTo(fx, fy + q * 6); x.lineTo(fx + fw, fy + q * 6); } x.stroke(); }
+    x.restore();
+  }
+  grain(x, S, S, 10, rand, 0.3);
+  return { map: tex(c, { w: 160, h: 160 }) };
+}
+
+// ---------- materials ----------
+/** Wall weathering (shader tweak, no extra textures): darker base, darker band under the coping, rain streaks below it.
+ *  topY: the wall top (m). Only vertical-wall materials use it. */
+export function weather(mat, { topY = 6.8, base = 0.22, baseH = 1.0, band = 0.1, streak = 0.1, key = 'w' } = {}) {
+  mat.customProgramCacheKey = () => `weather|${key}|${topY}|${base}|${baseH}|${band}|${streak}`;
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        { float h = vWp.y;
+          float d = 1.0 - ${base.toFixed(3)} * (1.0 - smoothstep(0.0, ${baseH.toFixed(2)}, h));
+          d *= 1.0 - ${band.toFixed(3)} * smoothstep(${(topY - 1.0).toFixed(2)}, ${(topY - 0.1).toFixed(2)}, h);
+          float k = floor((vWp.x + vWp.z) * 1.6);
+          float st = fract(sin(k * 91.7 + 13.1) * 43758.5);
+          d *= 1.0 - step(0.74, st) * smoothstep(${(topY - 4.5).toFixed(2)}, ${topY.toFixed(2)}, h) * ${streak.toFixed(3)} * (0.4 + 0.6 * fract(st * 7.3));
+          diffuseColor.rgb *= d; }`);
+  };
+  return mat;
+}
+export const std = (color, roughness = 0.85, metalness = 0, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+
+// ---------- UVs ----------
+/** World-scale UVs by dominant normal (box projection): u,v in metres. swap: flat faces use (z, x) so stripes run the other way. */
+export function boxUV(geo, swap = false) {
+  const p = geo.attributes.position, n = geo.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
+    let u, v;
+    if (ay >= ax && ay >= az) { u = swap ? p.getZ(i) : p.getX(i); v = swap ? p.getX(i) : p.getZ(i); }
+    else if (ax >= az) { u = p.getZ(i); v = p.getY(i); }
+    else { u = p.getX(i); v = p.getY(i); }
+    uv[i * 2] = u; uv[i * 2 + 1] = v;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+
+// ---------- sky ----------
+const sph = (r, fn) => {
+  const g = new THREE.SphereGeometry(r, 48, 24), p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) { fn(p.getY(i) / r, c); col.set([c.r, c.g, c.b], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return g;
+};
+/** Procedural sky: { env (PMREM, for reflections and fill), bg (equirect background), horizon (THREE.Color for the fog) }. sunDir: unit [x,y,z]. */
+export function makeSky(renderer, sunDir, dark = false) {
+  const stops = dark
+    ? [[-1, '#1a1c20'], [-0.02, '#2a2d34'], [0, '#46506a'], [0.25, '#26324f'], [1, '#0f1730']]
+    : [[-1, '#c9ccce'], [-0.02, '#d6d9dc'], [0, '#dfe3e6'], [0.12, '#cdd5dd'], [0.45, '#b4c0cd'], [1, '#9fb0c4']];   // overcast, as in the photos
+  const at = (y, out) => {
+    let i = 0; while (i < stops.length - 2 && y > stops[i + 1][0]) i++;
+    const [y0, c0] = stops[i], [y1, c1] = stops[i + 1], t = Math.min(1, Math.max(0, (y - y0) / (y1 - y0)));
+    return out.set(c0).lerp(new THREE.Color(c1), t);
+  };
+  const envScene = new THREE.Scene();
+  envScene.add(new THREE.Mesh(sph(60, at), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(5, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.93, 0.8).multiplyScalar(dark ? 6 : 10) }));
+  sun.position.set(sunDir[0] * 50, sunDir[1] * 50, sunDir[2] * 50);
+  envScene.add(sun);
+  const pm = new THREE.PMREMGenerator(renderer);
+  const env = pm.fromScene(envScene, 0.02).texture;
+  pm.dispose();
+  envScene.traverse((o) => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); });
+  // background (2048 x 1024 equirect canvas): dark = the same gradient as the env; light = broken cumulus over blue gaps with a hazy
+  // horizon band (photos 100711 / 100736). The env map above stays a uniform overcast so the lighting stays soft.
+  const W = 3072, H = 1536, K = W / 2048, c0 = cv(W, H), x0 = c0.getContext('2d'), rand = rng(21);
+  const bgStops = dark ? null : [[-1, '#dfe3e6'], [0.14, '#dfe3e6'], [0.3, '#a6b8cf'], [0.5, '#8ea6c4'], [1, '#7f99bb']];   // sine of elevation: 8 deg hazy, 17 deg onward blue gaps
+  const bgAt = (y, out) => {
+    if (dark) return at(y, out);
+    let i = 0; while (i < bgStops.length - 2 && y > bgStops[i + 1][0]) i++;
+    const [y0, c0_] = bgStops[i], [y1, c1] = bgStops[i + 1], t = Math.min(1, Math.max(0, (y - y0) / (y1 - y0)));
+    return out.set(c0_).lerp(new THREE.Color(c1), t);
+  };
+  const g = x0.createLinearGradient(0, 0, 0, H);
+  for (let i = 0; i <= 32; i++) { const v = i / 32, y = Math.sin((0.5 - v) * Math.PI), col = bgAt(y, new THREE.Color()); g.addColorStop(v, `#${col.getHexString(THREE.SRGBColorSpace)}`); }
+  x0.fillStyle = g; x0.fillRect(0, 0, W, H);
+  if (!dark) {
+    const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const puff = (cx, cy, rx, ry, col, a) => {
+      for (const ox of [-W, 0, W]) {   // wrapped across the seam
+        x0.save(); x0.translate(cx + ox, cy); x0.scale(rx / ry, 1);
+        const rg = x0.createRadialGradient(0, 0, 0, 0, 0, ry); rg.addColorStop(0, col.replace('A', a)); rg.addColorStop(1, col.replace('A', 0));
+        x0.fillStyle = rg; x0.fillRect(-ry, -ry, ry * 2, ry * 2); x0.restore();
+      }
+    };
+    const puffs = [];
+    for (let i = 0; i < 210; i++) {   // clusters between 8 and 66 deg elevation, flattened and wider toward the horizon (perspective)
+      const el = 8 + Math.pow(rand(), 0.85) * 58, cx = rand() * W, cy = H * (0.5 - el / 180), sz = (0.8 + rand() * 1.2) * K;
+      const fade = sm(8, 18, el) * (1 - sm(52, 70, el)), st = 1 + (1 - el / 66) * 0.6, n = 6 + Math.floor(rand() * 5);
+      for (let k = 0; k < n; k++) puffs.push([cx + (rand() - 0.5) * 60 * sz * st, cy + (rand() - 0.5) * 14 * sz, (9 + rand() * 12) * sz, st, fade]);
+    }
+    for (const [px, py, r, st, f] of puffs) puff(px, py + r * 0.4, r * 1.6 * st, r * 0.7, 'rgba(169,176,184,A)', 0.6 * f);   // undersides #a9b0b8
+    for (const [px, py, r, st, f] of puffs) puff(px, py, r * 1.6 * st, r * 0.8, 'rgba(238,240,242,A)', 0.85 * f);            // tops #eef0f2
+  }
+  const c = cv(W, H), x = c.getContext('2d');
+  x.filter = 'blur(2px)'; for (const ox of [-W, 0, W]) x.drawImage(c0, ox, 0);   // neighbours drawn too: no transparent seam column
+  const bg = new THREE.CanvasTexture(c);
+  bg.mapping = THREE.EquirectangularReflectionMapping;
+  bg.colorSpace = THREE.SRGBColorSpace;
+  bg.generateMipmaps = false; bg.minFilter = THREE.LinearFilter;   // no mip chain: the equirect seam (atan jump) picked the coarsest level and drew a bright vertical streak
+  return { env, bg, horizon: at(0, new THREE.Color()) };
+}

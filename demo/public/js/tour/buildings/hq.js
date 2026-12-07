@@ -1,6 +1,7 @@
-// D. "Ivyland HQ": a stylized model of the real site, as built (no phases). Massing, layout and colours follow the owner's
-// reference photos (2026-12-05: one aerial, five street views; docs/research/hq-reference.md, D24). Hand-built boxes;
-// nothing from any map is in the site.
+// D. "Ivyland HQ": a realistic model of the real site, as built (no phases). Massing, layout and colours follow the owner's
+// reference photos (2026-12-05: one aerial, five street views; docs/research/hq-reference.md, D24, realism sheet round 6).
+// Hand-built boxes with procedural canvas materials (real.js: split-face block, ribbed metal, asphalt, concrete, lawn...),
+// PBR values, a procedural sky and ACES tone mapping (config.realistic -> stage.applyRig). Nothing from any map is in the site.
 // Local frame (metres, measured off the aerial at 0.152 m/px): +x east, +z south (the street), origin on the main
 // building's centre line. Main building: a 73 x 30 m bar (blue metal, dock doors on the rear) with a 36 x 16 m tan block
 // front between two courtyards; the blue gable building 2.3 m east of it; visitor lot in front (one-way aisle, angled
@@ -8,6 +9,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, lightPole } from './common.js';
+import { blockTex, ribbedTex, stoneTex, concreteTex, asphaltTex, grassTex, membraneTex, doorTex, chainTex, twigTex, farmTex, weather, std } from '../real.js';
 
 const YAW = (20 * Math.PI) / 180;
 const rot = ([x, y, z]) => [x * Math.cos(YAW) + z * Math.sin(YAW), y, -x * Math.sin(YAW) + z * Math.cos(YAW)];
@@ -20,6 +22,7 @@ const camLocal = [CENTRE[0] + Math.sin(AZ) * Math.cos(EL) * DIST, CENTRE[1] + Ma
 const walk = rot([2, 0, 50]);
 
 export const config = {
+  realistic: true,        // own materials + rig (stage.applyRig): ACES, sky, sun, ground
   asBuilt: true,          // no build phases: the stepper hides (or hands over to another building on Home)
   yaw: YAW,
   target: rot(CENTRE),
@@ -33,7 +36,96 @@ export const config = {
   walk: { x: walk[0], z: walk[2], yaw: YAW },
   bounds: [-60, 82, -68, 68],
   shadow: { r: 78, cx: rot([12, 0, -2])[0], cz: rot([12, 0, -2])[2] },
+  // lighting for this building (stage.applyRig): [value] per light / dark theme. Soft warm sun, sky fill from the procedural
+  // sky, a little bounce from the dormant lawn; ACES.
+  rig: {
+    env: { light: 0.8, dark: 0.5 },
+    hemi: { light: ['#dfe8f4', '#8a8268', 0.75], dark: ['#5a6a94', '#2a261c', 0.9] },
+    sun: { light: ['#fff0d9', 2.2], dark: ['#c3d2ec', 1.4] },
+    amb: { light: 0.03, dark: 0.15 },
+    exposure: { light: 1.0, dark: 1.15 },
+    shadowR: 4,            // soft overcast shadows
+    bg: 1,                 // sky background at full strength so it meets the fog at the horizon
+    paint: 0.66,           // lot paint is faded, not fresh white
+  },
+  fog: [150, 650],        // haze from 150 m, solid at the sky's horizon colour by 650 m
+  ground: () => ({ map: groundTex() }),
 };
+
+// ---------- materials: textures are built on first use (the HQ only), shared by every material clone ----------
+const lazy = (f) => { let v; return () => (v ||= f()); };
+const T = {
+  tan: lazy(() => blockTex('#857b6d', 1, '#7c7264')), blue: lazy(() => ribbedTex({ base: '#54698e', ribs: 4, pitch: 0.3, th: 6.8 })),   // full wall height: real panels run floor to parapet
+  mroof: lazy(() => ribbedTex({ base: '#c9ccd0', ribs: 3, pitch: 0.4, th: 4, W: 384, H: 512, seed: 9, dirt: 0.05 })),
+  stone: lazy(() => stoneTex()), conc: lazy(() => concreteTex()), grass: lazy(() => grassTex()),
+  asphL: lazy(() => asphaltTex({ base: '#2c2e31', m: 8, cracks: 3, patches: 2, blotches: 8, seed: 5, tracks: true })),   // fresh lot, as in 100736
+  asphR: lazy(() => asphaltTex({ base: '#55565a', m: 12, cracks: 5, patches: 3, blotches: 18, seed: 15, tracks: true })),
+  asphY: lazy(() => asphaltTex({ base: '#65676a', m: 8, S: 512, cracks: 4, patches: 2, blotches: 10, seed: 25 })),
+  roof: lazy(() => membraneTex('#3b4048', 7)), roofF: lazy(() => membraneTex('#59606a', 17)), door: lazy(() => doorTex()), chain: lazy(() => chainTex()), twig: lazy(() => twigTex()), farm: lazy(() => farmTex()),
+};
+const maps = (m, t, bump = 0) => { m.map = t.map; if (t.bump && bump) { m.bumpMap = t.bump; m.bumpScale = bump; } return m; };
+const plain = (color, rough, metal = 0, snow) => () => { const m = std(color, rough, metal); m.userData.color = color; if (snow) m.userData.snow = snow; return m; };
+const textured = (t, rough, metal, bump, o = {}) => () => {
+  const m = maps(std('#ffffff', rough, metal), T[t](), bump);
+  m.userData.color = '#ffffff';
+  if (o.snow) m.userData.snow = o.snow;
+  if (o.tint) { m.color.set(o.tint); m.userData.color = o.tint; }
+  return o.weather ? weather(m, { key: t, ...o.weather }) : m;
+};
+const WALL = { topY: 6.8, base: 0.4, baseH: 0.6, band: 0.12, streak: 0.14 };
+export const materials = {
+  r_tan: textured('tan', 0.93, 0, 1.4, { weather: WALL }),
+  r_tanL: textured('tan', 0.9, 0, 1.6, { tint: '#ffffff', weather: { ...WALL, band: 0, streak: 0 } }),   // arch surrounds: same block, no weathering, so a touch lighter than the wall
+  r_blue: textured('blue', 0.55, 0.15, 1.2, { weather: { ...WALL, band: 0.06, streak: 0.12 } }),
+  r_stone: textured('stone', 0.9, 0, 1.2, { weather: { ...WALL, topY: 0.9, band: 0, streak: 0, base: 0.2, baseH: 0.5 } }),
+  r_conc: textured('conc', 0.88, 0, 0.8),
+  r_cop: textured('conc', 0.8, 0, 0.5, { tint: '#f0eee8' }),
+  r_asphL: textured('asphL', 0.93, 0, 1.2), r_asphR: textured('asphR', 0.93, 0, 1.2), r_asphY: textured('asphY', 0.93, 0, 1.0),
+  r_grass: textured('grass', 1, 0, 0, { snow: '#e8eef5' }),
+  r_roof: textured('roof', 0.6, 0, 0, { snow: '#dde4ec' }), r_roofF: textured('roofF', 0.6, 0, 0, { snow: '#e4eaf0' }),
+  r_mroof: textured('mroof', 0.34, 0.5, 1.0, { snow: '#eef2f6' }),
+  r_door: textured('door', 0.5, 0.2, 0, { weather: { ...WALL, topY: 4.5, band: 0, streak: 0, base: 0.2 } }),
+  // chain-link: a faint grey haze (about 20 % wire coverage at 45 % opacity), cars behind it stay clearly visible
+  r_chain: () => { const m = maps(std('#6f7479', 0.5, 0.3), T.chain()); Object.assign(m, { alphaTest: 0.02, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide }); m.userData.color = '#6f7479'; return m; },
+  // glass: near black, Fresnel reflection of the sky (bright at grazing, dark head-on)
+  r_glass: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#1c2329', roughness: 0.04, metalness: 0, envMapIntensity: 1.0, ior: 1.5, reflectivity: 0.5 }); m.userData.color = '#1c2329'; return m; },
+  r_tintg: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#15191d', roughness: 0.05, metalness: 0, envMapIntensity: 1.2, ior: 1.5, reflectivity: 0.5 }); m.userData.color = '#15191d'; return m; },
+  r_car: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.32, metalness: 0.4, envMapIntensity: 0.7, clearcoat: 0.5, clearcoatRoughness: 0.15, vertexColors: true }); m.userData.color = '#ffffff'; return m; },
+  r_twig: () => { const m = maps(std('#ffffff', 1), T.twig()); Object.assign(m, { alphaTest: 0.3, alphaToCoverage: true, side: THREE.DoubleSide }); m.userData.color = '#ffffff'; return m; },
+  r_farm: () => {   // fades out toward the lot: the lawn's own texture shows inside ~120 m, the farmland takes over beyond ~190 m
+    const m = maps(std('#ffffff', 1), T.farm()), c = rot([10, 0, 0]);
+    Object.assign(m, { transparent: true, depthWrite: false }); m.userData.color = '#ffffff';
+    m.customProgramCacheKey = () => 'farmfade';
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
+        .replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.a *= smoothstep(120.0, 190.0, length(vWp.xz - vec2(${c[0].toFixed(2)}, ${c[2].toFixed(2)})));`);
+    };
+    return m;
+  },
+  r_neigh: plain('#b8b6ae', 0.9), r_neighR: plain('#8d8f92', 0.8), r_tline: plain('#3a4632', 1), r_tline2: plain('#5a5a4a', 1), r_tlineD: plain('#2c3224', 1),
+  r_seal: plain('#2f3134', 0.9), r_void: plain('#0e1012', 0.5),
+  r_pcoat: plain('#2b2f38', 0.9), r_ppant: plain('#23252a', 0.9), r_skin: plain('#c99a7c', 0.8),
+  r_white: plain('#e9e9e4', 0.5, 0.05), r_frame: plain('#3a2f28', 0.45, 0.6), r_dark: plain('#1d1f22', 0.6, 0.2), r_steel: plain('#5d6269', 0.55, 0.4),
+  r_rtu: plain('#b9b5aa', 0.55, 0.3), r_duct: plain('#a9aeb3', 0.42, 0.7), r_wood: plain('#6d5238', 0.9), r_navy: plain('#1d3566', 0.6),
+  r_lamp: plain('#d8d8d4', 0.5, 0.1), r_pine: plain('#2f4b35', 1), r_bark: plain('#5e5348', 1), r_birch: plain('#b8b3a8', 0.9),
+  r_red: plain('#c23a30', 0.5, 0.1), r_yellow: plain('#e0b81c', 0.55), r_stain: plain('#625d52', 0.9), r_mulch: plain('#2a2118', 1),
+  r_ada: plain('#2a58a8', 0.8), r_bluepaint: plain('#27559f', 0.45, 0.2), r_cont: plain('#2f5f9a', 0.6, 0.3), r_contR: plain('#8a8c8f', 0.6, 0.3),
+};
+const groundTex = lazy(() => { const g = T.grass().map.clone(); g.repeat.set(1400 / 20, 1400 / 20); g.needsUpdate = true; return g; });   // beyond 125 m the farmland ring (build) covers it
+
+/** Arched ring: an extruded arch outline with the doorway cut out (a real reveal), centred at (x, z), depth d, turned ry. */
+function ring(b, o, wOut, spOut, wIn, spIn, d, x, z, ry) {
+  const outer = archPts(wOut, spOut).map(([u, v]) => new THREE.Vector2(u, v === 0 ? -0.1 : v));
+  const s = new THREE.Shape(outer);
+  s.holes.push(new THREE.Path(archPts(wIn, spIn).map(([u, v]) => new THREE.Vector2(u, v))));
+  const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false });
+  g.deleteAttribute('uv');
+  const m = mergeVertices(g.translate(0, 0, -d / 2));
+  m.rotateY(ry).translate(x, 0, z);
+  b.push(o, m);
+}
+
 
 // ---------- local helpers (kit has boxes and cylinders only) ----------
 // Extruded 2D profile [[u,v],...] (u across, v up), depth d along local z, turned ry and moved to (x,y,z). Indexed and
@@ -188,7 +280,11 @@ function christmas({ FX, FZ, FH, wreath }) {
 
 export function build(b) {
   const p = 0;   // shown in every phase (as built)
-  const r = rng(11);
+  const r = rng(11), tr = rng(77);
+  // the kit's own pieces (cars, rooftop units, light poles) ask for palette keys: map them to this building's materials
+  b.remap = { steel: 'r_steel', line: 'r_dark', concrete: 'r_conc', light: 'r_lamp', car: 'r_car', tint: 'r_tintg', wall: 'r_white', duct: 'r_duct', glass: 'r_glass', stone: 'r_stone' };
+  b.uvSwap.add('r_mroof');
+  b.keepUV.add('r_twig');   // crown cards use their own 0..1 UVs
   const decals = [];   // logo planes: one merged mesh, added after finish()
   const decal = (w, h, x, y, z, ry, cell) => {   // plane facing +z before ry; cell 0 logo, 1 wordmark, 2 monument, 3 flag
     const g = new THREE.PlaneGeometry(w, h);
@@ -196,87 +292,144 @@ export function build(b) {
     for (let i = 0; i < uv.count; i++) uv.setY(i, (3 - cell + uv.getY(i)) / 4);
     decals.push(g.rotateY(ry).translate(x, y, z));
   };
-
-  // display board: a lawn plinth with drawn edges, like an architect's massing model
-  b.box({ p, m: 'lawn', s: false, a: 'fade' }, 146, 0.3, 140, 11, -0.3, 0);   // grass; paving sits on it
+  const OUT = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
+  const along = (x, z, ry, d) => [x + Math.cos(ry) * d, z - Math.sin(ry) * d];   // d metres along a wall piece's width
 
   // ===== main building =====
   const H = 6.8;
   const bx0 = -36.5, bx1 = 36.5, bz0 = -22.5, bz1 = 7.5;   // bar 73 x 30 m
   const px0 = -17, px1 = 19, pz1 = 23.8;                   // tan block front 36 x 16.3 m
-  b.box({ p, m: 'clad', solid: true }, bx1 - bx0, H, bz1 - bz0, (bx0 + bx1) / 2, 0, (bz0 + bz1) / 2);
-  b.box({ p, m: 'stucco', solid: true }, px1 - px0, H, pz1 - bz1, (px0 + px1) / 2, 0, (bz1 + pz1) / 2);
-  const tan = { p, m: 'stucco' };
+  b.box({ p, m: 'r_blue', solid: true }, bx1 - bx0, H, bz1 - bz0, (bx0 + bx1) / 2, 0, (bz0 + bz1) / 2);
+  b.box({ p, m: 'r_tan', solid: true }, px1 - px0, H, pz1 - bz1, (px0 + px1) / 2, 0, (bz1 + pz1) / 2);
+  const tan = { p, m: 'r_tan' };
   b.box(tan, px0 - bx0 + 0.1, H, 0.2, (bx0 + px0) / 2 - 0.05, 0, bz1 + 0.1);   // split-face block skin on the wings' fronts
   b.box(tan, bx1 - px1 + 0.1, H, 0.2, (px1 + bx1) / 2 + 0.05, 0, bz1 + 0.1);
+  // foundation: a low concrete course round the base (the walls' darker base is in the wall shader)
+  const fnd = { p, m: 'r_conc', e: false, s: false };
+  const plinth = (x0, z0, x1, z1) => b.wall(fnd, x0, z0, x1, z1, 0.14, 0.12);
+  plinth(bx0, bz0 - 0.06, bx1, bz0 - 0.06); plinth(bx0 - 0.06, bz0, bx0 - 0.06, bz1 + 0.2); plinth(bx1 + 0.06, bz0, bx1 + 0.06, bz1 + 0.2);
+  plinth(bx0, bz1 + 0.26, px0, bz1 + 0.26); plinth(px1, bz1 + 0.26, bx1, bz1 + 0.26);
+  plinth(px0, pz1 + 0.06, px1, pz1 + 0.06); plinth(px0 - 0.06, bz1 + 0.2, px0 - 0.06, pz1); plinth(px1 + 0.06, bz1 + 0.2, px1 + 0.06, pz1);
   // roof (hq-roof-spec.md, Google Earth 9/2025): charcoal membrane, the east section past x 17.9 re-roofed lighter and
   // faded, a seam line full length at z -15.9 and two fainter ones, tan ponding stains by the east parapet, a rust
   // stain in the block's north-west inside corner, a ruled repair patch; 0.6 m parapets in the wall colours, light coping
-  const roof = { p, m: 'tar', e: false, s: false, a: 'drop' };
+  const roof = { p, m: 'r_roof', e: false, s: false, a: 'drop' };
   const EX = 17.9;
   b.box(roof, EX - bx0 - 0.15, 0.06, bz1 - bz0 - 0.3, (bx0 + 0.15 + EX) / 2, H, (bz0 + bz1) / 2);
-  b.box({ ...roof, m: 'tarFaded' }, bx1 - 0.15 - EX, 0.06, bz1 - bz0 - 0.3, (EX + bx1 - 0.15) / 2, H, (bz0 + bz1) / 2);
+  b.box({ ...roof, m: 'r_roofF' }, bx1 - 0.15 - EX, 0.06, bz1 - bz0 - 0.3, (EX + bx1 - 0.15) / 2, H, (bz0 + bz1) / 2);
   b.box(roof, px1 - px0 - 0.3, 0.06, pz1 - bz1 + 0.3, (px0 + px1) / 2, H, (bz1 + pz1) / 2 - 0.15);
-  const seam = { p, m: 'tarFaded', e: false, s: false, a: 'drop' };
+  const seam = { p, m: 'r_roofF', e: false, s: false, a: 'drop' };
   b.box(seam, bx1 - bx0 - 0.4, 0.03, 0.1, 0, H + 0.06, -15.9);
   for (const z of [-4.5, 3]) b.box(seam, EX - bx0 - 0.4, 0.03, 0.07, (bx0 + EX) / 2, H + 0.06, z);
   b.box(seam, 5, 0.03, 3, 5.5, H + 0.06, 3.5);   // ruled repair patch
-  const stain = { p, m: 'wood', e: false, s: false, a: 'drop', season: ['normal'] };
+  const stain = { p, m: 'r_stain', e: false, s: false, a: 'drop' };
   for (const [w, d, x, z, ry] of [[1.6, 4.2, 35.2, -16.5, 0.1], [1.2, 3.4, 35.4, -11.5, -0.15], [3.2, 2.2, 34.4, 5.6, 0.3], [1.4, 1.1, -16.2, 8.6, 0.6]])
     b.box(stain, w, 0.03, d, x, H + 0.06, z, ry);
   const para = (m, x0, z0, x1, z1) => {   // centre line 0.15 in from the outer face, flush with it
     b.wall({ p, m, e: false, a: 'drop' }, x0, z0, x1, z1, 0.6, 0.3, H);
-    b.wall({ p, m: 'concrete', e: false, a: 'drop' }, x0, z0, x1, z1, 0.1, 0.42, H + 0.6);   // coping
+    b.wall({ p, m: 'r_cop', e: false, a: 'drop' }, x0, z0, x1, z1, 0.16, 0.5, H + 0.6);   // coping, overhanging both faces (a shadow line under it)
   };
   const k = 0.15;
-  para('clad', bx0 + k, bz0 + k, bx1 - k, bz0 + k); para('clad', bx0 + k, bz0 + k, bx0 + k, bz1 - k); para('clad', bx1 - k, bz0 + k, bx1 - k, bz1 - k);
-  para('stucco', bx0 + k, bz1 + 0.05, px0 + k, bz1 + 0.05); para('stucco', px1 - k, bz1 + 0.05, bx1 - k, bz1 + 0.05);   // wings: flush with the block skin
-  para('stucco', px0 + k, bz1 + k, px0 + k, pz1 - k); para('stucco', px1 - k, bz1 + k, px1 - k, pz1 - k); para('stucco', px0 + k, pz1 - k, px1 - k, pz1 - k);
+  para('r_blue', bx0 + k, bz0 + k, bx1 - k, bz0 + k); para('r_blue', bx0 + k, bz0 + k, bx0 + k, bz1 - k); para('r_blue', bx1 - k, bz0 + k, bx1 - k, bz1 - k);
+  para('r_tan', bx0 + k, bz1 + 0.05, px0 + k, bz1 + 0.05); para('r_tan', px1 - k, bz1 + 0.05, bx1 - k, bz1 + 0.05);   // wings: flush with the block skin
+  para('r_tan', px0 + k, bz1 + k, px0 + k, pz1 - k); para('r_tan', px1 - k, bz1 + k, px1 - k, pz1 - k); para('r_tan', px0 + k, pz1 - k, px1 - k, pz1 - k);
+  // white corner trim on the blue bar and a base trim
+  const trimW = { p, m: 'r_white', e: false };
+  for (const [x, z] of [[bx0, bz0], [bx1, bz0], [bx0, bz1], [bx1, bz1]]) b.box(trimW, 0.26, H, 0.26, x, 0, z);
+  b.box(trimW, bx1 - bx0, 0.22, 0.05, 0, 0.14, bz0 - 0.03); b.box(trimW, 0.05, 0.22, bz1 - bz0, bx0 - 0.03, 0.14, (bz0 + bz1) / 2); b.box(trimW, 0.05, 0.22, bz1 - bz0, bx1 + 0.03, 0.14, (bz0 + bz1) / 2);
 
-  // arched recessed entries: block surround, dark recess, glass double door (the paths in the courtyards lead to them)
+  // ----- windows: dark bronze frame proud of the glass (a real reveal), mullions, a sill; glass reflects the sky -----
+  const win = (dir, wall, u, o = {}) => {
+    const { w = 0.8, h = 1.7, y = 0.95, cols = 1, rows = 2, frame = 'r_frame', fw = 0.06 } = o;
+    const [x0, z0, ry] = on(dir, wall, u, 0.03);
+    b.box({ p, m: 'r_glass' }, w - 0.04, h - 0.04, 0.04, x0, y + 0.02, z0, ry);
+    const [xf, zf] = on(dir, wall, u, 0.07);
+    const F = { p, m: frame, e: false, s: false };
+    b.box(F, w, fw, 0.1, xf, y, zf, ry); b.box(F, w, fw, 0.1, xf, y + h - fw, zf, ry);
+    for (let i = 0; i <= cols; i++) { const [xx, zz] = along(xf, zf, ry, (i / cols - 0.5) * (w - fw)); b.box(F, fw, h, 0.1, xx, y, zz, ry); }
+    for (let j = 1; j < rows; j++) b.box(F, w, fw * 0.7, 0.1, xf, y + (h * j) / rows - fw * 0.35, zf, ry);
+    if (o.sill !== false) { const [xs, zs] = on(dir, wall, u, 0.1); b.box({ p, m: 'r_cop', e: false, s: false }, w + 0.2, 0.06, 0.2, xs, y - 0.06, zs, ry); }
+  };
+  // ----- downspouts: round white pipe with straps, a collector box at the top, an elbow and boot at the ground -----
+  const pipeW = { p, m: 'r_white', e: false, s: false };
+  const spout = (dir, wall, u, h = H) => {
+    const [x, z] = on(dir, wall, u, 0.09), [ox, oz] = OUT[dir];
+    b.cyl(pipeW, 0.075, h - 0.5, x, 0.3, z, 'y', 10);
+    b.cyl(pipeW, 0.095, 0.28, x, 0, z, 'y', 10);   // boot
+    for (const y of [1.0, 2.6, 4.2, h - 0.8]) b.cyl(pipeW, 0.095, 0.05, x, y, z, 'y', 10);   // straps
+    b.pipe(pipeW, [x, 0.22, z], [x + ox * 0.32, 0.1, z + oz * 0.32], 0.07);   // elbow, kicks out over the splash block
+    b.box(pipeW, 0.3, 0.3, 0.2, x, h - 0.4, z);   // collector head
+  };
+  // ----- wall packs: small dark housings under the parapet, a lens on the lower edge (off in daylight) -----
+  const pack = (dir, wall, u, y = 5.4) => {
+    const [x, z, ry] = on(dir, wall, u, 0.13);
+    b.box({ p, m: 'r_steel', e: false, s: false }, 0.35, 0.25, 0.2, x, y, z, ry);
+    const [x2, z2] = on(dir, wall, u, 0.23);
+    b.box({ p, m: 'r_lamp', e: false, s: false }, 0.28, 0.05, 0.03, x2, y + 0.04, z2, ry);
+  };
+
+  // ----- arched recessed entries: a deep block surround (real reveal, a shade lighter than the wall), dark recess, glass doors -----
   const arch = (dir, wall, u) => {
-    const [x, z, ry] = on(dir, wall, u, 0.06);
-    prism(b, tan, archPts(4.3, 2.7), 0.12, x, 0, z, ry);
+    const [x, z, ry] = on(dir, wall, u, 0.17);
+    ring(b, { p, m: 'r_tanL' }, 4.5, 2.7, 3.5, 2.7, 0.34, x, z, ry);
+    const [x1, z1] = on(dir, wall, u, 0.04);
+    prism(b, { p, m: 'r_void' }, archPts(3.5, 2.7), 0.06, x1, 0, z1, ry);      // the recess: a dark interior behind the glass
     const [x2, z2] = on(dir, wall, u, 0.12);
-    prism(b, { p, m: 'steel' }, archPts(3.5, 2.7), 0.12, x2, 0, z2, ry);
-    const [x3, z3] = on(dir, wall, u, 0.2);
-    b.box({ p, m: 'glass' }, 2, 2.4, 0.1, x3, 0, z3, ry);
-    b.box({ p, m: 'wall', e: false }, 0.08, 2.4, 0.14, x3, 0, z3, ry);
+    prism(b, { p, m: 'r_glass' }, archPts(3.44, 2.7), 0.04, x2, 0, z2, ry);    // storefront glass to the springline and above
+    const [x3, z3] = on(dir, wall, u, 0.17);
+    const F = { p, m: 'r_frame', e: false, s: false };
+    for (const d of [-1.05, 0, 1.05]) { const [xx, zz] = along(x3, z3, ry, d); b.box(F, d ? 0.08 : 0.12, 2.45, 0.08, xx, 0, zz, ry); }
+    b.box(F, 2.18, 0.1, 0.08, x3, 2.4, z3, ry);
+    b.box(F, 2.18, 0.06, 0.08, x3, 1.0, z3, ry);                             // push-bar height rail
+    for (const d of [-1.2, -0.55, 0.55, 1.2]) { const [xx, zz] = along(x3, z3, ry, d); b.box(F, 0.05, d * d > 1 ? 1.3 : 1.7, 0.08, xx, 2.5, zz, ry); }
+    b.box({ p, m: 'r_dark', e: false, s: false }, 2.3, 0.06, 0.2, x3, 0, z3, ry);   // threshold
+    pack(dir, wall, u + 2.9, 5.0); pack(dir, wall, u - 2.9, 5.0);
   };
   arch('S', bz1 + 0.2, -25.2); arch('S', bz1 + 0.2, 25.7); arch('S', pz1, 0.5); arch('W', px0, 15.8); arch('E', px1, 14.9);
 
-  // tall narrow windows, downspouts at even spacing, small wall lights under the parapet
-  const glass = { p, m: 'glass' };
-  const win = (dir, wall, u) => { const [x, z, ry] = on(dir, wall, u, 0.05); b.box(glass, 0.8, 1.7, 0.1, x, 0.9, z, ry); };
-  for (const u of [-33.3, -30.6, -21]) win('S', bz1 + 0.2, u);
-  for (const u of [23, 31.5, 33.6]) win('S', bz1 + 0.2, u);
-  for (const u of [-8.5, -5.5, 6.5, 9.5]) win('S', pz1, u);   // symmetric about the arch
-  for (const u of [11, 21]) { win('W', px0, u); win('E', px1, u - 1); }
-  const pipe = { p, m: 'wall', e: false };
-  const spout = (dir, wall, u) => { const [x, z, ry] = on(dir, wall, u, 0.1); b.box(pipe, 0.18, H - 0.1, 0.16, x, 0, z, ry); };
+  // tall narrow windows in pairs, downspouts about every 12 m, small wall lights under the parapet
+  for (const u of [-33.3, -30.6, -21]) win('S', bz1 + 0.2, u, { w: 0.75, h: 1.6, y: 1.1 });
+  for (const u of [23, 31.5, 33.6]) win('S', bz1 + 0.2, u, { w: 0.75, h: 1.6, y: 1.1 });
+  for (const u of [-8.5, -5.5, 6.5, 9.5]) win('S', pz1, u, { w: 0.75, h: 1.6, y: 1.1 });   // symmetric about the arch
+  for (const u of [11, 21]) { win('W', px0, u, { w: 0.75, h: 1.6, y: 1.1 }); win('E', px1, u - 1, { w: 0.75, h: 1.6, y: 1.1 }); }
   for (const u of [-36.2, -17.4]) spout('S', bz1 + 0.2, u);
   for (const u of [19.4, 36.2]) spout('S', bz1 + 0.2, u);
   for (const u of [-7.3, 11, 16.5]) spout('S', pz1, u);
-  const lamp = { p, m: 'steel', e: false, s: false };
-  for (const u of [-34, -24, 24, 34]) { const [x, z, ry] = on('S', bz1 + 0.2, u, 0.12); b.box(lamp, 0.4, 0.3, 0.22, x, 5.4, z, ry); }
-  for (const u of [-12, 0.5, 13]) { const [x, z, ry] = on('S', pz1, u, 0.12); b.box(lamp, 0.4, 0.3, 0.22, x, 5.4, z, ry); }
+  for (const u of [-34, -24, 24, 34]) pack('S', bz1 + 0.2, u);
+  for (const u of [-12, 0.5, 13]) pack('S', pz1, u);
 
-  // rear (yard) wall: dock doors at truck-bed height with dark seals, two drive-in doors, downspouts, the NMBOC sign
-  const door = { p, m: 'wall' };
-  for (const u of [19, 11, -4.4, -9.5, -16.8, -21.2, -24.1]) {
-    b.box({ p, m: 'steel', e: false }, 3.3, 3.8, 0.12, u, 0.8, bz0 - 0.06);
-    b.box(door, 2.7, 3, 0.16, u, 1.1, bz0 - 0.08);
+  // ----- rear (yard) wall: dock doors at truck-bed height with dark seals, dock plates, bumpers, bollards; two drive-in doors -----
+  const seal = { p, m: 'r_seal', e: false, s: false };
+  const bol = [];
+  const docks = [19, 11, -4.4, -9.5, -16.8, -21.2, -24.1];
+  for (const u of docks) {
+    b.box({ p, m: 'r_door' }, 2.7, 3, 0.1, u, 1.1, bz0 - 0.07);
+    b.box(seal, 0.25, 3.2, 0.3, u - 1.525, 1.1, bz0 - 0.15); b.box(seal, 0.25, 3.2, 0.3, u + 1.525, 1.1, bz0 - 0.15);   // side seals: foam, 0.25 m
+    b.box(seal, 3.3, 0.35, 0.32, u, 4.0, bz0 - 0.16);                                                              // head seal, 0.35 m
+    const inner = { p, m: 'r_void', e: false, s: false };
+    b.box(inner, 0.05, 3.0, 0.31, u - 1.375, 1.1, bz0 - 0.15); b.box(inner, 0.05, 3.0, 0.31, u + 1.375, 1.1, bz0 - 0.15); b.box(inner, 2.7, 0.05, 0.31, u, 4.05, bz0 - 0.15);   // darker inner shadow strips
+    b.box({ p, m: 'r_steel', e: false, s: false }, 2.4, 0.07, 0.9, u, 1.02, bz0 - 0.45);                         // dock plate
+    for (const s of [-1.3, 1.3]) b.box({ p, m: 'r_dark', e: false, s: false }, 0.1, 0.3, 0.25, u + s, 0.7, bz0 - 0.125);   // bumpers: black blocks
+    b.box({ p, m: 'r_conc', e: false, s: false, a: 'fade' }, 3.6, 0.07, 2.6, u, 0, bz0 - 1.3);                  // concrete apron
+    for (const s of [-1, 1]) { const bxx = u + s * 2.05; if (!bol.some((q) => Math.abs(q - bxx) < 1.5)) bol.push(bxx); }
   }
-  for (const u of [32.1, -32.9]) b.box(door, 3.6, 4.3, 0.16, u, 0, bz0 - 0.08);
+  for (const x of bol) { b.cyl({ p, m: 'r_yellow', e: false, s: false }, 0.1, 1.15, x, 0, bz0 - 0.9, 'y', 10); b.cyl({ p, m: 'r_yellow', e: false, s: false }, 0.12, 0.05, x, 1.15, bz0 - 0.9, 'y', 10); }
+  for (const u of [32.1, -32.9]) {   // drive-in doors, white trim and a concrete ramp
+    b.box({ p, m: 'r_door' }, 3.6, 4.3, 0.1, u, 0, bz0 - 0.07);
+    b.box(trimW, 0.16, 4.45, 0.2, u - 1.88, 0, bz0 - 0.1); b.box(trimW, 0.16, 4.45, 0.2, u + 1.88, 0, bz0 - 0.1); b.box(trimW, 3.9, 0.16, 0.2, u, 4.3, bz0 - 0.1);
+    b.box({ p, m: 'r_conc', e: false, s: false, a: 'fade' }, 4.4, 0.08, 4, u, 0, bz0 - 2);
+  }
   for (const u of [27.1, 7.1, -7.7, -28.8]) {   // rear drainage: scupper through the parapet, conductor head, downspout
     spout('N', bz0, u);
     let [x, z, ry] = on('N', bz0, u, 0);
-    b.box(pipe, 0.4, 0.2, 0.5, x, H + 0.12, z, ry);
+    b.box(pipeW, 0.4, 0.2, 0.5, x, H + 0.12, z, ry);
     [x, z, ry] = on('N', bz0, u, 0.22);
-    b.box(pipe, 0.5, 0.5, 0.36, x, H - 0.55, z, ry);
+    b.box(pipeW, 0.5, 0.5, 0.36, x, H - 0.55, z, ry);
   }
-  b.box({ p, m: 'wall' }, 4.4, 2.4, 0.1, -5.1, 4.1, bz0 - 0.05);
-  decal(4, 2, -5.1, 5.3, bz0 - 0.11, Math.PI, 0);
+  for (const u of [15, -13, -20, 28]) pack('N', bz0, u, 5.3);
+  b.box({ p, m: 'r_dark' }, 3.12, 1.52, 0.08, -9.8, 4.44, bz0 - 0.04);   // sign frame, then the 3.0 x 1.4 m panel with the NMBOC mark, over a dock door, clear of the downspout
+  b.box({ p, m: 'r_white' }, 3.0, 1.4, 0.1, -9.8, 4.5, bz0 - 0.05);
+  decal(2.5, 1.37, -9.8, 5.2, bz0 - 0.11, Math.PI, 0);
 
   // roof equipment at the spec's positions: 15 packaged units (warm grey, one condenser fan; four turned along z), round
   // exhaust fans, two small curb fans on pipe sleepers, two blank curbs, the red-orange hatch, vent stacks and flues, a
@@ -284,101 +437,96 @@ export function build(b) {
   const unit = { p, a: 'drop' };
   for (const [x, z, lz] of [[-30.4, -18.4], [-12.7, -15], [-3.5, -14, 1], [4.5, -14.1, 1], [13.5, -14.1, 1], [-21.8, -7.5], [-0.8, -8.7], [12.2, -3.3],
     [-28.1, -1.2], [-27.5, 6], [-9.6, 5.5], [33.5, 1.3, 1], [-15.6, 15.8], [12, 12.7], [1.1, 21.9]])
-    b.rtuUnit(unit, x, H + 0.06, z, 2.3, 1.6, 1.2, lz ? Math.PI / 2 : 0, { fans: 1, body: 'stone' });
+    b.rtuUnit(unit, x, H + 0.06, z, 2.3, 1.6, 1.2, lz ? Math.PI / 2 : 0, { fans: 1, body: 'r_rtu' });
   for (const [x, z, k] of [[-26.4, -8.3, 1.1], [-9.6, -8.6, 1.1], [8.4, -8.9, 1.1], [20.2, -9.1, 1.5], [-13.4, -3.9, 0.7], [35.7, -8.6, 0.7],
-    [-1.7, 10.4, 1], [0.4, 10.4, 1], [-4, 14.2, 1], [-1.8, 13.5, 0.6]]) b.exhaustFan(unit, x, H + 0.06, z, k, 'wall');
-  const sleeper = (x, z) => b.box({ p, m: 'line', e: false, s: false, a: 'drop' }, 1.5, 0.15, 0.3, x, H + 0.06, z);
+    [-1.7, 10.4, 1], [0.4, 10.4, 1], [-4, 14.2, 1], [-1.8, 13.5, 0.6]]) b.exhaustFan(unit, x, H + 0.06, z, k, 'r_white');
+  const sleeper = (x, z) => b.box({ p, m: 'r_dark', e: false, s: false, a: 'drop' }, 1.5, 0.15, 0.3, x, H + 0.06, z);
   for (const x of [25.3, 34.3]) {
     sleeper(x, -5.5);
-    b.box({ p, m: 'stone', e: false, a: 'drop' }, 0.6, 0.45, 0.6, x, H + 0.21, -5.5);
-    b.cyl({ p, m: 'line', e: false, s: false, a: 'drop' }, 0.22, 0.04, x, H + 0.66, -5.5, 'y', 10);
+    b.box({ p, m: 'r_rtu', e: false, a: 'drop' }, 0.6, 0.45, 0.6, x, H + 0.21, -5.5);
+    b.cyl({ p, m: 'r_dark', e: false, s: false, a: 'drop' }, 0.22, 0.04, x, H + 0.66, -5.5, 'y', 10);
   }
-  for (const x of [25.3, 34.4]) { sleeper(x, -2.1); b.box({ p, m: 'steel', e: false, a: 'drop' }, 0.9, 0.35, 0.9, x, H + 0.21, -2.1); }
-  b.box({ p, m: 'duct', e: false, a: 'drop' }, 1.1, 0.3, 1.5, 18.7, H + 0.06, -15.6);   // hatch curb
-  b.box({ p, m: 'tail', e: false, a: 'drop' }, 1.0, 0.08, 1.4, 18.7, H + 0.36, -15.6);  // red-orange lid
-  const vent = { p, m: 'line', e: false, s: false, a: 'drop' };
+  for (const x of [25.3, 34.4]) { sleeper(x, -2.1); b.box({ p, m: 'r_steel', e: false, a: 'drop' }, 0.9, 0.35, 0.9, x, H + 0.21, -2.1); }
+  b.box({ p, m: 'r_duct', e: false, a: 'drop' }, 1.1, 0.3, 1.5, 18.7, H + 0.06, -15.6);   // hatch curb
+  b.box({ p, m: 'r_red', e: false, a: 'drop' }, 1.0, 0.08, 1.4, 18.7, H + 0.36, -15.6);  // red-orange lid
+  const vent = { p, m: 'r_dark', e: false, s: false, a: 'drop' };
   for (const [x, z, h] of [[-1.7, -18.1, 0.8], [3.3, -17.7, 0.8], [23, -20.8, 0.9], [24.1, -20.8, 0.9], [-18, -3.9, 0.7], [-17.7, -1.4, 0.7],
     [-13.1, 1.9, 0.8], [-8.8, 1.3, 0.7], [1.9, 4.8, 0.7], [19.3, 5.5, 1], [20.5, 5.5, 1], [8.9, -21.5, 0.8]]) b.cyl(vent, 0.07, h, x, H + 0.06, z, 'y', 6);
   b.cyl(vent, 0.15, 2, -13.8, H + 0.06, -8.6, 'y', 8);   // tall flue
   b.cyl(vent, 0.17, 0.15, -13.8, H + 2.06, -8.6, 'y', 8);   // its cap
   b.pipe(vent, [8.9, H + 0.86, -21.5], [8.9, H + 0.86, -21.1], 0.07);   // gooseneck
   for (const x of [-6.5, -5.15, -3.8]) for (const z of [-9.3, -8.3]) b.box(vent, 0.3, 0.12, 0.3, x, H + 0.06, z);   // pitch pockets
-  for (const z of [-1.3, -1.0, -0.7]) b.pipe({ p, m: 'steel', e: false, s: false, a: 'drop' }, [28.4, H + 0.12, z], [30.5, H + 0.12, z + 0.05], 0.05);
-  for (const z of [0.3, 0.7]) b.box({ p, m: 'steel', e: false, s: false, a: 'drop' }, 2.1, 0.06, 0.06, 29.45, H + 0.06, z);   // ladder rails
+  for (const z of [-1.3, -1.0, -0.7]) b.pipe({ p, m: 'r_steel', e: false, s: false, a: 'drop' }, [28.4, H + 0.12, z], [30.5, H + 0.12, z + 0.05], 0.05);
+  for (const z of [0.3, 0.7]) b.box({ p, m: 'r_steel', e: false, s: false, a: 'drop' }, 2.1, 0.06, 0.06, 29.45, H + 0.06, z);   // ladder rails
+  // roof access hatch rails and a safety post on the west section
+  for (const z of [-19.4, -17.8]) b.box({ p, m: 'r_yellow', e: false, s: false, a: 'drop' }, 0.05, 1.0, 0.05, 22.2, H + 0.06, z);
 
   // ===== blue gable building: ribbed metal, stone wainscot, white trim, light grey metal roof =====
   const gx0 = 38.2, gx1 = 57.7, gz0 = -23.7, gz1 = 23;   // 19.5 m wide, 1.7 m off the bar
   const gc = (gx0 + gx1) / 2, gw = gx1 - gx0, gl = gz1 - gz0, gzc = (gz0 + gz1) / 2;
   const EAVE = 5.3, RIDGE = 8.5, slope = (RIDGE - EAVE) / (gw / 2);
-  prism(b, { p, m: 'clad' }, [[-gw / 2, 0], [gw / 2, 0], [gw / 2, EAVE], [0, RIDGE], [-gw / 2, EAVE]], gl, gc, 0, gzc, 0);
-  b.box({ p, m: 'stone', solid: true }, gw + 0.16, 0.9, gl + 0.16, gc, 0, gzc);
-  const rib = { p, m: 'clad', e: false, s: false };
-  for (let z = gz0 + 0.6; z < gz1 - 0.3; z += 0.9) for (const x of [gx0 - 0.03, gx1 + 0.03]) b.box(rib, 0.06, EAVE - 0.9, 0.07, x, 0.9, z);
-  for (let x = gx0 + 0.5; x < gx1 - 0.3; x += 0.9) {
-    const h = EAVE + (gw / 2 - Math.abs(x - gc)) * slope - 0.9;
-    for (const z of [gz0 - 0.03, gz1 + 0.03]) b.box(rib, 0.07, h, 0.06, x, 0.9, z);
-  }
+  prism(b, { p, m: 'r_blue' }, [[-gw / 2, 0], [gw / 2, 0], [gw / 2, EAVE], [0, RIDGE], [-gw / 2, EAVE]], gl, gc, 0, gzc, 0);
+  b.box({ p, m: 'r_stone', solid: true }, gw + 0.16, 0.9, gl + 0.16, gc, 0, gzc);
+  b.box({ p, m: 'r_cop', e: false }, gw + 0.26, 0.07, gl + 0.26, gc, 0.9, gzc);   // wainscot cap
   const ov = 0.5, t = 0.18;   // roof overhang and sheet thickness
   const ye = EAVE - ov * slope;
-  prism(b, { p, m: 'roof', a: 'drop' }, [[-gw / 2 - ov, ye], [0, RIDGE], [gw / 2 + ov, ye], [gw / 2 + ov, ye + t], [0, RIDGE + t], [-gw / 2 - ov, ye + t]], gl + 2 * ov, gc, 0, gzc, 0);
-  const trim = { p, m: 'wall', e: false };
-  for (const x of [gx0, gx1]) for (const z of [gz0, gz1]) b.box(trim, 0.22, EAVE - 0.9, 0.22, x, 0.9, z);
+  prism(b, { p, m: 'r_mroof', a: 'drop' }, [[-gw / 2 - ov, ye], [0, RIDGE], [gw / 2 + ov, ye], [gw / 2 + ov, ye + t], [0, RIDGE + t], [-gw / 2 - ov, ye + t]], gl + 2 * ov, gc, 0, gzc, 0);
+  b.box({ p, m: 'r_white', e: false, a: 'drop' }, 0.5, 0.1, gl + 2 * ov + 0.1, gc, RIDGE + t - 0.08, gzc);   // ridge cap
+  for (const z of [gz0 - ov + 0.04, gz1 + ov - 0.04]) for (const sd of [-1, 1])   // rake fascia boards along both gable slopes
+    b.strut({ p, m: 'r_white', e: false, a: 'drop' }, [gc + sd * (gw / 2 + ov), ye + t * 0.5, z], [gc, RIDGE + t * 0.5, z], 0.22, 0.07);
+  const trim = { p, m: 'r_white', e: false };
+  for (const x of [gx0, gx1]) for (const z of [gz0, gz1]) b.box(trim, 0.24, EAVE - 0.9, 0.24, x, 0.9, z);
   for (const x of [gx0 - ov + 0.1, gx1 + ov - 0.1]) b.box(trim, 0.2, 0.22, gl + 2 * ov, x, ye - 0.22, gzc);   // gutters
   for (const z of [gz0 - 0.06, gz1 + 0.06]) b.box(trim, gw, 0.14, 0.06, gc, EAVE - 0.07, z);   // eave-line band across each gable
-  for (const f of [0, 0.38, 0.72, 1]) for (const x of [gx0 - 0.15, gx1 + 0.15]) b.box(pipe, 0.14, EAVE - 0.3, 0.14, x, 0, gz1 - f * gl + (f === 0 ? -0.3 : f === 1 ? 0.3 : 0));
-  // high band of small horizontal windows on the long sides
-  const frame = { p, m: 'wall' };
-  for (const f of [0.09, 0.21, 0.32, 0.43, 0.54, 0.65, 0.76, 0.86, 0.95]) for (const [x, s] of [[gx1, 1], [gx0, -1]]) {
+  for (const f of [0, 0.38, 0.72, 1]) { const z = gz1 - f * gl + (f === 0 ? -0.3 : f === 1 ? 0.3 : 0); spout('E', gx1, z, EAVE); spout('W', gx0, z, EAVE); }
+  // high band of small horizontal windows on the long sides (white vinyl, six lights)
+  for (const f of [0.09, 0.21, 0.32, 0.43, 0.54, 0.65, 0.76, 0.86, 0.95]) {
     const z = gz1 - f * gl;
-    b.box(frame, 0.08, 0.7, 1.6, x + s * 0.06, 3.2, z);
-    b.box(glass, 0.08, 0.5, 1.4, x + s * 0.09, 3.3, z);
+    win('E', gx1, z, { w: 1.5, h: 0.75, y: 2.95, cols: 3, rows: 2, frame: 'r_white', fw: 0.05 });
+    win('W', gx0, z, { w: 1.5, h: 0.75, y: 2.95, cols: 3, rows: 2, frame: 'r_white', fw: 0.05 });
   }
   // south gable: four 6-light windows and a small gabled entry portico with glass doors
-  for (const f of [0.13, 0.29, 0.63, 0.81]) {
-    const x = gx0 + f * gw;
-    b.box(frame, 1.1, 1.6, 0.08, x, 1.3, gz1 + 0.06);
-    b.box(glass, 0.9, 1.4, 0.1, x, 1.4, gz1 + 0.08);
-    b.box(trim, 0.05, 1.4, 0.14, x, 1.4, gz1 + 0.08).box(trim, 0.9, 0.05, 0.14, x, 2.08, gz1 + 0.08);
-  }
+  for (const f of [0.13, 0.29, 0.63, 0.81]) win('S', gz1, gx0 + f * gw, { w: 1.0, h: 1.6, y: 1.3, cols: 2, rows: 3, frame: 'r_white', fw: 0.05 });
   const pd = 2.4, pzc = gz1 + pd / 2;
-  b.box(frame, 2.2, 2.6, 0.1, gc, 0, gz1 + 0.06);
-  b.box(glass, 1.8, 2.3, 0.12, gc, 0, gz1 + 0.1);
-  for (const x of [gc - 1.7, gc + 1.7]) b.cyl({ p, m: 'wall', e: false }, 0.12, 3, x, 0, gz1 + pd - 0.2, 'y', 8);
-  prism(b, { p, m: 'wall' }, [[-1.95, 0], [1.95, 0], [0, 1.1]], 0.1, gc, 3, gz1 + pd - 0.1, 0);   // pediment
-  prism(b, { p, m: 'roof', a: 'drop' }, [[-2.2, -0.08], [0, 1.18], [2.2, -0.08], [2.2, 0.06], [0, 1.32], [-2.2, 0.06]], pd + 0.3, gc, 3, pzc, 0);
-  b.box({ p, m: 'concrete', e: false, s: false }, 4.4, 0.12, pd, gc, 0, pzc);
+  b.box({ p, m: 'r_white' }, 2.2, 2.6, 0.1, gc, 0, gz1 + 0.06);
+  b.box({ p, m: 'r_glass' }, 1.8, 2.3, 0.12, gc, 0, gz1 + 0.1);
+  b.box({ p, m: 'r_frame', e: false }, 0.08, 2.3, 0.14, gc, 0, gz1 + 0.1);
+  for (const x of [gc - 1.7, gc + 1.7]) b.cyl({ p, m: 'r_white', e: false }, 0.12, 3, x, 0, gz1 + pd - 0.2, 'y', 8);
+  prism(b, { p, m: 'r_white' }, [[-1.95, 0], [1.95, 0], [0, 1.1]], 0.1, gc, 3, gz1 + pd - 0.1, 0);   // pediment
+  prism(b, { p, m: 'r_mroof', a: 'drop' }, [[-2.2, -0.08], [0, 1.18], [2.2, -0.08], [2.2, 0.06], [0, 1.32], [-2.2, 0.06]], pd + 0.3, gc, 3, pzc, 0);
+  b.box({ p, m: 'r_conc', e: false, s: false }, 4.4, 0.12, pd, gc, 0, pzc);
   // north gable: two overhead doors onto the yard
   for (const dx of [-4.5, 4.5]) {
-    b.box(door, 3.6, 3.9, 0.12, gc + dx, 0, gz0 - 0.07);
-    b.box(glass, 3.2, 0.4, 0.14, gc + dx, 2.7, gz0 - 0.08);
+    b.box({ p, m: 'r_door' }, 3.6, 3.9, 0.12, gc + dx, 0, gz0 - 0.07);
+    b.box({ p, m: 'r_glass', e: false, s: false }, 3.2, 0.4, 0.04, gc + dx, 2.7, gz0 - 0.15);
+    b.box(trimW, 0.14, 4.0, 0.16, gc + dx - 1.85, 0, gz0 - 0.1); b.box(trimW, 0.14, 4.0, 0.16, gc + dx + 1.85, 0, gz0 - 0.1); b.box(trimW, 3.84, 0.14, 0.16, gc + dx, 3.9, gz0 - 0.1);
   }
 
-  // ===== ground: streets, lot, walks, curbs =====
-  const asphalt = { p, m: 'asphalt', s: false, a: 'fade' };
-  const slab = (m, x0, z0, x1, z1, h = 0.04) => b.box({ p, m, s: false, e: m !== 'asphalt', a: 'fade' }, x1 - x0, h, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2);
+  // ===== ground: streets, lot, walks, curbs (the lawn is the stage's ground plane) =====
+  const slab = (m, x0, z0, x1, z1, h = 0.04) => b.box({ p, m, s: false, e: false, a: 'fade' }, x1 - x0, h, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2);
   const RX0 = 70.4, RX1 = 80.3, RZ0 = 57, RZ1 = 66, CR = 11;   // east and south streets, curved corner
-  slab('asphalt', -62, RZ0, RX1, RZ1);
-  slab('asphalt', RX0, -70, RX1, RZ0);
-  slab('asphalt', RX0 - CR, RZ0 - CR, RX0, RZ0);
-  b.push({ p, m: 'lawn', s: false, a: 'fade' }, new THREE.CylinderGeometry(CR, CR, 0.06, 18, 1, false, 0, Math.PI / 2).deleteAttribute('uv').translate(RX0 - CR, 0.03, RZ0 - CR));
+  slab('r_asphR', -62, RZ0, RX1, RZ1);
+  slab('r_asphR', RX0, -70, RX1, RZ0);
+  slab('r_asphR', RX0 - CR, RZ0 - CR, RX0, RZ0);
+  b.push({ p, m: 'r_grass', s: false, a: 'fade' }, new THREE.CylinderGeometry(CR, CR, 0.06, 18, 1, false, 0, Math.PI / 2).deleteAttribute('uv').translate(RX0 - CR, 0.03, RZ0 - CR));
   // visitor lot: angled stalls either side of a one-way aisle (in from the east street, out by the west drive)
   const L0 = -41.3, L1 = 47.6, NZ = 26, AZ0 = 32, AZ1 = 37.5, SZ = 43.5;
-  slab('asphalt', L0, NZ, L1, SZ);
-  slab('asphalt', L1, 29.5, RX0, AZ1);           // entry drive
-  slab('asphalt', L0, SZ, -34.4, RZ0);           // exit drive
+  slab('r_asphL', L0, NZ, L1, SZ);
+  slab('r_asphL', L1, 29.5, RX0, AZ1);           // entry drive
+  slab('r_asphL', L0, SZ, -34.4, RZ0);           // exit drive
   // the yard and its drive
   const Y0 = -47, Y1 = 59.8, YZ0 = -55.5;
-  slab('asphalt', Y0, YZ0, Y1, bz0);
-  slab('asphalt', Y1, -47, RX0, -38);
-  slab('asphalt', Y0, bz0, bx0, -8);
+  slab('r_asphY', Y0, YZ0, Y1, bz0);
+  slab('r_asphY', Y1, -47, RX0, -38);
+  slab('r_asphY', Y0, bz0, bx0, -8);
   // walks
-  slab('concrete', px0, pz1, px1, NZ, 0.06);
-  slab('concrete', -26, bz1, -24.4, NZ, 0.06); slab('concrete', bx0, 15, px0, 16.6, 0.06);
-  slab('concrete', 24.9, bz1, 26.5, NZ, 0.06); slab('concrete', px1, 14.1, bx1, 15.7, 0.06);
-  slab('concrete', gc - 1.1, gz1 + pd, gc + 1.1, 29.5, 0.06);
-  slab('concrete', 0.5, SZ, 2.1, RZ0, 0.06);
-  // curbs
-  const curb = { p, m: 'concrete', s: false, e: false };
+  slab('r_conc', px0, pz1, px1, NZ, 0.06);
+  slab('r_conc', -26, bz1, -24.4, NZ, 0.06); slab('r_conc', bx0, 15, px0, 16.6, 0.06);
+  slab('r_conc', 24.9, bz1, 26.5, NZ, 0.06); slab('r_conc', px1, 14.1, bx1, 15.7, 0.06);
+  slab('r_conc', gc - 1.1, gz1 + pd, gc + 1.1, 29.5, 0.06);
+  slab('r_conc', 0.5, SZ, 2.1, RZ0, 0.06);
+  // curbs: light concrete with joints every 3 m; yellow paint on two street stretches
+  const curb = { p, m: 'r_conc', s: false, e: false };
   const run = (x0, z0, x1, z1) => b.wall(curb, x0, z0, x1, z1, 0.15, 0.25);
   run(L0, NZ, L1, NZ); run(-34.4, SZ, L1, SZ); run(L0, NZ, L0, RZ0); run(-34.4, SZ, -34.4, RZ0);
   run(L1, NZ, L1, 29.5); run(L1, AZ1, L1, SZ); run(L1, 29.5, RX0, 29.5); run(L1, AZ1, RX0, AZ1);
@@ -387,6 +535,8 @@ export function build(b) {
     const a = ((i + 0.5) / 6) * (Math.PI / 2);
     b.box(curb, 0.25, 0.15, 2 * CR * Math.sin(Math.PI / 24) + 0.1, RX0 - CR + CR * Math.sin(a), 0, RZ0 - CR + CR * Math.cos(a), a + Math.PI / 2);
   }
+  for (const x of [-14, 10]) b.box({ p, m: 'r_yellow', s: false, e: false }, 5, 0.255, 0.27, x, 0, RZ0);
+  b.box({ p, m: 'r_yellow', s: false, e: false }, 0.27, 0.255, 5, RX0, 0, 15);
 
   // paint: 60-degree stalls (both rows lean with the westbound aisle), hatched access aisles, arrows, the exit stop bar
   const paint = { p, m: 'stripe' };
@@ -402,17 +552,20 @@ export function build(b) {
     }
     b.box(paint, 0.12, 0.01, LEN, R.from + i * W, 0.04, R.z, R.ry);
   }
-  const blue = { p, m: 'clad', e: false, s: false };
+  const blue = { p, m: 'r_ada', e: false, s: false };
   const ada = new Set();
   for (const s of slots) {
     const n = s.row === rows[0] ? [12, 13, 14, 16, 17, 18] : [10, 11, 12];   // nearest the centre entry
-    const k = n.indexOf(s.i);
-    if (k < 0) continue;
+    const kk = n.indexOf(s.i);
+    if (kk < 0) continue;
     ada.add(s);
-    if (k % 3 === 1) {   // shared access aisle: hatched
+    if (kk % 3 === 1) {   // shared access aisle: hatched
       for (let h = -2; h <= 2; h++) { const z = s.row.z + h * 1.1; b.box(paint, 2.2, 0.01, 0.12, s.mid + (z - s.row.z) * TAN * s.row.s, 0.04, z, 0.5); }
       s.taken = true;
-    } else b.box(blue, 1.1, 0.02, 1.1, s.x, 0.04, s.z, s.ry);
+    } else {   // access symbol: a blue disc with a white figure
+      b.cyl(blue, 0.55, 0.012, s.x, 0.04, s.z, 'y', 14);
+      b.box(paint, 0.1, 0.01, 0.5, s.x, 0.04, s.z, s.ry); b.box(paint, 0.4, 0.01, 0.1, s.x, 0.04, s.z, s.ry); b.box(paint, 0.1, 0.01, 0.4, s.x, 0.04, s.z + 0.15, s.ry + 0.9);
+    }
   }
   const arrow = (x, z) => {
     b.box(paint, 3, 0.01, 0.3, x, 0.04, z);
@@ -422,7 +575,7 @@ export function build(b) {
   b.box(paint, 6.4, 0.01, 0.45, -37.85, 0.04, RZ0 - 1.4);
 
   // visitors' and staff cars: fuller nearer the entry; ADA stalls mostly free
-  const bodies = ['wall', 'wall', 'steel', 'steel', 'concrete'];
+  const bodies = [...Array(7).fill('rBlack'), ...Array(5).fill('rGrey'), ...Array(3).fill('rWhite'), ...Array(2).fill('rSilver'), ...Array(2).fill('rRed'), 'rSlate'];   // 35 / 25 / 15 / 10 / 10 / 5 %
   for (const s of slots) {
     if (s.taken || (ada.has(s) && r() < 0.7)) continue;
     if (r() > 0.75 - Math.abs(s.x - 2) / 120) continue;
@@ -430,94 +583,181 @@ export function build(b) {
   }
 
   // ===== work yard: chain-link fence line, the fleet nose-in along the north edge, storage on the west =====
-  const post = { p, m: 'steel', e: false };
-  const fence = (x0, z0, x1, z1) => {
+  const post = { p, m: 'r_steel', e: false };
+  const fence = (x0, z0, x1, z1) => {   // posts every 3 m, top and bottom rail, alpha-cut diamond mesh (not a solid wall)
     const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 3));
-    for (let i = 0; i <= n; i++) b.cyl(post, 0.05, 1.9, x0 + ((x1 - x0) * i) / n, 0, z0 + ((z1 - z0) * i) / n, 'y', 5);
-    b.wall({ p, m: 'steel', e: false, s: false }, x0, z0, x1, z1, 0.05, 0.05, 1.85);
-    b.wall({ p, m: 'steel', e: false, s: false }, x0, z0, x1, z1, 0.04, 0.04, 0.1);
+    for (let i = 0; i <= n; i++) b.cyl(post, 0.05, 2.1, x0 + ((x1 - x0) * i) / n, 0, z0 + ((z1 - z0) * i) / n, 'y', 6);
+    b.wall({ p, m: 'r_chain', e: false, s: false }, x0, z0, x1, z1, 1.95, 0.02, 0.1);
+    b.wall({ p, m: 'r_steel', e: false, s: false }, x0, z0, x1, z1, 0.05, 0.05, 2.05);
   };
   const FZ = YZ0 - 0.4;
   fence(Y0 - 0.3, FZ, Y1 + 0.4, FZ); fence(Y1 + 0.4, FZ, Y1 + 0.4, -47); fence(Y1 + 0.4, -38, Y1 + 0.4, gz0);
   fence(Y0 - 0.3, FZ, Y0 - 0.3, -8); fence(Y0 - 0.3, -8, bx0, -8);
-  const truck = (x, z, ry, box = 'wall') => {   // box truck: cab, raised box, the wordmark on both sides
+  const truck = (x, z, ry, box = 'r_white') => {   // box truck: cab, raised box, the wordmark on both sides
     const c = Math.cos(ry), s = Math.sin(ry);
     b.contact(p, x, z, 2.6, 7.6, ry, 0.8);
-    b.box({ p, m: 'steel', e: false, a: 'drop' }, 1.8, 0.6, 7, x, 0.3, z, ry);
+    b.box({ p, m: 'r_dark', e: false, a: 'drop' }, 1.8, 0.6, 7, x, 0.3, z, ry);
     b.box({ p, m: box, a: 'drop' }, 2.4, 2.6, 5, x + s * 1, 0.9, z + c * 1, ry);
-    b.box({ p, m: 'wall', a: 'drop' }, 2.2, 2.1, 1.9, x - s * 2.6, 0.5, z - c * 2.6, ry);
-    b.box({ p, m: 'glass', e: false, a: 'drop' }, 2.1, 0.8, 0.9, x - s * 3.1, 1.6, z - c * 3.1, ry);
+    b.box({ p, m: 'r_white', a: 'drop' }, 2.2, 2.1, 1.9, x - s * 2.6, 0.5, z - c * 2.6, ry);
+    b.box({ p, m: 'r_glass', e: false, a: 'drop' }, 2.1, 0.8, 0.9, x - s * 3.1, 1.6, z - c * 3.1, ry);
     for (const sd of [-1, 1]) decal(3.6, 1.8, x + s * 1 + c * sd * 1.22, 2.3, z + c * 1 - s * sd * 1.22, ry + sd * Math.PI / 2, 1);
   };
   const van = (x, z, ry) => {
     const c = Math.cos(ry), s = Math.sin(ry);
     b.contact(p, x, z, 2.3, 6, ry, 0.7);
-    b.box({ p, m: 'wall', a: 'drop' }, 2.05, 2.2, 4.3, x + s * 0.6, 0.35, z + c * 0.6, ry);
-    b.box({ p, m: 'wall', a: 'drop' }, 2.05, 1.1, 1.2, x - s * 2.1, 0.35, z - c * 2.1, ry);
-    b.box({ p, m: 'glass', e: false, a: 'drop' }, 1.9, 0.75, 0.5, x - s * 1.55, 1.5, z - c * 1.55, ry);
+    b.box({ p, m: 'r_white', a: 'drop' }, 2.05, 2.2, 4.3, x + s * 0.6, 0.35, z + c * 0.6, ry);
+    b.box({ p, m: 'r_white', a: 'drop' }, 2.05, 1.1, 1.2, x - s * 2.1, 0.35, z - c * 2.1, ry);
+    b.box({ p, m: 'r_glass', e: false, a: 'drop' }, 1.9, 0.75, 0.5, x - s * 1.55, 1.5, z - c * 1.55, ry);
   };
   // nose north (ry = 0: the cab end points to -z)
   const FR = YZ0 + 3.9;
-  truck(-21.5, FR, 0); truck(-18, FR, 0); truck(-14.5, FR, 0, 'clad');
+  truck(-21.5, FR, 0); truck(-18, FR, 0); truck(-14.5, FR, 0, 'r_bluepaint');
   for (const x of [-11, -8, -5, -2, 1, 4.5, 7.5]) van(x, FR + 0.6, 0);
   for (const x of [15, 18, 23, 26, 29, 35, 38, 44, 47.5, 51, 54.5]) b.car({ p, a: 'drop' }, x, FR + 1, Math.PI, bodies[Math.floor(r() * bodies.length)]);
-  // more of the fleet backed up to the building, and generic equipment
+  // more of the fleet backed up to the building
   truck(-27, bz0 - 6, 0); truck(-23.5, bz0 - 6, 0); van(-19.5, bz0 - 5.5, 0);
-  for (const [x, z] of [[-4, -26.5], [-1, -27], [2.5, -26], [6, -27.5], [9, -26.5]]) b.box({ p, m: 'steel', a: 'drop' }, 1.8, 1.1, 2.6, x, 0, z);
   // storage on the yard's west edge: containers and material stacks; sheds outside the fence's north-west corner
   const store = (m, w, h, d, x, z) => { b.box({ p, m, a: 'drop' }, w, h, d, x, 0, z); b.contact(p, x, z, w + 0.4, d + 0.4, 0, 0.6); };
-  store('wood', 2.4, 2.6, 6.1, -44.5, -42); store('clad', 2.4, 2.6, 6.1, -44.5, -34.5); store('concrete', 2.4, 2.6, 6.1, -44.5, -27);
-  store('wood', 2.4, 2.6, 12, -44.5, -15);
-  for (const [x, z, h] of [[-40, -46, 1.2], [-40, -40, 0.8], [-40.5, -31, 1.4], [-40, -24, 0.9]]) store('duct', 2.6, h, 4, x, z);
-  store('wood', 3, 3, 9, -34, -61); store('wood', 3, 3, 9, -26, -61); store('concrete', 4, 1.2, 6, -30, -61);
+  store('r_wood', 2.4, 2.6, 6.1, -44.5, -42); store('r_cont', 2.4, 2.6, 6.1, -44.5, -34.5); store('r_contR', 2.4, 2.6, 6.1, -44.5, -27);
+  store('r_wood', 2.4, 2.6, 12, -44.5, -15);
+  for (const [x, z, h] of [[-40, -46, 1.2], [-40, -40, 0.8], [-40.5, -31, 1.4], [-40, -24, 0.9]]) store('r_duct', 2.6, h, 4, x, z);
+  store('r_wood', 3, 3, 9, -34, -61); store('r_wood', 3, 3, 9, -26, -61); store('r_conc', 4, 1.2, 6, -30, -61);
 
   // light poles on the lot's south edge and along the yard fence
   for (const x of [-20, 14, 42]) lightPole(b, p, x, SZ + 1, 8);
   for (const x of [-10, 30]) lightPole(b, p, x, FZ - 1, 8);
+  // utility poles with three wires along the west edge (the rear reference photo), a hydrant on the east lawn
+  const upole = [[-61, -52], [-61, -22], [-61, 8]];
+  for (const [x, z] of upole) {
+    b.cyl({ p, m: 'r_wood', e: false }, 0.17, 10.5, x, 0, z, 'y', 8, 0.13);
+    b.box({ p, m: 'r_wood', e: false, s: false }, 2.4, 0.12, 0.14, x, 9.7, z);
+    for (const dx of [-1, 0, 1]) b.cyl({ p, m: 'r_dark', e: false, s: false }, 0.04, 0.16, x + dx * 1.05, 9.82, z, 'y', 5);
+  }
+  for (let i = 0; i < upole.length - 1; i++) for (const dx of [-1.05, 0, 1.05]) {
+    const [ax, az] = upole[i], [cx, cz] = upole[i + 1];
+    let prev = [ax + dx, 10.0, az];
+    for (let s = 1; s <= 8; s++) {
+      const u = s / 8, pt = [ax + dx, 10.0 - 1.1 * 4 * u * (1 - u), az + (cz - az) * u];
+      b.pipe({ p, m: 'r_dark', e: false, s: false, fine: true }, prev, pt, 0.012, 4);
+      prev = pt;
+    }
+  }
+  b.cyl({ p, m: 'r_red', e: false }, 0.14, 0.62, 66.8, 0, 22, 'y', 10);   // fire hydrant: body, cap, two nozzles
+  b.cyl({ p, m: 'r_white', e: false }, 0.16, 0.08, 66.8, 0.62, 22, 'y', 10);
+  b.cyl({ p, m: 'r_red', e: false }, 0.06, 0.4, 66.8, 0.4, 22, 'x', 8);
 
-  // trees: three big ones by the front courtyards, young staked ones on the lawns, an evergreen belt to the west
-  b.tree({ p, a: 'drop' }, -37.4, 12.5, 12.5, 'deciduous'); b.tree({ p, a: 'drop' }, -21.1, 27.3, 13, 'deciduous'); b.tree({ p, a: 'drop' }, 22.3, 25.7, 12, 'deciduous');
+  // trees: bare winter limbs on the big three, young staked ones with mulch rings on the lawns, a dark pine belt to the west
+  let ends = null;   // big trees: the tips of the level-2 branches collect here, one twig card is hung on a few of them
+  const limb = (m, fine, a, d, len, rad, depth) => {
+    const e = [a[0] + d[0] * len, a[1] + d[1] * len, a[2] + d[2] * len];
+    if (ends && depth === 1) ends.push(e);
+    b.strut({ p, m, e: false, s: false, a: 'drop', fine: fine && depth < 1 }, a, e, rad * 2);
+    if (depth <= 0) return;
+    const n = depth > 2 ? 3 : 2;
+    for (let i = 0; i < n; i++) {
+      const nd = [d[0] + (tr() - 0.5) * 1.3, d[1] * 0.55 + 0.32 + tr() * 0.2, d[2] + (tr() - 0.5) * 1.3], l = Math.hypot(...nd);
+      limb(m, fine, e, nd.map((v) => v / l), len * (0.66 + tr() * 0.14), rad * 0.62, depth - 1);
+    }
+  };
+  const bare = (x, z, h, depth = 3, birch = false) => {
+    const m = 'r_bark', k = h / 12;
+    ends = [];
+    b.cyl({ p, m: birch ? 'r_birch' : 'r_bark', e: false, a: 'drop' }, 0.15 * k, h * 0.36, x, 0, z, 'y', 8, 0.09 * k);
+    const n = depth > 2 ? 6 : 3, t0 = tr() * 6.28;
+    for (let i = 0; i < n; i++) {
+      const a = t0 + (i * Math.PI * 2) / n + tr() * 0.4, d = [Math.cos(a) * 0.62, 0.78, Math.sin(a) * 0.62], l = Math.hypot(...d);
+      limb(m, true, [x, h * 0.34, z], d.map((v) => v / l), h * 0.27, 0.06 * k, depth);
+    }
+    const card = (e, size) => {   // a round-edged twig card (alpha falls off radially in the texture), random yaw and tilt up to 30 deg
+      const g = new THREE.PlaneGeometry(size, size * 0.85).rotateX((tr() - 0.5) * 1.05).rotateZ((tr() - 0.5) * 0.5).rotateY(tr() * 6.28).translate(e[0], e[1], e[2]);
+      b.push({ p, m: 'r_twig', e: false, s: false, a: 'drop' }, g);
+    };
+    if (depth > 2) for (let i = 0; i < ends.length; i += 3) card(ends[i], (2 + tr() * 1.5) * Math.min(1.2, h / 11));   // 2 to 3.5 m cards at about a third of the level-2 tips
+    else card([x, h * 0.8, z], 1.2);   // young staked trees: one small card
+    ends = null;
+  };
+  bare(-37.4, 12.5, 12.5, 3, true); bare(-21.1, 27.3, 13, 3, true); bare(22.3, 25.7, 12, 3, false);
   const young = (x, z) => {
-    b.tree({ p, a: 'drop' }, x, z, 4.2, 'deciduous');
-    b.cyl({ p, m: 'tar', e: false, s: false, a: 'fade' }, 0.8, 0.04, x, 0, z, 'y', 10);
-    for (const d of [-0.5, 0.5]) b.cyl({ p, m: 'wood', e: false, s: false }, 0.03, 1.5, x + d, 0, z, 'y', 4);
+    bare(x, z, 4.4, 2);
+    b.cyl({ p, m: 'r_mulch', e: false, s: false, a: 'fade' }, 0.8, 0.04, x, 0, z, 'y', 12);
+    for (const d of [-0.5, 0.5]) b.cyl({ p, m: 'r_wood', e: false, s: false }, 0.03, 1.6, x + d, 0, z, 'y', 5);
+    b.box({ p, m: 'r_white', e: false, s: false }, 1.0, 0.04, 0.03, x, 1.3, z);   // the tie between the stakes
   };
   [-30, -18, -6, 8, 20, 32, 44, 56].forEach((x, i) => young(x, i % 2 ? 52 : 48.5));
   for (const z of [-19, -10, -1, 8, 17]) young(65, z);
   young(56.5, 41); young(61, 47.5);
+  const pine = (x, z, h) => {
+    const k = h * (0.85 + tr() * 0.3);
+    b.cyl({ p, m: 'r_bark', e: false, a: 'drop' }, 0.2, k * 0.3, x, 0, z, 'y', 6, 0.12);
+    for (let i = 0; i < 6; i++) b.cyl({ p, m: 'r_pine', e: false, a: 'drop' }, k * (0.36 - i * 0.05) + 0.2, k * 0.34, x, k * (0.12 + i * 0.13), z, 'y', 9, 0);
+  };
+  for (const [x, z, h] of [[-55, -30, 9], [-57, -22, 11], [-54, -14, 8], [-58, -6, 10], [-55, 2, 9], [-57, 10, 11], [-54, 18, 8], [-56, -38, 10], [-58, -46, 9]]) pine(x, z, h);
+
+
+  // ===== context beyond the lot: farmland, a dark tree line, neighbouring warehouses (the model is not on an endless carpet) =====
+  const cx0 = 10, cz0 = 0;
+  b.push({ p, m: 'r_farm', s: false, a: 'fade' }, new THREE.RingGeometry(100, 700, 72, 4).rotateX(-Math.PI / 2).translate(cx0, 0.05, cz0));
+  const ts = rng(5);
+  for (let i = 0; i < 230; i++) {   // tree line 250 to 400 m out, in clumps with gaps
+    const a = ts() * Math.PI * 2, d = 250 + ts() * 150;
+    if (Math.sin(a * 5 + 1) + Math.sin(a * 11) * 0.5 < -0.6) continue;   // gaps
+    const tx = cx0 + Math.cos(a) * d, tz = cz0 + Math.sin(a) * d, th = 8 + ts() * 6, conifer = ts() < 0.55;
+    const o = { p, e: false, s: false, a: 'fade' };
+    if (conifer) { const w = 3 + ts() * 2; b.cyl({ ...o, m: 'r_tline' }, w, th, tx, 0, tz, 'y', 6, 0.4); b.cyl({ ...o, m: 'r_tlineD' }, w * 1.02, th * 0.32, tx, 0, tz, 'y', 6, w * 0.7); }   // two-tone: a darker lower ring
+    else {   // low round deciduous clump: a flattened sphere, darker underneath
+      const w = 4 + ts() * 2;
+      b.push({ ...o, m: 'r_tline2' }, new THREE.SphereGeometry(1, 8, 5).deleteAttribute('uv').scale(w, th * 0.3, w).translate(tx, th * 0.5, tz));
+      b.push({ ...o, m: 'r_tlineD' }, new THREE.SphereGeometry(1, 8, 4).deleteAttribute('uv').scale(w * 0.9, th * 0.14, w * 0.9).translate(tx, th * 0.3, tz));
+    }
+  }
+  for (const [x, z, w, d] of [[225, -5, 40, 60], [235, 80, 36, 50], [30, -175, 60, 40], [-75, -190, 60, 40]]) {   // light-grey warehouses, 6 m tall
+    b.box({ p, m: 'r_neigh', e: false, s: false, a: 'fade' }, w, 6, d, x, 0, z);
+    b.box({ p, m: 'r_neighR', e: false, s: false, a: 'fade' }, w - 1, 0.3, d - 1, x, 6, z);
+    for (let k = 0; k < 3; k++) b.box({ p, m: 'r_neighR', e: false, s: false, a: 'fade' }, 3, 1.2, 2, x - w / 3 + k * (w / 3), 6.3, z + d / 5);
+    b.box({ p, m: 'r_neighR', e: false, s: false, a: 'fade' }, w + 0.1, 0.7, d + 0.1, x, 5.5, z);   // darker parapet line
+    const ax = Math.abs(x - cx0) > Math.abs(z - cz0), sg = ax ? Math.sign(cx0 - x) : Math.sign(cz0 - z);   // dock doors on the wall facing the site
+    for (let k = 0; k < 3; k++) { const u = (k - 1) * 9; ax ? b.box({ p, m: 'r_dark', e: false, s: false, a: 'fade' }, 0.3, 3.2, 3, x + sg * (w / 2), 0, z + u) : b.box({ p, m: 'r_dark', e: false, s: false, a: 'fade' }, 3, 3.2, 0.3, x + u, 0, z + sg * (d / 2)); }
+  }
+
+  // people for scale: a few standing figures (1.75 m, dark clothes) near the entries
+  const person = (x, z, ry, tall = 1) => {
+    const f = (m, e) => ({ p, m, e: false, s: false, a: 'drop', ...e });
+    for (const sd of [-1, 1]) b.cyl(f('r_ppant'), 0.085, 0.82 * tall, x + Math.cos(ry) * sd * 0.1, 0, z - Math.sin(ry) * sd * 0.1, 'y', 6);   // legs
+    b.cyl(f('r_pcoat'), 0.2, 0.68 * tall, x, 0.8 * tall, z, 'y', 8, 0.17);   // torso
+    for (const sd of [-1, 1]) b.cyl(f('r_pcoat'), 0.055, 0.62 * tall, x + Math.cos(ry) * sd * 0.26, 0.82 * tall, z - Math.sin(ry) * sd * 0.26, 'y', 5);   // arms
+    b.ico(f('r_skin'), 0.115 * tall, x, 1.63 * tall, z, 1);   // head
+    b.contact(p, x, z, 0.6, 0.45, ry, 0.25);
+  };
+  person(-1.4, 26.4, 0.2); person(1.1, 25.9, -0.4, 0.97); person(6.2, 26.6, 0.1, 1.03); person(-26.6, 10.1, 0.3);
 
   // corner monument sign on the lawn by the entry drive (owner photo 112834): cream face, dark blue frame and posts
-  const navy = { p, m: 'navy' };
+  const navy = { p, m: 'r_navy' };
   const MX = 63.5, MZ = 40.5;
   for (const dx of [-1.35, 1.35]) b.box(navy, 0.16, 1.9, 0.16, MX + dx, 0, MZ);
   b.box(navy, 2.7, 1.38, 0.12, MX, 0.46, MZ);
   for (const sd of [1, -1]) decal(2.5, 1.25, MX, 1.15, MZ + sd * 0.065, sd > 0 ? 0 : Math.PI, 2);
-  for (let i = 1; i <= 4; i++) b.cyl({ p, m: 'conifer', e: false }, 0.06, 1.1, MX + 1.6 + i * 1.1, 0, MZ - i * 0.75, 'y', 6);   // green posts toward the entry drive
-  b.box({ p, m: 'concrete', e: false, s: false, a: 'fade' }, 1.6, 0.06, 1.6, 60.5, 0, 39.6);   // vault lid on the lawn
+  for (let i = 1; i <= 4; i++) b.cyl({ p, m: 'r_pine', e: false }, 0.06, 1.1, MX + 1.6 + i * 1.1, 0, MZ - i * 0.75, 'y', 6);   // green posts toward the entry drive
+  b.box({ p, m: 'r_conc', e: false, s: false, a: 'fade' }, 1.6, 0.06, 1.6, 60.5, 0, 39.6);   // vault lid on the lawn
 
   // flagpole on the lawn by the west (left) arched entry, a plain flag on it
   const FX = -32.5, FZ2 = 22.5, FH = 9;
-  b.cyl({ p, m: 'concrete', e: false }, 0.45, 0.25, FX, 0, FZ2, 'y', 10);
-  b.cyl({ p, m: 'wall', e: false }, 0.09, FH, FX, 0, FZ2, 'y', 8, 0.05);
-  b.cyl({ p, m: 'wall', e: false }, 0.13, 0.22, FX, FH, FZ2, 'y', 8);   // finial
+  b.cyl({ p, m: 'r_conc', e: false }, 0.45, 0.25, FX, 0, FZ2, 'y', 10);
+  b.cyl({ p, m: 'r_white', e: false }, 0.09, FH, FX, 0, FZ2, 'y', 8, 0.05);
+  b.cyl({ p, m: 'r_white', e: false }, 0.13, 0.22, FX, FH, FZ2, 'y', 8);   // finial
   for (const sd of [1, -1]) decal(2.3, 1.2, FX - 1.25, FH - 0.75, FZ2 + sd * 0.01, sd > 0 ? 0 : Math.PI, 3);
-  for (const [x, z, h] of [[-55, -30, 9], [-57, -22, 11], [-54, -14, 8], [-58, -6, 10], [-55, 2, 9], [-57, 10, 11], [-54, 18, 8]]) b.tree({ p, a: 'drop' }, x, z, h);
 
   b.contact(p, (bx0 + bx1) / 2, (bz0 + bz1) / 2, bx1 - bx0, bz1 - bz0, 0, 3).contact(p, (px0 + px1) / 2, (bz1 + pz1) / 2, px1 - px0, pz1 - bz1, 0, 2)
     .contact(p, gc, gzc, gw, gl, 0, 3);
 
-  // logos: one mesh with the shared texture, riding on the wall group (its phase, motion and fade); tinted like the walls
+  // logos: one mesh with the shared texture, riding on a white-painted group (its phase, motion and fade)
   const finish = b.finish.bind(b);
   b.finish = () => {
     const res = finish();
-    const host = res.groups.find((g) => g.mat === 'wall' && g.anim === 'grow' && g.lines);
+    const host = res.groups.find((g) => g.mat === 'r_white');
     if (!host || !decals.length) return res;
     const mat = new THREE.MeshStandardMaterial({ map: logoTexture(), roughness: 0.7, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const mesh = new THREE.Mesh(mergeGeometries(decals, false), mat);
-    mesh.onBeforeRender = () => {
-      const m = host.mesh.material;
-      if (m) { mat.color.copy(m.color); mat.opacity = m.opacity; }
-    };
+    mesh.onBeforeRender = () => { const m = host.mesh.material; if (m) mat.opacity = m.opacity; };
     host.mesh.add(mesh);
     host.mesh.add(christmas({ FX, FZ: FZ2, FH, wreath: [gc, 3.5, gz1 + pd + 0.02] }));
     return res;

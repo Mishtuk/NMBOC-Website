@@ -1,0 +1,123 @@
+# HQ 3D model: realism build, round 1 (3D builder, 2026-12-06)
+
+Goal (TODO item 1): the Ivyland HQ must look like the real building; it becomes the realism standard for the other buildings.
+Source of truth: `docs/research/hq-reference.md` (realism sheet round 6) and the owner screenshots in `downloads/refs/hq/`.
+Nothing is downloaded or copied from Google imagery: every texture is drawn in code. Not committed.
+
+## What changed
+Files: `demo/public/js/tour/real.js` (new), `buildings/hq.js` (build rewritten), `kit.js`, `stage.js`.
+
+**Shared pipeline (reusable by the other buildings)**
+- `real.js`: procedural canvas textures with bump maps (split-face block in running bond, ribbed metal panel with seams and
+  fasteners, fieldstone, concrete with expansion joints and saw cuts, asphalt with aggregate, cracks and sealed patches,
+  dormant lawn, roof membrane with roll seams, sectional door, chain-link as an alpha mesh), all at most 1024 px, 1 unit = 1 m;
+  `weather()` shader tweak (darker wall base, darker band under the coping, rain streaks below it); `makeSky()` (procedural
+  gradient sky with soft clouds and a sun disc: environment map for glass and metal reflections, plus the background);
+  `boxUV()` (world-scale UVs, because the kit strips UVs).
+- `kit.js`: materials whose key starts with `r_` get world-scale UVs and no edge lines; `b.remap` maps the kit's palette keys
+  (cars, rooftop units, light poles) onto a building's own materials; `b.uvSwap` turns stripes on flat faces.
+- `stage.js`: `config.realistic` buildings bring their own materials (`mod.materials`), ignore the scheme colours (snow season
+  still turns lawn and roofs white), and get their own rig through `applyRig()`: ACES tone mapping, procedural sky as background
+  and environment, warm sun with soft sky fill, own ground texture, faded lot paint. Every other building keeps the shared Neutral
+  rig (checked: switching A to D to B to D restores the right tone mapping each time).
+
+**HQ geometry (layout, footprint and heights kept: they already matched the aerial)**
+- Tan split-face block fronts with a foundation course, coping overhanging both faces, lighter arch surrounds.
+- Five arched entries rebuilt with a real 0.34 m reveal (extruded ring with the doorway cut out), dark recess, glass to the arch
+  top, bronze door frame, mullions, transom, threshold, wall packs either side.
+- Windows: glass recessed behind a bronze frame, mullions, concrete sill; white 6-light vinyl windows on the gable building.
+- Round white downspouts with straps, collector heads, elbows and boots; scuppers at the rear.
+- Rear: 7 dock doors with dark seals, dock plates, bumper pads, concrete aprons, yellow bollards; 2 drive-in doors with trim and
+  ramps; sign panel with a frame; wall packs. White corner and base trim on the blue bar.
+- Gable building: ribbed blue panels (ribs now texture, not boxes), stone wainscot with cap, ribbed light-grey roof with ridge cap,
+  rake fascia, gutters, downspouts, portico.
+- Site: asphalt in three tones (lot, road, yard) with cracks and patches, light concrete curbs and walks with joints, yellow curb
+  paint, ADA symbols, faded paint, chain-link fence (alpha mesh, posts, rails), utility poles with three sagging wires, fire
+  hydrant, winter-bare branching trees (birch and maple, recursive limbs), young staked trees with mulch rings and ties, dark
+  pine belt. The lawn is now the stage's ground plane (dormant olive and straw), so the old display plinth is gone.
+- Roof: membrane texture, faded east section, rooftop units, fans, hatch with a safety post, vents (positions unchanged).
+
+## Numbers
+- Draw calls 70, 47k triangles, 29 textures; texture generation 154 ms, geometry build
+  27 ms, cold first load 0.6 s in headless software rendering. Textures only exist when the HQ is first shown.
+- `node --test` 189/189 pass. kit check-site PASS on `/tour.html` (`MSYS_NO_PATHCONV=1 node V:/BaseWebsiteTemplate/tools/check-site.mjs http://127.0.0.1:4321 /tour.html`).
+- Reduced motion, WebGL fallback, hotspots and the export API are untouched (HQ has no hotspot anchors).
+
+## Shots (`.work/shots/hq-r1/`, made by `node .work/hq-shots.mjs <outDir> [dark] [view prefixes]`, needs `npm run serve`)
+`0-home-view.png` (the tour's default camera), `1-front-entry.png`, `2-dock-side.png`, `3-aerial.png`, `4-facade-close.png`
+(materials), `5-gable-corner.png`, `6-west-wing.png`, plus `0-home-view-dark.png` and `3-aerial-dark.png`. `base/` holds the
+previous stylized model from the same cameras for comparison.
+
+## Known gaps (round 2 candidates)
+1. Cars are still the kit's boxy sedans, SUVs and pickups with near-black windows; no wheel arches, mirrors are tiny. Biggest
+   remaining "model" tell. A realistic car set (shared) would lift every building.
+2. Trees: bare limbs are straight struts with uniform thickness; no tapered branches or fine twig mass, pines are plain cones.
+3. Far ground (beyond the lot) is one repeating lawn texture with visible tiling at grazing angles; no neighbouring buildings,
+   fields or hedgerows as in the reference context.
+4. Walls: weathering is procedural (base, band, streaks) not per-wall; no real wall-surface ambient occlusion in corners, no
+   expansion joints in the block, no light-fixture glow at dusk (dark theme shows no lit windows or wall packs).
+5. Windows reflect the procedural sky only (no interior), arch doors have no handles or signage; wall packs are boxes.
+6. Dark theme is a plain dusk (dim ACES), not a night scene with lit fixtures.
+7. Asphalt has no tyre-wear darkening in the aisle; sealed patches are rectangles. Curbs are square-topped (no rounded edge).
+8. The rear sign keeps the NMBOC mark and name on a white panel (as in D24); swap to a plain unlabeled panel if the rule is read strictly.
+9. Real-device frame time not measured (headless software GL only); expect 70 calls plus the shadow pass to be fine on a mid laptop.
+
+## Round 2 (3D builder, 2026-12-06): art-director fix list (hq-realism-r1.md, 6.5/10) applied
+Files: `real.js`, `kit.js`, `stage.js`, `buildings/hq.js`. Textures still all procedural; nothing committed.
+
+Done, in the director's order:
+1. Asphalt: patches are soft irregular blobs 7% darker (blur 6 px), max 2 per texture; the black rectangle patches on the road are gone.
+   Tyre-wear band in the aisle NOT done (needs a soft-edged decal).
+2. Blue metal: `#22508f`, roughness 0.55, metalness 0.15; texture tile = full wall height 6.8 m (seam stripe gone, seam now faint);
+   rib shading 1.06/0.9.
+3. Cars (`kit.js carReal`, used by any building that sets `b.remap`): bevelled side-profile body with wheel arches, raked greenhouse
+   at 86% width under a 70%-width roof, black inset tyres with rim centres, sedan 1.42 / SUV 1.64 / pickup 1.76 m tall,
+   `MeshPhysicalMaterial` clearcoat paint, mix 30 black / 25 grey / 20 off-white / 15 silver / 5 red / 5 navy (new `PAINT` keys).
+4. Contact shadow: second tighter pad under each car; `WALL.base` 0.4 over 0.6 m; coping 0.5 x 0.16 m (a shadow line under it).
+5. Fence: the chain-link texture was never applied (`maps()` got the texture, not `{map}`), which is why it rendered as solid white
+   panels. Fixed, plus thin wire (1024 px, 2 px), grey `#6f7479`, opacity 0.45, no depth write.
+6. Ground context: farmland ring (fades in 120 to 190 m, big tone patches and furrows), ~200 tree-line cones and crowns at
+   250 to 400 m, four light-grey neighbour warehouses, fog 150/650 (`config.fog`, `stage.js`).
+7. Glass: near-black `#1c2329`, Fresnel `MeshPhysicalMaterial`; arch recess is a `#0e1012` void behind it.
+8. Block: jitter 0.98 to 1.02, mortar `#a2998a`, large faint blotches, bump 1.4, base `#a89a82`, streak 0.14.
+9. Trees: bark `#5e5348`, birch trunk `#b8b3a8`, crossed twig alpha cards (own UVs: `b.keepUV`) on the three big trees.
+10. Sky: overcast zenith `#9fb0c4` / horizon `#dfe3e6`, wide cloud bands, 2 px blur; rig: sun 2.2, hemi 0.75, env 0.8, exposure 1.0,
+    shadow radius 4. The equirect background showed a bright vertical streak along its seam (atan branch cut), so the sky is now
+    drawn as a camera-following sphere (`stage.skyDome`).
+11. Dock: seals `#26282b` and slimmer, sign 3.0 x 1.4 m over a dock door clear of the downspout, small steel wall packs with
+    light lens, grey foreground boxes removed.
+12. Fieldstone: irregular polygons 0.15 to 0.45 m, dark joints, 10% tan; people: four 1.75 m figures by the entries; ADA squares are
+    discs with a glyph. Shot harness: viewport 1100 so the 1600 x 1000 frame has no grey band; two street-level shots added.
+
+Not done: GTAOPass, rain streaks per bay beyond the shader's, dusk fixtures glow, tyre-wear band.
+Checks: `node --test` 189/189, check-site PASS on `/tour.html`.
+
+Shots in `.work/shots/hq-r2/` (same cameras as hq-r1, `node .work/hq-shots.mjs .work/shots/hq-r2`): `0-home-view`, `1-front-entry`,
+`2-dock-side`, `3-aerial`, `4-facade-close`, `5-gable-corner`, `6-west-wing`, dark `0-home-view-dark`, `3-aerial-dark`, and the
+new pass/fail pair `7-street-front` (cam 2.4 m, FOV 45, vs photo 100711) and `8-street-se` (vs 100736).
+
+## Round 3 (3D builder, 2026-12-06): art-director fix list (hq-realism-r2.md, 7.0/10) applied
+Files: `real.js`, `kit.js`, `buildings/hq.js`. Procedural only, nothing committed. `node --test` 189/189, check-site PASS on `/tour.html`.
+Shots in `.work/shots/hq-r3/` (identical cameras to hq-r2, dark `0-home-view-dark`, `3-aerial-dark` re-shot).
+
+1. **Colour space.** Audit: every colour canvas map already went through `tex()` with `colorSpace = SRGBColorSpace` (block, rib, stone, concrete,
+   asphalt, lawn, roof, door, chain, twig, farm, sky, logo); bump maps are linear. So the fix was a no-op and the electric blue was ACES
+   darkening and saturating a deep base (`#22508f` rendered `#0d397a`). Fixed by value: rib base `#54698e`, measured mid-wall
+   `#3b527a` (shade) and `#506589` (sun), target `#34507a` to `#3c5a86`. Anisotropy 16 on all textures (moire fix, item 9).
+2. **Block hue.** Base `#857b6d`, mortar `#7c7264`; measured shot 7 `#8f8475` to `#9c9282` (target `#8a8072` to `#958a7a`). Arch surrounds untinted
+   (no weathering, so a touch lighter).
+3. **Sky.** 3072 x 1536 canvas: hazy `#dfe3e6` band below 8 deg, blue gaps `#8ea6c4`, about 210 cloud clusters from 8 to 66 deg (tops
+   `#eef0f2`, undersides `#a9b0b8`), wider near the horizon. The env map stays uniform overcast. Clouds are soft (texture magnified), not crisp.
+4. **Lawn.** Base `#667f39`, three big dry blotches per tile (`#7d8f45` to `#8c8a55`), noise +-6 %; measured `#6d8841` to `#7b9048` (target `#6f8a40` to `#7d8a4a`).
+   Kerb strip NOT done (needs geometry). Farmland ring made greener to meet the lawn.
+5. **Road.** Lightning cracks replaced by 1 px faint hairlines under 1.5 m; repair blobs base x 0.85, blur 10 px; two soft worn-track bands per tile;
+   road base `#55565a`, lot `#2c2e31`. Manhole discs NOT done.
+6. **Trees.** Crossed cards gone: about 12 round-alpha cards of 2 to 3.5 m at the level-2 branch tips (random yaw, tilt +-30 deg), twig `#6b5f55` with 20 % `#9a9088`,
+   no hole; young trees get one 1.2 m card. Still reads as clumps at 30 m.
+7. **Cars.** Roof box a shade darker (it mirrored the bright sky, the "white roof boxes"); car clearcoat env 0.7; glass `#15191d`, roughness 0.05, env 1.2;
+   bevel 3 segments; paint 35 black / 25 grey / 15 white / 10 silver / 10 red / 5 slate. Shoulder crease NOT done. Still boxy at street height.
+8. **Dock seals.** Sides 0.25 m, header 0.35 m, `#2f3134` rough 0.9, 0.05 m darker inner strips, black 0.1 x 0.3 x 0.25 m bumpers.
+9. **Stone / moire.** Stone `#7a7b7c` to `#959189`, joints `#55524d`; anisotropy 16 (rib moire).
+10. **Distant context.** Far conifers two-tone, half the far trees are low flattened deciduous clumps (`#5a5a4a`), warehouses get a darker parapet line and 3 dock doors.
+
+Known gaps: car silhouettes, soft sky, kerb-edge lawn strip, manholes, shoulder crease, tree crowns still clumpy.
