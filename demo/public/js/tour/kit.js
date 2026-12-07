@@ -1,7 +1,7 @@
 // Procedural geometry kit. Every piece is tagged with the phases it is visible in, a palette material and an
 // entry animation; pieces sharing those tags are merged into one mesh so a whole building stays ~50 draw calls.
 import * as THREE from 'three';
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boxUV } from './real.js';
 
 const _m = new THREE.Matrix4();
@@ -15,7 +15,7 @@ const FLAT = new Set(['ground', 'earth', 'asphalt', 'concrete', 'floor']);
 // the paints follow the light, dark and colour schemes (US shares: white, grey and silver, black, blue, red)
 const PAINT = { wall: '#ffffff', carSilver: '#c3c7cc', carDark: '#5e646c', carBlue: '#6f87a7', carRed: '#ad6259', tail: '#c23a30',
   // realistic mix (US lot, owner photo 100711): used by buildings that set b.remap
-  rBlack: '#1a1b1e', rGrey: '#6b6f74', rWhite: '#d9dadb', rSilver: '#a9adb2', rRed: '#8e1f1f', rNavy: '#1f2d4a', rSlate: '#4a5a6e' };
+  rBlack: '#1a1b1e', rGrey: '#6b6f74', rWhite: '#d9dadb', rSilver: '#a9adb2', rRed: '#8e1f1f', rNavy: '#1f2d4a', rSlate: '#4a5a6e', rTail: '#7a1212' };
 const LEGACY = { steel: 'carDark', concrete: 'carSilver' };   // old car bodies -> car paints
 const SNOWY = ['snow', 'christmas'];
 
@@ -39,6 +39,110 @@ function place(geo, x, y, z, ry = 0, rx = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
   _p.set(x, y, z);
   geo.applyMatrix4(_m.compose(_p, _q, _v.set(sx, sy, sz)));   // one transform: scale, turn, move
   return geo;
+}
+
+// ---------- realistic cars: side profiles (front x, y up; origin at the front ground point) ----------
+// nose: from the front bottom up the bonnet; fb: windscreen base; rb: rear of the shoulder (backlight / tailgate base); tail: down the rear;
+// ft, rt: roof front and back. Lower body = the profile with the cabin cut off at the shoulder; the cabin is lofted separately.
+const SUV = { L: 4.9, W: 1.95, yb: 0.45, wr: 0.36, trim: 0.3, ax: [1.0, 3.95], nose: [[0, 0.45], [0.05, 0.9], [1.1, 1.06]], fb: [1.65, 1.1], rb: [4.85, 1.15], tail: [[4.9, 0.45]], ft: [2.35, 1.72], rt: [4.55, 1.7] };
+const scaleSpec = (s, kx, ky, kw) => ({ ...s, L: s.L * kx, W: s.W * kw, yb: s.yb * ky, trim: 0.28, wr: 0.34, ax: s.ax.map((a) => a * kx),
+  nose: s.nose.map(([a, b]) => [a * kx, b * ky]), fb: [s.fb[0] * kx, s.fb[1] * ky], rb: [s.rb[0] * kx, s.rb[1] * ky], tail: s.tail.map(([a, b]) => [a * kx, b * ky]),
+  ft: [s.ft[0] * kx, s.ft[1] * ky], rt: [s.rt[0] * kx, s.rt[1] * ky] });
+const CARSPEC = {
+  sedan: { L: 4.85, W: 1.85, yb: 0.35, wr: 0.33, trim: 0.22, ax: [0.95, 3.85], nose: [[0, 0.35], [0.05, 0.64], [0.9, 0.84]], fb: [1.75, 0.88], rb: [4.35, 0.98], tail: [[4.85, 0.92], [4.85, 0.35]], ft: [2.55, 1.42], rt: [3.6, 1.42] },
+  suv: SUV,
+  csuv: scaleSpec(SUV, 4.4 / 4.9, 1.62 / 1.75, 1.8 / 1.95),
+};
+for (const s of Object.values(CARSPEC)) s.hr = (s.W / 2 - 0.1) * 0.82;   // roof half-width
+const CARPARTS = new Map();
+const chaikin = (pts, n) => {
+  for (let k = 0; k < n; k++) {
+    const o = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); }
+    o.push(pts[pts.length - 1]); pts = o;
+  }
+  return pts;
+};
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+/** A flat quad a-b-c-d facing away from `centre`, pushed `off` m along its normal. */
+function quadGeo(a, b, c, d, centre, off = 0) {
+  const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a)).normalize();
+  const mid = a.clone().add(c).multiplyScalar(0.5);
+  if (n.dot(mid.sub(centre)) < 0) { n.negate(); [b, d] = [d, b]; }
+  const q = [a, b, c, d].map((v) => v.clone().addScaledVector(n, off));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(q.flatMap((v) => v.toArray()), 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(q.flatMap(() => n.toArray()), 3));
+  g.setIndex([0, 1, 2, 0, 2, 3]);
+  return g;
+}
+const crease = (g, deg = 35) => mergeVertices(toCreasedNormals(g, (deg * Math.PI) / 180));
+function carParts(kind) {
+  if (CARPARTS.has(kind)) return CARPARTS.get(kind);
+  const S = CARSPEC[kind], { L, W, yb, wr, trim, ax, nose, fb, rb, tail, ft, rt, hr } = S, hb = W / 2 - 0.1, parts = [];
+  CARPARTS.set(kind, parts);
+  const Z = (xf) => L / 2 - xf, ar = wr + 0.08, yc = wr, th0 = Math.asin(Math.min(1, Math.max(-1, (yb - yc) / ar)));
+  // the lower body: nose, bonnet, shoulder, tail over the top (corners rounded), then the bottom with a wheel arch at each axle
+  const top = chaikin([...nose, fb, rb, ...tail.slice(0, -1), [tail[tail.length - 1][0], tail[tail.length - 1][1]]], 2);
+  const bottom = [];
+  for (const a of [...ax].reverse()) {
+    for (let i = 0; i <= 10; i++) { const t = th0 + (i / 10) * (Math.PI - 2 * th0); bottom.push([a + ar * Math.cos(t), yc + ar * Math.sin(t)]); }
+  }
+  const sh = (pts) => pts.map(([xf, y]) => new THREE.Vector2(Z(xf), y));
+  const extr = (pts, depth, bev) => {
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), bev ? { depth: depth - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 3 } : { depth, bevelEnabled: false });
+    g.deleteAttribute('uv');
+    return g.translate(0, 0, bev ? -(depth - 2 * bev) / 2 : -depth / 2).rotateY(-Math.PI / 2);
+  };
+  const body = extr(sh([...top, ...bottom]), W, 0.06);
+  const pos = body.attributes.position;   // tumblehome: the upper body narrows toward the shoulder line
+  for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (y > 0.6) pos.setX(i, pos.getX(i) * (1 - (0.07 * Math.min(1, (y - 0.6) / 0.45)))); }
+  parts.push(['paint', crease(body)]);
+  // cabin: roof, windscreen, backlight and sides, narrower at the roof
+  const zf = Z(fb[0]), zr = Z(rb[0]), ztf = Z(ft[0]), ztr = Z(rt[0]), ctr = V3(0, (fb[1] + ft[1]) / 2, (zf + zr) / 2);
+  const P = (s, f, r) => ({ fb: V3(s * hb, fb[1], zf), ft: V3(s * hr, ft[1], ztf), rt: V3(s * hr, rt[1], ztr), rb: V3(s * hb, rb[1], zr) });
+  const L_ = P(-1), R_ = P(1);
+  const lerp = (p, q, t) => p.clone().lerp(q, t);
+  const win = (c00, c10, c11, c01, u0, u1, v0, v1, off) => {   // a sub-window of a quad, bilinear
+    const at = (u, v) => lerp(lerp(c00, c10, u), lerp(c01, c11, u), v);
+    return quadGeo(at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1), ctr, off);
+  };
+  const paintQ = [quadGeo(L_.ft, R_.ft, R_.rt, L_.rt, ctr), quadGeo(L_.fb, R_.fb, R_.ft, L_.ft, ctr), quadGeo(L_.rb, R_.rb, R_.rt, L_.rt, ctr), quadGeo(L_.fb, L_.ft, L_.rt, L_.rb, ctr), quadGeo(R_.fb, R_.ft, R_.rt, R_.rb, ctr)];
+  parts.push(['paint', mergeGeometries(paintQ, false)]);
+  const glass = [win(L_.fb, R_.fb, R_.ft, L_.ft, 0.05, 0.95, 0.07, 0.92, 0.02), win(L_.rb, R_.rb, R_.rt, L_.rt, 0.07, 0.93, 0.12, 0.86, 0.02)];
+  for (const E of [L_, R_]) for (const [u0, u1] of [[0.05, 0.485], [0.515, 0.95]]) glass.push(win(E.fb, E.rb, E.rt, E.ft, u0, u1, 0.14, 0.9, 0.02));
+  parts.push(['glass', mergeGeometries(glass, false)]);
+  // lower cladding: rocker and both bumpers, wrapping the arches (SUVs 0.30 m, sedan 0.22 m)
+  const ytr = yb + trim, fl = ar + 0.06, tt = [], flare = Math.sqrt(Math.max(0, fl * fl - (ytr - yc) * (ytr - yc)));
+  tt.push([-0.012, ytr]);
+  for (const a of ax) {
+    tt.push([a - flare, ytr]);
+    const t0 = Math.asin((ytr - yc) / fl);
+    for (let i = 1; i < 8; i++) { const t = Math.PI - t0 - (i / 8) * (Math.PI - 2 * t0); tt.push([a + fl * Math.cos(t), yc + fl * Math.sin(t)]); }
+    tt.push([a + flare, ytr]);
+  }
+  tt.push([L + 0.012, ytr]);
+  const tb = [[L + 0.012, yb - 0.02]];
+  for (const a of [...ax].reverse()) for (let i = 0; i <= 8; i++) { const t = th0 + (i / 8) * (Math.PI - 2 * th0); tb.push([a + (ar - 0.01) * Math.cos(t), yc + (ar - 0.01) * Math.sin(t)]); }
+  tb.push([-0.012, yb - 0.02]);
+  parts.push(['trim', crease(extr(sh([...tt, ...tb]), W + 0.02, 0), 30)]);
+  // underbody wall behind the wheels (dark inside the arches)
+  const x0 = ax[0] - ar - 0.02, x1 = ax[1] + ar + 0.02, uh = yc + ar - 0.04;
+  parts.push(['under', new THREE.BoxGeometry(W - 0.58, uh - 0.1, x1 - x0).translate(0, (uh + 0.1) / 2, Z((x0 + x1) / 2))]);
+  for (const sx of [-1, 1]) for (const a of ax) {   // tyre and rim, inset 4 cm behind the body face
+    parts.push(['tyre', new THREE.CylinderGeometry(wr, wr, 0.24, 20).deleteAttribute('uv').rotateZ(Math.PI / 2).translate(sx * (W / 2 - 0.16), wr, Z(a))]);
+    parts.push(['rim', new THREE.CylinderGeometry(0.22, 0.22, 0.02, 16).deleteAttribute('uv').rotateZ(Math.PI / 2).translate(sx * (W / 2 - 0.045), wr, Z(a))]);
+  }
+  const bx = (w, h, d, px, py, pz) => new THREE.BoxGeometry(w, h, d).deleteAttribute('uv').translate(px, py, pz);
+  for (const sx of [-1, 1]) {
+    parts.push(['lamp', bx(0.28, 0.1, 0.04, sx * (W / 2 - 0.3), nose[1][1] - 0.06, L / 2 + 0.005)]);
+    const ty = tail[0][1] - 0.14;
+    parts.push(['tail', bx(0.3, 0.1, 0.04, sx * (W / 2 - 0.24), ty, -L / 2 - 0.005)]);
+    parts.push(['paint', bx(0.16, 0.11, 0.12, sx * (W / 2 + 0.02), fb[1] + 0.1, zf - 0.08)]);   // mirrors at the A-pillar base
+    if (kind !== 'sedan') parts.push(['rail', bx(0.05, 0.05, rt[0] - ft[0] - 0.3, sx * (hr - 0.06), ft[1] + 0.025, (ztf + ztr) / 2)]);   // roof rails
+  }
+  parts.push(['trim', bx(W - 0.9, 0.14, 0.04, 0, nose[1][1] - 0.2, L / 2 + 0.01)]);   // grille
+  return parts;
 }
 
 /** Phase range: 0 = existing context (always shown, never highlighted); n = from phase n on; [a,b] = a..b. */
@@ -238,71 +342,24 @@ export class Builder {
     return this;
   }
 
-  /** Realistic car (buildings that set b.remap): side profile extruded and bevelled (hood, deck, wheel arches), a raked
-   *  greenhouse narrower than the body under a painted roof, black tyres inset under the arches. Sedan 1.42 m, SUV 1.64 m,
-   *  pickup 1.76 m tall. */
+  /** Realistic car (buildings that set b.remap). kind 'sedan' | 'suv' | 'csuv' (compact SUV), built once per kind from side
+   *  profiles (see carParts) and cloned per car: raked windscreen, a cabin narrower than the body with real glass, dark lower
+   *  cladding, wheels in arches. Placement jitter (yaw, offset) comes from the caller. */
   carReal(o, x, z, ry, body, kind) {
-    const c = Math.cos(ry), s = Math.sin(ry);
-    const P = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz];
-    const paint = { ...o, m: 'car', e: false, tint: PAINT[LEGACY[body] || body] || PAINT.wall };
-    const glass = { ...o, m: 'tint', e: false }, tyre = { ...o, m: 'line', e: false, s: false }, steel = { ...o, m: 'steel', e: false, s: false };
-    const tail = { ...paint, tint: PAINT.tail }, snow = { ...o, m: 'snow', e: false, s: false, season: SNOWY };
-    const h = (Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
-    kind = kind || (Math.abs(h) < 0.3 ? 'sedan' : Math.abs(h) < 0.8 ? 'suv' : 'pickup');
-    const K = {
-      sedan: { L: 4.7, W: 1.82, yb: 0.28, wr: 0.33, hoodF: 0.8, deck: 0.92, belt: 0.95, roof: 1.42, zfb: 1.0, zft: 0.2, zrt: -0.85, zrb: -1.5, fo: 0.95, ro: 1.0 },
-      suv: { L: 4.7, W: 1.9, yb: 0.34, wr: 0.36, hoodF: 0.95, deck: 1.1, belt: 1.1, roof: 1.64, zfb: 0.95, zft: 0.3, zrt: -1.55, zrb: -1.8, fo: 0.95, ro: 0.95 },
-      pickup: { L: 5.4, W: 2.0, yb: 0.4, wr: 0.38, hoodF: 1.0, deck: 1.0, belt: 1.12, roof: 1.76, zfb: 1.0, zft: 0.45, zrt: -0.5, zrb: -0.65, fo: 1.0, ro: 1.1 },
-    }[kind];
-    const { L, W, yb, wr, hoodF, deck, belt, roof, zfb, zft, zrt, zrb, fo, ro } = K;
+    const h = Math.abs((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1);
+    kind = kind || (h < 0.4 ? 'sedan' : h < 0.75 ? 'suv' : 'csuv');
+    const tint = PAINT[LEGACY[body] || body] || PAINT.wall;
+    const paint = { ...o, m: 'car', e: false, tint }, tail = { ...o, m: 'car', e: false, tint: PAINT.rTail };
+    const M = {
+      paint, tail, trim: { ...o, m: 'trim', e: false, s: false }, under: { ...o, m: 'line', e: false, s: false },
+      glass: { ...o, m: 'tint', e: false }, lamp: { ...o, m: 'light', e: false, s: false }, tyre: { ...o, m: 'line', e: false, s: false },
+      rim: { ...o, m: 'rim', e: false, s: false }, rail: { ...o, m: 'steel', e: false, s: false },
+    };
     this.contact(o.p, x, z, 2.1, 4.6, ry, 0.7);
     this.contact(o.p, x, z, 1.7, 3.9, ry, 0.3);   // tighter, darker core under the body
-    const side = (pts, d, bev) => {   // (z, y) outline -> extruded across the car, centred, width d
-      const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([u, v]) => new THREE.Vector2(u, v))),
-        bev ? { depth: d - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * 1.5, bevelSegments: 3 } : { depth: d, bevelEnabled: false });
-      g.deleteAttribute('uv');
-      g.translate(0, 0, bev ? -(d - 2 * bev) / 2 : -d / 2).rotateY(-Math.PI / 2);
-      return mergeVertices(g);
-    };
-    const fa = L / 2 - fo, ra = -L / 2 + ro, ar = wr + 0.08, pts = [[-L / 2, yb]];
-    for (const a of [ra, fa]) {
-      pts.push([a - ar, yb]);
-      for (let i = 0; i <= 8; i++) { const t = Math.PI - (i / 8) * Math.PI; pts.push([a + ar * Math.cos(t), wr + 0.04 + ar * Math.sin(t)]); }
-      pts.push([a + ar, yb]);
-    }
-    pts.push([L / 2, yb], [L / 2, yb + 0.36], [L / 2 - 0.06, hoodF - 0.12], [L / 2 - 0.2, hoodF], [zfb, belt - 0.03], [zrb, belt - 0.03]);
-    if (deck < belt - 0.03) pts.push([zrb, deck]);
-    pts.push([-L / 2 + 0.12, deck], [-L / 2, deck - 0.1]);
-    this.push(paint, place(side(pts, W - 0.04, 0.08), x, 0, z, ry));   // rounded shoulders: bevel 3 segments
-    this.push(glass, place(side([[zfb, belt - 0.03], [zft, roof - 0.04], [zrt, roof - 0.04], [zrb, belt - 0.03]], W * 0.86, 0), x, 0, z, ry));   // greenhouse
-    let [px, pz] = P(0, (zft + zrt) / 2);
-    this.box({ ...paint, tint: new THREE.Color(paint.tint).multiplyScalar(0.8).getStyle() }, W * 0.7, 0.07, zft - zrt + 0.05, px, roof - 0.07, pz, ry);   // roof: 70 % of the body width, a shade darker (it mirrors the bright sky)
-    this.box(snow, W * 0.64, 0.06, zft - zrt - 0.05, px, roof, pz, ry);
-    [px, pz] = P(0, (zft + zrt) / 2 - 0.1);
-    for (const sx of [-1, 1]) {
-      const [bx, bz] = P(sx * W * 0.43, (zrt + zrb) / 2 + 0.25); this.box(paint, 0.05, roof - belt, 0.12, bx, belt, bz, ry);   // C pillar
-      [px, pz] = P(sx * W * 0.43, (zft + zrt) / 2 + 0.1); this.box({ ...paint, fine: true }, 0.05, roof - belt - 0.05, 0.08, px, belt, pz, ry);   // B pillar
-      for (const a of [ra, fa]) {   // tyre with a lighter rim centre, inset under the arch
-        const [ax, az] = P(sx * (W / 2 - 0.34), a), [bx2, bz2] = P(sx * (W / 2 - 0.12), a);
-        this.pipe(tyre, [ax, wr, az], [bx2, wr, bz2], wr, 10);
-        const [cx, cz] = P(sx * (W / 2 - 0.19), a), [dx, dz] = P(sx * (W / 2 - 0.115), a);
-        this.pipe(steel, [cx, wr, cz], [dx, wr, dz], wr * 0.6, 8);
-      }
-      [px, pz] = P(sx * (W / 2 - 0.25), L / 2 - 0.02); this.box({ ...glass, fine: true }, 0.34, 0.12, 0.06, px, hoodF - 0.3, pz, ry);   // headlamps
-      [px, pz] = P(sx * (W / 2 - 0.2), -L / 2 + 0.01); this.box(tail, 0.3, 0.14, 0.06, px, deck - 0.32, pz, ry);   // tail lamps
-      [px, pz] = P(sx * (W / 2 + 0.07), zfb - 0.15); this.box({ ...paint, fine: true }, 0.12, 0.1, 0.16, px, belt - 0.02, pz, ry);   // mirrors
-      if (kind === 'suv') { [px, pz] = P(sx * (W / 2 - 0.35), (zft + zrt) / 2); this.box({ ...steel, fine: true }, 0.05, 0.05, zft - zrt - 0.2, px, roof + 0.04, pz, ry); }   // roof rails
-    }
-    [px, pz] = P(0, L / 2 - 0.2); this.box({ ...glass, fine: true }, W - 0.9, 0.18, 0.05, px, hoodF - 0.42, pz, ry);   // grille
-    const dk = { ...o, m: 'line', e: false, s: false };
-    [px, pz] = P(0, 0); this.box(dk, W - 0.3, yb - 0.1, L - 1.2, px, 0.1, pz, ry);   // underbody: dark behind the arches
-    if (kind === 'pickup') {   // bed rails and tailgate on the open bed
-      const b0 = zrb - 0.05, b1 = -L / 2 + 0.05, bl = b0 - b1;
-      for (const sx of [-1, 1]) { [px, pz] = P(sx * (W / 2 - 0.04), (b0 + b1) / 2); this.box(paint, 0.08, 0.4, bl, px, deck, pz, ry); }
-      [px, pz] = P(0, b1 + 0.04); this.box(paint, W, 0.4, 0.08, px, deck, pz, ry);
-      [px, pz] = P(0, b0 - 0.04); this.box(paint, W, 0.4, 0.08, px, deck, pz, ry);
-      [px, pz] = P(0, (b0 + b1) / 2); this.box({ ...tyre, fine: true }, W - 0.2, 0.02, bl - 0.12, px, deck + 0.005, pz, ry);   // bed liner
-    }
+    for (const [role, geo] of carParts(kind)) this.push(M[role], place(geo.clone(), x, 0, z, ry));
+    const sp = CARSPEC[kind], [rf, rr] = [sp.ft, sp.rt], zc = sp.L / 2 - (rf[0] + rr[0]) / 2, c = Math.cos(ry), s = Math.sin(ry);
+    this.box({ ...o, m: 'snow', e: false, s: false, season: SNOWY }, 2 * sp.hr - 0.2, 0.05, rr[0] - rf[0] - 0.1, x + s * zc, rf[1] + 0.005, z + c * zc, ry);   // snow on the roof
     return this;
   }
 

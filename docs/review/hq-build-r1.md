@@ -121,3 +121,34 @@ Shots in `.work/shots/hq-r3/` (identical cameras to hq-r2, dark `0-home-view-dar
 10. **Distant context.** Far conifers two-tone, half the far trees are low flattened deciduous clumps (`#5a5a4a`), warehouses get a darker parapet line and 3 dock doors.
 
 Known gaps: car silhouettes, soft sky, kerb-edge lawn strip, manholes, shoulder crease, tree crowns still clumpy.
+
+## Round 4 (3D builder, 2026-12-06): art-director fix list (hq-realism-r3.md, 7.4/10) applied
+Files: `kit.js`, `real.js`, `buildings/hq.js`. Procedural only, nothing committed. `node --test` 189/189, check-site PASS on `/tour.html`.
+Shots in `.work/shots/hq-r4/` (identical cameras, dark `0-home-view-dark`, `3-aerial-dark`). HQ: 92 draw calls, about 139k triangles, 95 geometries.
+
+1. **Cars (`kit.js carReal`, `carParts`).** Built once per kind (sedan 4.85 m, SUV 4.9 m, compact SUV 4.4 m; the pickup is gone) and cloned per car.
+   Lower body = the director's side profile (corners rounded with two Chaikin passes, wheel arches cut in the lower edge) extruded and bevelled
+   with `bevelOffset -bevel` so the silhouette keeps its size, creased normals, a small tumblehome loop on the upper body. The cabin is a separate
+   loft (roof 82 % of the base width, raked windscreen and backlight) with glass quads inset on windscreen, backlight and both sides (B-pillar gap),
+   body-colour roof, no roof box. Dark cladding band (0.22 / 0.30 m) wrapping the arches and both bumpers, dark wall behind the wheels, tyres 0.24 m
+   wide with rim discs 4 cm inside the body, lamps, mirrors, grille, SUV roof rails. Paint: clearcoat 1 / 0.08, rough 0.4, metal 0.35. Placement:
+   yaw +-2.5 deg, offset +-0.25 m, about 22 % of far bays empty, and the front row of shot 7 is forced to black sedan, grey SUV, red compact SUV, white compact SUV.
+2. **Trees (`hq.js bigTree`, `young`, far clumps; `real.js twigTex`).** Big trees 16, 17, 15 m: pale trunk `#8a8279` forking at 2.7 m, four-level recursive skeleton
+   (3 children, 25 to 40 deg, length x 0.7, radius x 0.6, children leave at the end, 3/4 and 1/2 of the limb), every segment two tapered sub-segments with a +-8 deg bend,
+   branches darken to `#6b625a`. Crown = 130 twig cards of 1.9 to 3.1 m (scaled by height) inside an ellipsoid at 0.62 h (radii 0.37 h x 0.33 h), biased to the
+   outer shell (`0.4 + 0.6 cbrt`), random roll and tilt. Card texture: 30 fractal sprays (depth 5, 2 to 3 children, +-35 deg, 0.72 x) in any direction, soft halo copy
+   underneath so a minified card keeps alpha, radial falloff; `alphaTest 0.3`, no alpha-to-coverage (it dithered). Young trees: staked trunk and 4 to 5 tapered
+   whips, no card. Far deciduous clumps: 3 to 4 smooth squashed icospheres `#6e665c`.
+3. **Lawn.** Dormant turf: base `#707245`, green blotches (4) and straw blotches (3) of 6 to 12 m, +-7 % grain, 1 px vertical streaks at 6 %. Measured in shots 7 and 8:
+   `#787c4b` to `#81784e` (target `#76784a` to `#7e7a50`). 0.4 m darker edge strips (`#646843`) along the kerbs and walks (boxes 2 cm proud, not polygonOffset). Farmland ring retinted to meet it.
+4. **Road.** Street base `#403d3a`, soft lighter patch rectangles, wet-look stains (blur 14 px), mid-frequency mottling, denser aggregate, three long 2 px sealed cracks per tile.
+   Measured `#3c3a37` / `#373534` (photo `#3d3936`). Lot stays `#2c2e31`. Manholes: two on the street (lid `#4e4438` in a `#3a3530` ring) and one on the front lawn in a `#8a8780` collar.
+5. **Clouds.** 1700 clusters of 6 to 12 small discs (radius 6 to 24 px), grey base `#a4abb4` under white tops `#f2f3f5` offset up a quarter radius, smaller and flatter toward the
+   horizon, stretched by 1/cos(el) toward the zenith, blur 1.5 px, blue gaps left. Reads as separate cumulus cells (15+ in shot 8), still more fair-weather than the photos' overcast deck.
+6. **Dock seals.** Side pads 0.30 m deep and head pad as bevelled extrusions with a foam texture (lighter top 10 %, pleats every 0.12 m), yellow `#c9a227` guide stripe on each side pad.
+   (`RoundedBoxGeometry` is not vendored, so the extrusion bevel does the job.)
+7. **Rib wall / fence.** Blue metal bump 1.2 to 0.45, roughness 0.6, metal 0.12: the pale wash and moire on the west wall are gone in shot 6. Chain-link melts into a flat 12 % veil between 18 and 40 m (shader),
+   which removes the fence moire.
+8. **People.** Shirts navy, khaki, grey, white; jeans or dark trousers; two figures stand on the front walk turned along it.
+
+Known gaps: car glass and trim are very dark in the aerial; clouds are cumulus not overcast stratocumulus; crown cards read as flat leaves from under 15 m; no shoulder crease on the cars; hotspot, fallback and reduced-motion code untouched.

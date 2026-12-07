@@ -155,7 +155,7 @@ export function concreteTex(base = '#aaa79c', seed = 4) {
 }
 
 /** Asphalt: aggregate speckle, soft dark repair blobs, faint short cracks, optional worn tyre tracks. Tile `m` metres square. */
-export function asphaltTex({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks = 5, patches = 3, blotches = 12, tracks = false } = {}) {
+export function asphaltTex({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks = 5, patches = 3, blotches = 12, tracks = false, lightPatches = 0, stains = 0, sealed = 0 } = {}) {
   const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d'), [r0, g0, b0] = hex(base), ppm = S / m;
   x.fillStyle = base; x.fillRect(0, 0, S, S); bx.fillStyle = '#707070'; bx.fillRect(0, 0, S, S);
   for (let i = 0; i < blotches; i++) blotch(x, rand() * S, rand() * S, 60 + rand() * 200, 'rgba(5,5,6,A)', 0.06 + rand() * 0.08, S, S);
@@ -171,8 +171,20 @@ export function asphaltTex({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks
     for (let q = 0; q < k; q++) { const a = (q / k) * Math.PI * 2, j = 0.7 + rand() * 0.5, px = cx + Math.cos(a) * rw * j, py = cy + Math.sin(a) * rh * j; q ? x.lineTo(px, py) : x.moveTo(px, py); }
     x.closePath(); x.fill(); x.restore();
   }
-  const n = Math.round(S * S / 90);   // fine aggregate: many 1-2 px points
-  for (let i = 0; i < n; i++) { const g = 70 + rand() * 110; x.fillStyle = `rgba(${g},${g},${g + 4},${0.18 + rand() * 0.3})`; x.fillRect(rand() * S, rand() * S, 1 + (rand() < 0.2), 1 + (rand() < 0.2)); }
+  for (let i = 0; i < lightPatches; i++) {   // old patching: big slightly rotated lighter rectangles, soft 3 px edge
+    const cx = rand() * S, cy = rand() * S, rw = ppm * (1 + rand() * 1.8), rh = ppm * (0.7 + rand() * 1.2);
+    x.save(); x.filter = 'blur(3px)'; x.translate(cx, cy); x.rotate((rand() - 0.5) * 0.3);
+    x.fillStyle = rgb(r0 * 1.14, g0 * 1.14, b0 * 1.14); x.globalAlpha = 0.5 + rand() * 0.3; x.fillRect(-rw / 2, -rh / 2, rw, rh); x.restore();
+  }
+  for (let i = 0; i < stains; i++) {   // dark wet-look stains: irregular blurred blotches
+    const cx = rand() * S, cy = rand() * S, rw = ppm * (0.8 + rand() * 2), rh = ppm * (0.5 + rand() * 1.2), k = 9 + Math.floor(rand() * 5);
+    x.save(); x.filter = 'blur(14px)'; x.fillStyle = 'rgba(47,45,43,0.5)'; x.beginPath();
+    for (let q = 0; q < k; q++) { const a = (q / k) * Math.PI * 2, j = 0.6 + rand() * 0.6, px = cx + Math.cos(a) * rw * j, py = cy + Math.sin(a) * rh * j; q ? x.lineTo(px, py) : x.moveTo(px, py); }
+    x.closePath(); x.fill(); x.restore();
+  }
+  if (stains) for (let i = 0; i < 150; i++) blotch(x, rand() * S, rand() * S, 8 + rand() * 40, rand() < 0.5 ? 'rgba(20,18,16,A)' : 'rgba(110,106,100,A)', 0.05 + rand() * 0.08, S, S);   // mid-frequency mottling (worn surface)
+  const n = Math.round(S * S / (stains ? 38 : 90));   // fine aggregate: many 1-2 px points
+  for (let i = 0; i < n; i++) { const g = 60 + rand() * 130; x.fillStyle = `rgba(${g},${g},${g + 4},${0.2 + rand() * 0.35})`; x.fillRect(rand() * S, rand() * S, 1 + (rand() < 0.2), 1 + (rand() < 0.2)); }
   for (let i = 0; i < n / 3; i++) { bx.fillStyle = rand() < 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.4)'; bx.fillRect(rand() * S, rand() * S, 1 + (rand() < 0.3), 1 + (rand() < 0.3)); }
   x.lineCap = 'round';
   for (let i = 0; i < cracks; i++) {   // short faint hairline cracks (1 px, base x 0.8, alpha 0.5, under 1.5 m): wear, not lightning
@@ -182,26 +194,38 @@ export function asphaltTex({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks
     for (let q = 0; q < steps; q++) { qa += (rand() - 0.5) * 0.8; qx += Math.cos(qa) * len; qy += Math.sin(qa) * len; x.lineTo(qx, qy); }
     x.strokeStyle = `rgba(${r0 * 0.8},${g0 * 0.8},${b0 * 0.8},0.5)`; x.lineWidth = 1; x.stroke();
   }
+  for (let i = 0; i < sealed; i++) {   // sealed cracks: long, meandering, 2 px dark lines (crack sealant reads darker and wider than a hairline)
+    let qx = rand() * S, qy = rand() * S, qa = rand() * Math.PI * 2;
+    x.beginPath(); x.moveTo(qx, qy);
+    for (let q = 0; q < 70; q++) { qa += (rand() - 0.5) * 0.5; qx += Math.cos(qa) * 5; qy += Math.sin(qa) * 5; x.lineTo(qx, qy); }
+    x.strokeStyle = 'rgba(42,40,38,0.85)'; x.lineWidth = 2; x.stroke();
+  }
   grain(x, S, S, 9, rand);
   return { map: tex(c, { w: m, h: m }), bump: tex(bc, { w: m, h: m, srgb: false }) };
 }
 
-/** Lawn: green with a few big dry-patch blotches, fine per-pixel noise, short blades. Tile 20 x 20 m. */
+/** Dormant lawn (late autumn, as in the photos): olive base, low-frequency green (about 40 %) and straw (about 25 %) blotches of 6 to 12 m,
+ *  fine per-pixel noise (+-7 %) and 1 px vertical streaks. Tile 20 x 20 m. */
 export function grassTex(seed = 6, S = 1024) {
-  const rand = rng(seed), c = cv(S, S), x = c.getContext('2d');
-  x.fillStyle = '#667f39'; x.fillRect(0, 0, S, S);
-  const dry = ['rgba(125,143,69,A)', 'rgba(140,138,85,A)', 'rgba(132,141,77,A)'];   // #7d8f45 .. #8c8a55
-  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, 220 + rand() * 200, dry[i % 3], 0.75, S, S);   // 3 big low-frequency dry patches per tile
-  for (let i = 0; i < 30; i++) blotch(x, rand() * S, rand() * S, 40 + rand() * 120, rand() < 0.5 ? 'rgba(88,120,48,A)' : 'rgba(128,136,76,A)', 0.1 + rand() * 0.12, S, S);
-  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, 25 + rand() * 40, 'rgba(112,96,62,A)', 0.4, S, S);   // a few worn bare spots
-  const blades = ['#6a8538', '#7b9444', '#5f7a33', '#82924a', '#728a3e'];
-  for (let i = 0; i < 40000; i++) {
+  const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), ppm = S / 20;
+  x.fillStyle = '#707245'; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), 'rgba(99,111,61,A)', 0.9, S, S);    // green patches #6c7a42 (rendered)
+  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), 'rgba(122,108,73,A)', 0.85, S, S);   // straw / brown #867650
+  for (let i = 0; i < 24; i++) blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? 'rgba(96,110,60,A)' : 'rgba(124,116,80,A)', 0.1 + rand() * 0.12, S, S);
+  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, 22 + rand() * 36, 'rgba(100,84,56,A)', 0.4, S, S);   // a few worn bare spots
+  const blades = ['#6a7040', '#79784a', '#5f6a38', '#82774d', '#6e7243'];
+  for (let i = 0; i < 18000; i++) {
     const px = rand() * S, py = rand() * S, a = -Math.PI / 2 + (rand() - 0.5) * 1.6, l = 3 + rand() * 6;
-    x.strokeStyle = blades[Math.floor(rand() * blades.length)]; x.globalAlpha = 0.2 + rand() * 0.25; x.lineWidth = 1;
+    x.strokeStyle = blades[Math.floor(rand() * blades.length)]; x.globalAlpha = 0.18 + rand() * 0.2; x.lineWidth = 1;
     x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
   }
-  x.globalAlpha = 1;
-  grain(x, S, S, 22, rand, 0.3);   // +-6 % per pixel
+  x.globalAlpha = 1; x.lineWidth = 1;
+  for (let i = 0; i < 900; i++) {   // fine directional streaks: 1 px, about 6 % contrast, so it is not felt-like up close
+    const px = Math.floor(rand() * S), py = rand() * S, l = 14 + rand() * 90;
+    x.strokeStyle = rand() < 0.5 ? 'rgba(255,255,230,0.06)' : 'rgba(30,30,10,0.06)';
+    x.beginPath(); x.moveTo(px + 0.5, py); x.lineTo(px + 0.5, py + l); x.stroke();
+  }
+  grain(x, S, S, 16, rand, 0.3);   // +-7 % per pixel
   return { map: tex(c, { w: 20, h: 20 }) };
 }
 
@@ -239,29 +263,42 @@ export function chainTex() {
   return { map: t };
 }
 
-/** Winter crown card: a soft fuzz of fine twigs, alpha fading radially (no square edges, no hole), alpha only (UV 0..1, not world scale). */
+/** Dock-seal foam: dark vertical gradient (the top 10 % a little lighter), faint pleat lines every 0.12 m. Tile 0.48 x 4.4 m (y 0 at the foot). */
+export function foamTex() {
+  const W = 128, H = 1024, c = cv(W, H), x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#3a3c40'); g.addColorStop(0.1, '#33353a'); g.addColorStop(0.14, '#2a2c2f'); g.addColorStop(1, '#26282b');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 4; i++) { x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(i * 32, 0, 2, H); x.fillStyle = 'rgba(0,0,0,0.14)'; x.fillRect(i * 32 + 2, 0, 3, H); }
+  grain(x, W, H, 6, rng(3));
+  return { map: tex(c, { w: 0.48, h: 4.4 }) };
+}
+
+/** Winter crown card: a fractal twig spray growing from the bottom centre (6 levels, 2 to 3 children, +-35 deg, 0.72 x length, line width 4 px
+ *  down to 1.2 px), a blurred copy underneath (so a minified card still holds alpha), radial falloff so no square edge shows. Alpha card, UV 0..1. */
 export function twigTex(seed = 31) {
   const S = 512, rand = rng(seed), c = cv(S, S), x = c.getContext('2d');
   x.clearRect(0, 0, S, S);
-  const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);   // the haze: faint, so a distant crown does not vanish
-  g.addColorStop(0, 'rgba(107,95,85,0.08)'); g.addColorStop(0.6, 'rgba(107,95,85,0.04)'); g.addColorStop(1, 'rgba(107,95,85,0)');
-  x.fillStyle = g; x.fillRect(0, 0, S, S);
   x.lineCap = 'round';
-  const twig = (px, py, a, len, depth) => {
+  const twig = (px, py, a, len, depth, w) => {
     const ex = px + Math.cos(a) * len, ey = py + Math.sin(a) * len;
-    const pale = rand() < 0.2, al = 0.6 + rand() * 0.35;
-    x.strokeStyle = pale ? `rgba(154,144,136,${al})` : `rgba(107,95,85,${al})`; x.lineWidth = depth > 1 ? 2.4 : 1.6;   // #9a9088 20 %, else #6b5f55
+    x.strokeStyle = rand() < 0.3 ? 'rgba(170,163,154,0.9)' : 'rgba(122,114,106,0.9)'; x.lineWidth = w;
     x.beginPath(); x.moveTo(px, py); x.lineTo(ex, ey); x.stroke();
     if (depth <= 0) return;
-    for (let i = 0; i < 2 + (depth > 1); i++) twig(ex, ey, a + (rand() - 0.5) * 1.5, len * (0.55 + rand() * 0.2), depth - 1);
+    const n = depth < 4 ? 3 : 2 + (rand() < 0.45 ? 1 : 0);
+    for (let i = 0; i < n; i++) twig(ex, ey, a + ((i / (n - 1)) * 2 - 1) * 0.61 * (0.6 + rand() * 0.4) + (rand() - 0.5) * 0.25, len * 0.72, depth - 1, Math.max(1.2, w * 0.72));
   };
-  for (let i = 0; i < 90; i++) {   // start near the middle (it is filled, no hole), grow outward
-    const th = rand() * Math.PI * 2, r = rand() * S * 0.08;
-    twig(S / 2 + Math.cos(th) * r, S / 2 + Math.sin(th) * r, th + (rand() - 0.5) * 1.0, 34 + rand() * 30, 3);
+  for (let i = 0; i < 30; i++) {   // sprays from random points in the middle, any direction: an even mat of twigs, no fan or stem shape
+    const th = rand() * Math.PI * 2, r = Math.sqrt(rand()) * S * 0.26;
+    twig(S / 2 + Math.cos(th) * r, S / 2 + Math.sin(th) * r, rand() * Math.PI * 2, S * 0.12, 5, 3.2);
   }
-  x.globalCompositeOperation = 'destination-in';   // round-ish alpha falloff multiplied in: no square edge
-  const f = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-  f.addColorStop(0, 'rgba(0,0,0,1)'); f.addColorStop(0.55, 'rgba(0,0,0,0.9)'); f.addColorStop(1, 'rgba(0,0,0,0)');
+  const sharp = cv(S, S); sharp.getContext('2d').drawImage(c, 0, 0);
+  x.clearRect(0, 0, S, S);
+  x.filter = 'blur(3px)'; x.globalAlpha = 0.6; x.drawImage(sharp, 0, 0);   // soft halo
+  x.filter = 'none'; x.globalAlpha = 1; x.drawImage(sharp, 0, 0);
+  x.globalCompositeOperation = 'destination-in';
+  const f = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S * 0.5);
+  f.addColorStop(0, 'rgba(0,0,0,1)'); f.addColorStop(0.7, 'rgba(0,0,0,0.95)'); f.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = f; x.fillRect(0, 0, S, S);
   x.globalCompositeOperation = 'source-over';
   const t = new THREE.CanvasTexture(c);
@@ -272,8 +309,8 @@ export function twigTex(seed = 31) {
 /** Farmland beyond the lot: big soft tone patches, a few field edges and furrow stripes. Tile 160 m. */
 export function farmTex(seed = 41) {
   const S = 1024, rand = rng(seed), c = cv(S, S), x = c.getContext('2d');
-  x.fillStyle = '#86924e'; x.fillRect(0, 0, S, S);   // greener, to meet the lawn
-  const cols = ['rgba(112,134,70,A)', 'rgba(150,150,92,A)', 'rgba(100,124,64,A)', 'rgba(140,132,90,A)', 'rgba(92,112,62,A)'];
+  x.fillStyle = '#77784a'; x.fillRect(0, 0, S, S);   // dormant olive, to meet the lawn
+  const cols = ['rgba(98,112,64,A)', 'rgba(134,126,84,A)', 'rgba(94,108,60,A)', 'rgba(128,112,78,A)', 'rgba(86,98,58,A)'];
   for (let i = 0; i < 26; i++) blotch(x, rand() * S, rand() * S, 120 + rand() * 260, cols[Math.floor(rand() * cols.length)], 0.3 + rand() * 0.3, S, S);
   for (let i = 0; i < 6; i++) {   // fields: a faint furrow direction per rectangle
     const fx = rand() * S, fy = rand() * S, fw = 160 + rand() * 260, fh = 120 + rand() * 200, ang = rand() < 0.5 ? 0 : Math.PI / 2;
@@ -362,25 +399,25 @@ export function makeSky(renderer, sunDir, dark = false) {
   for (let i = 0; i <= 32; i++) { const v = i / 32, y = Math.sin((0.5 - v) * Math.PI), col = bgAt(y, new THREE.Color()); g.addColorStop(v, `#${col.getHexString(THREE.SRGBColorSpace)}`); }
   x0.fillStyle = g; x0.fillRect(0, 0, W, H);
   if (!dark) {
+    // stratocumulus deck: many small cumulus cells, each a cluster of 6 to 12 overlapping discs, dark grey base drawn first, white tops
+    // offset up by a quarter of the radius; smaller and flatter toward the horizon (perspective); blue gaps left over about 25 % of the dome
     const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-    const puff = (cx, cy, rx, ry, col, a) => {
-      for (const ox of [-W, 0, W]) {   // wrapped across the seam
-        x0.save(); x0.translate(cx + ox, cy); x0.scale(rx / ry, 1);
-        const rg = x0.createRadialGradient(0, 0, 0, 0, 0, ry); rg.addColorStop(0, col.replace('A', a)); rg.addColorStop(1, col.replace('A', 0));
-        x0.fillStyle = rg; x0.fillRect(-ry, -ry, ry * 2, ry * 2); x0.restore();
-      }
+    const disc = (cx, cy, rx, ry, col, a) => {
+      x0.globalAlpha = a; x0.fillStyle = col;
+      for (const ox of [-W, 0, W]) { x0.beginPath(); x0.ellipse(cx + ox, cy, rx, ry, 0, 0, Math.PI * 2); x0.fill(); }   // wrapped across the seam
     };
-    const puffs = [];
-    for (let i = 0; i < 210; i++) {   // clusters between 8 and 66 deg elevation, flattened and wider toward the horizon (perspective)
-      const el = 8 + Math.pow(rand(), 0.85) * 58, cx = rand() * W, cy = H * (0.5 - el / 180), sz = (0.8 + rand() * 1.2) * K;
-      const fade = sm(8, 18, el) * (1 - sm(52, 70, el)), st = 1 + (1 - el / 66) * 0.6, n = 6 + Math.floor(rand() * 5);
-      for (let k = 0; k < n; k++) puffs.push([cx + (rand() - 0.5) * 60 * sz * st, cy + (rand() - 0.5) * 14 * sz, (9 + rand() * 12) * sz, st, fade]);
+    for (let i = 0; i < 1700; i++) {
+      const el = 8 + Math.pow(rand(), 0.9) * 62, cx = rand() * W, cy = H * (0.5 - el / 180);
+      const s = (0.45 + 0.55 * sm(8, 40, el)) * (0.8 + rand() * 0.5), ys = 0.35 + 0.65 * sm(8, 38, el), xs = Math.min(2.2, 1 / Math.max(0.45, Math.cos((el * Math.PI) / 180)));
+      const fade = sm(8, 13, el) * (1 - 0.4 * sm(55, 70, el)), n = 6 + Math.floor(rand() * 7), cl = [];
+      for (let k = 0; k < n; k++) { const r = (6 + rand() * 18) * s; cl.push([cx + (rand() - 0.5) * 60 * s * xs, cy + (rand() - 0.5) * 18 * s * ys, r]); }
+      for (const [px, py, r] of cl) disc(px, py, r * xs, r * ys, '#a4abb4', 0.95 * fade);          // dark base
+      for (const [px, py, r] of cl) disc(px, py - r * 0.25 * ys, r * xs, r * ys, '#f2f3f5', 0.95 * fade);   // sunlit top, up 25 % of r
     }
-    for (const [px, py, r, st, f] of puffs) puff(px, py + r * 0.4, r * 1.6 * st, r * 0.7, 'rgba(169,176,184,A)', 0.6 * f);   // undersides #a9b0b8
-    for (const [px, py, r, st, f] of puffs) puff(px, py, r * 1.6 * st, r * 0.8, 'rgba(238,240,242,A)', 0.85 * f);            // tops #eef0f2
+    x0.globalAlpha = 1;
   }
   const c = cv(W, H), x = c.getContext('2d');
-  x.filter = 'blur(2px)'; for (const ox of [-W, 0, W]) x.drawImage(c0, ox, 0);   // neighbours drawn too: no transparent seam column
+  x.filter = 'blur(1.5px)'; for (const ox of [-W, 0, W]) x.drawImage(c0, ox, 0);   // neighbours drawn too: no transparent seam column
   const bg = new THREE.CanvasTexture(c);
   bg.mapping = THREE.EquirectangularReflectionMapping;
   bg.colorSpace = THREE.SRGBColorSpace;
