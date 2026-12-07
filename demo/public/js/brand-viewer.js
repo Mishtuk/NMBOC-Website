@@ -100,7 +100,11 @@ function paint(slug, d) {
   ui.label.hidden = !!v.empty;
   ui.label.textContent = `Our work for ${v.name}`;
   ui.body.textContent = '';
-  if (v.empty) ui.body.append(el('p', 'pg-empty', v.empty));
+  if (v.empty) {   // a placeholder card: the brand is listed, its photos are not in yet
+    const soon = el('div', 'bv-soon');
+    soon.append(el('span', 'ph-tag', 'Photos coming'), el('p', 'bv-soon-t', v.empty));
+    ui.body.append(soon);
+  }
   else {
     if (!cards.has(slug)) { cards.set(slug, jobCards(v, d)); }
     ui.body.append(cards.get(slug));

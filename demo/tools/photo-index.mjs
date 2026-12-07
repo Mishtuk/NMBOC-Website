@@ -8,7 +8,7 @@ import { loadMedia, variants, loadStoreNames } from './fill-photos.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const pct = (v) => Math.round(Math.min(100, Math.max(0, +v <= 1 ? +v * 100 : +v)));
 
-export function buildPhotoIndex(root = ROOT, media = loadMedia(root), names = loadStoreNames(root)) {
+export function buildPhotoIndex(root = ROOT, media = loadMedia(root, true).filter((e) => e.category !== 'news' || e.brand), names = loadStoreNames(root)) {
   return media.map((e) => ({ e, w: variants(root, e) })).filter((x) => x.w.length).map(({ e, w }) => {
     const f = e.focal || e.focus || {};
     const out = { slug: e.slug, phase: Number(e.phase) >= 1 ? Number(e.phase) : 0, cat: e.category || '' };

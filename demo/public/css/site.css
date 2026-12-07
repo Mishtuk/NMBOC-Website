@@ -440,7 +440,7 @@ main > .head + .sec, main > .head-split + .sec, main > .head-ledger + .sec, main
 .ledger > li { display: grid; gap: var(--s-2) var(--s-4); grid-template-columns: min(7rem, 30%) minmax(0, 1fr); align-items: start; padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
 .ledger > li:last-child { border-bottom: 2px solid var(--text); }
 .ledger h3 { margin-bottom: var(--s-1); }
-.ledger p { max-width: 54ch; margin-bottom: var(--s-1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ledger p { max-width: 54ch; margin-bottom: var(--s-1); }
 .ledger .arrow-link { margin-top: 0; }
 .ledger .fig, .ledger .slides { width: 100%; }
 @media (min-width: 640px) { .ledger > li { grid-template-columns: min(12rem, 30%) minmax(0, 1fr); } .ledger p { display: block; overflow: visible; } }
@@ -1156,6 +1156,7 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .areas td:first-child { font-weight: 600; white-space: nowrap; }   /* N-R5: the full state name, body type */
 .areas td:first-child a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); font-weight: 600; }
 .areas td:nth-child(2) { white-space: nowrap; }
+.areas th:nth-child(2) { white-space: normal; }
 @media (max-width: 639px) { .areas td, .areas th { overflow-wrap: anywhere; } }
 /* Careers: sticky aside = loop slideshow + "Before you apply" */
 .apply-aside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); min-width: 0; }
@@ -1306,3 +1307,62 @@ dialog.bv[open] { display: block; animation: fade 150ms ease-out; }
 .svc-steps > li > span { max-width: 60ch; }
 .svc-steps b { font-weight: 600; }
 .rail-body > .faq-list { margin-top: 0; }
+
+/* To-do pass 1 (2026-12-06) */
+/* Home: latest jobs as large photo cards, 2-up from 640px */
+.jobcards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4) var(--s-3); margin: var(--s-4) 0 0; padding: 0; list-style: none; }
+@media (min-width: 640px) { .jobcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.jobcard { position: relative; display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
+.jobcard .frame { overflow: hidden; border-radius: var(--radius); }
+.jobcard h3 { margin: 0; font-size: var(--step-1); line-height: 1.25; overflow-wrap: anywhere; }
+.jobcard h3 a { color: inherit; text-decoration: none; }
+.jobcard h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.jobcard h3 a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.jobcard h3 a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.jobcard .label { margin: 0 0 var(--s-1); color: var(--muted); white-space: normal; }
+/* Brand viewer: brand listed, photos not in yet */
+.bv-soon { display: grid; justify-items: start; gap: var(--s-2); padding: var(--s-4); border: 2px dashed var(--line); background: var(--bg2); max-width: 36rem; }
+.bv-soon-t { margin: 0; }
+.ph-tag { display: inline-block; padding: .125rem .625rem; border: 1px solid currentColor; border-radius: 999px; color: var(--muted); font: 600 var(--step--1)/1.4 var(--font-body); }
+/* About: what you can count on */
+.count-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin: var(--s-4) 0 0; padding: 0; list-style: none; }
+@media (min-width: 640px) { .count-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .count-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.count-card { display: grid; align-content: start; justify-items: start; gap: var(--s-1); padding: var(--s-3); background: var(--bg2); border-top: 2px solid var(--accent); min-width: 0; }
+.count-card h3 { margin: var(--s-1) 0 0; font-size: var(--step-1); line-height: 1.25; }
+.count-card p { margin: 0; overflow-wrap: anywhere; }
+.count-ic { display: inline-grid; place-items: center; width: 3rem; height: 3rem; border: 1px solid var(--line); border-radius: 50%; color: var(--accent); background: var(--surface); }
+.count-ic svg { width: 1.5rem; height: 1.5rem; }
+.count-card.is-ph { border-top-style: dashed; background: transparent; border: 2px dashed var(--line); }
+.count-card.is-ph .ph-tag { margin-top: var(--s-1); }
+/* About: where to meet us, address beside a lazy map */
+.meet-map { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin-top: var(--s-4); align-items: start; }
+@media (min-width: 820px) { .meet-map { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s-4); } }
+.meet-addr h3 { margin: 0 0 var(--s-1); font-size: var(--step-1); }
+.meet-addr .big-addr { font-size: var(--step-1); line-height: 1.4; margin: 0 0 var(--s-2); }
+.meet-frame { aspect-ratio: 5 / 3; border: 1px solid var(--line); background: var(--bg2); }
+.meet-frame:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+iframe:focus, iframe:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.meet-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* Careers: roles stand still (normal flow); only the photo drifts. One link per role. */
+.role-list li.role { display: block; padding: 0; min-height: 0; }
+.role-card { position: relative; display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-2) 0; color: inherit; text-decoration: none; }
+@media (min-width: 640px) { .role-card { grid-template-columns: 9rem minmax(0, 1fr) auto; } }
+.role-img { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); background: var(--bg2); }
+.role-img img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.3); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .role-img img { animation: role-drift linear both; animation-timeline: view(); animation-range: cover; }
+    @keyframes role-drift { from { transform: translateY(-9%) scale(1.3); } to { transform: translateY(9%) scale(1.3); } }
+  }
+}
+.role-info { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.role-go { min-width: 0; max-width: 100%; }
+.role-info .label { color: var(--muted); }
+.role-info .role-note { color: var(--muted); }
+.role-go { grid-column: 2; justify-self: start; }
+@media (min-width: 640px) { .role-go { grid-column: auto; } }
+.role-card:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
+.role-card:hover .role-go { border-color: var(--text); }
+.role-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+@media (max-width: 639px) { .role-card { grid-template-columns: minmax(0, 6rem) minmax(0, 1fr); } }

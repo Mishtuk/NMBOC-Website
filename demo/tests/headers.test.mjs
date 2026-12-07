@@ -17,7 +17,8 @@ test('one /* block with one CSP; script-src is self plus the importmap hash only
   assert.equal(script[0], "'self'");
   assert.ok(/^'sha256-[A-Za-z0-9+/]+=*'$/.test(script[1]));
   for (const must of ["default-src 'self'", "frame-ancestors 'none'", "object-src 'none'", "base-uri 'none'"]) assert.ok(csp[0].includes(must), must);
-  assert.ok(!/https?:\/\//.test(csp[0]), 'no third-party origins');
+  assert.deepEqual(csp[0].match(/https?:\/\/[^\s;]+/g), ['https://www.google.com'], 'only the Google Maps frame origin');
+  assert.match(csp[0], /frame-src https:\/\/www\.google\.com;/);
 });
 
 test('the hash in _headers is the hash of the importmap every stage page carries', () => {

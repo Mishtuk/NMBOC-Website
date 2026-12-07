@@ -738,5 +738,10 @@
   "name": "Starbucks",
   "town": "Galloway, NJ",
   "how": "source"
+ },
+ "news-dvgetb4jsmz": {
+  "name": "Club Champion",
+  "town": "Springhouse, PA",
+  "how": "alt"
  }
 }

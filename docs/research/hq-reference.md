@@ -41,3 +41,77 @@ Model frame: +x east, +z south (street side), origin on the main bar's centre li
 Stylized massing: no block texture or rib texture beyond thin ribs on the blue building, no curb ramps, no utility poles,
 no hydrants, no exact door or window counts on the unseen west side of the blue building. Car colours and parking
 density are invented. The model stays yawed 20 degrees in the tour (presentation only).
+
+---
+
+# Realism reference sheet (round 6, 2026-12-06)
+
+Added below the round 4 and 5 measurements, which stay valid. Sources: the six owner screenshots in `downloads/refs/hq/`
+(re-viewed: 100711 front, 100821 rear, 100758 east gable side) and the 16 Earth/Street View shots in
+`downloads/refs/hq/maps/`. Google Maps 2D satellite was tried again: it is the older Airbus imagery, shows no blue gable
+building, and the search pin lands on a neighbouring roof, so it is not usable (one line, as the rules ask). No new
+screenshots were saved to `downloads/reference/hq/` (folder created, empty): the existing sets already cover every side.
+Nothing here is for use as a texture; Google imagery is reference only.
+
+## Footprint, height, roof (summary, see tables above)
+- Main bar 73 x 30 m, front block 36 x 16 m, blue gable building 20 x 46 m. One storey, wall height about 6.8 m on the
+  tan block (checked: a door 2.1 m is about 31% of the wall height in 100711, so 6.5 to 7 m holds; stalls 2.7 m wide and
+  sedans 4.8 m long agree with the 0.152 m/px aerial scale).
+- Roof: flat charcoal membrane #3b4048, east section faded #59606a, 0.6 to 0.8 m parapet, light grey coping, 15 rooftop
+  units, round fans, one red-orange hatch. Gable building: light grey ribbed metal roof #c9ccd0, ridge cap, gutters.
+
+## Facades (what the photos show)
+| Facade | Material and colour | Openings and details |
+|---|---|---|
+| Front bar and block (south) | split-face tan CMU, about #a89a82 to #b3a58c, lighter and warmer in sun, darker in shade; mortar joints barely visible, speckled texture | tall narrow windows in pairs, about 0.7 x 1.6 m, dark bronze frames, set high; five arched recessed entries with dark wood-look or glass doors; white vertical downspouts about every 12 m; small dark wall lights under the parapet; light coping, a slightly darker band just below it |
+| Bar sides and rear (north, east, west) | blue vertical-rib metal panels, about #1f4f9e, ribs about 0.3 m apart, white trim at corners and base | rear: 7 dock doors (white sectional, about 2.4 x 2.7 m, dark seals) at truck-bed height, 2 drive-in doors, 4 white downspouts, NMBOC sign above the middle doors, small wall packs |
+| Blue gable building | same blue #1f4f9e, ribs vertical full height, 0.9 m grey fieldstone wainscot #7d8084 with a light cap | east side: 9 small horizontal windows high up (about 1.4 x 0.5 m, white vinyl frames, 6 lites each), 3 white downspouts, white gutters; south gable has tall narrow windows and a small grey-roofed portico; north gable has two white overhead doors |
+Colour reads: sky overcast, so shaded blue looks darker and slightly desaturated (#1a4488); sunlit tan looks pinkish.
+
+## Site
+- Visitor lot: black asphalt with some lighter patched areas, 60-degree stalls, white paint (faded), blue ADA symbols,
+  arrows on the aisle. Concrete curb all round the lawns, the street edge curb is light tan concrete with yellow no-parking
+  paint in places. Road asphalt is grey, cracked, with dark sealed patches.
+- Lawns: dormant, olive-green to straw (#7d8a4a to #a08a52), not bright green; worn patch near the corner.
+- Trees: tall bare birches and maples at the courtyard corners (white-grey bark, fine twigs), young staked trees with black
+  mulch rings and a white tie, dark green pines to the west. Fire hydrant (red body, white cap) on the east lawn.
+- Yard: chain-link fence about 2.4 m, galvanised grey, posts every 3 m; vehicles nose-in against it; telephone pole with
+  wires on the west side of the rear view; a yellow-painted guy or bollard line near the north-west entry.
+- Context: flat farmland and low industrial buildings, wide sky; neighbouring warehouses to the east and north.
+
+## What makes it look real (10 to 15 details to get right)
+1. Parapet with a light grey coping cap and a thin shadow line under it; coping slightly lighter than the wall.
+2. Split-face block: break the wall into 0.2 x 0.4 m courses via a texture or normal map, with speckle; no flat colour.
+3. Weathering streaks under the coping and below every window and downspout (darker vertical gradients, 5 to 10 percent).
+4. Vertical ribs on the blue metal at about 0.3 m, with a visible panel seam every 3.6 m and a lighter corner trim.
+5. White downspouts with straps and an elbow at the bottom, a boot at ground; scupper and conductor head at the rear.
+6. Windows: dark frame, slight inset (0.1 m), reflective sky-tinted glass with a gradient, a thin sill; pairs, not singles.
+7. Arched entries: deep 0.35 m reveal, arch surround a shade lighter than the wall, glass double door with a dark frame.
+8. Dock doors: seals, a bumper pad strip at the base, concrete apron with a slight drop, painted yellow bollards at the doors.
+9. Wall packs and a small light fixture over each door (warm, off in daytime).
+10. Roof: RTUs with louvres and fan, curbs, seam lines, ponding stain, flashing at the parapet; membrane slightly glossy.
+11. Asphalt: two tones (new patches), crack lines, faded paint, tyre-wear darkening in the aisle centre.
+12. Curbs with rounded top edges and expansion joints every 3 m; concrete walks with saw-cut joints every 1.5 m.
+13. Fence: thin posts and top rail, diamond mesh as a semi-transparent alpha pattern, not a solid wall.
+14. Trees: irregular branching (not spheres), correct winter state, mulch rings, tie stakes.
+15. Cars: varied colours and sizes (sedans 4.7 m, SUVs 4.9 m), dark windows, not identical boxes.
+
+## Gap list vs current hq.js (525 lines, checked by grep)
+Present: seam lines, ponding stains, RTUs, coping box, scuppers and downspouts, ribs on the blue building, dock doors,
+arches, light poles, signage, fleet, hydrant not seen.
+Missing or weak:
+- No block texture on the tan walls (flat colour); no weathering streaks or ambient-occlusion darkening at wall bases.
+- No wainscot cap, no panel seams on the bar's blue metal (ribs only on the gable building).
+- No bollards at dock doors, no concrete dock apron, no wall packs over dock doors.
+- Windows are boxes: no visible inset, mullions or glass reflection gradient (check material in the wall code).
+- No fire hydrant, no telephone pole and wires, no yellow curb paint, no curb expansion joints, no walk saw cuts.
+- Lawns are probably too green for the photos (winter olive and straw); no worn patch.
+- Chain-link fence as geometry or a solid? Verify it uses alpha mesh, not blocks.
+- Trees are stylized crowns (documented); real ones are bare and branching in winter reference.
+- No gutters or downspout straps on the bar fronts beyond the plain downspouts; no roof ladder or access hatch rails beyond the coloured hatch.
+
+## Screenshots (reference only, never texture sources)
+Gitignored under `downloads/`: `downloads/refs/hq/100621.png`, `100711.png`, `100736.png`, `100758.png`, `100821.png`,
+`100915.png`, `112834-corner-sign.png`; `downloads/refs/hq/maps/01..16` (listed above);
+`downloads/media/hq-ref/*.jpg` (round 3). `downloads/reference/hq/` was created and holds nothing (this round's Maps view
+was the stale 2D imagery and also displayed personal saved places, so it was not kept).

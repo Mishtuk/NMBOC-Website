@@ -7,8 +7,8 @@
 2. [ ] **Other 3D models:** use the finished HQ as the reference standard for realism (materials, lighting, scale, detail) and bring the other buildings up to it, with the same realism loop checks.
 
 ## Home page
-3. [ ] **"3 ways we work with you":** should not move down with the screen. It stays in place while scrolling.
-4. [ ] **"Our latest jobs":** bigger image tabs, or a reformat so the images can be bigger. It looks plain now: pull photos from the latest jobs so every card has an image.
+3. [x] **"3 ways we work with you":** should not move down with the screen. It stays in place while scrolling.
+4. [x] **"Our latest jobs":** bigger image tabs, or a reformat so the images can be bigger. It looks plain now: pull photos from the latest jobs so every card has an image.
 5. [ ] **"Trusted by leading brands":** keep adding images. Every brand logo, when clicked, opens images for that brand. Goal: images for every single brand.
 6. [ ] **First load speed:** the home page is slow the first time. Content should be there as soon as the page loads, so scrolling down shows it right away. Cut the load time.
 
@@ -17,12 +17,12 @@
 8. [ ] **Projects under the tour:** below "What you see in the virtual tour", show projects, like the most recent projects.
 
 ## About
-9. [ ] **"What you can count on":** looks bare (only "Safety"). Give it a real layout, with placeholder templates so the owner can see what the finished section will look like.
-10. [ ] **"Where to meet us":** next to the address, add a small Google Maps section showing the location.
+9. [x] **"What you can count on":** looks bare (only "Safety"). Give it a real layout, with placeholder templates so the owner can see what the finished section will look like.
+10. [x] **"Where to meet us":** next to the address, add a small Google Maps section showing the location.
 
 ## Careers
-11. [ ] **Open roles:** the roles list must not scroll with the screen. It stands still; only the image moves as you scroll.
-12. [ ] **Clickable images:** clicking a role's image opens it, the same as clicking the "link" text.
+11. [x] **Open roles:** the roles list must not scroll with the screen. It stands still; only the image moves as you scroll.
+12. [x] **Clickable images:** clicking a role's image opens it, the same as clicking the "link" text.
 
 ## Menu
 13. [ ] **Services drop-down:** make it cleaner, not just text. Images may be the answer. Pick what works best for a business-casual company site (best practice, not personal taste) and show the owner.

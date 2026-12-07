@@ -298,6 +298,26 @@ export function renderJobLog(body, { root, warn }) {
   if (n > 0) rows = rows.slice(0, n);
   return jobLogTable(rows);
 }
+// [[jobcards n=6]] -> a 2-up grid of large photo cards for the newest jobs (Home). Cover = the job's latest-phase photo (same rule as the gallery).
+export function renderJobCards(body, { root, warn, media, jobs }) {
+  const a = parseMarker(body);
+  let rows = [];
+  try { rows = JSON.parse(fs.readFileSync(path.join(root, 'data', 'joblog.json'), 'utf8')).rows || []; } catch { warn('jobcards: data/joblog.json missing'); return ''; }
+  const n = parseInt(a.n, 10);
+  if (n > 0) rows = rows.slice(0, n);
+  const by = new Map(media.map((e) => [e.slug, e]));
+  const cards = rows.map((r) => {
+    const job = jobs.find((j) => j.id === r.id);
+    const ps = (job?.photos || []).filter((p) => by.has(p.slug) && have(root, p.slug).length);
+    if (!ps.length) { warn(`jobcards: no photo for ${r.id}`); return ''; }
+    const top = Math.max(...ps.map((p) => +p.phase || 0));
+    const e = by.get(ps.find((p) => (+p.phase || 0) === top).slug);
+    const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
+    const pic = picture(e.slug, variants(root, e), e.alt || '', { w, h, sizes: '(min-width: 820px) 40vw, 100vw' });
+    return `<li class="jobcard"><div class="frame" style="--ratio:4/3${focus(e)}">${pic}</div><div class="jobcard-b"><p class="label"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time> &middot; ${esc(r.status)}</p><h3><a href="/${esc(r.path)}">${esc(r.client)}, ${esc(r.town)},&nbsp;${esc(r.state)}<span class="vh">: photos</span></a></h3></div></li>`;
+  }).join('\n');
+  return `<ul class="jobcards">${cards}</ul>`;
+}
 const placeCell = (r) => `${esc(r.town)},&nbsp;${esc(r.state)}`;
 export function jobLogTable(rows) {
   const oneWork = new Set(rows.map((r) => r.work)).size < 2;   // every row the same: hide the Work column (css .no-work)
@@ -328,7 +348,7 @@ export function renderAreas({ root, warn }) {
 }
 export function areasTable(areas) {
   const tr = areas.map((a) => `<tr><td>${a.path ? `<a href="/${esc(a.path)}">${esc(a.name || a.abbr)}<span class="vh"> jobs</span></a>` : esc(a.name || a.abbr)}</td><td>${+a.count}</td><td>${a.towns.map(esc).join(', ')}</td></tr>`).join('\n');
-  return `<div class="joblog-wrap"><table class="areas"><caption>Jobs with photos on this site, not a full count. We work nationwide.</caption><thead><tr><th scope="col">State</th><th scope="col">Jobs on this site</th><th scope="col">Towns</th></tr></thead><tbody>
+  return `<div class="joblog-wrap"><table class="areas"><caption>Jobs with photos on this site, not a full count. We work nationwide.</caption><thead><tr><th scope="col">State</th><th scope="col">Jobs</th><th scope="col">Towns</th></tr></thead><tbody>
 ${tr}
 </tbody></table></div>`;
 }
@@ -380,7 +400,7 @@ export function fillPhotos(html, opts = {}) {
   const root = opts.root || ROOT;
   const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root), jobs: opts.jobs ?? readJobs(root), warn: opts.warn || ((m) => console.warn(m)) };
   return html.replace(/\[\[gallery-filters\]\]/g, () => renderFilters(renderGallery(ctx), { brands: loadBrands(root), states: readJson(path.join(root, '..', 'data', 'states.json'), {}) })).replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx))
-    .replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[examples\b([^\]]*)\]\]/g, (m, body) => renderExamples(body, ctx)).replace(/\[\[areas\]\]/g, () => renderAreas(ctx)).replace(/\[\[news\b([^\]]*)\]\]/g, (m, body) => renderNews(body, ctx));
+    .replace(/\[\[jobcards\b([^\]]*)\]\]/g, (m, body) => renderJobCards(body, ctx)).replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[examples\b([^\]]*)\]\]/g, (m, body) => renderExamples(body, ctx)).replace(/\[\[areas\]\]/g, () => renderAreas(ctx)).replace(/\[\[news\b([^\]]*)\]\]/g, (m, body) => renderNews(body, ctx));
 }
 
 function readJobs(root) {

@@ -210,7 +210,7 @@ test('[[areas]] table: state link only where a page exists, every cell escaped',
   assert.match(out, /<a href="\/where-we-build\/new-jersey\.html">New Jersey<span class="vh"> jobs<\/span><\/a>/);
   assert.ok(!out.includes('<b>x') && out.includes('&#60;b&#62;'));
   assert.equal((out.match(/<a /g) || []).length, 1);
-  assert.match(out, /<th scope="col">State<\/th><th scope="col">Jobs on this site<\/th><th scope="col">Towns<\/th>/);
+  assert.match(out, /<th scope="col">State<\/th><th scope="col">Jobs<\/th><th scope="col">Towns<\/th>/);
 });
 
 test('[[gallery]] status tags: every card opens with where it stands (Maintenance, Finished, In progress)', () => {
