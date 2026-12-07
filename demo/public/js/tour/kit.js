@@ -92,14 +92,15 @@ function halfSection(S, top, belt0, x) {
     [uy(y6, 0.1), y6], [uy(y7, 0.4), y7], [uy(y8, 0.7), y8], [u9, y9], [0.55 * u9, y10], [0, t]] };
 }
 /** The lofted skin as { paint, glass, trim, under, lamp } geometries, plus the roof's size for the snow cap. */
-function carLoft(S) {
+function carLoft(S, lo = false) {
   const { L } = S, top = pchip(S.top), belt0 = pchip(S.belt), R = 22;
-  const xs = [0, 0.015, 0.05, 0.1, 0.18, 0.3], n = Math.round((L - 1.2) / 0.3), ar = S.wr + 0.04;
+  // lo (far cars, about 40 % of the triangles): stations every 0.8 m, 45 deg round the arches, three at each end
+  const xs = lo ? [0, 0.12, 0.35] : [0, 0.015, 0.05, 0.1, 0.18, 0.3], n = lo ? Math.round((L - 1.2) / 0.8) : Math.round((L - 1.2) / 0.3), ar = S.wr + 0.04;
   for (let i = 0; i <= n; i++) xs.push(0.6 + (i * (L - 1.2)) / n);
-  for (const a of S.ax) for (let k = 0; k <= 8; k++) xs.push(a - ar * Math.cos((k * Math.PI) / 8));   // a station every 22.5 deg round each wheel arch
-  for (const e of [0.3, 0.18, 0.1, 0.05, 0.015, 0]) xs.push(L - e);
+  for (const a of S.ax) for (let k = 0; k <= (lo ? 4 : 8); k++) xs.push(a - ar * Math.cos((k * Math.PI) / (lo ? 4 : 8)));   // a station every 22.5 deg (45 deg far) round each wheel arch
+  for (const e of (lo ? [0.35, 0.12, 0] : [0.3, 0.18, 0.1, 0.05, 0.015, 0])) xs.push(L - e);
   xs.sort((u, v) => u - v);
-  for (let i = xs.length - 1; i > 0; i--) if (xs[i] - xs[i - 1] < 0.012) xs.splice(i, 1);
+  for (let i = xs.length - 1; i > 0; i--) if (xs[i] - xs[i - 1] < (lo ? 0.06 : 0.012)) xs.splice(i, 1);
   const N = xs.length, sec = xs.map((x) => halfSection(S, top, belt0, x)), P = new Float32Array((N * R + 2) * 3);
   sec.forEach((s, i) => {
     for (let j = 0; j < R; j++) {
@@ -148,21 +149,22 @@ function carLoft(S) {
   return { geo: Object.fromEntries(Object.entries(kinds).map(([k, v]) => [k, sub(v)])), sec, xs, xf, tmax, roof: { x0: roofX[0], x1: roofX[roofX.length - 1], y: tmax, hw: mid.u9 }, top };
 }
 const bx = (w, h, d, px, py, pz) => new THREE.BoxGeometry(w, h, d).deleteAttribute('uv').translate(px, py, pz);
-function carParts(kind, rails) {
-  const key = kind + (rails ? 'r' : '');
+function carParts(kind, rails, lo = false) {
+  const key = kind + (rails ? 'r' : '') + (lo ? 'L' : '');
   if (CARPARTS.has(key)) return CARPARTS.get(key);
-  const S = CARSPEC[kind], { L, W, wr, ax } = S, loft = carLoft(S), parts = [];
+  const S = CARSPEC[kind], { L, W, wr, ax } = S, loft = carLoft(S, lo), parts = [];
   CARPARTS.set(key, parts);
   const Z = (xf) => L / 2 - xf, hw = W / 2, ar = wr + 0.04, suv = kind !== 'sedan' && kind !== 'sedan2';
   for (const [role, g] of Object.entries(loft.geo)) parts.push([role === 'lamp' ? 'glass' : role, g]);
   // dark body between the wheels, so the arches do not show through the car
   const x0 = ax[0] - ar - 0.02, x1 = ax[1] + ar + 0.02, uh = wr + ar - 0.04;
   parts.push(['under', bx(W - 0.58, uh - 0.16, x1 - x0, 0, (uh + 0.16) / 2, Z((x0 + x1) / 2))]);
-  const cyl = (r, h, px, py, pz) => new THREE.CylinderGeometry(r, r, h, 16).deleteAttribute('uv').rotateZ(Math.PI / 2).translate(px, py, pz);
-  for (const sx of [-1, 1]) for (const a of ax) {   // tyre, then a five-spoke rim inset 4 cm behind the body face
+  const cyl = (r, h, px, py, pz) => new THREE.CylinderGeometry(r, r, h, lo ? 12 : 16).deleteAttribute('uv').rotateZ(Math.PI / 2).translate(px, py, pz);
+  for (const sx of [-1, 1]) for (const a of ax) {   // tyre, then a five-spoke rim inset 4 cm behind the body face (far cars: tyre and a flat rim disc)
     const wx = sx * (hw - 0.16), fx = sx * (hw - 0.045), wz = Z(a);
     parts.push(['tyre', cyl(wr, 0.24, wx, wr, wz)]);
     parts.push(['rim', cyl(wr * 0.74, 0.02, fx, wr, wz)]);
+    if (lo) continue;
     parts.push(['under', cyl(wr * 0.6, 0.022, fx + sx * 0.004, wr, wz)]);
     for (let k = 0; k < 5; k++) {
       const an = (k * 2 * Math.PI) / 5 + 0.3, sp = new THREE.BoxGeometry(0.014, wr * 0.6, 0.04).deleteAttribute('uv').translate(0, wr * 0.3, 0).rotateX(an);
@@ -173,7 +175,7 @@ function carParts(kind, rails) {
   parts.push(['trim', bx(2 * sf.hw * 0.78, 0.09, 0.03, 0, sf.yb + 0.09, Z(0) + 0.006)]);   // lower intake in the bumper
   for (const sx of [-1, 1]) {
     const m = loft.sec[loft.xs.findIndex((x) => x >= loft.xf - 0.15)];
-    parts.push(['paint', bx(0.16, 0.1, 0.12, sx * (hw + 0.05), m.belt + 0.06, Z(loft.xf - 0.15))]);   // mirrors at the A-pillar base
+    if (!lo) parts.push(['paint', bx(0.16, 0.1, 0.12, sx * (hw + 0.05), m.belt + 0.06, Z(loft.xf - 0.15))]);   // mirrors at the A-pillar base
     const ty = zl.t - (suv ? 0.34 : 0.2);
     parts.push(['tail', suv ? bx(0.1, 0.36, 0.04, sx * (zl.hw - 0.12), ty - 0.1, -L / 2 - 0.004) : bx(0.34, 0.1, 0.04, sx * (zl.hw * 0.72), ty, -L / 2 - 0.004)]);
     if (rails) parts.push(['rail', bx(0.045, 0.05, loft.roof.x1 - loft.roof.x0 - 0.3, sx * (loft.roof.hw - 0.02), loft.tmax + 0.015, Z((loft.roof.x0 + loft.roof.x1) / 2))]);
@@ -198,6 +200,7 @@ export class Builder {
     this.paint = new Map();   // lot markings per phase range: drawn into one mipmapped texture by the stage
     this.fine = true;         // false on small screens: pieces tagged o.fine (sub-pixel there, they only shimmered) are left out
     this.paths = {};          // phase 7 care visit: { van: [[x,z],...], man: [[x,z],...] } (the stage moves the 'move' groups)
+    this.photo = false;       // the stage sets it when this build is the realistic one (module materials, extra detail)
     this.remap = null;        // { paletteKey: 'r_key' }: a realistic building maps the kit's palette keys (cars, trees, poles) to its own materials
     this.keepUV = new Set();  // r_ materials that bring their own UVs (alpha cards)
     this.uvSwap = new Set();  // r_ materials whose flat faces get (z, x) UVs (roof ribs running across the ridge)
@@ -216,7 +219,7 @@ export class Builder {
     }
     let g = this.groups.get(k);
     if (!g) {
-      g = { from: a, to: b, mat: o.m, anim, view: o.v || null, edges: o.e !== false && !o.m.startsWith('r_'), shadow: o.s !== false, move: o.move || null, seasons: o.season || null, vc: !!o.tint, geos: [] };
+      g = { from: a, to: b, mat: o.m, anim, view: o.v || null, e1: o.e !== false, edges: o.e !== false && !o.m.startsWith('r_'), shadow: o.s !== false, move: o.move || null, seasons: o.season || null, vc: !!o.tint, geos: [] };
       this.groups.set(k, g);
     }
     g.geos.push(geo);
@@ -334,8 +337,8 @@ export class Builder {
    *  tinted greenhouse under a painted roof, wheels, lamps, grille and mirrors. body: a paint in PAINT (carSilver, carDark,
    *  carBlue, carRed, or wall for white); the old steel / concrete bodies map to dark and silver. No edge lines (dozens of small
    *  outlined boxes shimmered in motion). In snow the roof and hood carry a snow cap. */
-  car(o, x, z, ry = 0, body = 'wall', kind) {
-    if (this.remap) return this.carReal(o, x, z, ry, body, kind);
+  car(o, x, z, ry = 0, body = 'wall', kind, lo = false) {
+    if (this.remap) return this.carReal(o, x, z, ry, body, kind, lo);
     const c = Math.cos(ry), s = Math.sin(ry);
     const P = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz];
     const paint = { ...o, m: 'car', e: false, tint: PAINT[LEGACY[body] || body] || PAINT.wall };
@@ -382,10 +385,10 @@ export class Builder {
   /** Realistic car (buildings that set b.remap). kind 'sedan' | 'sedan2' | 'suv' | 'csuv' (compact SUV) | 'xsuv', built once per kind
    *  as a lofted skin (see carLoft) and cloned per car: arched roof, glass in painted pillars, cladding, wheels in arches. About one
    *  crossover in six carries roof rails. Placement jitter (yaw, offset) comes from the caller. */
-  carReal(o, x, z, ry, body, kind) {
+  carReal(o, x, z, ry, body, kind, lo = false) {
     const h = Math.abs((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1), h2 = Math.abs((Math.sin(x * 7.13 + z * 3.31) * 1000) % 1);
     kind = kind || (h < 0.4 ? 'sedan' : h < 0.75 ? 'suv' : 'csuv');
-    const tint = PAINT[LEGACY[body] || body] || PAINT.wall, parts = carParts(kind, h2 < 1 / 6 && !kind.startsWith('sedan'));
+    const tint = PAINT[LEGACY[body] || body] || PAINT.wall, parts = carParts(kind, h2 < 1 / 6 && !kind.startsWith('sedan') && !lo, lo);
     const paint = { ...o, m: 'car', e: false, tint }, tail = { ...o, m: 'car', e: false, tint: PAINT.rTail };
     const M = {
       paint, tail, trim: { ...o, m: 'trim', e: false, s: false }, under: { ...o, m: 'line', e: false, s: false },
@@ -393,7 +396,7 @@ export class Builder {
       rim: { ...o, m: 'rim', e: false, s: false }, rail: { ...o, m: 'steel', e: false, s: false },
     };
     this.contact(o.p, x, z, 2.2, 5.0, ry, 0.7);
-    this.contact(o.p, x, z, 1.8, 4.3, ry, 0.3);   // tighter, darker core under the body
+    if (!lo) this.contact(o.p, x, z, 1.8, 4.3, ry, 0.3);   // tighter, darker core under the body
     if (this.remap.blob) {   // a soft dark blob on the ground under the car (alpha map with its own UVs), the overcast-light contact shadow
       const c = Math.cos(ry), s = Math.sin(ry), zc = CARSPEC[kind].L * 0.02;
       this.push({ ...o, m: 'blob', e: false, s: false, a: 'fade' }, new THREE.PlaneGeometry(2.7, 5.9).rotateX(-Math.PI / 2).rotateY(ry).translate(x + s * zc, 0.06, z + c * zc));
@@ -450,6 +453,7 @@ export class Builder {
   /** Phase 7 care visit: a service van (built at the origin, nose +z) and a handyman, each moved along its path by the
    *  stage. van: [[x,z],...] from the lot entrance to a stall near the door; man: from the van's door into the store. */
   careVisit(van, man) {
+    if (this.remap) return this.careVisitReal(van, man);
     const v = { p: [7, 7], a: 'grow', move: 'van' }, w = { p: [7, 7], a: 'grow', move: 'man', e: false };
     this.box({ ...v, m: 'wall' }, 2.0, 2.2, 5.2, 0, 0.3, 0);                       // body (the wordmark goes on its sides)
     this.box({ ...v, m: 'wall', e: false }, 1.9, 0.5, 1.0, 0, 0.3, 3.0);           // low nose
@@ -467,6 +471,32 @@ export class Builder {
     return this;
   }
 
+  /** The phase 7 visit for a realistic building: a white cargo van (cab, windshield and side glass, a stripe in the building's accent,
+   *  tyres, bumpers, mirrors) and a handyman in work clothes with a hard hat and a toolbox. */
+  careVisitReal(van, man) {
+    const v = { p: [7, 7], a: 'grow', move: 'van' }, w = { p: [7, 7], a: 'grow', move: 'man', e: false, s: false };
+    const nv = { ...v, e: false };
+    this.box({ ...v, m: 'r_white' }, 2.0, 1.9, 5.2, 0, 0.45, -0.5);                          // cargo body (the wordmark goes on its sides)
+    this.frustum({ ...nv, m: 'r_white' }, 2.0, 2.0, 1.96, 1.5, 1.9, 0, 0.45, 2.5, 0, -0.3);   // cab with a raked front
+    this.box({ ...nv, m: 'r_glass' }, 1.7, 0.8, 0.06, 0, 1.25, 3.2, 0, 0, -0.28);              // windshield
+    for (const sx of [-1, 1]) {
+      this.box({ ...nv, m: 'r_glass' }, 0.05, 0.7, 1.1, sx * 1.0, 1.3, 2.35);                 // cab windows
+      this.box({ ...nv, m: 'r_accent' }, 0.05, 0.2, 5.0, sx * 1.01, 0.95, -0.5);               // stripe
+      this.box({ ...nv, m: 'r_dark', s: false }, 0.1, 0.12, 0.3, sx * 1.05, 1.5, 3.1);         // mirror
+      for (const z of [-1.9, 2.4]) this.cyl({ ...nv, m: 'r_dark', s: false }, 0.36, 0.3, sx * 0.95, 0.36, z, 'x', 10);   // tyres
+    }
+    this.box({ ...nv, m: 'r_dark', s: false }, 2.04, 0.2, 0.2, 0, 0.35, 3.85);                 // front bumper
+    this.box({ ...nv, m: 'r_dark', s: false }, 2.04, 0.2, 0.2, 0, 0.35, -3.1);                 // rear bumper
+    this.box({ ...nv, m: 'r_dark', s: false }, 1.9, 0.3, 4.9, 0, 0.25, -0.5);                  // underbody
+    this.box({ ...w, m: 'r_ppant' }, 0.36, 0.85, 0.24, 0, 0, 0);          // legs
+    this.box({ ...w, m: 'r_sh3' }, 0.48, 0.62, 0.3, 0, 0.85, 0);          // work shirt
+    this.box({ ...w, m: 'r_skin' }, 0.22, 0.24, 0.22, 0, 1.5, 0);         // head
+    this.cyl({ ...w, m: 'r_yellow' }, 0.17, 0.12, 0, 1.72, 0, 'y', 10, 0.12);   // hard hat
+    this.box({ ...w, m: 'r_red' }, 0.12, 0.22, 0.42, 0.32, 0.38, 0.05);   // toolbox in the right hand
+    this.paths = { van, man };
+    return this;
+  }
+
   /** Low-poly ball (icosahedron) centred at (x,y,z): stylized tree crowns. */
   ico(o, r, x, y, z, detail = 0) {
     this.push(o, place(proto(`ico|${detail}`, () => mergeVertices(new THREE.IcosahedronGeometry(1, detail).deleteAttribute('uv'))), x, y, z, 0, 0, 0, r, r, r));
@@ -478,7 +508,7 @@ export class Builder {
    *  grilles on top, economizer hood on the return end, disconnect on the -z side. (x, y, z): roof surface under the
    *  unit's centre; ry turns it (long axis along x at 0). opts: { fans (default 2, 1 below 1.3 m wide), body (casing
    *  material, default 'duct') }. Returns where the gas and power connect: { gas: [x,y,z], power }. */
-  rtuUnit(o, x, y, z, L = 2.6, W = 1.6, H = 1.3, ry = 0, { fans = W > 1.3 ? 2 : 1, body = 'duct' } = {}) {
+  rtuUnit(o, x, y, z, L = 2.6, W = 1.6, H = 1.3, ry = 0, { fans = W > 1.3 ? 2 : 1, body = this.remap ? 'r_rtu' : 'duct' } = {}) {
     const c = Math.cos(ry), s = Math.sin(ry);
     const bx = (oo, w, h, d, lx, yy, lz, rz = 0) => this.box(oo, w, h, d, x + c * lx + s * lz, yy, z - s * lx + c * lz, ry, rz);
     const P = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz];
@@ -516,7 +546,7 @@ export class Builder {
   }
 
   /** Upblast exhaust fan on its curb (restrooms, back of house); k scales it (1 ~ 0.8 m across the hood). */
-  exhaustFan(o, x, y, z, k = 1, m = 'duct') {
+  exhaustFan(o, x, y, z, k = 1, m = this.remap ? 'r_duct' : 'duct') {
     const f = { ...o, e: false };
     this.box({ ...f, m: 'steel' }, 0.75 * k, 0.35, 0.75 * k, x, y, z);
     this.cyl({ ...f, m }, 0.36 * k, 0.3 * k, x, y + 0.35, z, 'y', 10, 0.3 * k);
@@ -553,7 +583,7 @@ export class Builder {
         lines = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25));
         mesh.add(lines);
       }
-      out.push({ mesh, lines, from: g.from, to: g.to, mat: g.mat, anim: g.anim, view: g.view, mid: g.mid, move: g.move, seasons: g.seasons, vc: g.vc, real });
+      out.push({ mesh, lines, from: g.from, to: g.to, mat: g.mat, anim: g.anim, view: g.view, mid: g.mid, move: g.move, seasons: g.seasons, vc: g.vc, real, e1: g.e1 });
     }
     for (const p of this.paint.values()) {   // one plane per phase range, just above the asphalt; the stage bakes p.rects
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;

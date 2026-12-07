@@ -31,6 +31,7 @@ export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 
   stops.forEach((x, i) => {
     isles.push({ x, z: (zl + zh) / 2, end: i === 0 || i === stops.length - 1 });
     b.box(curb, ISLAND - 0.5, 0.15, zh - zl - 0.6, x, 0, (zl + zh) / 2);
+    if (b.remap) b.box({ p: isl, m: 'r_turf', e: false, s: false }, ISLAND - 1.1, 0.18, zh - zl - 1.2, x, 0, (zl + zh) / 2);   // planted: a kerb ring round turf
   });
   for (let i = 0; i < stops.length - 1; i++) {
     const a = stops[i] + ISLAND / 2, c = stops[i + 1] - ISLAND / 2;
@@ -56,16 +57,19 @@ export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 
 
 /** Park cars in slots: share full by each slot's distance from the door (near 80 %, far 15 %). seed: rng.
  *  door [x, z]; near / far: distances (m) for those shares. Body colours by real paint shares. */
-export function park(b, p, r, slots, door, near = 12, far = 60) {
+const KINDS = ['sedan', 'sedan2', 'suv', 'csuv', 'xsuv'];   // two sedan and three crossover shapes (kit.carReal)
+export function park(b, p, r, slots, door, near = 12, far = 60, lod = 40) {
+  const real = !!b.remap;   // realistic build: lofted cars, real-world paint, far cars (beyond lod metres of the door) in the cheap model
   // US paint shares (white ~25 %, grey and silver ~30 %, black ~20 %, blue and red ~10 % each), tuned to the palette in theme.js
-  const bodies = ['wall', 'wall', 'wall', 'wall', 'wall', 'carSilver', 'carSilver', 'carSilver', 'carSilver', 'carSilver', 'carSilver',
+  const bodies = real ? [...Array(6).fill('rBlack'), ...Array(5).fill('rGrey'), ...Array(4).fill('rWhite'), ...Array(3).fill('rSilver'), ...Array(2).fill('rRed'), 'rNavy', 'rSlate'] : ['wall', 'wall', 'wall', 'wall', 'wall', 'carSilver', 'carSilver', 'carSilver', 'carSilver', 'carSilver', 'carSilver',
     'carDark', 'carDark', 'carDark', 'carDark', 'carBlue', 'carBlue', 'carRed', 'carRed'];
   for (const s of slots) {
     if (s.taken) continue;
     const d = Math.hypot(s.x - door[0], s.z - door[1]);
     const k = Math.min(1, Math.max(0, (d - near) / (far - near)));
     if (r() > 0.8 - 0.65 * k) continue;
-    b.car({ p, a: 'drop' }, s.x, s.z, s.ry, bodies[Math.floor(r() * bodies.length)]);
+    if (real) b.car({ p, a: 'drop' }, s.x + (r() - 0.5) * 0.5, s.z + (r() - 0.5) * 0.5, s.ry + (r() - 0.5) * 0.087, bodies[Math.floor(r() * bodies.length)], KINDS[Math.floor(r() * KINDS.length)], d > lod);   // yaw +-2.5 deg, offset +-0.25 m
+    else b.car({ p, a: 'drop' }, s.x, s.z, s.ry, bodies[Math.floor(r() * bodies.length)]);
   }
 }
 
@@ -77,6 +81,15 @@ export function reserve(slots, x, z) {
 }
 
 export function lightPole(b, p, x, z, h = 9) {
+  if (b.remap) {   // dark bronze tapered pole on a concrete pedestal, two flat heads on arms
+    b.cyl({ p, m: 'r_frame', e: false }, 0.17, h - 0.6, x, 0.6, z, 'y', 8, 0.1);
+    b.box({ p, m: 'r_cast', e: false }, 0.75, 0.6, 0.75, x, 0, z);
+    for (const sd of [-1, 1]) {
+      b.box({ p, m: 'r_frame', e: false, s: false }, 1.0, 0.14, 0.42, x + sd * 0.6, h - 0.12, z);
+      b.box({ p, m: 'r_lamp', e: false, s: false }, 0.9, 0.03, 0.36, x + sd * 0.6, h - 0.16, z);
+    }
+    return;
+  }
   b.cyl({ p, m: 'steel', e: false }, 0.12, h, x, 0, z, 'y', 6);
   b.box({ p, m: 'concrete', e: false }, 0.7, 0.6, 0.7, x, 0, z);
   b.box({ p, m: 'light', e: false, s: false }, 1.4, 0.22, 0.55, x, h, z);

@@ -54,7 +54,7 @@ export const config = {
 
 // ---------- materials: textures are built on first use (the HQ only), shared by every material clone ----------
 const lazy = (f) => { let v; return () => (v ||= f()); };
-const T = {
+export const T = {
   tan: lazy(() => blockTex('#7e7468', 1, '#766c5f')), blue: lazy(() => ribbedTex({ base: '#42587f', ribs: 4, pitch: 0.3, th: 6.8 })),   // full wall height: real panels run floor to parapet
   mroof: lazy(() => ribbedTex({ base: '#c9ccd0', ribs: 3, pitch: 0.4, th: 4, W: 384, H: 512, seed: 9, dirt: 0.05 })),
   stone: lazy(() => stoneTex()), conc: lazy(() => concreteTex()), grass: lazy(() => grassTex()),

@@ -1,6 +1,7 @@
 // B. Inline store in a strip centre: a tenant build-out inside an existing shell. The bay is 12 x 24 m
 // (x -6..6, z -24..0); four dimmed neighbour bays share the walkway canopy. The interior is the point.
 import { rng, bay, park, reserve, lightPole } from './common.js';
+import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, roadRing, roofCap } from './retail.js';
 
 export const config = {
   target: [0, 0.5, -10],
@@ -11,7 +12,11 @@ export const config = {
   walk: { x: 0, z: -1.6, yaw: 0 },
   bounds: [-34, 34, -31, 36],
   shadow: { r: 42, cx: 0, cz: -2 },
+  real: { rig: RIG, fog: FOG, ground },   // the tour page's realistic look (stage option photo)
 };
+
+// a brick-veneer strip centre: brick shell and right-hand neighbour, EIFS on the left-hand neighbour, painted drywall inside, a slate-teal accent
+export const materials = makeMaterials({ panel: '#b9b0a0', trim: '#a39a89', eifs: '#b3aa97', accent: '#3f5f5a', brick: '#8b5642', nbr: '#a99c84', topY: 6.8, center: [0, -8] });
 
 const CEIL = 3.3;
 
@@ -26,51 +31,55 @@ function segs(a, b, gaps) {
 
 // Partition: metal studs in phase 2-3, drywall from phase 4. Colliders follow both.
 function partition(b, x0, z0, x1, z1, gaps = [], h = CEIL + 0.3) {
-  b.studs({ p: [2, 3], m: 'steel' }, x0, z0, x1, z1, h, gaps);
+  const gyp = b.photo ? 'r_gyp' : 'wall';
+  b.studs({ p: [2, 3], m: b.photo ? 'r_stud' : 'steel' }, x0, z0, x1, z1, h, gaps);
   const alongX = Math.abs(x1 - x0) >= Math.abs(z1 - z0);
   for (const [a, c] of segs(alongX ? x0 : z0, alongX ? x1 : z1, gaps)) {
     if (alongX) {
-      b.wall({ p: 4, m: 'wall', solid: true }, a, z0, c, z0, h, 0.14);
+      b.wall({ p: 4, m: gyp, solid: true }, a, z0, c, z0, h, 0.14);
       b.colliders.push({ x0: a, x1: c, z0: z0 - 0.07, z1: z0 + 0.07, from: 2, to: 3, v: null });
     } else {
-      b.wall({ p: 4, m: 'wall', solid: true }, x0, a, x0, c, h, 0.14);
+      b.wall({ p: 4, m: gyp, solid: true }, x0, a, x0, c, h, 0.14);
       b.colliders.push({ x0: x0 - 0.07, x1: x0 + 0.07, z0: a, z1: c, from: 2, to: 3, v: null });
     }
   }
   // header over door gaps once drywalled
   for (const [g0, g1] of gaps) {
-    if (alongX) b.box({ p: 4, m: 'wall' }, g1 - g0, h - 2.2, 0.14, (g0 + g1) / 2, 2.2, z0);
-    else b.box({ p: 4, m: 'wall' }, 0.14, h - 2.2, g1 - g0, x0, 2.2, (g0 + g1) / 2);
+    if (alongX) b.box({ p: 4, m: gyp }, g1 - g0, h - 2.2, 0.14, (g0 + g1) / 2, 2.2, z0);
+    else b.box({ p: 4, m: gyp }, 0.14, h - 2.2, g1 - g0, x0, 2.2, (g0 + g1) / 2);
   }
 }
 
 export function build(b) {
   const X = 5.875, Z = -24, SH = 6.0;
   const ctx = { e: false, s: false };
+  const R = (s, r) => (b.photo ? r : s);   // the drawn model's palette key, or the realistic material
+  if (b.photo) { b.remap = { ...REMAP, wall: 'r_gyp', roof: 'r_cop' }; for (const k of KEEP_UV) b.keepUV.add(k); }
+  const C1 = R('concrete', 'r_cast'), FR = R('line', 'r_frame'), SPR = R('line', 'r_red');
 
   // ---- existing centre and shell (p 0) ----
   b.box({ p: 0, m: 'asphalt', ...ctx, a: 'fade' }, 72, 0.04, 31.5, 0, 0, 19.75);
   b.box({ p: 0, m: 'asphalt', ...ctx, a: 'fade' }, 72, 0.04, 8, 0, 0, -28.5);
   b.box({ p: 0, m: 'concrete', s: false }, 64, 0.15, 4, 0, 0, 2);
   for (const sx of [-1, 1]) {
-    b.box({ p: 0, m: 'ghost' }, 23.85, 6.8, 24, sx * 18.075, 0, -12);
+    b.box({ p: 0, m: R('ghost', sx < 0 ? 'r_nbr' : 'r_brick') }, 23.85, 6.8, 24, sx * 18.075, 0, -12);
     for (const cx of [12, 24]) {
       b.box({ p: 0, m: 'ghostGlass', e: false }, 10, 3, 0.1, sx * cx, 0.15, 0.05);
       b.box({ p: 0, m: 'ghostGlass', e: false }, 7, 0.9, 0.1, sx * cx, 4.9, 0.05);
     }
   }
-  b.box({ p: 0, m: 'roof' }, 60.4, 0.35, 3, 0, 4.0, 1.5);
-  for (let x = -30; x <= 30; x += 6) b.cyl({ p: 0, m: 'wall', e: false }, 0.16, 4.0, x, 0.15, 2.8, 'y', 8);
+  b.box({ p: 0, m: R('roof', 'r_trimP') }, 60.4, 0.35, 3, 0, 4.0, 1.5);
+  for (let x = -30; x <= 30; x += 6) b.cyl({ p: 0, m: R('wall', 'r_trimP'), e: false }, 0.16, 4.0, x, 0.15, 2.8, 'y', 8);
   b.box({ p: 0, m: 'concrete', s: false }, 11.75, 0.15, 23.75, 0, 0, -12);
-  const so = { p: 0, m: 'wall', solid: true };
+  const so = { p: 0, m: R('wall', 'r_brick'), solid: true };
   b.wall(so, -6, Z, 6, Z, 6.8, 0.25);
   b.wall(so, -6, Z, -6, 0, 6.8, 0.25);
   b.wall(so, 6, Z, 6, 0, 6.8, 0.25);
-  b.box({ p: 0, m: 'wall' }, 12.25, 2.3, 0.3, 0, 4.5, 0);
-  for (let x = -4.5; x <= 4.51; x += 1.5) b.box({ p: 0, m: 'duct', e: false }, 0.1, 0.45, 23.7, x, SH - 0.45, -12);
-  b.box({ p: [0, 5], m: 'roof', v: 'orbit', a: 'drop' }, 12.2, 0.25, 9, 0, SH, -19.5);
-  b.box({ p: [0, 5], m: 'roof', v: 'walk', a: 'fade' }, 12.2, 0.25, 24, 0, SH, -12);
-  b.box({ p: 6, m: 'roof', a: 'fade' }, 12.2, 0.25, 24, 0, SH, -12);
+  b.box({ p: 0, m: R('wall', 'r_eifs') }, 12.25, 2.3, 0.3, 0, 4.5, 0);
+  for (let x = -4.5; x <= 4.51; x += 1.5) b.box({ p: 0, m: R('duct', 'r_prim'), e: false }, 0.1, 0.45, 23.7, x, SH - 0.45, -12);
+  b.box({ p: [0, 5], m: R('roof', 'r_tpo'), v: 'orbit', a: 'drop' }, 12.2, 0.25, 9, 0, SH, -19.5);
+  b.box({ p: [0, 5], m: R('roof', 'r_tpo'), v: 'walk', a: 'fade' }, 12.2, 0.25, 24, 0, SH, -12);
+  b.box({ p: 6, m: R('roof', 'r_tpo'), a: 'fade' }, 12.2, 0.25, 24, 0, SH, -12);
   // the centre's lot (existing): sidewalk z 0..4, fire lane z 4..11, a head-to-head bay (11..22), a 7.3 m aisle and a
   // single row along the far edge, nose to the edge; curbed islands at the row ends and x +-11, poles on those islands
   const lot = [bay(b, 6, 0, -32.4, 32.4, 16.5, { islands: [-11, 11], ada: 1, adaAt: 0 }), bay(b, 6, 0, -32.4, 32.4, 34.8, { rows: 's', islands: [-11, 11] })];
@@ -79,10 +88,10 @@ export function build(b) {
   // ---- 1 Interior demolition ----
   const r = rng(7);
   for (const [x, z, s] of [[-2.2, -8, 1.6], [2.8, -13, 1.3], [-3.4, -20, 1.4], [1.5, -4, 1.0], [3.6, -21, 1.0]]) {
-    b.cyl({ p: [1, 1], m: 'wood', e: false }, s, s * 0.75, x, 0.15, z, 'y', 7, s * 0.2);
+    b.cyl({ p: [1, 1], m: R('wood', 'r_gravel'), e: false }, s, s * 0.75, x, 0.15, z, 'y', 7, s * 0.2);   // rubble heaps (the lumber is the scraps on top)
     for (let i = 0; i < 3; i++) b.box({ p: [1, 1], m: 'wood', e: false }, 0.6 + r(), 0.06, 0.12, x + r() * 2 - 1, 0.15 + s * 0.4 * r(), z + r() * 2 - 1, r() * 3);
   }
-  for (const [x, h] of [[-5.4, 1.4], [-4.2, 0.6], [-3.1, 1.9], [-1.6, 0.9], [1.2, 1.2], [2.4, 2.4], [4.6, 0.8]]) b.box({ p: [1, 1], m: 'concrete' }, 1.0, h, 0.14, x, 0.15, -15);
+  for (const [x, h] of [[-5.4, 1.4], [-4.2, 0.6], [-3.1, 1.9], [-1.6, 0.9], [1.2, 1.2], [2.4, 2.4], [4.6, 0.8]]) b.box({ p: [1, 1], m: C1 }, 1.0, h, 0.14, x, 0.15, -15);
   for (let z = -23.4; z <= -13; z += 1.2) b.box({ p: [1, 1], m: 'line', e: false, s: false, a: 'drop' }, 5.5, 0.04, 0.04, 2.8, CEIL, z);
   for (let x = 0.4; x <= 5.6; x += 0.6) b.box({ p: [1, 1], m: 'line', e: false, s: false, a: 'drop' }, 0.03, 0.03, 10.4, x, CEIL, -18.2);
   for (const [x, z] of [[4.2, -6], [4.2, -7]]) b.box({ p: [1, 1], m: 'wall' }, 1.2, 0.8, 0.7, x, 0.15, z);
@@ -90,8 +99,8 @@ export function build(b) {
   for (const z of [-21, -18.5]) b.box({ p: [1, 1], m: 'line', e: false, s: false, a: 'drop' }, 6, 0.04, 0.04, -2, CEIL, z);
   const ply = { p: [1, 4], m: 'wood' };
   b.box(ply, 4.6, 4.3, 0.08, -3.3, 0.15, 0.05).box(ply, 4.6, 4.3, 0.08, 3.3, 0.15, 0.05).box(ply, 2, 2.1, 0.08, 0, 2.35, 0.05);
-  b.box({ p: [1, 4], m: 'steel' }, 2.4, 1.6, 6.5, 9, 0, 10);
-  b.box({ p: [1, 1], m: 'concrete', e: false }, 2.0, 0.8, 4.8, 9, 1.4, 10);
+  b.box({ p: [1, 4], m: R('steel', 'r_cont') }, 2.4, 1.6, 6.5, 9, 0, 10);   // the roll-off dumpster
+  b.box({ p: [1, 1], m: R('concrete', 'r_gravel'), e: false }, 2.0, 0.8, 4.8, 9, 1.4, 10);   // broken concrete and drywall in it
 
   // ---- 2 Metal-stud framing ----
   partition(b, -X, -16, X, -16, [[-1, 1]]);
@@ -113,8 +122,8 @@ export function build(b) {
     b.box({ p: 3, m: 'duct', a: 'drop' }, 9.4, 0.35, 0.5, 0, 4.4, z);
     for (const x of [-4.2, 4.2]) b.box({ p: 3, m: 'duct', e: false, a: 'drop' }, 0.3, 0.75, 0.3, x, 3.65, z);
   }
-  b.cyl({ p: 3, m: 'line', e: false, s: false, a: 'drop' }, 0.07, 23.4, -3, 5.2, -12, 'z', 6);
-  for (let z = -22; z <= -1; z += 3) b.cyl({ p: 3, m: 'line', e: false, s: false, a: 'drop' }, 0.04, 11.4, 0, 5.1, z, 'x', 5);
+  b.cyl({ p: 3, m: SPR, e: false, s: false, a: 'drop' }, 0.07, 23.4, -3, 5.2, -12, 'z', 6);
+  for (let z = -22; z <= -1; z += 3) b.cyl({ p: 3, m: SPR, e: false, s: false, a: 'drop' }, 0.04, 11.4, 0, 5.1, z, 'x', 5);
   for (const x of [-5.75, 5.75]) b.box({ p: 3, m: 'line', e: false, s: false, a: 'drop' }, 0.06, 0.06, 23, x, 4.8, -12.3);
   b.box({ p: 3, m: 'line' }, 0.3, 1.9, 1.0, -5.65, 0.15, -22.8);
   b.box({ p: 3, m: 'line', e: false, s: false }, 0.06, 2.8, 0.06, -5.7, 2.05, -22.6);
@@ -126,17 +135,18 @@ export function build(b) {
   b.box({ p: 4, m: 'accent', e: false }, 4.85, CEIL - 0.2, 0.03, -3.43, 0.18, -15.91);
   b.box({ p: 4, m: 'accent', e: false }, 4.85, CEIL - 0.2, 0.03, 3.43, 0.18, -15.91);
   b.box({ p: 4, m: 'wall', a: 'drop' }, 11.75, 1.3, 0.6, 0, CEIL - 0.15, -0.6);
-  const grid = { p: 4, m: 'roof', e: false, s: false, a: 'drop' };
+  const grid = { p: 4, m: R('roof', 'r_ceil'), e: false, s: false, a: 'drop' };
   for (let z = -15.8; z <= -1.0; z += 1.2) b.box(grid, 11.7, 0.035, 0.035, 0, CEIL, z);
   for (let x = -5.4; x <= 5.41; x += 0.6) b.box(grid, 0.03, 0.03, 15, x, CEIL, -8.4);
-  b.box({ p: 4, m: 'wall', e: false, s: false, v: 'walk', a: 'fade' }, 11.7, 0.02, 15.1, 0, CEIL + 0.04, -8.4);
-  b.box({ p: 4, m: 'wall', e: false, s: false, v: 'walk', a: 'fade' }, 11.7, 0.02, 7.9, 0, CEIL + 0.3, -20);
-  b.box({ p: 4, m: 'wall', e: false, s: false, v: 'orbit', a: 'drop' }, 11.7, 0.02, 3.6, 0, CEIL + 0.04, -14.1);
+  b.box({ p: 4, m: R('wall', 'r_ceil'), e: false, s: false, v: 'walk', a: 'fade' }, 11.7, 0.02, 15.1, 0, CEIL + 0.04, -8.4);
+  b.box({ p: 4, m: R('wall', 'r_ceil'), e: false, s: false, v: 'walk', a: 'fade' }, 11.7, 0.02, 7.9, 0, CEIL + 0.3, -20);
+  b.box({ p: 4, m: R('wall', 'r_ceil'), e: false, s: false, v: 'orbit', a: 'drop' }, 11.7, 0.02, 3.6, 0, CEIL + 0.04, -14.1);
 
   // ---- 5 Fixtures and storefront ----
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 11.2, 4.1, 0.1, 0, 0.15, 0.05);
-  for (let x = -5.6; x <= 5.61; x += 1.4) b.box({ p: 5, m: 'line', e: false }, 0.1, 4.1, 0.16, x, 0.15, 0.08);
-  b.box({ p: 5, m: 'line', e: false }, 11.2, 0.12, 0.16, 0, 2.3, 0.08);
+  for (let x = -5.6; x <= 5.61; x += 1.4) b.box({ p: 5, m: FR, e: false }, 0.1, 4.1, 0.16, x, 0.15, 0.08);
+  b.box({ p: 5, m: FR, e: false }, 11.2, 0.12, 0.16, 0, 2.3, 0.08);
+  b.box({ p: 5, m: FR, e: false }, 11.2, 0.12, 0.16, 0, 0.15, 0.08);
   b.box({ p: 5, m: 'accent', a: 'drop' }, 8.6, 1.1, 0.14, 0, 4.95, 0.24);
   for (const sx of [-1, 1]) b.box({ p: 5, m: 'wall', solid: true }, 0.5, 2.2, 13.5, sx * 5.55, 0.15, -8.6);
   for (const x of [-2.4, 2.4]) {
@@ -160,6 +170,16 @@ export function build(b) {
   // ---- 7 Ongoing care ----
   b.careVisit([[44, 23.9], [14, 23.9], [5.5, 23.7], [3.2, 22.2], [2.75, 20.6], [2.75, 19.4]],
     [[1.5, 17.6], [1.375, 14], [1.375, 10.6], [1, 6], [0.6, 2], [0.4, -1.8]]);
+
+  if (b.photo) {
+    // AO at the shell's wall feet and the neighbours' fronts, roofs on the neighbours, a bed and shrubs at the planters, people by the door
+    footRect(b, 0, -6, -24, 6, 0, 'EW'); footRect(b, 0, 6.15, -24, 30, 0, 'W'); footRect(b, 0, -30, -24, -6.15, 0, 'E');
+    for (const sx of [-1, 1]) roofCap(b, sx * 18.075, -12, 23.85, 24, 6.8);
+    bed(b, 6, 11.5, 2.9, 15.5, 3.8, 1.4, 0.5, 0.15); bed(b, 6, -15.5, 2.9, -11.5, 3.8, 1.4, 0.5, 0.15);
+    [[-2.6, 3.0, 0.4], [1.6, 2.6, 2.6], [10.2, 2.2, 1.0]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.41) % 1, 0.97 + 0.05 * (i % 3)));
+    roadRing(b, -51, 51, -47, 50);
+    farContext(b, 0, -8, rng);
+  }
 
   // contact shadow: the strip
   b.contact(0, 0, -12, 60, 24, 0, 2.6);

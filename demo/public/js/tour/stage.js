@@ -144,7 +144,8 @@ function wordmark(dark, done) {
 }   // hero: line strength of the finished-store drawing (drawing -> ghost)
 
 export class Stage {
-  constructor(canvas, { reduced = false, compact = false, shift, onFrame, onFail, antialias = true } = {}) {
+  constructor(canvas, { reduced = false, compact = false, shift, onFrame, onFail, antialias = true, photo = false } = {}) {
+    this.photo = photo;       // the tour page asks for the realistic look of A, B and C (config.real); the Home hero keeps the drawn look
     this.canvas = canvas;
     this.shift = shift;   // () => share of the width to move the model right (a page panel covers the left)
     this.reduced = reduced;
@@ -250,18 +251,19 @@ export class Stage {
       const mod = BUILDINGS[id];
       const b = new Builder();
       b.fine = !smallScreen();   // phones: sub-pixel detail left out (shimmer, triangles)
+      b.photo = !!this.realCfg(mod.config);   // realistic build: the module maps the kit to its own materials and adds the detail
       mod.build(b);
       const res = b.finish();
       const root = new THREE.Group();
       root.rotation.y = mod.config.yaw || 0;   // HQ: yawed off the world axes (no real orientation)
       res.groups.forEach((g, i) => { g.order = (rank(g.mat) * 100 + i) / 1e4; });   // within a pass: build rank, then build order
       for (const g of res.groups) {
-        const mk = g.real && mod.materials && mod.materials[g.mat];   // a realistic building brings its own materials (textures, PBR values)
+        const mk = g.real && b.photo && mod.materials && mod.materials[g.mat];   // a realistic building brings its own materials (textures, PBR values)
         g.material = mk ? ((m) => Object.assign(m, OFFSET, { vertexColors: !!g.vc }, m.userData.offset && { polygonOffsetFactor: m.userData.offset[0], polygonOffsetUnits: m.userData.offset[1] }))(mk()) : new THREE.MeshStandardMaterial({ ...(SURF[g.mat] || SURF_DEFAULT), ...OFFSET, vertexColors: !!g.vc });   // vc: car paints
         g.real = !!mk;
         g.mesh.material = g.material;
         if (g.paint) {   // always blended, never writes depth, drawn just over the asphalt
-          Object.assign(g.material, { alphaMap: bakePaint(g.paint, this.renderer.capabilities.getMaxAnisotropy(), !!mod.config.realistic), transparent: true, depthWrite: false, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+          Object.assign(g.material, { alphaMap: bakePaint(g.paint, this.renderer.capabilities.getMaxAnisotropy(), b.photo), transparent: true, depthWrite: false, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
           g.mesh.renderOrder = ORDER.paint;
         } else if (g.material.userData.overlay) {   // ground blobs and AO strips: always blended, never write depth, just over the lot paint
           Object.assign(g.material, { transparent: true, depthWrite: false });
@@ -294,7 +296,7 @@ export class Stage {
       });
       const curves = {};
       for (const [k, pts] of Object.entries(res.paths || {})) curves[k] = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
-      const van = res.groups.find((g) => g.move === 'van' && g.mat === 'wall' && g.lines);
+      const van = res.groups.find((g) => g.move === 'van' && (g.mat === 'wall' || g.mat === 'r_white') && g.e1);
       if (van) {   // wordmark on both sides, a child of the body so it moves and grows with it
         van.logo = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
         const geo = new THREE.PlaneGeometry(2.4, 2.4 * 562 / 1024);
@@ -309,6 +311,14 @@ export class Stage {
       this.cache.set(id, { id, config: mod.config, root, contact, curves, careK: 0, ...res });
     }
     return this.cache.get(id);
+  }
+
+  /** The realistic look of a building: HQ always; A, B and C only on the tour page (photo), where config.real adds the rig, fog and ground. */
+  realCfg(cf) {
+    if (!cf) return null;
+    if (cf.realistic) return cf;
+    if (!(this.photo && cf.real)) return null;
+    return (cf.photoCfg ||= { ...cf, ...cf.real });
   }
 
   /** Swap buildings: the old one sinks out while the camera eases over and the new one rises in (instant when reduced). */
@@ -333,7 +343,7 @@ export class Stage {
     const cf = this.cur.config;
     // one sun direction for every building; while the old one sinks out, the shadow frame covers both (no shadow vanishes)
     this.frameSun(Math.max(cf.shadow.r, ...[...this.leaving].map((o) => o.config.shadow.r)));
-    this.fogTo = cf.fog ? [...cf.fog] : [cf.maxD * 1.1, cf.maxD * 3.2];   // eased in tick: an instant fog jump changed the whole frame's exposure
+    this.fogTo = (this.realCfg(cf) || cf).fog ? [...(this.realCfg(cf) || cf).fog] : [cf.maxD * 1.1, cf.maxD * 3.2];   // eased in tick: an instant fog jump changed the whole frame's exposure
     if (instant) { this.scene.fog.near = this.fogTo[0]; this.scene.fog.far = this.fogTo[1]; this.fogTo = null; }
     this.controls.minDistance = cf.minD;
     this.controls.maxDistance = cf.maxD;
@@ -491,7 +501,7 @@ export class Stage {
       // light, so the scene's exposure holds while pieces land (owner 2026-12-04)
       if (gk > 0) g.material.color.lerp(this.palette.dark ? this.palette.accent : this.palette.glow, 0.3 * gk);
       this.applyEmissive(g);
-      if (g.paint && this.cur && this.cur.config.realistic) g.material.color.multiplyScalar(this.cur.config.rig.paint);   // faded lot paint
+      if (g.paint && this.cur && this.cur.config.realistic) g.material.color.multiplyScalar(this.realCfg(this.cur.config).rig.paint);   // faded lot paint
     }
   }
 
@@ -667,7 +677,7 @@ export class Stage {
     this.grid.visible = draw > 0.004;
     // the tour's rig (applyPalette, setBuilding: sky, hemisphere, ambient, sun direction); only the drawing crossfade moves it
     if (this.envTex) this.scene.environmentIntensity = 0.35 * (1 - draw);
-    this.sun.intensity = ((this.cur.config.realistic && this.cur.config.rig.sun[pal.dark ? 'dark' : 'light'][1]) || (pal.dark ? 0.9 : 2.6)) * (1 - draw);
+    this.sun.intensity = ((this.realCfg(this.cur.config) && this.realCfg(this.cur.config).rig.sun[pal.dark ? 'dark' : 'light'][1]) || (pal.dark ? 0.9 : 2.6)) * (1 - draw);
     const rk = smooth((phi - 6.5) / 0.3);
     if (cam) {
       const c = cameraAt(phi), p = camPos(c, P.k);
@@ -726,7 +736,7 @@ export class Stage {
   /** Realistic buildings (config.realistic): ACES tone mapping, a procedural sky as background and reflections, a stronger
    *  sun with soft sky fill, and their own ground. Every other building keeps the shared Neutral rig. */
   applyRig() {
-    const cf = this.cur && this.cur.config, real = !!(cf && cf.realistic), r = this.renderer, p = this.palette;
+    const cf = this.realCfg(this.cur && this.cur.config), real = !!cf, r = this.renderer, p = this.palette;
     if (!p) return;
     const tm = real ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
     const st = real ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // PCFSoft ignores shadow.radius; the HQ's overcast shadows need the wide blur
@@ -772,7 +782,7 @@ export class Stage {
   applyAmbient() {
     const d = this.palette && this.palette.dark;
     const cf = this.cur && this.cur.config;
-    this.amb.intensity = (cf && cf.realistic ? cf.rig.amb[d ? 'dark' : 'light'] : d ? 0.25 : 0.35) + (this.mode === 'walk' ? (d ? 0.5 : 0.9) : 0);
+    this.amb.intensity = (this.realCfg(cf) ? this.realCfg(cf).rig.amb[d ? 'dark' : 'light'] : d ? 0.25 : 0.35) + (this.mode === 'walk' ? (d ? 0.5 : 0.9) : 0);
   }
 
   applyLit() {

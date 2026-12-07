@@ -195,6 +195,7 @@
 .tour-picker { padding-inline: var(--gutter); }
 .js .tour-wide .tour-panel { margin-inline: var(--gutter); }
 .tour-page .tour-stage::after { display: none; }
+.tour-page .tour-loading.frame::before { inset: 0; }   /* the frame's 6px outset mark ran past the edge of a full-bleed loading frame (6px sideways overflow while the realistic buildings load) */
 @media (min-width: 700px) and (max-width: 1099px) {
   .js .tour-wide .tour-panel { border-top: 1px solid var(--line); padding-top: var(--s-4); }   /* a full-width band under the canvas: text left, photo right */
   .tour-page .tour-stage, .tour-page .tour-loading { aspect-ratio: 16 / 10; height: auto; }

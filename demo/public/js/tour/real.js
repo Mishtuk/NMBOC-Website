@@ -140,13 +140,14 @@ export function stoneTex(base = '#7d8084', seed = 3) {
 }
 
 /** Concrete flatwork: tile 3 x 3 m with an expansion joint on the tile edge and a saw cut every 1.5 m. */
-export function concreteTex(base = '#aaa79c', seed = 4) {
+export function concreteTex(base = '#aaa79c', seed = 4, joints = true) {   // joints false: formed concrete (footings, walls, forms)
   const S = 512, rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d');
   x.fillStyle = base; x.fillRect(0, 0, S, S); bx.fillStyle = '#808080'; bx.fillRect(0, 0, S, S);
   for (let i = 0; i < 70; i++) blotch(x, rand() * S, rand() * S, 40 + rand() * 120, rand() < 0.5 ? 'rgba(255,255,255,A)' : 'rgba(60,55,45,A)', 0.05 + rand() * 0.07, S, S);
   for (let i = 0; i < 1800; i++) { x.fillStyle = rand() < 0.5 ? 'rgba(255,255,255,0.18)' : 'rgba(40,40,40,0.2)'; x.fillRect(rand() * S, rand() * S, 1 + rand() * 1.5, 1 + rand() * 1.5); }
   grain(x, S, S, 14, rand); grain(bx, S, S, 30, rand);
   // edges (expansion joint, wraps at the tile edge) and the middle (saw cut)
+  if (!joints) return { map: tex(c, { w: 3, h: 3 }), bump: tex(bc, { w: 3, h: 3, srgb: false }) };
   x.fillStyle = 'rgba(50,47,42,0.75)'; x.fillRect(0, 0, 3, S); x.fillRect(S - 3, 0, 3, S); x.fillRect(0, 0, S, 3); x.fillRect(0, S - 3, S, 3);
   bx.fillStyle = '#101010'; bx.fillRect(0, 0, 3, S); bx.fillRect(S - 3, 0, 3, S); bx.fillRect(0, 0, S, 3); bx.fillRect(0, S - 3, S, 3);
   x.fillStyle = 'rgba(55,52,46,0.5)'; x.fillRect(S / 2 - 1, 0, 2, S); x.fillRect(0, S / 2 - 1, S, 2);
@@ -206,14 +207,14 @@ export function asphaltTex({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks
 
 /** Dormant lawn (late autumn, as in the photos): olive base, low-frequency green (about 40 %) and straw (about 25 %) blotches of 6 to 12 m,
  *  fine per-pixel noise (+-7 %) and 1 px vertical streaks. Tile 20 x 20 m. */
-export function grassTex(seed = 6, S = 1024) {
+export function grassTex(seed = 6, S = 1024, lush = false) {   // lush: summer turf for the retail buildings (the HQ shows late autumn)
   const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), ppm = S / 20;
-  x.fillStyle = '#707245'; x.fillRect(0, 0, S, S);
-  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), 'rgba(99,111,61,A)', 0.9, S, S);    // green patches #6c7a42 (rendered)
-  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), 'rgba(122,108,73,A)', 0.85, S, S);   // straw / brown #867650
-  for (let i = 0; i < 24; i++) blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? 'rgba(96,110,60,A)' : 'rgba(124,116,80,A)', 0.1 + rand() * 0.12, S, S);
+  x.fillStyle = lush ? '#6b7b43' : '#707245'; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(88,114,54,A)' : 'rgba(99,111,61,A)', 0.9, S, S);    // green patches #6c7a42 (rendered)
+  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(124,128,74,A)' : 'rgba(122,108,73,A)', 0.85, S, S);   // straw / brown #867650
+  for (let i = 0; i < 24; i++) blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? (lush ? 'rgba(78,104,48,A)' : 'rgba(96,110,60,A)') : (lush ? 'rgba(118,126,72,A)' : 'rgba(124,116,80,A)'), 0.1 + rand() * 0.12, S, S);
   for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, 22 + rand() * 36, 'rgba(100,84,56,A)', 0.4, S, S);   // a few worn bare spots
-  const blades = ['#6a7040', '#79784a', '#5f6a38', '#82774d', '#6e7243'];
+  const blades = lush ? ['#5f7340', '#72844a', '#566b38', '#7c8a50', '#667a42'] : ['#6a7040', '#79784a', '#5f6a38', '#82774d', '#6e7243'];
   for (let i = 0; i < 18000; i++) {
     const px = rand() * S, py = rand() * S, a = -Math.PI / 2 + (rand() - 0.5) * 1.6, l = 3 + rand() * 6;
     x.strokeStyle = blades[Math.floor(rand() * blades.length)]; x.globalAlpha = 0.18 + rand() * 0.2; x.lineWidth = 1;
@@ -329,10 +330,10 @@ export function twigTex(seed = 31) {
 }
 
 /** Farmland beyond the lot: big soft tone patches, a few field edges and furrow stripes. Tile 160 m. */
-export function farmTex(seed = 41) {
+export function farmTex(seed = 41, lush = false) {
   const S = 1024, rand = rng(seed), c = cv(S, S), x = c.getContext('2d');
-  x.fillStyle = '#77784a'; x.fillRect(0, 0, S, S);   // dormant olive, to meet the lawn
-  const cols = ['rgba(98,112,64,A)', 'rgba(134,126,84,A)', 'rgba(94,108,60,A)', 'rgba(128,112,78,A)', 'rgba(86,98,58,A)'];
+  x.fillStyle = lush ? '#6c7e44' : '#77784a'; x.fillRect(0, 0, S, S);   // dormant olive, to meet the lawn
+  const cols = lush ? ['rgba(86,110,54,A)', 'rgba(136,134,80,A)', 'rgba(78,100,48,A)', 'rgba(150,134,88,A)', 'rgba(96,116,60,A)'] : ['rgba(98,112,64,A)', 'rgba(134,126,84,A)', 'rgba(94,108,60,A)', 'rgba(128,112,78,A)', 'rgba(86,98,58,A)'];
   for (let i = 0; i < 26; i++) blotch(x, rand() * S, rand() * S, 120 + rand() * 260, cols[Math.floor(rand() * cols.length)], 0.3 + rand() * 0.3, S, S);
   for (let i = 0; i < 6; i++) {   // fields: a faint furrow direction per rectangle
     const fx = rand() * S, fy = rand() * S, fw = 160 + rand() * 260, fh = 120 + rand() * 200, ang = rand() < 0.5 ? 0 : Math.PI / 2;
@@ -453,4 +454,63 @@ export function makeSky(renderer, sunDir, dark = false) {
   bg.colorSpace = THREE.SRGBColorSpace;
   bg.generateMipmaps = false; bg.minFilter = THREE.LinearFilter;   // no mip chain: the equirect seam (atan jump) picked the coarsest level and drew a bright vertical streak
   return { env, bg, horizon: at(0, new THREE.Color()) };
+}
+
+// ---------- textures for the retail buildings (A, B, C): painted tilt-up and stucco, brick, soil ----------
+/** Painted concrete tilt-up panel or EIFS / stucco: soft blotches, sand speckle, optional horizontal reveals every `reveal` m (0 = none). Tile `tile` m. */
+export function plasterTex({ base = '#cfc9bd', seed = 51, reveal = 0, tile = 3.6, speck = 2600, S = 512, grainAmp = 12 } = {}) {
+  const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d');
+  x.fillStyle = base; x.fillRect(0, 0, S, S); bx.fillStyle = '#808080'; bx.fillRect(0, 0, S, S);
+  for (let i = 0; i < 22; i++) blotch(x, rand() * S, rand() * S, 60 + rand() * 170, rand() < 0.5 ? 'rgba(255,255,255,A)' : 'rgba(70,64,52,A)', 0.03 + rand() * 0.05, S, S);
+  for (let i = 0; i < speck; i++) {
+    const px = rand() * S, py = rand() * S, l = rand() < 0.5;
+    x.fillStyle = l ? 'rgba(255,255,255,0.2)' : 'rgba(40,36,28,0.22)'; x.fillRect(px, py, 1 + rand() * 1.5, 1 + rand() * 1.5);
+    bx.fillStyle = l ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)'; bx.fillRect(px, py, 1 + rand() * 2, 1 + rand() * 2);
+  }
+  grain(x, S, S, grainAmp, rand, 0.15); grain(bx, S, S, 36, rand);
+  if (reveal) for (let y = 0; y < tile; y += reveal) {   // a 2 cm reveal: dark groove, light lip below
+    const py = Math.round((y / tile) * S);
+    x.fillStyle = 'rgba(40,36,30,0.55)'; x.fillRect(0, py, S, 3); x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(0, py + 3, S, 2);
+    bx.fillStyle = '#101010'; bx.fillRect(0, py, S, 3);
+  }
+  return { map: tex(c, { w: tile, h: tile }), bump: tex(bc, { w: tile, h: tile, srgb: false }) };
+}
+
+/** Face brick, running bond, 215 x 65 mm with 10 mm joints: per-brick colour jitter and a few dark and light bricks. Tile 0.9 x 0.6 m. */
+export function brickTex({ base = '#8a4f3d', mortar = '#b4ada0', seed = 61 } = {}) {
+  const W = 576, H = 384, rand = rng(seed), c = cv(W, H), x = c.getContext('2d'), bc = cv(W, H), bx = bc.getContext('2d'), [r0, g0, b0] = hex(base);
+  const bw = W / 4, bh = H / 8;
+  x.fillStyle = mortar; x.fillRect(0, 0, W, H); bx.fillStyle = '#2a2a2a'; bx.fillRect(0, 0, W, H);
+  for (let row = 0; row < 8; row++) for (let i = -1; i < 4; i++) {
+    const ox = i * bw + (row % 2 ? bw / 2 : 0), oy = row * bh, k = 0.86 + rand() * 0.26, odd = rand();
+    const t = odd < 0.08 ? 0.72 : odd > 0.93 ? 1.22 : 1;   // a few clinker-dark and light bricks
+    x.fillStyle = rgb(r0 * k * t + (rand() - 0.5) * 8, g0 * k * t, b0 * k * t - (rand() - 0.5) * 6);
+    x.fillRect(ox + 2, oy + 2, bw - 4, bh - 4);
+    x.fillStyle = 'rgba(0,0,0,0.12)'; x.fillRect(ox + 2, oy + bh - 6, bw - 4, 4);
+    const hv = 150 + rand() * 60; bx.fillStyle = rgb(hv, hv, hv); bx.fillRect(ox + 2, oy + 2, bw - 4, bh - 4);
+  }
+  for (let i = 0; i < 1800; i++) { x.fillStyle = rand() < 0.5 ? 'rgba(255,240,225,0.12)' : 'rgba(30,15,10,0.18)'; x.fillRect(rand() * W, rand() * H, 1 + rand() * 2, 1 + rand() * 2); }
+  grain(x, W, H, 14, rand, 0.2); grain(bx, W, H, 40, rand);
+  return { map: tex(c, { w: 0.9, h: 0.6 }), bump: tex(bc, { w: 0.9, h: 0.6, srgb: false }) };
+}
+
+/** Site soil or crushed stone: clods and blotches, stones of mixed grey and tan, a couple of soft tyre ruts. Tile 8 m. */
+export function soilTex({ base = '#75634d', stones = 0.4, seed = 71, S = 1024 } = {}) {
+  const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d'), ppm = S / 8;
+  x.fillStyle = base; x.fillRect(0, 0, S, S); bx.fillStyle = '#808080'; bx.fillRect(0, 0, S, S);
+  for (let i = 0; i < 40; i++) blotch(x, rand() * S, rand() * S, 40 + rand() * 160, rand() < 0.5 ? 'rgba(40,30,20,A)' : 'rgba(170,150,120,A)', 0.1 + rand() * 0.18, S, S);
+  for (const f of [0.3, 0.62]) {   // two worn tyre ruts along x
+    x.save(); x.filter = `blur(${Math.round(ppm * 0.12)}px)`; x.fillStyle = 'rgba(45,35,25,0.28)'; x.fillRect(0, S * f, S, ppm * 0.45); x.restore();
+    bx.fillStyle = '#5a5a5a'; bx.fillRect(0, S * f, S, ppm * 0.45);
+  }
+  for (let i = 0; i < 700; i++) { const r = 2 + rand() * 7; x.fillStyle = `rgba(${40 + rand() * 40},${30 + rand() * 30},${20 + rand() * 20},0.35)`; x.beginPath(); x.ellipse(rand() * S, rand() * S, r, r * 0.7, rand() * 3, 0, 6.3); x.fill(); }   // clods
+  const n = Math.round(S * S * stones / 120);
+  for (let i = 0; i < n; i++) {   // stones: grey and tan chips 1 to 5 px, lit on one side
+    const g = 110 + rand() * 110, tan = rand() < 0.35, px = rand() * S, py = rand() * S, s = 1 + rand() * 4;
+    x.fillStyle = tan ? `rgb(${g + 20},${g},${g - 30})` : `rgb(${g},${g},${g + 4})`; x.fillRect(px, py, s, s * 0.8);
+    x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(px, py + s * 0.8, s, 1);
+    bx.fillStyle = 'rgba(255,255,255,0.6)'; bx.fillRect(px, py, s, s * 0.8);
+  }
+  grain(x, S, S, 18, rand, 0.3); grain(bx, S, S, 30, rand);
+  return { map: tex(c, { w: 8, h: 8 }), bump: tex(bc, { w: 8, h: 8, srgb: false }) };
 }

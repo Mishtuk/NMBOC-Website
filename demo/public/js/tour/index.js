@@ -95,6 +95,7 @@ export async function mountTour(rootEl, opts = {}) {
       stage = new Stage(ui.canvas, {
         reduced: rm.matches,
         compact,
+        photo: true,   // A, B and C in their realistic look (config.real); the Home hero builds its own Stage and keeps the drawing
         shift: opts.stageShift,
         onFrame: (cam) => hot.update(cam, ui.canvas.clientWidth, ui.canvas.clientHeight),
         onFail: fail,
