@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-tier="flagship">
-<head>{{> importmap}}{{> head}}<link rel="stylesheet" href="/css/tour.css"></head>
+<head>{{> importmap}}{{> head}}<link rel="stylesheet" href="/css/tour.css">[[tourui part=meta]]<script src="/js/tour/first.js"></script></head>
 <body class="tour-page">
 <!--@ title: Virtual tour: a store from site work to opening | NMBOC -->
 <!--@ desc: Walk a 3D store through seven phases, from empty site to opening day and ongoing care. -->
@@ -12,9 +12,10 @@
 <p class="lede">Walk through a store from empty site to opening day, then see what we look after once it's open.</p>
 </div>
 <div class="tour-layout tour-wide" data-stage>
-<div class="tour-picker" data-slot="picker"></div>
+<div class="tour-picker" data-slot="picker">[[tourui part=picker]]</div>
 <div class="tour-main">
-<div class="tour-loading"><p class="tour-vh" role="status" data-load-text>Loading the 3D model</p><div class="loadbar"><i></i></div></div><script src="/js/tour/first.js"></script>
+<div class="tour-loading"><p class="tour-vh" role="status" data-load-text>Loading the 3D model</p><div class="loadbar"><i></i></div>[[tourui part=band]]</div><script src="/js/tour/first.js"></script>
+[[tourui part=row]]
 <div class="tour" data-tour-root>
 <div data-tour-fallback>
 <figure data-phase="1"><div class="frame" style="--ratio:4/3">[[slides slugs="cons-site-gravel-facade,cons-site-wood-frame,model:a-1,model:b-1,model:c-1,cons-demo-wall" bare ratio=4/3 caption=auto sizes="(min-width: 1100px) 33vw, (min-width: 640px) 50vw, 100vw"]]</div><figcaption><span class="numeral" aria-hidden="true">1</span><strong>Site and demolition</strong>We clear the old pad, haul away the debris and set new footings, keeping the center open and safe for the tenants on either side.</figcaption></figure>

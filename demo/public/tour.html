@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/css/palettes.css">
 <script src="/js/theme-init.js"></script>
 <script type="module" src="/js/site.js"></script>
-<link rel="stylesheet" href="/css/tour.css"><meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="stylesheet" href="/css/tour.css"><meta name="tour-buildings" content="{&quot;real&quot;:{&quot;E&quot;:&quot;Real job: Sunnyside&quot;,&quot;F&quot;:&quot;Real job: Ocean City&quot;,&quot;G&quot;:&quot;Real job: Staten Island&quot;},&quot;asBuilt&quot;:[&quot;D&quot;,&quot;E&quot;,&quot;F&quot;,&quot;G&quot;]}"><script src="/js/tour/first.js"></script><meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://www.nmboc.com/tour.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NMBOC">
@@ -106,9 +106,29 @@
 <p class="lede">Walk through a store from empty site to opening day, then see what we look after once it's open.</p>
 </div>
 <div class="tour-layout tour-wide" data-stage>
-<div class="tour-picker" data-slot="picker"></div>
+<div class="tour-picker" data-slot="picker"><fieldset class="tour-buildings" inert><legend class="tour-legend">Building</legend><div class="tour-segs"><label class="tour-seg" data-b="D"><input type="radio" name="tour0-b" value="D"><span><svg class="tour-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.5 13.5V6h13v7.5"/><path d="M2.5 13.5V10h6v3.5"/><path d="M.75 13.5h14.5"/></svg>Ivyland HQ</span></label><label class="tour-seg" data-b="A"><input type="radio" name="tour0-b" value="A" aria-label="Anchor store" checked><span><svg class="tour-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.5 13.5V7h4V4.5h5V7h4v6.5"/><path d="M5.5 7v6.5M10.5 7v6.5"/><path d="M.75 13.5h14.5"/></svg>Anchor</span></label><label class="tour-seg" data-b="B"><input type="radio" name="tour0-b" value="B" aria-label="Strip center store"><span><svg class="tour-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.5 13.5V7.5h13v6"/><path d="M5.8 7.5v6M10.2 7.5v6"/><path d="M.75 13.5h14.5"/></svg>Strip center</span></label><label class="tour-seg" data-b="C"><input type="radio" name="tour0-b" value="C" aria-label="Pad building"><span><svg class="tour-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4.5 13.5V8.5h7v5"/><path d="M.75 13.5h14.5"/></svg>Pad</span></label></div><p class="tour-jobchip" hidden></p></fieldset></div>
 <div class="tour-main">
-<div class="tour-loading"><p class="tour-vh" role="status" data-load-text>Loading the 3D model</p><div class="loadbar"><i></i></div></div><script src="/js/tour/first.js"></script>
+<div class="tour-loading"><p class="tour-vh" role="status" data-load-text>Loading the 3D model</p><div class="loadbar"><i></i></div><div inert aria-hidden="true" class="tour-band" data-band>
+      <fieldset class="tour-steps"><legend class="tour-vh">Phase</legend><div class="tour-rule"><label class="tour-step" data-done><input type="radio" name="tour0-p" value="1"><span class="tour-step-n" aria-hidden="true">01</span><span class="tour-step-t">Site and demolition</span></label><label class="tour-step" data-done><input type="radio" name="tour0-p" value="2"><span class="tour-step-n" aria-hidden="true">02</span><span class="tour-step-t">Structure and framing</span></label><label class="tour-step" data-done><input type="radio" name="tour0-p" value="3"><span class="tour-step-n" aria-hidden="true">03</span><span class="tour-step-t">MEP rough-in</span><span class="tour-vh">, Mechanical, electrical and plumbing rough-in</span></label><label class="tour-step" data-done><input type="radio" name="tour0-p" value="4"><span class="tour-step-n" aria-hidden="true">04</span><span class="tour-step-t"><span><span class="nobr">Close-in</span> and finishes</span></span></label><label class="tour-step" data-done><input type="radio" name="tour0-p" value="5"><span class="tour-step-n" aria-hidden="true">05</span><span class="tour-step-t">Fixtures and storefront</span></label><label class="tour-step"><input type="radio" name="tour0-p" value="6" checked><span class="tour-step-n" aria-hidden="true">06</span><span class="tour-step-t">Opening day</span></label><label class="tour-step"><input type="radio" name="tour0-p" value="7"><span class="tour-step-n" aria-hidden="true">07</span><span class="tour-step-t"><span>Ongoing care <span class="nobr">24/7</span></span></span><span class="tour-vh"><span>, Ongoing care, <span class="nobr">24/7</span></span></span></label></div></fieldset>
+    </div></div><script src="/js/tour/first.js"></script>
+<div class="tour tour-pre" inert aria-hidden="true"><div class="tour-stagebox"><div class="tour-tools">
+      <fieldset class="tour-views btn-group"><legend class="tour-vh">View</legend>
+        <label class="tour-seg"><input type="radio" name="tour0-v" value="orbit" checked><span>Orbit</span></label>
+        <label class="tour-seg"><input type="radio" name="tour0-v" value="walk"><span>Walk</span></label>
+      </fieldset>
+      <span class="btn-group">
+        <button type="button" class="tour-btn tour-icon-btn" data-act="zoomin" aria-label="Zoom in"><svg class="tour-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="tour-btn tour-icon-btn" data-act="zoomout" aria-label="Zoom out"><svg class="tour-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button>
+      </span>
+      <button type="button" class="tour-btn" data-act="reset"><svg class="tour-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Reset view</span></button>
+      
+    </div></div><div class="tour-under"><p class="tour-hint">Drag or swipe to turn. Scroll, pinch or + and − to zoom.</p></div><div class="tour-phasebar"><div class="tour-prevnext">
+      <button type="button" class="tour-btn" data-act="play"><svg class="tour-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg><span>Play all phases</span></button>
+      <span class="btn-group">
+      <button type="button" class="tour-btn" data-act="prev"><svg class="tour-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Previous<span class="tour-vh"> phase</span></span></button>
+      <button type="button" class="tour-btn" data-act="next"><span>Next<span class="tour-vh"> phase</span></span><svg class="tour-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      </span>
+    </div></div></div>
 <div class="tour" data-tour-root>
 <div data-tour-fallback>
 <figure data-phase="1"><div class="frame" style="--ratio:4/3"><div class="slides slides--loop slides-bare" data-slides data-play="loop"><div class="slides-vp" role="region" aria-roledescription="carousel" aria-label="Photos" tabindex="0">

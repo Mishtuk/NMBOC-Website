@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { jobLine, coverOf, placeName } from '../public/js/viewer-core.js';
 import { INITIAL, gridLead, brandKey, stateKey, countLine } from '../public/js/projects-core.js';
+import { staticTourUI } from '../public/js/tour/ui.js';
 import { newsEntries, NEWS_TAG, shortDate, shortMonth } from './seo-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -414,6 +415,7 @@ export function fillPhotos(html, opts = {}) {
   const root = opts.root || ROOT;
   const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root), jobs: opts.jobs ?? readJobs(root), warn: opts.warn || ((m) => console.warn(m)) };
   return html.replace(/\[\[gallery-filters\]\]/g, () => renderFilters(renderGallery(ctx), { brands: loadBrands(root), states: readJson(path.join(root, '..', 'data', 'states.json'), {}) })).replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx))
+    .replace(/\[\[tourui part=(\w+)\]\]/g, (m, part) => (ctx.tour ? staticTourUI(ctx.tour, part) : ''))
     .replace(/\[\[jobcards\b([^\]]*)\]\]/g, (m, body) => renderJobCards(body, ctx)).replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[examples\b([^\]]*)\]\]/g, (m, body) => renderExamples(body, ctx)).replace(/\[\[areas\]\]/g, () => renderAreas(ctx)).replace(/\[\[news\b([^\]]*)\]\]/g, (m, body) => renderNews(body, ctx));
 }
 

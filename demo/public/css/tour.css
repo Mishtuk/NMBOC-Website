@@ -490,7 +490,7 @@
   .tour-page .tour-phasebar { margin-block: 8px; }
 }
 @media (min-width: 1280px) {
-  .js .tour-page [data-tour-root].tour { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 0; align-items: center; }
+  .js .tour-page [data-tour-root].tour, .js .tour-page .tour-pre { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 0; align-items: center; }
   .tour-page .tour > .tour-stagebox { grid-column: 1 / -1; }
   .tour-page .tour-under { margin-block: 8px; }
   .tour-page .tour-phasebar { margin-inline: 0 24px; }
@@ -521,19 +521,18 @@
 :root[data-motion="off"] .tour-page .tour-stage::before { animation-duration: 0s; }
 
 /* ---------- Round 6 ad-1 fixes ---------- */
-/* B2: under 700px the phase band is a 71px strip over the top of the stage that JS adds after load. The loading frame draws the same
-   strip (a line, seven hollow dots, the sixth filled for the default Anchor phase 6), so the band arrives without anything moving. */
-@media (max-width: 699px) {
-  .tour-page .tour-loading::after {
-    content: ""; position: absolute; z-index: 1; inset: 0 0 auto 0; height: 71px; pointer-events: none; box-sizing: border-box; border-bottom: 1px solid var(--line);
-    background:
-      radial-gradient(circle at 50% 20px, var(--accent) 12px, transparent 12.5px) 83.333% 0 / calc(100% / 7) 100% no-repeat,
-      radial-gradient(circle at 50% 20px, var(--surface) 6px, var(--accent) 6.5px 9px, transparent 9.5px) 0 0 / calc(100% / 7) 100% repeat-x,
-      linear-gradient(var(--field), var(--field)) 0 19px / 100% 3px no-repeat,
-      color-mix(in srgb, var(--surface) 90%, transparent);
-  }
-  :root[data-tour-still="off"] .tour-page .tour-loading::after { background-image: radial-gradient(circle at 50% 20px, var(--surface) 6px, var(--accent) 6.5px 9px, transparent 9.5px), linear-gradient(var(--field), var(--field)); background-size: calc(100% / 7) 100%, 100% 3px; background-position: 0 0, 0 19px; background-repeat: repeat-x, no-repeat; }
-}
+/* B2 (r6 t1b): the stepper, tools and Previous/Next are server-rendered (ui.js staticTourUI via [[tourui]]) and sit in the loading state at
+   their final size, so the script only swaps in the live controls: nothing pops in. The static copies are inert; they show the default view
+   (Anchor, phase 6, orbit); first.js sets them for a link to another building or phase. */
+.tour-pre { display: none; }
+.js [data-stage]:not([data-state]) .tour-pre { display: grid; }
+html:not(.js) .tour-picker { display: none; }   /* no script: the picker does nothing, the figures below carry the page */
+@media (prefers-reduced-motion: reduce) { .tour-pre [data-act="play"] { display: none; } }
+:root[data-motion="off"] .tour-pre [data-act="play"], :root[data-tour-as-built] .tour-pre [data-act="play"] { display: none; }
+:root[data-tour-job] .tour-loading .tour-band, :root[data-tour-job] .tour-pre .tour-prevnext { display: none; }
+:root[data-tour-job] .tour-buildings[inert] .tour-jobchip[hidden] { display: flex !important; visibility: hidden; }   /* the chip's room is kept before first.js writes its text */
+.tour-pre > .tour-stagebox { padding-top: 12px; }
+@media (min-width: 1100px) { .tour-pre > .tour-stagebox { padding-top: 0; } }
 /* the server-rendered Anchor phase 6 text stays hidden when a link opens another view, until the script has written the real one */
 :root[data-tour-still="off"] .tour-panel:has([data-tp-photo]:not([data-ready])) > :is(p, h2) { visibility: hidden; }
 /* Seven phases: all seven chips fit at 1100+ (they wrap), and the detail card spreads over the width: title left, text and buttons right */

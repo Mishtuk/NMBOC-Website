@@ -31,3 +31,12 @@
 - Subagents with the right model and effort for each job (strongest model for the 3D realism direction and art review, cheaper models for mechanical work), always watching token use.
 - Realism loop for every 3D model: build, render shots, art-director review against the Google Maps / Earth reference, fix, repeat until it passes.
 - After each item: check-site exits 0, shots at 390 and 1280 px, HANDOFF updated, tick the box here.
+
+## Round 6 (owner feedback 2026-12-07; details docs/review/r6/brief.md, log.md, ad-1.md, ad-2.md)
+14. [ ] (built, owner to review) **Tour layout:** full-width stage, docked panel + picker, 588 px stepper, one control row, cleaner buttons; walk hint = arrow keys or WASD only.
+15. [ ] (built, owner to review) **Buildings more vibrant:** clear-day sky, warm sun, green lawns, sky glass; HQ too; brighter dusk in dark mode.
+16. [ ] (built, owner to review) **No swap on load:** Home hero = skeleton line drawing from the current model (owner's choice), first paint equals the live 3D; tour first load shows a full-stage still of its own first frame. Home loads no hero image now.
+17. [ ] (built, owner to review) **Latest jobs:** aligned cards, each with a crisp photo and a one-line real-data description (3 on phones).
+18. [ ] (built, owner to review) **Build a career with us** sizing + **Careers** depth (kinds of work, a day in the field, how hiring works; Owner-to-fill placeholders).
+19. [ ] (built, owner to review) **Buttons site-wide:** one 48 px system, no lone wrapped buttons on phones.
+20. [ ] (built, owner to review) **Real-store models:** Ross Sunnyside NY (E, 8/10), Landmark Cafe Ocean City NJ (F, 7.5, facade inferred from interior photos), Five Below Staten Island NY (G, 7.5-8); open from their Project models cards on the tour. Next stores: pick from data/jobs.json, refs via docs/research/store-refs/ method.
