@@ -141,22 +141,26 @@ function init(root) {
     render(!moving);
     if (moving) raf = requestAnimationFrame(tick);
   }
-  function setDpr(max) {
-    const r = Math.min(devicePixelRatio || 1, max, gl.cap || 9);
+  function setDpr(r) {
+    r = Math.min(devicePixelRatio || 1, r);
     if (gl.s.renderer.getPixelRatio() !== r) { gl.s.renderer.setPixelRatio(r); gl.s.resize(); }
   }
-  // watchdog (section 12): p90 frame over 22 ms for about 2 s -> pixel ratio 1 -> shadows off -> stills (sharpness goes
-  // before the shadows: a shadow switching off mid-scroll is a visible lighting jump)
+  // watchdog (section 12): p90 frame over 22 ms for about 2 s -> pixel ratio x0.85 (floor 0.75) -> shadows off -> pixel
+  // ratio x0.75 (floor 0.5); the stills only if the p90 is still over 40 ms after that (sharpness goes before the shadows:
+  // a shadow switching off mid-scroll is a visible lighting jump). Frames of a hidden / throttled tab (dt clamped at
+  // 0.1 s by tick) say nothing about the GPU and are not counted.
   function watch(dt) {
+    if (document.hidden || dt >= 0.09) return;
     frames.push(dt * 1000);
     if (frames.length < 120) return;
     const p90 = frames.sort((x, y) => x - y)[Math.floor(frames.length * 0.9)];
     frames.length = 0;
     if (p90 <= 22) return;
+    if ((gl.level || 0) >= 3) { if (p90 > 40) dropGL(); return; }
     gl.level = (gl.level || 0) + 1;
-    if (gl.level === 1) { gl.cap = 1; setDpr(1); }
+    if (gl.level === 1) setDpr(gl.ratio = Math.max(0.75, gl.ratio * 0.85));
     else if (gl.level === 2) { gl.s.sun.castShadow = false; gl.s.render(true); }
-    else dropGL();
+    else setDpr(gl.ratio = Math.max(0.5, gl.ratio * 0.75));
   }
 
   // ---------- dots and Previous / Next ----------
@@ -202,7 +206,8 @@ function init(root) {
       canvas.hidden = false;
       // MSAA on phones too (was desktop only): without it every 1 px edge crawled as the camera moved (flicker meter at
       // 390x844: p90 2497 -> 991); the phone canvas is small, so it cost about nothing (hero-perf 390, 4x CPU: 87 -> 82 fps)
-      const s = new Stage(canvas, { reduced: reduced(), compact: true, antialias: true, shift: () => shift, onFail: dropGL,
+      // pixel budget: at most 1.8 MP drawn (and 1.5x the CSS size), chosen once at the first size (Stage.resize)
+      const s = new Stage(canvas, { reduced: reduced(), compact: true, antialias: true, pixelBudget: 1.8e6, maxRatio: 1.5, shift: () => shift, onFail: dropGL,
         onFrame: (cam) => { if (gl) care.frame(cam, gl.s.ringAt); } });
       s.applyPalette(readPalette());
       s.setBuilding('A', 6, true);
@@ -217,8 +222,21 @@ function init(root) {
         await new Promise((r) => setTimeout(r, 0));
       }
       s.prog.last = null;
-      gl = { s, unwatch: watchTheme((p) => { s.applyPalette(p); s.render(true); }) };
-      setDpr(1.5);   // one pixel ratio, scrolling or still (sharpening 250 ms after each wheel pause read as a flicker)
+      // tier for this GPU, before the canvas shows: time the heaviest phase (shaders are compiled by now; readPixels makes
+      // the GPU finish) at the budgeted ratio; a slow one gets a lower ratio (about 18 ms target, floor 0.75) and a 1024 shadow map
+      const g = s.renderer.getContext(), px = new Uint8Array(4), ts = [];
+      s.setProgress(7);
+      for (let i = 0; i < 4; i++) { s.shadowDirty = true; const t = performance.now(); s.render(true); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); ts.push(performance.now() - t); }
+      const ms = ts.sort((a, b) => a - b)[2];
+      s.tierMs = ms;   // QA
+      let ratio = s.renderer.getPixelRatio();
+      if (ms > 20) {
+        ratio = Math.max(0.75, ratio * Math.sqrt(18 / ms));
+        s.sun.shadow.mapSize.set(1024, 1024); s.sun.shadow.map?.dispose(); s.sun.shadow.map = null;
+      }
+      s.prog.last = null;
+      gl = { s, ratio, ms, unwatch: watchTheme((p) => { s.applyPalette(p); s.render(true); }) };
+      setDpr(ratio);   // one pixel ratio, scrolling or still (sharpening 250 ms after each wheel pause read as a flicker)
       s.setActive(inView && !document.hidden);
       configureGL();
       render(true);   // the drawing the page already shows (phi 0 until the visitor scrolls or picks a phase): the canvas fades in over its twin

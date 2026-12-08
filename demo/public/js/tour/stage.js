@@ -46,6 +46,13 @@ const SUN_DIR = [Math.sin(SUN_AZ) * Math.cos(SUN_EL), Math.sin(SUN_EL), -Math.co
 const SUN_DAY = 0xffe7c6, SUN_DUSK = 0xd2d4e6;   // r6 T2: a warmer clear-day key; dusk a touch warmer than moonlight
 const SLOW_MS = 20, SLOW_FRAMES = 60;   // budget: steady frames slower than this drop to shadow map 1024 and pixel ratio 1
 const smallScreen = () => (window.innerWidth || 1280) < 820;
+/** Pixel ratio from a budget of drawn pixels: the screen's own ratio, at most `max`, lowered until the canvas is about
+ *  `budget` pixels, never below `min`. (The laptop iGPU is fill-rate bound: 2473x1434 took 26 ms at phase 4, 1.8 MP about 15.) */
+export function pickRatio(cssW, cssH, { max = 2, budget = 2.4e6, min = 0.75 } = {}) {
+  const dpr = window.devicePixelRatio || 1;
+  const fit = Math.sqrt(budget / Math.max(1, cssW * cssH));
+  return Math.max(Math.min(min, dpr), Math.min(dpr, max, fit));
+}
 
 // Baked contact shadow: one blurred alpha texture per phase range of footprints (a layer), so each layer fades in with its
 // own walls instead of the whole set swapping at once. Baked on first use and kept.
@@ -147,7 +154,8 @@ function wordmark(dark, done) {
 }   // hero: line strength of the finished-store drawing (drawing -> ghost)
 
 export class Stage {
-  constructor(canvas, { reduced = false, compact = false, shift, onFrame, onFail, antialias = true, photo = false } = {}) {
+  constructor(canvas, { reduced = false, compact = false, shift, onFrame, onFail, antialias = true, photo = false, pixelBudget = 2.4e6, maxRatio = window.innerWidth < 820 ? 1.5 : 2 } = {}) {
+    this.budgetOpts = { budget: pixelBudget, max: maxRatio };   // the pixel ratio is chosen once, at the first size (never flips while the page moves)
     this.photo = photo;       // the tour page asks for the realistic look of A, B and C (config.real); the Home hero keeps the drawn look
     this.canvas = canvas;
     this.shift = shift;   // () => share of the width to move the model right (a page panel covers the left)
@@ -174,7 +182,7 @@ export class Stage {
     this.look = { yaw: 0, pitch: -0.04 };
 
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias, powerPreference: 'high-performance' }));
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 820 ? 1.5 : 2));   // DESIGN 6: low pixel ratio on phones
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxRatio));   // DESIGN 6: low pixel ratio on phones; resize() lowers it to the pixel budget at the first size
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.NeutralToneMapping;
     r.toneMappingExposure = 1.0;
@@ -643,6 +651,7 @@ export class Stage {
     if (!P || !this.cur || !pal) return;
     const key = `${phi.toFixed(4)}|${cam}`;
     if (key === P.last) return;
+    const shadowWas = this.shadowDirty;
     P.last = key; P.phi = phi;
     const L = lightAt(phi), draw = L.draw;
     this.litK = L.lit;
@@ -697,7 +706,12 @@ export class Stage {
       m.scale.setScalar(0.4 + 0.6 * rk);
     }
     this.ringMat.opacity = rk;
-    this.shadowDirty = this.dirty = true;   // shadows move with the pieces every frame (a throttled map stepped visibly)
+    // The shadow map is redrawn only when a caster moved or faded (pieces, van, handyman), not on every camera-only frame.
+    // applyGroup/placeCare above set shadowDirty blindly, so it is restored from before this call.
+    const sig = this.cur.groups.map((g) => g.t.toFixed(4) + g.dir).join() + `|${care.van.toFixed(4)},${care.man.toFixed(4)}`;
+    this.shadowDirty = shadowWas || sig !== P.sig;
+    P.sig = sig;
+    this.dirty = true;
   }
 
   // ---------- theme ----------
@@ -736,7 +750,7 @@ export class Stage {
       this.prog.last = null;
       this.setProgress(this.prog.phi, { cam: !this.controls.enabled });
     }
-    this.dirty = true;
+    this.shadowDirty = this.dirty = true;   // season pieces may have changed
     this.kick();
   }
 
@@ -802,6 +816,7 @@ export class Stage {
   resize() {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return;
+    if (!this.ratioSet) { this.ratioSet = true; this.renderer.setPixelRatio(pickRatio(w, h, this.budgetOpts)); }
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     const s = this.shift ? this.shift() : 0;
@@ -1128,7 +1143,7 @@ export class Stage {
     if (s.sum / s.n > SLOW_MS) {
       s.done = true;
       if (this.sun.shadow.mapSize.x > 1024) { this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
-      this.renderer.setPixelRatio(1);
+      this.renderer.setPixelRatio(Math.min(1, this.renderer.getPixelRatio()));
       this.resize();
       this.shadowDirty = true;
     }
