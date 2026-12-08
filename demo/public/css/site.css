@@ -1467,3 +1467,6 @@ iframe:focus, iframe:focus-visible { outline: 3px solid var(--focus); outline-of
 .menu-sub-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: 600 var(--step-1)/1.2 var(--font-body); cursor: pointer; }
 .menu-sub-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .menu-sub-btn .chev { width: 14px; height: 14px; }
+
+/* Home Latest jobs on phones: 3 cards, "See every job" carries the rest */
+@media (max-width: 639px) { #job-log .jobcards > :nth-child(n+4) { display: none; } }
