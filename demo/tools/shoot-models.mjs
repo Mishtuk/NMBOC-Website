@@ -1,6 +1,6 @@
 // 3D stills for photo slots nmboc.com can't fill (D16): headless Chrome shoots tour-dev.html, sharp writes WebP.
 //   node tools/shoot-models.mjs [baseUrl=http://127.0.0.1:4321] [a-4 b-6 ...]   (needs `npm run serve`)
-// Output: public/media/model-<a|b|c>-<1-7>-{480,960,1600}.webp, each at most MAX_KB, 4:3, no hotspots, reduced motion (no fly-to).
+// Output: public/media/model-<a|b|c>-<1-7>-{480,960,1600}.webp; e-6 f-6 g-6: the real jobs' own models (as built, no phase; r6 ad-2 item 4), each at most MAX_KB, 4:3, no hotspots, reduced motion (no fly-to).
 //   node tools/shoot-models.mjs [baseUrl] tour  -> /tour.html's loading still (r6 T3b): tour-first-{light,dark}-{wide,tall}.webp, the
 // page's own first 3D frame (Anchor, phase 6) with the UI hidden. wide: the tallest desktop stage (736 px) shot 2800 px wide, cropped
 // to 2.6:1; tall: the tallest 4:5 phone stage (699 px wide). The camera keeps its vertical field and is posed before the stage has a
@@ -66,7 +66,7 @@ try {
   const report = [];
   for (const key of todo) {
     const [bld, n] = key.split('-');
-    await b.ev(`(async () => { const t = window.tour; t.setBuilding('${bld.toUpperCase()}'); t.setPhase(${n}); document.querySelector('#tour [data-act="reset"]')?.click();
+    await b.ev(`(async () => { const t = window.tour; t.setBuilding('${bld.toUpperCase()}'); ${'abc'.includes(bld) ? `t.setPhase(${n});` : ''} document.querySelector('#tour [data-act="reset"]')?.click();
       for (let i = 0; i < ${ZOOM_OUT[bld] || 0}; i++) { await new Promise((r) => setTimeout(r, 300)); document.querySelector('#tour [data-act="zoomout"]')?.click(); } return 1; })()`);
     await b.sleep(700);
     const rect = await b.ev("(() => { const r = document.querySelector('#tour .tour-stage').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })()");

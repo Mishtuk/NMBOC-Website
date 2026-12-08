@@ -60,7 +60,7 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
   root.classList.add('tour');
   root.toggleAttribute('data-compact', !!compact);
   root.innerHTML = `
-  ${lockBuilding ? '' : `<fieldset class="tour-buildings"><legend class="tour-legend">${esc(t.building)}</legend><div class="tour-segs">${buildings}</div></fieldset>`}
+  ${lockBuilding ? '' : `<fieldset class="tour-buildings"><legend class="tour-legend">${esc(t.building)}</legend><div class="tour-segs">${buildings}</div><p class="tour-jobchip" hidden></p></fieldset>`}
   <div class="tour-stagebox">
   <div class="tour-stage">
     <canvas class="tour-canvas" tabindex="0" role="img" aria-label="" aria-describedby="${id}-keys"></canvas>
@@ -152,6 +152,7 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
     flagN: q('.tour-phase-flag-n'),
     flagT: q('.tour-phase-flag-t'),
     next: q('[data-act="next"]'),
+    jobchip: q('.tour-jobchip'),
   };
   // every ref above is taken before the parts move to the page's slots
   const put = (node, host) => { if (host && node) host.append(node); };

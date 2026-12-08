@@ -438,6 +438,7 @@
   "id": "strip-staten-island-ny",
   "storeType": "Strip-center store",
   "building": "B",
+  "model": "G",
   "town": "Staten Island, NY",
   "photos": [
    {

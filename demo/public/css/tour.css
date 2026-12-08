@@ -222,10 +222,8 @@
 }
 .model-card:hover { border-color: var(--accent); }
 .model-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-.model-frame { display: block; aspect-ratio: 4 / 3; background: var(--bg2, var(--surface)); }
+.model-frame { position: relative; display: block; aspect-ratio: 4 / 3; background: var(--bg2, var(--surface)); }
 .model-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
-:root[data-theme="dark"] .model-frame img { filter: invert(1); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .model-frame img { filter: invert(1); } }
 .model-town { display: block; padding: var(--s-2, 0.75rem); font-weight: 600; line-height: 1.3; }
 .model-act { margin-top: var(--s-3, 1rem); }
 
@@ -549,3 +547,12 @@
   /* the floating theme button sits in the panel's bottom padding, not over its photo */
   .js .tour-page .tour-layout.tour-wide .tour-panel { padding-bottom: 5rem; }
 }
+
+/* r6 ad-2 item 2: a real job's own model is open (E, F, G): no stepper or Previous/Next; a selected chip under the picker names it */
+.tour-prevnext[hidden] { display: none; }
+.tour-jobchip { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 48px; margin: 4px 0 0; padding: 0 0.75rem; border: 2px solid var(--accent); border-radius: var(--radius);
+  background: var(--accent); color: var(--accent-ink); font-size: 0.875rem; font-weight: 600; }
+.tour-jobchip[hidden] { display: none; }
+/* r6 ad-2 item 4: a job with its own 3D model shows that model's still, tagged (the old dark-mode invert was for line drawings: photos stay as shot) */
+.model-tag { position: absolute; left: 8px; top: 8px; padding: 2px 8px; background: var(--surface); color: var(--text); border: 1px solid var(--line);
+  font: 600 0.75rem/1.6 var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; }

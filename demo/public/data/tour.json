@@ -24,6 +24,7 @@
     "turnLeft": "Turn left",
     "turnRight": "Turn right",
     "phaseOf": "Phase {n} of {total}",
+    "realJob": "Real job",
     "canvasLabel": "3D model of the",
     "hintOrbit": "Drag or swipe to turn. Scroll, pinch or + and − to zoom.",
     "hintWalk": "Use the arrow keys or W A S D to move.",
@@ -160,6 +161,15 @@
       "short": "Ocean City",
       "asBuilt": true,
       "note": "A small freestanding restaurant on a downtown block in Ocean City, NJ. Our photos of this job are all inside, so the outside is a plausible stand-in built round the dining room they show; sizes are estimates.",
+      "phases": {},
+      "hotspots": []
+    },
+    {
+      "id": "G",
+      "name": "Staten Island, NY store",
+      "short": "Staten Island",
+      "asBuilt": true,
+      "note": "An inline store in a new strip center on Staten Island, NY, shown as we handed it over. Modelled from our photo of the storefront from the lot; the other units are plain stand-ins and sizes are estimates.",
       "phases": {},
       "hotspots": []
     }

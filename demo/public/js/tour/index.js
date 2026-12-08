@@ -124,6 +124,12 @@ export async function mountTour(rootEl, opts = {}) {
     const ph = data.phases[state.phase - 1];
     const asBuilt = !!b.asBuilt;
     rootEl.toggleAttribute('data-as-built', asBuilt);
+    // r6 ad-2 item 2: a real job's own model (E, F, G: as built, not in the picker) has no phases. No stepper, no Previous/Next;
+    // a selected "Real job" chip under the picker says what is open.
+    const job = asBuilt && !ui.bRadios.some((r) => r.value === state.building);
+    ui.band.hidden = job || allowed.length === 1;
+    ui.prevnext.hidden = job;
+    if (ui.jobchip) { ui.jobchip.hidden = !job; ui.jobchip.textContent = job ? `${t.realJob || 'Real job'}: ${b.short || b.name}` : ''; }
     ui.bRadios.forEach((r) => (r.checked = r.value === state.building));
     ui.pRadios.forEach((r) => {
       r.checked = !asBuilt && Number(r.value) === state.phase;   // as built: no phase is "current" (a press picks one)

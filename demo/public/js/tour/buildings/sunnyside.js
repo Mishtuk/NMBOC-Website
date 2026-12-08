@@ -7,12 +7,11 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from './common.js';
-import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, person } from './retail.js';
-import { asphaltTex, brickTex, membraneTex, std } from '../real.js';
+import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, person, ground as lawn } from './retail.js';
+import { brickTex, membraneTex, std } from '../real.js';
 
 const lazy = (f) => { let v; return () => (v ||= f()); };
 const roofTex = lazy(() => membraneTex('#8b8a86', 29));
-const groundTex = lazy(() => { const t = asphaltTex({ base: '#7a7873', m: 12, S: 512, cracks: 2, patches: 2, blotches: 3, seed: 91 }).map; t.repeat.set(1400 / 12, 1400 / 12); t.needsUpdate = true; return t; });
 
 // orbit view from across the street, front-right (as the photos p5-1 / p5-3 look along the frontage)
 const T0 = [6, 3, -6], AZ = (27 * Math.PI) / 180, EL = (18 * Math.PI) / 180, DIST = 84;
@@ -31,7 +30,7 @@ export const config = {
   shadow: { r: 80, cx: 0, cz: -8 },
   rig: { ...RIG, paint: 0.85 },
   fog: FOG,
-  ground: () => ({ map: groundTex() }),
+  ground: lawn,   // r6 ad-2 item 3: the retail clear-day lawn beyond the block (was a grey asphalt slab to the horizon)
 };
 
 const red2 = lazy(() => brickTex({ base: '#8f6a55', seed: 63 }));   // the neighbours' buff-brown brick

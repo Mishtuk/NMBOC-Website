@@ -6,9 +6,9 @@
 // Local frame (metres): the front faces +z on z = 0, the building spans x -9..9, z -14..0; sidewalk z 0..2.4, street z 2.4..12.4.
 import * as THREE from 'three';
 import { rng } from './common.js';
-import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, footRect, person } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, footRect, person, ground as lawn } from './retail.js';
 import { materials as SS } from './sunnyside.js';
-import { asphaltTex, std } from '../real.js';
+import { std } from '../real.js';
 
 const lazy = (f) => { let v; return () => (v ||= f()); };
 const canvasTex = (S, draw, rep, srgb = true) => {
@@ -18,7 +18,6 @@ const canvasTex = (S, draw, rep, srgb = true) => {
   if (rep) t.repeat.set(1 / rep, 1 / rep);
   return t;
 };
-const groundTex = lazy(() => { const t = asphaltTex({ base: '#7d7b76', m: 12, S: 512, cracks: 2, patches: 2, blotches: 3, seed: 93 }).map; t.repeat.set(1400 / 12, 1400 / 12); t.needsUpdate = true; return t; });
 // board-and-batten siding: 0.4 m boards, a 6 cm batten over each joint (lit on one side, shaded on the other). Tile 1.2 m, UVs in metres.
 const BB = 1.2;
 const bbMap = lazy(() => canvasTex(240, (x, S) => {
@@ -56,7 +55,7 @@ export const config = {
   shadow: { r: 45, cx: 0, cz: -5 },
   rig: { ...RIG, paint: 0.85 },
   fog: FOG,
-  ground: () => ({ map: groundTex() }),
+  ground: lawn,   // r6 ad-2 item 3: the retail clear-day lawn beyond the block (was a grey asphalt slab to the horizon)
 };
 
 export const materials = {

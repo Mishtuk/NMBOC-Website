@@ -47,7 +47,7 @@ function renderModels(host, jobs, data, open) {
       const frameEl = document.createElement('span');
       frameEl.className = 'model-frame';
       const img = document.createElement('img');   // the store type's own sunny model still, until the job's own model lands (T4)
-      const base = `/media/model-${line[b.id]}-6`;   // phase 6 is the finished, sunny view of each type
+      const base = `/media/model-${job.model ? job.model.toLowerCase() : line[b.id]}-6`;   // phase 6 is the finished, sunny view of each type; a job with its own model (r6 ad-2 item 4) shows that model
       img.src = `${base}-480.webp`;
       img.srcset = `${base}-480.webp 480w, ${base}-960.webp 960w`;
       img.sizes = '(min-width: 1200px) 18rem, (min-width: 900px) 30vw, 45vw';
@@ -59,6 +59,12 @@ function renderModels(host, jobs, data, open) {
       const name = document.createElement('span');
       name.className = 'model-town';
       name.textContent = job.client ? `${job.client}, ${job.town}` : (n > 1 ? `${job.town}, job ${n}` : job.town);   // brand from jobs.json (AD r2-final F2)
+      if (job.model) {   // a small "3D model" tag on the frame of a job with its own model
+        const tag = document.createElement('span');
+        tag.className = 'model-tag';
+        tag.textContent = '3D model';
+        frameEl.append(tag);
+      }
       btn.append(frameEl, name);
       btn.addEventListener('click', () => open(job.model || b.id));   // a job modelled from its own photos (T4) opens that model
       if (job.model) btn.dataset.model = job.model;
