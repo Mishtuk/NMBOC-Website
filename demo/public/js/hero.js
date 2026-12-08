@@ -75,14 +75,17 @@ function init(root) {
   function setCurrent(n) {
     if (n === cur) return;
     cur = n;
+    // the stepper marks phase 1 from first paint (r7 K14; the server HTML carries the same state): the drawing is phase 1 about to start
+    const on = Math.max(1, n);
     dots.forEach((d, i) => {
-      d.classList.toggle('is-done', i + 1 < n);
-      if (i + 1 === n) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
+      d.classList.toggle('is-done', i + 1 < on);
+      if (i + 1 === on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
     });
     now.innerHTML = '';
-    if (n >= 1) { const b = document.createElement('b'); b.textContent = `Phase ${n}`; now.append(b, ` · ${names[n - 1]}`); }
-    else now.textContent = mode === 'tap' ? 'Pick a phase to build it' : 'Scroll to build it, phase by phase';
-    steps.forEach((s, i) => s.classList.toggle('is-current', i + 1 === Math.max(1, n)));   // phone caption: phase 1 waits in it
+    const b = document.createElement('b');
+    b.textContent = `Phase ${on}`;
+    now.append(b, ` · ${names[on - 1]}`);
+    steps.forEach((s, i) => s.classList.toggle('is-current', i + 1 === on));   // phone caption: phase 1 waits in it
     if (mode === 'scroll' && !desk()) showInset(n);
     if (!gl) flipTo(n);
   }
@@ -186,7 +189,7 @@ function init(root) {
     phiT = phiD = n;
     render(true);
   });
-  stepBtns.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b) goTo(Math.max(0, cur) + Number(b.dataset.step)); });
+  stepBtns.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b) goTo(Math.max(1, cur) + Number(b.dataset.step)); });   // from the drawing, Next goes to 2: the stepper already shows 1
 
   // ---------- 3D stage: loads after first paint on the first scroll, pointer, key or idle moment ----------
   function webgl2() {

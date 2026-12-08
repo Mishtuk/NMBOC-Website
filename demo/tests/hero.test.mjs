@@ -30,13 +30,43 @@ test('hero: h1 is real text, first; skip link is the first focusable and lands a
 });
 
 test('hero: timeline dots are real links in a labelled nav, one per phase card, 48 px targets', () => {
-  assert.match(hero, /<nav class="build__timeline" aria-label="Build phases">\s*<ol class="build__dots">/);
-  const dots = [...hero.matchAll(/<a class="build__dot" href="#phase-(\d)" aria-label="Phase \1: [^"]+">/g)].map((m) => Number(m[1]));
+  assert.match(hero, /<nav class="build__timeline" aria-label="Build phases">\s*<p class="build__cue"[^>]*>.*?<\/p>\s*<div class="build__rail">\s*<ol class="build__dots">/);
+  const dots = [...hero.matchAll(/<a class="build__dot" href="#phase-(\d)" aria-label="Phase \1: [^"]+"( aria-current="step")?>/g)].map((m) => Number(m[1]));
   assert.deepEqual(dots, [1, 2, 3, 4, 5, 6, 7]);
   for (let k = 1; k <= 7; k++) assert.match(hero, new RegExp(`<article class="build__step" id="phase-${k}" data-phase="${k}" aria-labelledby="phase-${k}-h">`));
   assert.ok(!/role="button"|<div[^>]*tabindex="0"/.test(hero), 'no fake controls');
   assert.match(css, /\.build__dot \{[^}]*min-width: 48px; min-height: 48px;/);
   assert.match(hero, /<p class="build__steps" hidden><button type="button" class="btn btn-2" data-step="-1">Previous phase<\/button><button type="button" class="btn btn-2" data-step="1">Next phase<\/button><\/p>/);
+});
+
+test('hero first paint (r7 K14): phase 1 marked in the HTML, the how-to line in the stepper box, a drawing strip above the phone lede', () => {
+  const dots = [...hero.matchAll(/<a class="build__dot"[^>]*>/g)].map((m) => m[0]);
+  assert.match(dots[0], /aria-current="step"/);
+  assert.ok(dots.slice(1).every((d) => !/aria-current/.test(d)), 'only phase 1 is current before any scroll');
+  assert.match(hero, /<p class="build__now" aria-hidden="true"><b>(<span class="nobr">)?Phase 1(<\/span>)?<\/b> &middot; Site and demolition<\/p>/);
+  assert.match(js, /const on = Math\.max\(1, n\);/, 'hero.js keeps phase 1 marked until the build passes it');
+  // the how-to line sits in the stepper box, not in the intro card
+  const panel = hero.slice(hero.indexOf('<div class="build__panel">'), hero.indexOf('<div class="build__frame'));
+  const nav = hero.slice(hero.indexOf('<nav class="build__timeline"'), hero.indexOf('</nav>'));
+  assert.ok(!/build__cue/.test(panel), 'no cue in the card');
+  assert.match(nav, /<p class="build__cue" aria-hidden="true"><span class="build__cue-s">Scroll to watch it go up<\/span><span class="build__cue-t">Pick a phase to build it<\/span><\/p>/);
+  // reduced motion or a short screen (tap mode) shows the tap line, never the scroll line (D20)
+  assert.match(css, /\.build__cue > span \{ display: none; \}\s*html\.build-scroll \.build__cue-s, html\.build-tap \.build__cue-t \{ display: inline; \}/);
+  // phones: a band of the stage's own drawing (<use>, so one SVG in the page) above the lede, phone scroll layout only
+  assert.match(panel, /<div class="build__strip" aria-hidden="true"><svg [^>]*focusable="false"><use href="#bp-a"\/><\/svg><\/div>\s*<p class="lede">/);
+  assert.match(hero, /<div class="build__paper"[^>]*><svg class="bp draw"[^>]*><g id="bp-a">/);
+  assert.match(css, /\.build__strip \{ display: none; \}/);
+  assert.match(css, /@media \(max-width: 699px\) \{\s*html\.build-scroll \.build__strip \{ display: block; height: clamp\(140px, 100svh - 484px, 200px\);/);
+});
+
+test('hero stepper labels (r7 K25): 14 px, shown only when the longest word fits its column', () => {
+  assert.match(css, /\.build__lbl \{ display: none; font: 600 var\(--step--1\)\/1\.3 var\(--font-body\);/);
+  assert.match(readFileSync(new URL('../public/css/site.css', import.meta.url), 'utf8'), /--step--1:\.875rem;/);
+  assert.ok(!/\.build__lbl \{[^}]*white-space: nowrap/.test(css), 'a line longer than its column wraps at a space');
+  // "demolition" is about 72 px at 14 px: 7 columns of 75 px = 33rem at a 16 px root (1100 px wide: 76 px a column)
+  assert.match(css, /@container tl \(min-width: 33rem\) \{ \.build__lbl \{ display: block; \} \.build__now \{ display: none; \} \}/);
+  // the pinned phone / tablet row is one fixed height: labels only where that height holds them
+  assert.match(css, /@media \(max-width: 639px\) \{ html\.build-scroll \.build__lbl \{ display: none; \} \}\s*@media \(min-width: 640px\) \{ html\.build-scroll \.build \{ --tl-h: 5\.625rem; \} \}/);
 });
 
 test('hero: every phase card has a real NMBOC photo with alt text and an honest caption', () => {
