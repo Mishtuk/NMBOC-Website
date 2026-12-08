@@ -10,7 +10,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { jobLine, coverOf, placeName } from '../public/js/viewer-core.js';
+import { jobLine, coverOf, placeName, makeIndex } from '../public/js/viewer-core.js';
+import { scopeIndex, panelPhotoHTML } from '../public/js/tour/photos.js';
 import { INITIAL, gridLead, brandKey, stateKey, countLine } from '../public/js/projects-core.js';
 import { staticTourUI } from '../public/js/tour/ui.js';
 import { newsEntries, NEWS_TAG, shortDate, shortMonth } from './seo-lib.mjs';
@@ -411,11 +412,22 @@ export function renderNews(body, ctx) {
   return `<ul class="reels reels-grid">${renderReels(posts, ctx, { sizes: '(min-width: 1100px) 20vw, (min-width: 820px) 25vw, 50vw', eagerFirst: a.first ? 4 : 0 })}</ul>`;
 }
 
+// [[tourphoto b=A p=6]] -> the tour panel's photo figure for that store type + phase (r7 K12): the default view's photo is in the page
+// from the first paint, the same markup js/job-slides.js builds (js/tour/photos.js), so js/tour-page.js keeps it. No fitting job photo:
+// an empty figure, which the script fills with the phase's own photos.
+export function renderTourPhoto(body, { root, jobs, tour, warn }) {
+  const a = parseMarker(body);
+  const photos = readJson(path.join(root, 'data', 'photos.json'), []);
+  const r = panelPhotoHTML(scopeIndex(makeIndex(photos, jobs), tour?.phases || []), String(a.b || 'A'), Number(a.p) || 6);
+  if (!r) { warn(`tourphoto: no job photo for ${a.b}${a.p}`); return '<figure class="fig" data-tp-photo></figure>'; }
+  return `<figure class="fig" data-tp-photo data-ready data-key="${r.key}">${r.html}</figure>`;
+}
+
 export function fillPhotos(html, opts = {}) {
   const root = opts.root || ROOT;
   const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root), jobs: opts.jobs ?? readJobs(root), warn: opts.warn || ((m) => console.warn(m)) };
   return html.replace(/\[\[gallery-filters\]\]/g, () => renderFilters(renderGallery(ctx), { brands: loadBrands(root), states: readJson(path.join(root, '..', 'data', 'states.json'), {}) })).replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx))
-    .replace(/\[\[tourui part=(\w+)\]\]/g, (m, part) => (ctx.tour ? staticTourUI(ctx.tour, part) : ''))
+    .replace(/\[\[tourui part=(\w+)\]\]/g, (m, part) => (ctx.tour ? staticTourUI(ctx.tour, part) : '')).replace(/\[\[tourphoto\b([^\]]*)\]\]/g, (m, body) => renderTourPhoto(body, ctx))
     .replace(/\[\[jobcards\b([^\]]*)\]\]/g, (m, body) => renderJobCards(body, ctx)).replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[examples\b([^\]]*)\]\]/g, (m, body) => renderExamples(body, ctx)).replace(/\[\[areas\]\]/g, () => renderAreas(ctx)).replace(/\[\[news\b([^\]]*)\]\]/g, (m, body) => renderNews(body, ctx));
 }
 

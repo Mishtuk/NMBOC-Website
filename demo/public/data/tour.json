@@ -42,8 +42,8 @@
     "noWebgl": "The 3D view needs WebGL, which this browser has turned off, so here are photos of each phase instead."
   },
   "phases": [
-    { "n": 1, "short": "Site and demolition", "title": "Site and demolition" },
-    { "n": 2, "short": "Structure and framing", "title": "Structure and framing" },
+    { "n": 1, "short": "Site and demolition", "title": "Site and demolition", "photoCats": ["construction"] },
+    { "n": 2, "short": "Structure and framing", "title": "Structure and framing", "photoCats": ["construction"] },
     { "n": 3, "short": "MEP rough-in", "title": "Mechanical, electrical and plumbing rough-in" },
     { "n": 4, "short": "Close-in and finishes", "title": "Close-in and finishes" },
     { "n": 5, "short": "Fixtures and storefront", "title": "Fixtures and storefront" },

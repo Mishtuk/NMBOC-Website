@@ -5,6 +5,7 @@ import { fillCover, fillCare } from './panel.js';
 import { initSlides } from './slides.js';
 import { loadJobData } from './job-data.js';
 import { jobPhotoNode, openHint } from './job-slides.js';
+import { scopeIndex, photoKey as keyOf } from './tour/photos.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const buildingFromQuery = (search, data) => {
@@ -90,10 +91,13 @@ const panel = $('[data-tour-panel]');
 if (frame && root && panel) {
   const data = await (await fetch('/data/tour.json')).json();
   const jobs = await loadJobData().catch(() => null);   // job photos for the panel; without them the nmboc.com photos stay
+  // r7 K12: only job photos that fit the model's phase (tour.json photoCats: site work and structure take construction photos), else
+  // the phase's own photos: Pad phase 1 ("clear and grade the pad") no longer shows a bank interior gutted to the slab
+  const jobIndex = jobs ? scopeIndex(jobs.index, data.phases) : null;
   const jobNodes = new Map();   // "A4" -> the panel photo for that building + phase (null when no job has one)
   const jobPhoto = (building, phase) => {
     const k = `${building}${phase}`;
-    if (!jobNodes.has(k)) jobNodes.set(k, jobs ? jobPhotoNode(jobs.index, building, phase) : null);
+    if (!jobNodes.has(k)) jobNodes.set(k, jobIndex ? jobPhotoNode(jobIndex, building, phase) : null);
     return jobNodes.get(k);
   };
   // the 7 no-JS photos double as the panel photos: copy them (the slideshow, else the single picture) before the tour rebuilds the root
@@ -102,7 +106,9 @@ if (frame && root && panel) {
   const index = $('[data-phase-index]');
   const piList = $('[data-pi-list]');
   let tour = null;
-  let photoKey = '';   // what the panel photo shows (job photos for a building + phase, or the nmboc.com photos for a phase): the same key keeps the slideshow where it is
+  // what the panel photo shows (job photos for a building + phase, or the nmboc.com photos for a phase): the same key keeps the slideshow
+  // where it is. r7 K12: the default view's photo is in the page already ([[tourphoto]], data-key), so the script keeps that one too.
+  let photoKey = els.photo.dataset.key || '';
 
   const covered = els.cover.closest('.covered');
   const hqBox = $('[data-tp-hq]', panel);   // HQ selected: "See a store built" + the three store types (review 1 #4)
@@ -110,6 +116,7 @@ if (frame && root && panel) {
     const b = data.buildings.find((x) => x.id === building);
     const ph = data.phases[phase - 1];
     panel.toggleAttribute('data-as-built', !!asBuilt);
+    els.photo.setAttribute('data-live', '');   // r7 K12: the panel shows this view now (a link to another view kept the page's default hidden)
     if (hqBox) hqBox.hidden = true;
     if (covered) covered.hidden = !!asBuilt;
     if (asBuilt) {   // Ivyland HQ (refine-2 8.1): as built only, no phase, no photo, no hotspots
@@ -133,7 +140,7 @@ if (frame && root && panel) {
     renderIndex(b, phase);
     const pic = pics.get(phase);
     const jp = jobPhoto(building, phase);
-    const key = jp ? `job-${building}${phase}` : `phase-${phase}`;
+    const key = keyOf(!!jp, building, phase);
     if (key !== photoKey || !els.photo.firstChild) {
       photoKey = key;
       els.photo.textContent = '';
@@ -171,6 +178,7 @@ if (frame && root && panel) {
   pi.show.addEventListener('click', () => { frame.scrollIntoView({ block: 'start' }); els.title.focus({ preventScroll: true }); });
   function renderIndex(b, current) {
     piPhase = current || 1;
+    const refocus = piList.contains(document.activeElement);
     piList.textContent = '';
     for (const ph of data.phases) {
       const li = document.createElement('li');
@@ -191,11 +199,15 @@ if (frame && root && panel) {
     pi.text.textContent = b.phases[String(piPhase)] || '';
     pi.prev.disabled = piPhase <= 1;
     pi.next.disabled = piPhase >= data.phases.length;
-    const cur = piList.querySelector('[aria-current]');   // scroll only the step row, never the page
+    index.hidden = false;   // r7 K11: shown before it is measured (hidden, every rect was 0, so the first view left "6 Op" cut at the edge)
+    const cur = piList.querySelector('[aria-current]');   // scroll only the step row, never the page: the chosen pill sits whole, centred
     if (cur) { const r = cur.getBoundingClientRect(), l = piList.getBoundingClientRect(); piList.scrollLeft += r.left - l.left - (l.width - r.width) / 2; }
-    index.hidden = false;
+    if (refocus) (cur || piList.querySelector('button'))?.focus({ preventScroll: true });   // the row was rebuilt under the pressed pill: focus stays on the row
   }
 
+  // r7 K1: the loading still (tour.css "Round 6 T3b") ends for good here, not only through its CSS fade, which the site's reduced-motion
+  // rule removes (and which would come back if the viewer turned motion off later): at the viewer's first change, or once the fade is over.
+  const firstDone = () => { frame.dataset.first = 'done'; };
   const slot = (n) => $(`[data-slot="${n}"]`);
   tour = await bootStage({
     frame, root, data, text: $('[data-load-text]'),
@@ -204,11 +216,13 @@ if (frame && root && panel) {
       building: buildingFromQuery(location.search, data),   // ?building=D opens the Ivyland HQ model
       phaseBuilding: 'A',   // from HQ a phase press opens the Anchor store (call 4, both pages)
       slots: { picker: slot('picker'), card: slot('card') },
-      onChange: render,
+      onChange: (s) => { render(s); if (tour) firstDone(); },   // tour is set once the stage is up: the mount's own first render keeps the still
     },
   });
+  setTimeout(firstDone, motionOK() ? 750 : 200);   // the fade runs .2s + .5s; reduced motion swaps at .2s (the canvas has drawn by then)
 
   els.photo.setAttribute('data-ready', '');   // also when the model never mounted (no render ran)
+  els.photo.setAttribute('data-live', '');
   const openBuilding = (id) => {
     const api = tour || root.__tour;
     if (api) api.setBuilding(id);

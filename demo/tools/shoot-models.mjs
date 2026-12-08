@@ -66,7 +66,8 @@ try {
   const report = [];
   for (const key of todo) {
     const [bld, n] = key.split('-');
-    await b.ev(`(async () => { const t = window.tour; t.setBuilding('${bld.toUpperCase()}'); ${'abc'.includes(bld) ? `t.setPhase(${n});` : ''} document.querySelector('#tour [data-act="reset"]')?.click();
+    // r7 K1: no Reset click. Under reduced motion a building or phase change is one cut to that view, framing included (stage.js setPhase)
+    await b.ev(`(async () => { const t = window.tour; t.setBuilding('${bld.toUpperCase()}'); ${'abc'.includes(bld) ? `t.setPhase(${n});` : ''}
       for (let i = 0; i < ${ZOOM_OUT[bld] || 0}; i++) { await new Promise((r) => setTimeout(r, 300)); document.querySelector('#tour [data-act="zoomout"]')?.click(); } return 1; })()`);
     await b.sleep(700);
     const rect = await b.ev("(() => { const r = document.querySelector('#tour .tour-stage').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })()");

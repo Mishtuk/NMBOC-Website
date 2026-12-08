@@ -422,10 +422,11 @@
   .tour-page .tour-band .tour-rule { grid-template-columns: repeat(7, 64px); }
   .tour-page .tour-band .tour-step { min-height: 76px; }
 }
+/* r7 K10/K25: the step names are 14px (the type floor), in 92px columns so every name still fits in two lines (stage 740px wide at 1100) */
 @container (min-width: 44rem) {
-  .tour-page .tour-band .tour-rule { grid-template-columns: repeat(7, 84px); }
+  .tour-page .tour-band .tour-rule { grid-template-columns: repeat(7, 92px); }
   .tour-page .tour-band .tour-step { min-height: 76px; }
-  .tour-page .tour-band .tour-step-t { font-size: .8125rem; line-height: 1.2; text-align: center; }
+  .tour-page .tour-band .tour-step-t { font-size: .875rem; line-height: 1.2; text-align: center; }
 }
 
 /* 700-1099: control row under the stage: hint, then Play all and Previous | Next on one left-aligned line */
@@ -435,16 +436,26 @@
 @media (min-width: 1100px) { .tour-page .tour-panel .covered a { min-height: 44px; } }   /* phones keep the 48px target (site.css) */
 .tour-page .tour-panel [data-tp-kicker] { font-size: .875rem; }
 
-/* 390: tools in two rows (views + zoom, then Reset + Pause); Play all full width, then Previous | Next joined at 1fr 1fr */
+/* r7 K11, phones: every control in 2 rows (it was 4, plus the hint between them). Row 1: Orbit | Walk, zoom, then Reset view and
+   Pause rotation as 48px icon buttons (the names stay for screen readers); row 2: Play all, then Previous | Next joined. The hint goes
+   under both rows. A 320px phone wraps row 2 rather than shrink a target under 48px. */
 @media (max-width: 639px) {
-  .tour-page .tour-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .js .tour-page [data-tour-root].tour, .js .tour-page .tour-pre { row-gap: 8px; }
+  .tour-page .tour-tools { display: flex; flex-wrap: wrap; gap: 8px; }
   .tour-page .tour-tools > * { min-width: 0; }
-  .tour-page .tour-tools .tour-views, .tour-page .tour-tools .btn-group { display: flex; width: 100%; }
+  .tour-page .tour-tools > .tour-views { flex: 1 1 7rem; display: flex; }
   .tour-page .tour-tools .tour-views .tour-seg { flex: 1 1 0; }
   .tour-page .tour-tools .tour-views .tour-seg span { width: 100%; padding: 0 8px; }
-  .tour-page .tour-tools .btn-group .tour-btn { flex: 1 1 0; width: auto; }
-  .tour-page .tour-tools > .tour-btn { width: 100%; padding: 0 8px; white-space: nowrap; }
-  .tour-page .tour-prevnext > .btn-group { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tour-page .tour-tools > span.btn-group { flex: none; display: flex; }
+  .tour-page .tour-tools > .tour-btn { flex: none; position: relative; width: 48px; padding: 0; }
+  .tour-page .tour-tools > .tour-btn > span, .tour-page .tour-more {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .tour-page .tour-prevnext { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tour-page .tour-prevnext .tour-btn { gap: 6px; padding: 0 12px; }
+  .tour-page .tour-prevnext > [data-act="play"] { flex: none; }
+  .tour-page .tour-prevnext > .btn-group { flex: 1 1 13rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tour-page .tour-under { order: 1; }
 }
 
 /* >= 1100, JS on: the stage and the docked panel fill the content width (no empty column). Without JS the figures keep the old single column. */
@@ -500,10 +511,10 @@
    (Anchor, phase 6; stills from node tools/shoot-models.mjs <base> tour). The canvas comes up under the same still, which then
    fades off; reduced motion swaps at 0.2 s with equal pixels. Another scheme, season or a deep link (js/tour/first.js): plain fill.
    The still is drawn at the stage's height (100cqh; the camera keeps its vertical field). The live frame drops the model by half the
-   phase band (a fixed 50px, 35.5px under 700px) while the still was shot at the tallest stage (736px wide, 874px tall), so the
+   phase band (a fixed 50px; 52.5px under 700px, where the band carries the r7 phase caption) while the still was shot at the tallest stage (736px wide, 874px tall), so the
    still moves down by band/2 * (1 - h/h0): --tf-k = band/2 / h0 in cqh. ---------- */
 .tour-page { --tf-l: url(/media/tour-first-light-wide.webp); --tf-d: url(/media/tour-first-dark-wide.webp); --tf-b: 50px; --tf-k: 6.7935cqh; }
-@media (max-width: 699px) { .tour-page { --tf-l: url(/media/tour-first-light-tall.webp); --tf-d: url(/media/tour-first-dark-tall.webp); --tf-b: 35.5px; --tf-k: 4.0618cqh; } }
+@media (max-width: 699px) { .tour-page { --tf-l: url(/media/tour-first-light-tall.webp); --tf-d: url(/media/tour-first-dark-tall.webp); --tf-b: 52.5px; --tf-k: 6.0069cqh; } }
 .tour-page { --tour-first: var(--tf-l); }
 :root[data-theme="dark"] .tour-page { --tour-first: var(--tf-d); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tour-page { --tour-first: var(--tf-d); } }
@@ -519,6 +530,10 @@
 @keyframes tour-first-out { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .tour-page .tour-stage::before { animation-duration: 0s; } }
 :root[data-motion="off"] .tour-page .tour-stage::before { animation-duration: 0s; }
+/* r7 K1: under reduced motion site.css sets `animation: none !important`, so the fade above never ran and the Anchor phase 6 still stayed
+   on top of the live canvas: every building or phase change happened underneath it. The still's end no longer rests on the animation:
+   tour-page.js marks the stage frame data-first="done" once the canvas has drawn (reduced motion), or at the viewer's first change. */
+.tour-page [data-stage][data-first="done"] .tour-stage::before { content: none; }
 
 /* ---------- Round 6 ad-1 fixes ---------- */
 /* B2 (r6 t1b): the stepper, tools and Previous/Next are server-rendered (ui.js staticTourUI via [[tourui]]) and sit in the loading state at
@@ -534,7 +549,9 @@ html:not(.js) .tour-picker { display: none; }   /* no script: the picker does no
 .tour-pre > .tour-stagebox { padding-top: 12px; }
 @media (min-width: 1100px) { .tour-pre > .tour-stagebox { padding-top: 0; } }
 /* the server-rendered Anchor phase 6 text stays hidden when a link opens another view, until the script has written the real one */
-:root[data-tour-still="off"] .tour-panel:has([data-tp-photo]:not([data-ready])) > :is(p, h2) { visibility: hidden; }
+/* r7 K12: the default view's photo is in the page ([[tourphoto]], data-ready); a link to another building or phase hides it, like the
+   text, until the script has written that view (data-live). Walk on the default store and phase (#v=walk) keeps them: they are right. */
+:root[data-tour-panel="off"] .tour-panel:has([data-tp-photo]:not([data-live])) > :is(p, h2, figure) { visibility: hidden; }
 /* Seven phases: all seven chips fit at 1100+ (they wrap), and the detail card spreads over the width: title left, text and buttons right */
 @media (min-width: 1100px) {
   .phase-index .pi-steps { flex-wrap: wrap; overflow: visible; }
@@ -555,3 +572,22 @@ html:not(.js) .tour-picker { display: none; }   /* no script: the picker does no
 /* r6 ad-2 item 4: a job with its own 3D model shows that model's still, tagged (the old dark-mode invert was for line drawings: photos stay as shot) */
 .model-tag { position: absolute; left: 8px; top: 8px; padding: 2px 8px; background: var(--surface); color: var(--text); border: 1px solid var(--line);
   font: 600 0.75rem/1.6 var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* ---------- r7 item 1 (K1, K11, K12, K10) ---------- */
+/* K11: under the stepper, wherever it shows numbers only (phones), the chosen phase in words: "06 Opening day" (ui.js bandHTML) */
+.tour-band-cap { display: none; }
+.tour-page .tour-band-cap {
+  display: block; position: static; margin: 2px -2px -2px; padding: 6px 12px 7px; border: 0; border-top: 1px solid var(--line); background: none; text-align: center;   /* not the loading line's box (site.css .tour-loading p) */
+  font-size: 1rem; font-weight: 600; line-height: 1.25; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tour-page .tour-band-cap-n { margin-right: .5rem; color: var(--accent); font-variant-numeric: tabular-nums lining-nums; }
+.tour-page .tour-band-cap-n:empty { display: none; }
+@container (min-width: 44rem) { .tour-page .tour-band-cap { display: none; } }
+@media (min-width: 56rem) { .tour-page .tour-band.is-flat .tour-band-cap { display: none; } }   /* no WebGL: the flat stepper has its names */
+/* the on-model "Phase N · name" label says the same as the caption right above it: phones keep the caption only */
+@container (max-width: 43.99rem) { .tour-page .tour-phase-flag { display: none; } }
+/* the static control row carries Pause rotation like the live one; nothing rotates under reduced motion, so neither shows it */
+@media (prefers-reduced-motion: reduce) { .tour-pre .tour-pause { display: none; } }
+:root[data-motion="off"] .tour-pre .tour-pause { display: none; }
+/* K12: the panel photo comes right under the phase title, so at 1280 x 800 it sits whole beside the stage; HQ has none */
+.tour-page .tour-panel [data-tp-photo]:empty { display: none; }

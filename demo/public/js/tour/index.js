@@ -1,7 +1,7 @@
 // NMBOC concept site: 3D build-phase tour.
 //   const tour = await mountTour(el, { building:'A', phase:1, view:'orbit', compact:false, hash:true })
 // Words live in /data/tour.json; colours come from CSS custom properties (see theme.js).
-import { renderUI, icon, esc } from './ui.js';
+import { renderUI, playHTML, pauseHTML, pad2 } from './ui.js';
 import { readPalette, watchTheme } from './theme.js';
 import { Hotspots } from './hotspots.js';
 import { phaseFromHash } from '../home-core.js';
@@ -140,6 +140,8 @@ export async function mountTour(rootEl, opts = {}) {
     ui.next.setAttribute('aria-disabled', String(!asBuilt && state.phase === allowed[allowed.length - 1]));
     if (ui.play) ui.play.hidden = !stage || rm.matches || asBuilt;   // under reduced motion the Next phase button does the job
     const kicker = t.phaseOf.replace('{n}', state.phase).replace('{total}', data.phases.length);
+    // r7 K11: the caption under the stepper (phones): "06 Opening day"; as built (no phase chosen) the building's name
+    if (ui.capN) { ui.capN.textContent = asBuilt ? '' : pad2(state.phase); ui.capT.textContent = asBuilt ? b.name : ph.short; }
     if (asBuilt) {
       ui.kicker.textContent = b.name;
       ui.title.textContent = b.name;
@@ -224,7 +226,12 @@ export async function mountTour(rootEl, opts = {}) {
       }
       if (n === state.phase) return;
       state.phase = n;
-      if (stage) stage.setPhase(n);
+      if (stage) {
+        stage.setPhase(n);   // reduced motion: the pieces swap at once (stage.js)
+        // r7 K1: under reduced motion a phase change is one cut to that building and phase as a link opens it, the framing included
+        // (phases 1-2 sit closer), so the canvas always matches the panel and no Reset is needed. With motion the camera keeps its glide.
+        if (stage.reduced && state.view === 'orbit') stage.resetView(true);
+      }
       sync();
       showFlag();
     },
@@ -257,7 +264,7 @@ export async function mountTour(rootEl, opts = {}) {
 
   // ---------- Play all phases: user-started, Stop, any other input stops it ----------
   let playT = 0;
-  const playLabel = (on) => { ui.play.innerHTML = `${icon(on ? 'close' : 'play')}<span>${esc(on ? t.stop : t.playAll)}</span>`; };
+  const playLabel = (on) => { ui.play.innerHTML = playHTML(t, on); };
   const say = () => { ui.live.textContent = t.playing.replace('{n}', state.phase); };
   function stopPlay(msg) {
     if (!playT) return;
@@ -331,7 +338,7 @@ export async function mountTour(rootEl, opts = {}) {
       const setPaused = (p) => {
         stage.paused = p;
         stage.setAutoRotate(stage.autoRotate);
-        ui.pause.innerHTML = `${icon(p ? 'play' : 'pause')}<span>${esc(p ? t.play : t.pause)}</span>`;
+        ui.pause.innerHTML = pauseHTML(t, p);
         stage.kick();
       };
       const showPause = () => { ui.pause.hidden = !(stage.autoRotate && !rm.matches); };

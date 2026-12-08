@@ -43,13 +43,25 @@ export function pickerSegs(data, id, hideAsBuilt = false, checked = '') {
     })
     .join('');
 }
+// r7 K10: a hyphenated word ("rough-in", "Close-in") never breaks at its hyphen. Not U+2011: the Instrument Sans subset has no
+// glyph for it (refine-2 1.1), so the word goes in a .nobr span (site.css: white-space nowrap), as tools/nobr.mjs does on the pages.
+export const nobrHyphens = (s) => esc(s).replace(/[^\s-]+(?:-[^\s-]+)+/g, (w) => `<span class="nobr">${w}</span>`);
+/** "06": the phase number as the stepper and its phone caption write it. */
+export const pad2 = (n) => String(n).padStart(2, '0');
 export function stepsHTML(data, id, current = 0) {
   return data.phases
-    .map((p) => `<label class="tour-step"${p.n < current ? ' data-done' : ''}><input type="radio" name="${id}-p" value="${p.n}"${p.n === current ? ' checked' : ''}><span class="tour-step-n" aria-hidden="true">${String(p.n).padStart(2, '0')}</span><span class="tour-step-t">${esc(p.short)}</span>${p.title === p.short ? '' : `<span class="tour-vh">, ${esc(p.title)}</span>`}</label>`)
+    .map((p) => `<label class="tour-step"${p.n < current ? ' data-done' : ''}><input type="radio" name="${id}-p" value="${p.n}"${p.n === current ? ' checked' : ''}><span class="tour-step-n" aria-hidden="true">${pad2(p.n)}</span><span class="tour-step-t">${nobrHyphens(p.short)}</span>${p.title === p.short ? '' : `<span class="tour-vh">, ${esc(p.title)}</span>`}</label>`)
     .join('');
 }
+// r7 K11: under the stepper, the chosen phase as "06 Opening day" (shown where the stepper shows numbers only: phones; tour.css). The
+// radios already say it to screen readers and the live region announces each change, so the caption is aria-hidden.
+const capHTML = (data, current) => {
+  const ph = data.phases[current - 1];
+  return `<p class="tour-band-cap" aria-hidden="true"><span class="tour-band-cap-n">${ph ? pad2(current) : ''}</span><span class="tour-band-cap-t">${ph ? esc(ph.short) : ''}</span></p>`;
+};
 export const bandHTML = (data, id, current = 0) => `<div class="tour-band" data-band>
       <fieldset class="tour-steps"><legend class="tour-vh">${esc(data.ui.phase)}</legend><div class="tour-rule">${stepsHTML(data, id, current)}</div></fieldset>
+      ${capHTML(data, current)}
     </div>`;
 export function toolsHTML(t, id, pause = '') {
   return `<div class="tour-tools">
@@ -67,9 +79,13 @@ export function toolsHTML(t, id, pause = '') {
 }
 // visible "Previous" / "Next" fit two to a row at 320px; the screen-reader name stays "Previous phase" / "Next phase"
 const short = (s) => (s.endsWith(' phase') ? `${esc(s.slice(0, -6))}<span class="tour-vh"> phase</span>` : esc(s));
+// r7 K11: on a phone the Tour page shows "Play all"; the rest of the name (" phases") is only out of sight there (.tour-more), never gone
+export const moreLabel = (s) => { const m = /^(\S+\s+\S+)(\s.+)$/.exec(s); return m ? `${esc(m[1])}<span class="tour-more">${esc(m[2])}</span>` : esc(s); };
+export const playHTML = (t, on) => `${icon(on ? 'close' : 'play')}<span>${moreLabel(on ? t.stop : t.playAll)}</span>`;
+export const pauseHTML = (t, paused) => `${icon(paused ? 'play' : 'pause')}<span>${esc(paused ? t.play : t.pause)}</span>`;
 export function prevNextHTML(t, { playAll = false, compact = false, playHidden = true } = {}) {
   return `<div class="tour-prevnext">
-      ${playAll ? `<button type="button" class="tour-btn" data-act="play"${playHidden ? ' hidden' : ''}>${icon('play')}<span>${esc(t.playAll)}</span></button>` : ''}
+      ${playAll ? `<button type="button" class="tour-btn" data-act="play"${playHidden ? ' hidden' : ''}>${playHTML(t, false)}</button>` : ''}
       ${compact ? '' : '<span class="btn-group">'}
       <button type="button" class="tour-btn" data-act="prev">${icon('prev')}<span>${short(t.prev)}</span></button>
       <button type="button" class="tour-btn" data-act="next"><span>${short(t.next)}</span>${icon('next')}</button>
@@ -83,11 +99,16 @@ export function staticTourUI(data, part) {
   const t = data.ui;
   if (part === 'meta') {   // read by js/tour/first.js in <head>: which links open a real job's model, which buildings have no phases
     const real = Object.fromEntries(data.buildings.filter((b) => b.asBuilt && !(t.pickerOrder || []).includes(b.id)).map((b) => [b.id, `${t.realJob || 'Real job'}: ${b.short || b.name}`]));
-    return `<meta name="tour-buildings" content="${esc(JSON.stringify({ real, asBuilt: data.buildings.filter((b) => b.asBuilt).map((b) => b.id) }))}">`;
+    const asBuilt = data.buildings.filter((b) => b.asBuilt);
+    // r7 K11/K12: what a link to another view needs before the module loads: the phase names (phone caption), an as-built building's
+    // name (its caption) and the Walk hint
+    return `<meta name="tour-buildings" content="${esc(JSON.stringify({ real, asBuilt: asBuilt.map((b) => b.id), names: Object.fromEntries(asBuilt.map((b) => [b.id, b.name])), phases: data.phases.map((p) => p.short), hintWalk: t.hintWalk }))}">`;
   }
   if (part === 'picker') return `<fieldset class="tour-buildings" inert><legend class="tour-legend">${esc(t.building)}</legend><div class="tour-segs">${pickerSegs(data, PRE, false, 'A')}</div><p class="tour-jobchip" hidden></p></fieldset>`;
   if (part === 'band') return bandHTML(data, PRE, 6).replace('<div class="tour-band"', '<div inert aria-hidden="true" class="tour-band"');
-  return `<div class="tour tour-pre" inert aria-hidden="true"><div class="tour-stagebox">${toolsHTML(t, PRE)}</div><div class="tour-under"><p class="tour-hint">${esc(t.hintOrbit)}</p></div><div class="tour-phasebar">${prevNextHTML(t, { playAll: true, playHidden: false })}</div></div>`;
+  // the Tour page auto-rotates, so its live tools carry Pause rotation: the static row has it too (tour.css hides it under reduced motion)
+  const pause = `<button type="button" class="tour-btn tour-pause">${pauseHTML(t, false)}</button>`;
+  return `<div class="tour tour-pre" inert aria-hidden="true"><div class="tour-stagebox">${toolsHTML(t, PRE, pause)}</div><div class="tour-under"><p class="tour-hint">${esc(t.hintOrbit)}</p></div><div class="tour-phasebar">${prevNextHTML(t, { playAll: true, playHidden: false })}</div></div>`;
 }
 
 // slots (all optional): elements the page gives the parts to, so a page can lay them out around the stage:
@@ -100,7 +121,7 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
   if (fallback) fallback.remove();
 
   const buildings = pickerSegs(data, id, hideAsBuilt);
-  const pauseBtn = `<button type="button" class="tour-btn tour-pause" hidden>${icon('pause')}<span>${esc(t.pause)}</span></button>`;
+  const pauseBtn = `<button type="button" class="tour-btn tour-pause" hidden>${pauseHTML(t, false)}</button>`;
   root.classList.add('tour');
   root.toggleAttribute('data-compact', !!compact);
   root.innerHTML = `
@@ -176,6 +197,8 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
     flag: q('.tour-phase-flag'),
     flagN: q('.tour-phase-flag-n'),
     flagT: q('.tour-phase-flag-t'),
+    capN: q('.tour-band-cap-n'),
+    capT: q('.tour-band-cap-t'),
     next: q('[data-act="next"]'),
     jobchip: q('.tour-jobchip'),
   };
