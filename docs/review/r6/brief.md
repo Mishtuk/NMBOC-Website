@@ -37,3 +37,17 @@ Owner request (2026-12-07, verbatim points):
    (`node V:/BaseWebsiteTemplate/tools/check-site.mjs http://127.0.0.1:4321 /tour.html ...`), shots at 390 and 1440.
 6. Append 3-6 lines to `docs/review/r6/log.md`: task, what changed, open items, test/check results.
 7. Do NOT commit. Report back in at most 6 lines.
+
+## Owner correction on T5 (2026-12-07, after seeing the stagger)
+"That's not what I meant by don't make them all centered. I meant give a little description in each with the pictures.
+And pictures a nice size so it doesn't look pixelated."
+-> Latest jobs = tidy aligned cards (no scatter), each with a picture at a good size AND a short description
+(1-2 lines, built only from real job data: store type, town, work/phases shown, status, date; no invented facts).
+Images must be crisp: the served file must be >= displayed width x 2 (DPR 2); if a source is too small, AI-upscale the
+real photo (Real-ESRGAN in downloads/tools/realesrgan/, enhancement only, never AI extension/generation).
+
+## Owner change on the Home hero (2026-12-07, overrides T3's finished-look direction)
+"I like the skeleton look of the original page and not the finished look that it has now. Right back to that, just have
+it to the updated model so it doesn't look weird. Also work on load times."
+-> Home hero keeps the skeleton / blueprint line-art look, regenerated from the current model; first paint == live 3D
+first frame, no swap; measure and cut Home load time.

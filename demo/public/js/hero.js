@@ -63,7 +63,7 @@ function init(root) {
       html.classList.toggle('build-scroll', m === 'scroll');
       html.classList.toggle('build-tap', m === 'tap');
       stepBtns.hidden = m !== 'tap';
-      if (m === 'tap') { const n = cur >= 1 ? cur : 6; phiT = phiD = n; cur = -1; }   // reduced motion mid-visit: stay where the reader is
+      if (m === 'tap') { const n = Math.max(0, cur); phiT = phiD = n; cur = -1; }   // reduced motion mid-visit: stay where the reader is (else the drawing, r6 T3)
     }
     measure();
     if (m === 'scroll') { phiT = phiFromScroll(scrollY, marks); if (!last) phiD = phiT; }
@@ -81,7 +81,7 @@ function init(root) {
     });
     now.innerHTML = '';
     if (n >= 1) { const b = document.createElement('b'); b.textContent = `Phase ${n}`; now.append(b, ` · ${names[n - 1]}`); }
-    else now.textContent = 'Scroll to build it, phase by phase';
+    else now.textContent = mode === 'tap' ? 'Pick a phase to build it' : 'Scroll to build it, phase by phase';
     steps.forEach((s, i) => s.classList.toggle('is-current', i + 1 === Math.max(1, n)));   // phone caption: phase 1 waits in it
     if (mode === 'scroll' && !desk()) showInset(n);
     if (!gl) flipTo(n);
@@ -111,7 +111,6 @@ function init(root) {
       canvas.before(flip);
     }
     const [a, b] = flip.children, on = flip.querySelector('.is-on');
-    if (mode === 'tap' && n === 6 && !on) return;   // the page's own phase-6 still is already showing
     if (n < 1) { on?.classList.remove('is-on'); return; }
     const next = on === a ? b : a;
     next.src = still(n);
@@ -183,7 +182,7 @@ function init(root) {
     phiT = phiD = n;
     render(true);
   });
-  stepBtns.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b) goTo(Math.max(1, cur) + Number(b.dataset.step)); });
+  stepBtns.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b) goTo(Math.max(0, cur) + Number(b.dataset.step)); });
 
   // ---------- 3D stage: loads after first paint on the first scroll, pointer, key or idle moment ----------
   function webgl2() {
@@ -191,7 +190,7 @@ function init(root) {
     if ((c && c.saveData) || (navigator.deviceMemory && navigator.deviceMemory < 4)) return false;
     try { const x = document.createElement('canvas').getContext('webgl2'); x?.getExtension('WEBGL_lose_context')?.loseContext(); return !!x; } catch { return false; }
   }
-  let drawn = null, loading = false;
+  let loading = false;
   async function loadGL() {
     if (gl || loading || !webgl2()) return;
     loading = true;
@@ -222,8 +221,7 @@ function init(root) {
       setDpr(1.5);   // one pixel ratio, scrolling or still (sharpening 250 ms after each wheel pause read as a flicker)
       s.setActive(inView && !document.hidden);
       configureGL();
-      render(true);
-      await drawn;
+      render(true);   // the drawing the page already shows (phi 0 until the visitor scrolls or picks a phase): the canvas fades in over its twin
       requestAnimationFrame(() => { if (gl) { root.setAttribute('data-gl', ''); flip?.querySelector('.is-on')?.classList.remove('is-on'); } });
     } catch (err) {
       console.warn('[hero] 3D view unavailable:', err);
@@ -326,7 +324,6 @@ function init(root) {
   document.addEventListener('visibilitychange', () => gl?.s.setActive(inView && !document.hidden));
 
   setMode();
-  drawn = new Promise((r) => setTimeout(r, mode === 'scroll' && !reduced() ? Math.max(0, 1650 - performance.now()) : 0));   // the drawing finishes first
   const h = /^#phase-([1-7])$/.exec(location.hash);
   if (h && mode === 'tap') goTo(Number(h[1]));
   root.__stage = () => gl?.s;   // QA only (tools/qa/hero-perf.mjs)

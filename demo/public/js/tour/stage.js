@@ -8,10 +8,11 @@ import * as anchor from './buildings/anchor.js';
 import * as inline from './buildings/inline.js';
 import * as pad from './buildings/pad.js';
 import * as hq from './buildings/hq.js';
+import * as sunnyside from './buildings/sunnyside.js';
 import { easeInOut, shownIn, enterDelay, stepToward, pose, stagger, glowAt, ENTER, GLOW_PEAK, GLOW_RISE, GLOW_DUR, RETURN_WAIT, RETURN_DUR, lerpAngle,
   groupT, groupHL, cameraAt, camPos, lightAt, smooth, rank } from './transition.js';
 
-export const BUILDINGS = { A: anchor, B: inline, C: pad, D: hq };
+export const BUILDINGS = { A: anchor, B: inline, C: pad, D: hq, E: sunnyside };   // E: a real job (Sunnyside, NY), opened from its Project models card or ?building=E
 
 const EYE = 1.65;
 // How strongly pieces new in the current phase are tinted toward the accent (big surfaces stay subtle).

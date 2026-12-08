@@ -116,7 +116,8 @@ for(const [id,storeType,building,town,ph] of J){
   photos.push({slug,phase:p});
  }
  const mt=META[id]||{},client=mt.brand||mt.client;   // brand from job-meta.json (NMBOC's own post), else its client label ("Restaurant")
- jobs.push({id,storeType,building,town,...(client?{client}:{}),photos});
+ const MODEL={'anchor-sunnyside-ny':'E'};   // jobs with their own 3D model (tour buildings/sunnyside.js, r6 T4)
+ jobs.push({id,storeType,building,...(MODEL[id]?{model:MODEL[id]}:{}),town,...(client?{client}:{}),photos});
 }
 // Jobs whose photos are already in media.json (brand-photos.mjs, Instagram pass 5): listed, not rebuilt.
 jobs.push({id:'strip-staten-island-ny',storeType:S,building:'B',town:'Staten Island, NY',client:'Five Below',photos:[{slug:'brand-fivebelow-staten-island-front',phase:6},{slug:'brand-fivebelow-staten-island-inside',phase:6}]});

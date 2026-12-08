@@ -299,6 +299,16 @@ export function renderJobLog(body, { root, warn }) {
   if (n > 0) rows = rows.slice(0, n);
   return jobLogTable(rows);
 }
+// Home job cards (desc): one real-data line, e.g. "Anchor store. 7 photos, phases 1 to 3: site and demolition to MEP rough-in." Phase names come from data/tour.json.
+const JOB_SIZES = '(min-width: 1100px) 380px, (min-width: 640px) 46vw, 100vw';
+const lc = (t) => (/^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
+function jobBlurb(job, ps, phases) {
+  const ns = ps.map((p) => +p.phase || 0).filter(Boolean), lo = Math.min(...ns), hi = Math.max(...ns);
+  const nm = (n) => phases[n - 1]?.short;
+  const photos = `${ps.length} photo${ps.length === 1 ? '' : 's'}`;
+  const span = !ns.length ? '' : lo === hi ? `, phase ${lo}${nm(lo) ? `: ${lc(nm(lo))}` : ''}` : `, phases ${lo} to ${hi}${nm(lo) && nm(hi) ? `: ${lc(nm(lo))} to ${lc(nm(hi))}` : ''}`;
+  return `${job?.storeType ? `${job.storeType}. ` : ''}${photos}${span}.`;
+}
 // [[jobcards n=6]] -> a 2-up grid of large photo cards for the newest jobs (Home). Cover = the job's latest-phase photo (same rule as the gallery).
 export function renderJobCards(body, { root, warn, media, jobs }) {
   const a = parseMarker(body);
@@ -307,6 +317,8 @@ export function renderJobCards(body, { root, warn, media, jobs }) {
   const n = parseInt(a.n, 10);
   if (n > 0) rows = rows.slice(0, n);
   const by = new Map(media.map((e) => [e.slug, e]));
+  let phases = [];
+  if (a.desc === true) try { phases = JSON.parse(fs.readFileSync(path.join(root, 'data', 'tour.json'), 'utf8')).phases || []; } catch { warn('jobcards: data/tour.json missing'); }
   const cards = rows.map((r) => {
     const job = jobs.find((j) => j.id === r.id);
     const ps = (job?.photos || []).filter((p) => by.has(p.slug) && have(root, p.slug).length);
@@ -314,8 +326,9 @@ export function renderJobCards(body, { root, warn, media, jobs }) {
     const top = Math.max(...ps.map((p) => +p.phase || 0));
     const e = by.get(ps.find((p) => (+p.phase || 0) === top).slug);
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
-    const pic = picture(e.slug, variants(root, e), e.alt || '', { w, h, sizes: '(min-width: 820px) 40vw, 100vw' });
-    return `<li class="jobcard"><div class="frame" style="--ratio:4/3${focus(e)}">${pic}</div><div class="jobcard-b"><p class="label"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time> &middot; ${esc(r.status)}</p><h3><a href="/${esc(r.path)}">${esc(r.client)}, ${esc(r.town)},&nbsp;${esc(r.state)}<span class="vh">: photos</span></a></h3></div></li>`;
+    const pic = picture(e.slug, variants(root, e), e.alt || '', { w, h, sizes: a.desc === true ? JOB_SIZES : '(min-width: 820px) 40vw, 100vw' });
+    const d = a.desc === true ? `<p class="jobcard-d">${esc(jobBlurb(job, job?.photos || ps, phases))}</p>` : '';
+    return `<li class="jobcard"><div class="frame" style="--ratio:4/3${focus(e)}">${pic}</div><div class="jobcard-b"><p class="label"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time> &middot; ${esc(r.status)}</p><h3><a href="/${esc(r.path)}">${esc(r.client)}, ${esc(r.town)},&nbsp;${esc(r.state)}<span class="vh">: photos</span></a></h3>${d}</div></li>`;
   }).join('\n');
   return `<ul class="jobcards">${cards}</ul>`;
 }

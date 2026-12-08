@@ -131,6 +131,7 @@
   "id": "anchor-sunnyside-ny",
   "storeType": "Anchor store",
   "building": "A",
+  "model": "E",
   "town": "Sunnyside, NY",
   "photos": [
    {

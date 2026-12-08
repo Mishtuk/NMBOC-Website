@@ -29,24 +29,16 @@
 .build__skip { top: var(--s-2); left: var(--col-l); z-index: 7; }
 .build__skip:not(:focus) { top: -100vh; left: -100vw; }
 
-/* ---------- stage (paper drawing, still, canvas, phone inset) and timeline ---------- */
+/* ---------- stage (line drawing, canvas, phone inset) and timeline ---------- */
 .build__frame { position: relative; background: var(--tour-sky); }
 .build__stage { position: relative; overflow: hidden; background: var(--tour-sky); }
-.build__paper, .build__still, .build__canvas, .build__flip { position: absolute; inset: 0; }
-.build__paper { display: none; }
+.build__paper, .build__canvas, .build__flip { position: absolute; inset: 0; }
 .build__paper svg { position: absolute; top: 0; left: var(--cx, 50%); height: 100%; width: auto; max-width: none; transform: translateX(-50%); overflow: visible; }
 .bp-l { fill: none; stroke: var(--tour-line); stroke-width: 1; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .bp-grid { stroke-opacity: .12; }
 :is(.bp-0, .bp-1, .bp-2, .bp-3) { stroke-opacity: .9; }
 .bp-c { stroke-opacity: .7; }
-.build__still img, .build__flip img { width: 100%; height: 100%; object-fit: cover; }
-/* tap-mode first paint: the hero's own Stage at phase 6 (tools/shoot-models.mjs hero: 2.4:1, centre-cropped exactly as the canvas
-   that replaces it). Dark theme: its own dark render, picked by CSS before first paint (the img keeps the alt text and the light file). */
-.build { --still-d: image-set(url(/media/model-a-6-dark-960.webp) 1x, url(/media/model-a-6-dark-1600.webp) 2x); }
-@media (max-width: 699px) { .build { --still-d: image-set(url(/media/model-a-6-dark-480.webp) 1x, url(/media/model-a-6-dark-960.webp) 2x); } }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .build__still { background: var(--still-d) center / cover no-repeat; } :root:not([data-theme="light"]) .build__still img { opacity: 0; } }
-:root[data-theme="dark"] .build__still { background: var(--still-d) center / cover no-repeat; }
-:root[data-theme="dark"] .build__still img { opacity: 0; }
+.build__flip img { width: 100%; height: 100%; object-fit: cover; }
 /* the per-phase stills (no-WebGL flipbook only) are daylight renders: in a dark theme they show as a negative, never a white flash */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .build__flip img { filter: invert(.9) hue-rotate(180deg); } }
 :root[data-theme="dark"] .build__flip img { filter: invert(.9) hue-rotate(180deg); }
@@ -155,8 +147,6 @@ html.build-scroll .build { display: grid; grid-template-columns: minmax(0, 1fr);
 html.build-scroll .build__intro { grid-row: 1; grid-column: 1; }
 html.build-scroll .build__frame { grid-row: 2 / 4; grid-column: 1; align-self: start; position: sticky; top: var(--head-h); z-index: 3; height: var(--frame-h); }
 html.build-scroll .build__stage { height: var(--stage-h); }
-html.build-scroll .build__paper { display: block; }
-html.build-scroll .build__still { display: none; }
 html.build-scroll .build__canvas { pointer-events: none; }
 html.build-scroll .build__cue { display: flex; }
 html.build-scroll .build__track { grid-row: 3; grid-column: 1; position: relative; z-index: 1; padding-bottom: 0; }
@@ -244,18 +234,9 @@ html.build-scroll .build__inset:not([hidden]) { display: block; }
   html.build-scroll .build__inset { display: none; }
 }
 
-/* ---------- first seconds (motion allowed only): the drawing draws itself, the rule extends, the cue arrives once ---------- */
+/* ---------- motion allowed only (r6 T3: nothing draws or moves on load; the canvas fades in over its own identical drawing) ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  html.build-scroll .build__paper path { stroke-dasharray: 1 1; animation: bp-draw .6s cubic-bezier(.2, .7, .3, 1) both; }
-  html.build-scroll .build__paper .bp-grid { animation-duration: .9s; }
-  html.build-scroll .build__paper .bp-1 { animation-delay: .3s; }
-  html.build-scroll .build__paper .bp-2 { animation-delay: .6s; }
-  html.build-scroll .build__paper .bp-3 { animation-delay: .9s; animation-duration: .7s; }
-  html.build-scroll .build__dim { animation: bp-dim .6s .2s cubic-bezier(.2, .7, .3, 1) both; }
-  html.build-scroll .build__cue { animation: bp-fade .4s 2s ease-out both; }
-  html.build-scroll .build__cue::before { animation: bp-grow .6s 2s cubic-bezier(.2, .7, .3, 1) both; }
-  .build__canvas, .build__paper { transition: opacity .6s ease-out; }
-  .build[data-gl] .build__paper { opacity: 0; }
+  .build__canvas { transition: opacity .6s ease-out; }   /* opaque once in: it simply covers the drawing it matches */
   .build__flip img, .build__inset img { transition: opacity .6s ease-out; }
   .build__pip { transition: width .2s, height .2s, margin .2s, background-color .2s, border-color .2s; }
   /* caption crossfade: the outgoing text clears first, the new one rises 8 px into place (opacity and translate only) */
@@ -265,9 +246,4 @@ html.build-scroll .build__inset:not([hidden]) { display: block; }
     html.build-scroll .build__step.is-current { transition: opacity .38s .14s ease-out, translate .5s .14s cubic-bezier(.2, .7, .3, 1); }
   }
 }
-.build[data-gl] .build__paper { opacity: 0; }
 @keyframes bp-lift { from { translate: 0 calc(-1 * var(--strip-h, 0px)); } to { translate: 0 0; } }
-@keyframes bp-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes bp-dim { from { transform: scaleX(0); } }
-@keyframes bp-fade { from { opacity: 0; } }
-@keyframes bp-grow { from { transform: scaleY(0); } }

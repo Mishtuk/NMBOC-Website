@@ -144,6 +144,15 @@
       "note": "Our headquarters in Ivyland, PA. Modelled from photos of the building.",
       "phases": {},
       "hotspots": []
+    },
+    {
+      "id": "E",
+      "name": "Sunnyside, NY store",
+      "short": "Sunnyside",
+      "asBuilt": true,
+      "note": "A street-front store in a red-brick block in Sunnyside, Queens, shown as we handed it over. Modelled from our own job photos; sizes are estimates.",
+      "phases": {},
+      "hotspots": []
     }
   ]
 }

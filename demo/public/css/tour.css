@@ -223,7 +223,7 @@
 .model-card:hover { border-color: var(--accent); }
 .model-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .model-frame { display: block; aspect-ratio: 4 / 3; background: var(--bg2, var(--surface)); }
-.model-frame img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+.model-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 :root[data-theme="dark"] .model-frame img { filter: invert(1); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .model-frame img { filter: invert(1); } }
 .model-town { display: block; padding: var(--s-2, 0.75rem); font-weight: 600; line-height: 1.3; }
@@ -340,7 +340,7 @@
 @media (min-width: 1100px) {
   .models .models-grid { display: flex; gap: var(--s-2); margin-top: var(--s-1); padding-bottom: var(--s-1); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
   .models .models-grid > li { flex: 0 0 10.5rem; scroll-snap-align: start; }
-  .models .model-frame { aspect-ratio: 2 / 1; }
+  .models .model-frame { aspect-ratio: 4 / 3; }
   .models .model-town { padding: var(--s-1) var(--s-2); font-size: var(--step--1); }
 }
 .model-groups { grid-template-columns: minmax(0, 1fr); } .model-group { min-width: 0; }
@@ -393,7 +393,7 @@
   .tour-page .head-tour h1 { grid-column: 1 / span 5; }
   .tour-page .head-tour .lede { grid-column: 6 / -1; }
 }
-@media (min-width: 1100px) { .tour-page .head-tour { padding-block: var(--s-5) var(--s-4); } }
+@media (min-width: 1100px) { .tour-page .head-tour { padding-block: var(--head-top) var(--s-4); } }
 
 /* buttons: the T7 look (1px --field border, 48px, one hover step). The tour owns these values; O5 reuses them. */
 .tour-page .tour-btn { padding: 0 calc(1.25rem - 1px); border: 1px solid var(--field); transition: background-color .12s, border-color .12s; }
@@ -521,3 +521,31 @@
 @keyframes tour-first-out { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .tour-page .tour-stage::before { animation-duration: 0s; } }
 :root[data-motion="off"] .tour-page .tour-stage::before { animation-duration: 0s; }
+
+/* ---------- Round 6 ad-1 fixes ---------- */
+/* B2: under 700px the phase band is a 71px strip over the top of the stage that JS adds after load. The loading frame draws the same
+   strip (a line, seven hollow dots, the sixth filled for the default Anchor phase 6), so the band arrives without anything moving. */
+@media (max-width: 699px) {
+  .tour-page .tour-loading::after {
+    content: ""; position: absolute; z-index: 1; inset: 0 0 auto 0; height: 71px; pointer-events: none; box-sizing: border-box; border-bottom: 1px solid var(--line);
+    background:
+      radial-gradient(circle at 50% 20px, var(--accent) 12px, transparent 12.5px) 83.333% 0 / calc(100% / 7) 100% no-repeat,
+      radial-gradient(circle at 50% 20px, var(--surface) 6px, var(--accent) 6.5px 9px, transparent 9.5px) 0 0 / calc(100% / 7) 100% repeat-x,
+      linear-gradient(var(--field), var(--field)) 0 19px / 100% 3px no-repeat,
+      color-mix(in srgb, var(--surface) 90%, transparent);
+  }
+  :root[data-tour-still="off"] .tour-page .tour-loading::after { background-image: radial-gradient(circle at 50% 20px, var(--surface) 6px, var(--accent) 6.5px 9px, transparent 9.5px), linear-gradient(var(--field), var(--field)); background-size: calc(100% / 7) 100%, 100% 3px; background-position: 0 0, 0 19px; background-repeat: repeat-x, no-repeat; }
+}
+/* the server-rendered Anchor phase 6 text stays hidden when a link opens another view, until the script has written the real one */
+:root[data-tour-still="off"] .tour-panel:has([data-tp-photo]:not([data-ready])) > :is(p, h2) { visibility: hidden; }
+/* Seven phases: all seven chips fit at 1100+ (they wrap), and the detail card spreads over the width: title left, text and buttons right */
+@media (min-width: 1100px) {
+  .phase-index .pi-steps { flex-wrap: wrap; overflow: visible; }
+  .pi-panel { max-width: none; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--s-5, 2.25rem); align-items: start; }
+  .pi-panel > [data-pi-kicker], .pi-panel > h3 { grid-column: 1; }
+  .pi-panel > h3 { margin-top: .25rem; }
+  .pi-panel > [data-pi-text] { grid-column: 2; grid-row: 1 / span 2; margin: 0; max-width: 60ch; }
+  .pi-panel > .pi-acts { grid-column: 2; margin-top: var(--s-2, .75rem); }
+  /* the floating theme button sits in the panel's bottom padding, not over its photo */
+  .js .tour-page .tour-layout.tour-wide .tour-panel { padding-bottom: 5rem; }
+}

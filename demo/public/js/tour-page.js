@@ -14,7 +14,7 @@ const buildingFromQuery = (search, data) => {
 const motionOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== 'off';
 
 // Project models (refine-2 8.6): a placeholder card per job in jobs.json, grouped by store type (each type's name and
-// button words are said once, at group level). A card shows the line drawing of its store type and the job's town;
+// button words are said once, at group level). A card shows the model still of its store type and the job's town;
 // pressing it opens that store type on the stage. Every text goes in with textContent.
 function renderModels(host, jobs, data, open) {
   const box = host.querySelector('[data-models-list]');
@@ -36,7 +36,7 @@ function renderModels(host, jobs, data, open) {
     const list = document.createElement('ul');
     list.className = 'models-grid';
     const seen = new Map();
-    mine.forEach((job, i) => {
+    mine.forEach((job) => {
       const n = (seen.get(job.town) || 0) + 1;
       seen.set(job.town, n);
       const li = document.createElement('li');
@@ -46,8 +46,8 @@ function renderModels(host, jobs, data, open) {
       btn.setAttribute('aria-describedby', h.id);
       const frameEl = document.createElement('span');
       frameEl.className = 'model-frame';
-      const img = document.createElement('img');   // black lines on clear: the theme recolours them (tour.css)
-      const base = `/media/model-line-${line[b.id]}-${((i + Math.floor(i / 4)) % 4) + 1}`;   // 4 views per type, stepping diagonally: no column repeats
+      const img = document.createElement('img');   // the store type's own sunny model still, until the job's own model lands (T4)
+      const base = `/media/model-${line[b.id]}-6`;   // phase 6 is the finished, sunny view of each type
       img.src = `${base}-480.webp`;
       img.srcset = `${base}-480.webp 480w, ${base}-960.webp 960w`;
       img.sizes = '(min-width: 1200px) 18rem, (min-width: 900px) 30vw, 45vw';
@@ -60,7 +60,8 @@ function renderModels(host, jobs, data, open) {
       name.className = 'model-town';
       name.textContent = job.client ? `${job.client}, ${job.town}` : (n > 1 ? `${job.town}, job ${n}` : job.town);   // brand from jobs.json (AD r2-final F2)
       btn.append(frameEl, name);
-      btn.addEventListener('click', () => open(b.id));
+      btn.addEventListener('click', () => open(job.model || b.id));   // a job modelled from its own photos (T4) opens that model
+      if (job.model) btn.dataset.model = job.model;
       li.append(btn);
       list.append(li);
     });
