@@ -8,10 +8,11 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from './common.js';
 import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, person } from './retail.js';
-import { asphaltTex, brickTex, std } from '../real.js';
+import { asphaltTex, brickTex, membraneTex, std } from '../real.js';
 
 const lazy = (f) => { let v; return () => (v ||= f()); };
-const groundTex = lazy(() => { const t = asphaltTex({ base: '#6f6e6a', m: 12, S: 512, cracks: 2, patches: 2, blotches: 10, seed: 91 }).map; t.repeat.set(1400 / 12, 1400 / 12); t.needsUpdate = true; return t; });
+const roofTex = lazy(() => membraneTex('#8b8a86', 29));
+const groundTex = lazy(() => { const t = asphaltTex({ base: '#7a7873', m: 12, S: 512, cracks: 2, patches: 2, blotches: 3, seed: 91 }).map; t.repeat.set(1400 / 12, 1400 / 12); t.needsUpdate = true; return t; });
 
 // orbit view from across the street, front-right (as the photos p5-1 / p5-3 look along the frontage)
 const T0 = [6, 3, -6], AZ = (27 * Math.PI) / 180, EL = (18 * Math.PI) / 180, DIST = 84;
@@ -34,6 +35,27 @@ export const config = {
 };
 
 const red2 = lazy(() => brickTex({ base: '#8f6a55', seed: 63 }));   // the neighbours' buff-brown brick
+// r6 t4b: the city round about had blank walls (toy blocks). A facade tile in code: two bays by two floors (6 x 6.4 m) of punched
+// windows with sills and lintels, sky-tinted glass, some blinds and lit rooms; white base, tinted per material. UVs are metres.
+const facadeTex = lazy(() => {
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d'), rnd = rng(77), k = S / 6.4;
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 900; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.08)'; x.fillRect(rnd() * S, rnd() * S, 2, 2); }
+  for (let fl = 0; fl < 2; fl++) for (let bay = 0; bay < 2; bay++) {
+    const wx = (bay * 3 + 0.9) * k, wy = S - (fl * 3.2 + 2.6) * k, ww = 1.2 * k, wh = 1.6 * k;   // canvas y runs down; v = metres up
+    x.fillStyle = 'rgba(0,0,0,0.22)'; x.fillRect(wx - 0.1 * k, wy - 0.18 * k, ww + 0.2 * k, 0.14 * k);   // lintel
+    x.fillStyle = 'rgba(255,255,255,0.5)'; x.fillRect(wx - 0.12 * k, wy + wh, ww + 0.24 * k, 0.1 * k);   // stone sill
+    const g = x.createLinearGradient(0, wy, 0, wy + wh), lit = rnd() < 0.2;
+    g.addColorStop(0, lit ? '#8a8270' : '#5d6f80'); g.addColorStop(1, lit ? '#4b4436' : '#1f2730');
+    x.fillStyle = g; x.fillRect(wx, wy, ww, wh);
+    if (rnd() < 0.4) { x.fillStyle = 'rgba(225,220,205,0.85)'; x.fillRect(wx, wy, ww, wh * (0.25 + rnd() * 0.5)); }   // blinds
+    x.fillStyle = 'rgba(30,30,30,0.9)'; x.fillRect(wx + ww / 2 - 1, wy, 2, wh); x.fillRect(wx, wy + wh * 0.55, ww, 2);   // sash bars
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(1 / 6, 1 / 6.4);
+  return t;
+});
+const facade = (tint) => () => { const m = std(tint, 0.9, 0); m.map = facadeTex(); m.userData.color = tint; return m; };
 const tex = (t, rough, bump, tint = '#ffffff') => () => { const m = std(tint, rough, 0); m.map = t().map; m.bumpMap = t().bump; m.bumpScale = bump; m.userData.color = tint; return m; };
 export const materials = {
   ...makeMaterials({ panel: '#a24c43', trim: '#3a3d42', eifs: '#e9e8e3', accent: '#1f64c8', brick: '#a5534a', nbr: '#b7aa98', topY: 10.3 }),
@@ -44,7 +66,15 @@ export const materials = {
   r_cap: () => { const m = std('#b26a5e', 0.8, 0); m.userData.color = '#b26a5e'; return m; },
   r_poster: () => { const m = std('#2a6fd0', 0.7, 0); m.userData.color = '#2a6fd0'; return m; },
   r_posterO: () => { const m = std('#e8741e', 0.7, 0); m.userData.color = '#e8741e'; return m; },
-  r_roofN: () => { const m = std('#8b8a86', 0.85, 0); m.userData.color = '#8b8a86'; m.userData.snow = '#e4eaf0'; return m; },   // grey tar roofs round about
+  r_roofN: () => { const t = roofTex(), m = std('#ffffff', 0.85, 0); m.map = t.map; m.bumpMap = t.bump; m.bumpScale = 0.4; m.userData.color = '#ffffff'; m.userData.snow = '#e4eaf0'; return m; },   // grey tar roofs round about (textured: patches, seams)   // grey tar roofs round about
+  r_facA: facade('#b89a7a'), r_facB: facade('#9a6450'), r_facC: facade('#cdc6b6'), r_facD: facade('#8e8a84'),
+  // store glass you can see into (r6 t4b: the flat dark glass): a blended, sky-reflecting pane over a lit sales floor 2.5 m deep
+  r_glassS: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#3a4c5a', roughness: 0.03, metalness: 0, envMapIntensity: 2.0, ior: 1.5, reflectivity: 0.6 }); m.userData.color = '#3a4c5a'; m.userData.overlay = true; m.userData.opacity = 0.45; return m; },
+  // lit from inside (a faint emissive: the sun never reaches past the glass)
+  r_inside: () => { const m = std('#d8d5cd', 0.9, 0, { emissive: '#d8d5cd', emissiveIntensity: 0.35 }); m.userData.color = '#d8d5cd'; return m; },
+  r_insideD: () => { const m = std('#6a6c70', 0.9, 0, { emissive: '#6a6c70', emissiveIntensity: 0.3 }); m.userData.color = '#6a6c70'; return m; },
+  r_rack: () => { const m = std('#b4bac4', 0.7, 0.1, { emissive: '#b4bac4', emissiveIntensity: 0.3 }); m.userData.color = '#b4bac4'; return m; },
+  r_tank: () => { const m = std('#6f5a44', 0.95, 0); m.userData.color = '#6f5a44'; return m; },
   r_green: () => { const m = std('#2f6b3c', 0.5, 0.3); m.userData.color = '#2f6b3c'; return m; },
 };
 
@@ -78,12 +108,20 @@ export function build(b) {
   const S = { s: false };
   const roof = (cx, cz, w, d, y) => {   // grey membrane inside a dark coping (the neighbours: only the store has the white roof)
     b.box(o('r_roofN', S), w - 0.4, 0.05, d - 0.4, cx, y, cz);
-    for (const [bw, bd, bx, bz] of [[w + 0.1, 0.35, cx, cz - d / 2], [w + 0.1, 0.35, cx, cz + d / 2], [0.35, d, cx - w / 2, cz], [0.35, d, cx + w / 2, cz]]) b.box(o('r_trim', S), bw, 0.4, bd, bx, y - 0.1, bz);
+    for (const [bw, bd, bx, bz] of [[w + 0.1, 0.3, cx, cz - d / 2], [w + 0.1, 0.3, cx, cz + d / 2], [0.3, d, cx - w / 2, cz], [0.3, d, cx + w / 2, cz]]) b.box(o('r_cast', S), bw, 0.32, bd, bx, y - 0.05, bz);   // pale concrete coping (was a thick black outline)
   };
 
   // ===== store (x -30..30, z -45..0) =====
   const X0 = -30, X1 = 30, Z0 = -45, H = 9.4, PAR = 10.3;
-  b.box(o('r_panel', { solid: true }), X1 - X0, H, -Z0, 0, 0, Z0 / 2);                  // smooth red masonry shell
+  const IN = 2.5;                                                                          // the sales floor seen through the windows
+  b.box(o('r_panel', { solid: true }), X1 - X0, H, -Z0 - IN, 0, 0, (Z0 - IN) / 2);       // smooth red masonry shell
+  b.box(o('r_panel'), X1 - X0, H - 4.4, IN, 0, 4.4, -IN / 2);                             // the upper wall over the glazed front
+  // ---- inside the glass (r6 t4b): floor, ceiling with light rows, back wall, gondola shelving ----
+  b.box(o('r_inside', S), 59, 0.02, IN, 0, 0.01, -IN / 2);
+  b.box(o('r_inside', S), 59, 0.08, IN, 0, 4.15, -IN / 2);
+  b.box(o('r_insideD', S), 59, 4.15, 0.06, 0, 0, -IN + 0.05);
+  for (let x = -28; x < 29; x += 4.2) b.box(o('r_lamp', S), 3.2, 0.03, 0.35, x, 4.12, -1.3);
+  for (let x = -27.5; x < 15; x += 5.4) { b.box(o('r_rack', S), 3.8, 1.5, 0.5, x, 0, -1.75); b.box(o(r() < 0.5 ? 'r_poster' : 'r_cap', S), 3.6, 0.9, 0.04, x, 0.4, -1.48); }
   for (const [w, d, x, z] of [[X1 - X0, 0.35, 0, -0.18], [X1 - X0, 0.35, 0, Z0 + 0.18], [0.35, -Z0, X0 + 0.18, Z0 / 2], [0.35, -Z0, X1 - 0.18, Z0 / 2]]) {
     b.box(o('r_panel'), w, PAR - H, d, x, H, z);                                         // parapet
     b.box(o('r_trim', S), w + 0.1, 0.12, d + 0.14, x, PAR, z);                            // dark metal coping
@@ -97,17 +135,17 @@ export function build(b) {
   const BR = o('r_brick'), Z = 0.22;                                                      // brick skin proud of the shell
   const groups = [[-27.6, -18.7], [-17.8, -8.9], [-8.0, 0.9], [1.8, 10.7], [11.6, 15.2]];   // window openings (x) between brick piers
   const WY0 = 1.15, WT = 3.3, WY1 = 4.15, BAND = 4.4;
-  b.box(BR, 46, WY0, Z, -6.5, 0, Z / 2);                                                  // base course under the windows
+  b.box(o('r_brick', { solid: true }), 46, WY0, Z, -6.5, 0, Z / 2);                     // base course under the windows (the walk stops at the glass)
   b.box(o('r_cap', S), 46, 0.1, Z + 0.16, -6.5, WY0 - 0.06, Z / 2 + 0.04);              // bullnose sill cap
   b.box(o('r_brick', { tint: '#7d3e37' }), 46, 0.35, Z + 0.04, -6.5, 0, Z / 2);         // darker soldier course at the sidewalk
   b.box(BR, 46, BAND - WY1, Z, -6.5, WY1, Z / 2);                                         // brick over the clerestory
   let px = -29.5;
-  for (const [a, c] of groups) { b.box(BR, a - px, WY1 - WY0, Z, (a + px) / 2, WY0, Z / 2); px = c; }
-  b.box(BR, 16.4 - px, WY1 - WY0, Z, (16.4 + px) / 2, WY0, Z / 2);
+  for (const [a, c] of groups) { b.box(BR, a - px, WY1 - WY0, Z + 0.5, (a + px) / 2, WY0, (Z - 0.5) / 2); px = c; }   // piers, deep enough to read as masonry from the side
+  b.box(BR, 16.4 - px, WY1 - WY0, Z + 0.5, (16.4 + px) / 2, WY0, (Z - 0.5) / 2);
   b.box(o('r_black', S), 46, 0.26, 0.42, -6.5, BAND, 0.2);                               // dark metal band over the windows
   for (const [a, c] of groups) {
     const w = c - a, cx = (a + c) / 2;
-    b.box(o('r_glass'), w, WY1 - WY0, 0.06, cx, WY0, 0.05);
+    b.box(o('r_glassS', S), w, WY1 - WY0, 0.03, cx, WY0, 0.05);
     const F = o('r_black', S), big = Math.max(1, Math.round(w / 2.9)), small = Math.max(1, Math.round(w / 1.1));
     b.box(F, w, 0.09, 0.14, cx, WY0, 0.12); b.box(F, w, 0.09, 0.14, cx, WY1 - 0.09, 0.12); b.box(F, w, 0.08, 0.14, cx, WT, 0.12);
     for (let i = 0; i <= big; i++) b.box(F, 0.09, WT - WY0, 0.14, a + (w * i) / big, WY0, 0.12);
@@ -148,7 +186,7 @@ export function build(b) {
   const sx0 = E0 + PW, sx1 = E1 - PW;
   b.box(o('r_brick'), 0.9, SF, 0.5, sx0 + 0.45, 0, 0.25); b.box(o('r_brick'), 0.9, SF, 0.5, sx1 - 0.45, 0, 0.25);
   const g0 = sx0 + 0.9, g1 = sx1 - 0.9, gw = g1 - g0;
-  b.box(o('r_glass'), gw, SF - 0.15, 0.06, EC, 0.15, 0.1);
+  b.box(o('r_glassS', S), gw, SF - 0.15, 0.03, EC, 0.15, 0.1);
   b.box(F, gw, 0.15, 0.2, EC, 0, 0.12);
   b.box(F, gw, 0.12, 0.16, EC, 2.6, 0.15); b.box(F, gw, 0.12, 0.16, EC, SF - 0.12, 0.15);
   const mx = 6;
@@ -190,18 +228,25 @@ export function build(b) {
   foot(b, p, AX0, 0.2, AX1, 0.2, 0, 1, 1.2);
   // the block behind (rooftops seen over the store), the far side of the street at the ends only (the orbit looks across it), and the
   // city round about as plain low blocks out to the haze (no open plain at the horizon)
-  b.box(o('r_brick2'), 120, 7, 24, -4, 0, -60); roof(-4, -60, 120, 24, 7);
-  for (const [x, w, h, m] of [[-62, 24, 11, 'r_brick2'], [-36, 26, 4.6, 'r_nbr'], [-9, 26, 4.2, 'r_brick2'], [17, 24, 4.6, 'r_nbr'], [41, 22, 4.4, 'r_brick2']]) {
+  b.box(o('r_facB'), 120, 7.3, 24, -4, 0, -60); roof(-4, -60, 120, 24, 7.3);
+  const AWN = ['r_green', 'r_signB', 'r_red', 'r_black', 'r_posterO'];
+  for (const [x, w, h, m, i] of [[-62, 24, 10.5, 'r_facA', 0], [-36, 26, 4.6, 'r_nbr', 1], [-9, 26, 4.2, 'r_brick2', 2], [17, 24, 4.6, 'r_nbr', 3], [41, 22, 4.4, 'r_brick2', 4]]) {
     b.box(o(m), w, h, 16, x, 0, 30); roof(x, 30, w, 16, h);   // one-storey shops opposite (low: the orbit looks over them), a taller corner block
-    if (h > 6) for (let i = 0; i < Math.floor(w / 3); i++) for (let fl = 1; fl < Math.floor((h - 1) / 3.2); fl++) b.box(o('r_glass'), 1.1, 1.5, 0.06, x - w / 2 + 1.5 + i * 3, 1.2 + fl * 3.2, 21.97);
     b.box(o('r_glass'), w - 3, 2.6, 0.06, x, 0.5, 21.97);
     b.box(o('r_black', S), w, 0.6, 0.2, x, 3.3, 21.95);
+    b.box(o(AWN[i], S), w * 0.4, 0.08, 1.3, x - w * 0.2, 2.95, 21.3);                     // a shop awning (plain colour, no name)
+    for (let k = 0; k < 2; k++) b.rtuUnit({ p, e: false }, x - w / 4 + k * w / 2, h + 0.05, 30 - 2 + k * 3, 2.4, 1.5, 1.1, 0);   // rooftop units
   }
   for (let i = 0; i < 70; i++) {
     const a = r() * Math.PI * 2, d = 95 + r() * 170, x = Math.cos(a) * d, z = Math.sin(a) * d - 10, w = 18 + r() * 26, dd = 14 + r() * 22, h = 6 + r() * r() * 22;
     if (z > 20 && Math.abs(x) < 40) continue;   // keep the view over the street open
-    b.box(o(r() < 0.5 ? 'r_brick2' : 'r_nbr', S), w, h, dd, x, 0, z, Math.round(r()) * 0.02);
-    b.box(o(r() < 0.6 ? 'r_roofN' : 'r_tpo', S), w - 0.3, 0.05, dd - 0.3, x, h, z);
+    const hh = 3.2 * Math.max(2, Math.round(h / 3.2)) + 0.9;   // whole floors of punched windows (facade tile), a parapet above the top row
+    b.box(o(['r_facA', 'r_facB', 'r_facC', 'r_facD'][Math.floor(r() * 4)], S), w, hh, dd, x, 0, z, Math.round(r()) * 0.02);
+    b.box(o(r() < 0.6 ? 'r_roofN' : 'r_tpo', S), w - 0.3, 0.05, dd - 0.3, x, hh, z);
+    b.box(o('r_cast', S), w + 0.1, 0.3, dd + 0.1, x, hh - 0.25, z);                      // coping band
+    b.box(o('r_duct', S), 2.4, 2.2, 2.4, x + (r() - 0.5) * w * 0.5, hh, z + (r() - 0.5) * dd * 0.5);   // stair bulkhead
+    if (hh > 12) { const tx = x + (r() - 0.5) * w * 0.4, tz = z + (r() - 0.5) * dd * 0.4;            // a timber water tank on a steel stand (the city's rooftops)
+      b.box(o('r_steel', S), 2.6, 1.6, 2.6, tx, hh, tz); b.cyl(o('r_tank', S), 1.5, 3.2, tx, hh + 1.6, tz, 'y', 10); b.cyl(o('r_roofN', S), 1.6, 0.9, tx, hh + 4.8, tz, 'y', 10, 0.05); }
   }
   // ===== street: sidewalks, kerbs, roadway, side street =====
   b.box(o('r_conc', S), 141, 0.15, 5, -9.5, 0, 2.5);                                     // sidewalk with saw-cut joints (to the side street)
@@ -235,9 +280,9 @@ export function build(b) {
     b.box(o('r_lamp', S), 0.32, 0.03, 0.7, x, 8.72, 7.0);
   }
   b.cyl(o('r_red', S), 0.14, 0.7, 30.6, 0.15, 4.5, 'y', 8);                               // hydrant
-  const paints = ['carSilver', 'wall', 'carDark', 'carBlue', 'carSilver', 'carDark', 'carRed', 'wall', 'carSilver'];
+  const paints = ['rSilver', 'rWhite', 'rBlack', 'rNavy', 'rGrey', 'rWhite', 'rRed', 'rSlate', 'rBlack', 'rSilver', 'rWhite'];   // the realistic US mix (was the flat legacy paints)
   let ci = 0;
-  for (const x of [-52, -45.6, -39, -24, -17.6, 3.5, 9.8, 36, 42.5, 49]) b.carReal({ p }, x, 6.4, Math.PI / 2, paints[ci++ % paints.length], undefined, 1);
+  for (const x of [-52, -45.6, -39, -24, -17.6, 3.5, 9.8, 36, 42.5, 49]) b.carReal({ p }, x, 6.4, Math.PI / 2, paints[ci++ % paints.length], undefined, 3);   // the store's kerb: near model (mirrors, bumper trim)
   for (const x of [-30, -6, 20, 40]) b.carReal({ p }, x, 16.4, Math.PI / 2, paints[ci++ % paints.length], undefined, 1);
   for (const x of [-60, 6]) b.carReal({ p }, x, 11.5, Math.PI / 2, paints[ci++ % paints.length], undefined, 1);   // traffic
   [[-22, 1.8, 0.3], [-4, 3.2, 3.4], [8.5, 1.6, 1.6], [21.8, 2.4, 3.0], [23.4, 2.0, 2.9], [38, 2.6, -1.5], [-36, 2.2, 1.7]]

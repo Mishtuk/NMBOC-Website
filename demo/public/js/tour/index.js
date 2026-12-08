@@ -65,6 +65,7 @@ export async function mountTour(rootEl, opts = {}) {
     phase: nearest(Math.round(init.phase) || allowed[0]),
     view: !compact && init.view === 'walk' ? 'walk' : 'orbit',
   };
+  ui.bRadios.forEach((r) => (r.checked = r.value === state.building));   // ad-1 #4: the picker shows its building from the first paint, not after three.js loads
   const rmq = matchMedia('(prefers-reduced-motion: reduce)');
   // Reduced motion: the OS setting, or the site's Motion switch (html[data-motion="off"]) if the page has one.
   const rm = { get matches() { return rmq.matches || document.documentElement.dataset.motion === 'off'; },

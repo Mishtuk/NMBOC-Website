@@ -27,14 +27,14 @@ export const REMAP = {
 export const KEEP_UV = ['r_blob', 'r_ao', 'r_leafc', 'r_tlineC', 'r_pile', 'r_pileG'];
 
 // ---- lighting rig (stage.applyRig): a clear summer day (owner r6 T2: "more vibrant, not so gloomy"): blue sky, a warm key sun with
-// crisper shadows, sky-blue fill; the dark theme is a blue-hour dusk. The retail lots are fresher, so the paint is less worn ----
+// crisper shadows, sky-blue fill; the dark theme is a blue-hour dusk (r6 ad-1 #8: one step brighter and greener than r6 T2). The retail lots are fresher, so the paint is less worn ----
 export const RIG = {
   sky: 'clear',
-  env: { light: 0.9, dark: 0.6 },
-  hemi: { light: ['#d4e4f4', '#7d8a58', 1.0], dark: ['#5f78a8', '#2a2c20', 1.0] },
-  sun: { light: ['#ffe6c2', 2.4], dark: ['#d6c3b0', 1.3] },
+  env: { light: 0.9, dark: 0.75 },
+  hemi: { light: ['#d4e4f4', '#7d8a58', 1.0], dark: ['#6a84b4', '#3d4a2a', 1.1] },
+  sun: { light: ['#ffe6c2', 2.4], dark: ['#dcc6ae', 1.6] },
   amb: { light: 0.03, dark: 0.15 },
-  exposure: { light: 1.08, dark: 1.2 },
+  exposure: { light: 1.08, dark: 1.42 },
   shadowR: 3, bg: 1, paint: 0.8,
 };
 export const FOG = [200, 820];   // clear air: the haze starts further out than under the HQ's overcast

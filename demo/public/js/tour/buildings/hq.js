@@ -41,11 +41,11 @@ export const config = {
   // crisper shadows; blue-hour dusk in the dark theme. The materials stay the photos' own; the lot paint stays worn.
   rig: {
     sky: 'clear',
-    env: { light: 0.9, dark: 0.6 },
-    hemi: { light: ['#d4e4f4', '#7d8a58', 1.0], dark: ['#5f78a8', '#2a2c20', 1.0] },
-    sun: { light: ['#ffe6c2', 2.4], dark: ['#d6c3b0', 1.3] },
+    env: { light: 0.9, dark: 0.75 },
+    hemi: { light: ['#d4e4f4', '#7d8a58', 1.0], dark: ['#6a84b4', '#3d4a2a', 1.1] },
+    sun: { light: ['#ffe6c2', 2.4], dark: ['#dcc6ae', 1.6] },
     amb: { light: 0.03, dark: 0.15 },
-    exposure: { light: 1.08, dark: 1.2 },
+    exposure: { light: 1.08, dark: 1.42 },
     shadowR: 3,
     bg: 1,                 // sky background at full strength so it meets the fog at the horizon
     paint: 0.66,           // lot paint (#d9d8d0 x 0.66 = about #b4b3ac) worn through in places (stage.bakePaint)

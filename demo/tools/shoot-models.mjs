@@ -17,6 +17,7 @@ const DEMO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(DEMO, 'public', 'media');
 const MAX_KB = 120;
 const WIDTHS = [1600, 960, 480];
+const ZOOM_OUT = { b: 1 };   // r6 t4b: the Strip center's framing is for a wide stage; on a 4:3 still it showed only roof, so one zoom step back
 
 // The sources the Home hero's drawing (tools/blueprint.mjs) is made from.
 const HERO_SRC = ['tour/stage.js', 'tour/kit.js', 'tour/transition.js', 'hero-core.js', ...['anchor', 'common', 'site', 'retail'].map((f) => `tour/buildings/${f}.js`)];
@@ -65,7 +66,8 @@ try {
   const report = [];
   for (const key of todo) {
     const [bld, n] = key.split('-');
-    await b.ev(`(async () => { const t = window.tour; t.setBuilding('${bld.toUpperCase()}'); t.setPhase(${n}); document.querySelector('#tour [data-act="reset"]')?.click(); return 1; })()`);
+    await b.ev(`(async () => { const t = window.tour; t.setBuilding('${bld.toUpperCase()}'); t.setPhase(${n}); document.querySelector('#tour [data-act="reset"]')?.click();
+      for (let i = 0; i < ${ZOOM_OUT[bld] || 0}; i++) { await new Promise((r) => setTimeout(r, 300)); document.querySelector('#tour [data-act="zoomout"]')?.click(); } return 1; })()`);
     await b.sleep(700);
     const rect = await b.ev("(() => { const r = document.querySelector('#tour .tour-stage').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })()");
     const png = await b.shot(rect);

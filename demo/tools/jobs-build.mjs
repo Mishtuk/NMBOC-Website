@@ -116,7 +116,7 @@ for(const [id,storeType,building,town,ph] of J){
   photos.push({slug,phase:p});
  }
  const mt=META[id]||{},client=mt.brand||mt.client;   // brand from job-meta.json (NMBOC's own post), else its client label ("Restaurant")
- const MODEL={'anchor-sunnyside-ny':'E'};   // jobs with their own 3D model (tour buildings/sunnyside.js, r6 T4)
+ const MODEL={'anchor-sunnyside-ny':'E','restaurant-ocean-city-nj':'F'};   // jobs with their own 3D model (tour buildings/sunnyside.js, r6 T4)
  jobs.push({id,storeType,building,...(MODEL[id]?{model:MODEL[id]}:{}),town,...(client?{client}:{}),photos});
 }
 // Jobs whose photos are already in media.json (brand-photos.mjs, Instagram pass 5): listed, not rebuilt.

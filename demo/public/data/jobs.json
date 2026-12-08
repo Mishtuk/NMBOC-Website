@@ -383,6 +383,7 @@
   "id": "restaurant-ocean-city-nj",
   "storeType": "Pad building",
   "building": "C",
+  "model": "F",
   "town": "Ocean City, NJ",
   "photos": [
    {

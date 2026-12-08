@@ -153,6 +153,15 @@
       "note": "A street-front store in a red-brick block in Sunnyside, Queens, shown as we handed it over. Modelled from our own job photos; sizes are estimates.",
       "phases": {},
       "hotspots": []
+    },
+    {
+      "id": "F",
+      "name": "Ocean City, NJ restaurant",
+      "short": "Ocean City",
+      "asBuilt": true,
+      "note": "A small freestanding restaurant on a downtown block in Ocean City, NJ. Our photos of this job are all inside, so the outside is a plausible stand-in built round the dining room they show; sizes are estimates.",
+      "phases": {},
+      "hotspots": []
     }
   ]
 }
