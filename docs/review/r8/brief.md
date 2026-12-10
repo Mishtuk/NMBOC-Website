@@ -36,3 +36,18 @@ Each role follows its file in `.claude/agents/`. The lead (main session) starts 
 2. Boss turns the three papers plus the open round 7 items into `orders.md`: tracks that never share files.
 3. Coders build the orders. Tests and check-site pass after each order.
 4. Designer reviews fresh shots; one fix pass; commit; HANDOFF and board.
+
+## Owner change, 2026-12-10 (after the start)
+"Do research and based off that research use a judge and 7 jury subagents to decide what is good and bad for the
+website." This replaces the one-call jury (D21) for this round: 7 separate jurors, one lens each, then one judge.
+
+New order of work:
+1. Research (2 researchers, Sonnet medium): `docs/research/r8-restrained-design.md` (what striking but calm sites
+   do) and `docs/research/r8-evidence.md` (published evidence on what helps or hurts).
+2. Designer direction and the two advisor papers (already running or done).
+3. Lead lists every proposed change in `candidates.md`.
+4. Jury: 7 jurors (Sonnet medium), each votes good or bad on every candidate from one lens, citing the research:
+   retail buyer, company owner, restraint, craft and delight, phone user, access and speed, brand and trust.
+   Votes in `jury/<lens>.md`.
+5. Judge (Opus high) rules in `ruling.md`: what is good (build), what is bad (drop or remove), in what order.
+6. Boss -> `orders.md`; coders build; designer review; fix pass.
