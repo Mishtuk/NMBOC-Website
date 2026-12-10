@@ -21,14 +21,17 @@ test('every page: one header row, the emergency tel link in it once, no strip, n
   }
 });
 
-test('one theme button per page, last in the body, with both icons and a label', () => {
+test('two theme buttons per page (header from 1100px up, round one below that), the round one last in the body, with both icons and a label', () => {
   for (const f of pages) {
     const html = read(`public/${f}`);
-    assert.equal((html.match(/data-theme-fab/g) || []).length, 1, `${f}: one theme button`);
+    assert.equal((html.match(/data-theme-fab/g) || []).length, 2, `${f}: a header button and the round one`);
+    const head = /<header class="site-head">[\s\S]*?<\/header>/.exec(html)[0];
+    assert.equal((head.match(/data-theme-fab/g) || []).length, 1, `${f}: one theme button in the header`);
+    assert.ok(head.indexOf('class="hdr-emerg"') < head.indexOf('data-theme-fab') && head.indexOf('data-theme-fab') < head.indexOf('class="hbtns"'), `${f}: right after the phone number`);
     const fab = /<button type="button" class="theme-fab" data-theme-fab aria-label="Switch to dark theme">[\s\S]*?<\/button>/.exec(html);
     assert.ok(fab, `${f}: theme button markup`);
     assert.ok(fab[0].includes('class="i-moon"') && fab[0].includes('class="i-sun"'), `${f}: both icons`);
-    assert.ok(html.indexOf('data-theme-fab') > html.indexOf('class="actionbar"'), `${f}: after the action bar (last in tab order)`);
+    assert.ok(html.lastIndexOf('data-theme-fab') > html.indexOf('class="actionbar"'), `${f}: the round one is after the action bar (last in tab order)`);
     assert.ok(!/aria-pressed/.test(fab[0]), `${f}: no aria-pressed (the label carries the state)`);
   }
 });

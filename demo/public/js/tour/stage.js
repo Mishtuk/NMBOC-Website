@@ -23,6 +23,7 @@ const RADIUS = 0.3;
 // Camera framing knobs: phone (aspect < 0.9) and a stage with a page panel over its left side.
 const NARROW = { turn: 0.45, drop: 0.12, dist: 0.95, fitTilt: 0.15 };   // fitTilt: art review r1-2 S1, camera higher on a phone so the first screen shows roof and lot, not sky
 const SHIFT_DIST = 1.24;
+const PHASE_GLIDE = 1.5;   // s, r7 K3: the camera's glide to a phase's own framing (ease in-out, about as long as the staged build)
 const WIDE = 1.6, WIDE_MAX = 1.4;   // the views are framed for about 1.6:1; below that the camera backs off by 1.6 / aspect, at most 1.4x
 const PAD = 8;   // metres of contact-shadow texture around a building's bounds
 // refine-2 8.5: physically based materials (one look for every building), a soft room environment, a low warm sun.
@@ -239,7 +240,7 @@ export class Stage {
     c.rotateSpeed = 0.7;
     c.zoomSpeed = 0.8;
     c.addEventListener('change', () => { this.clampTarget(); this.dirty = true; this.kick(); });
-    c.addEventListener('start', () => { this.tween = null; this.cancelReturn(); c.autoRotate = false; this.kick(); });
+    c.addEventListener('start', () => { this.moved = true; this.tween = null; this.cancelReturn(); c.autoRotate = false; this.kick(); });
     // A drag glides back to the framing; a wheel/pinch zoom keeps the viewer's zoom and only resumes rotation.
     canvas.addEventListener('pointerdown', () => { this.dragged = true; });
     c.addEventListener('end', () => {
@@ -278,7 +279,7 @@ export class Stage {
           g.mesh.renderOrder = ORDER.paint;
         } else if (g.material.userData.overlay) {   // ground blobs and AO strips: always blended, never write depth, just over the lot paint
           Object.assign(g.material, { transparent: true, depthWrite: false });
-          g.mesh.renderOrder = ORDER.paint + 0.05;
+          g.mesh.renderOrder = g.material.userData.order ?? ORDER.paint + 0.05;   // a ghosted roof deck (r7 K2) draws after the interior
         } else {
           g.pre = new THREE.Mesh(g.mesh.geometry, PREPASS);
           g.pre.visible = false;
@@ -390,8 +391,42 @@ export class Stage {
   }
 
   setPhase(n, instant = false) {
+    const was = this.phase;
     this.phase = n;
     this.updateTargets(instant || this.reduced);
+    // r7 K3: each phase has its own framing (tour.json cams): the camera glides there with the build (a cut under reduced motion)
+    if (n !== was && this.viewFor() && this.mode === 'orbit' && !this.prog) this.glideToPose(instant || this.reduced);
+    this.kick();
+  }
+
+  // ---------- r7 K3: framing per building and phase, from data ----------
+  /** views: tour.json buildings; each may carry cams { "1".."7" (or "0" as built): { tgt, dist, az, el, phone: { tgt, az, el, fitW, dist } } }. */
+  setViews(buildings) {
+    this.views = Object.fromEntries((buildings || []).filter((b) => b.cams).map((b) => [b.id, b.cams]));
+    if (this.cur && this.mode === 'orbit') this.resetView(true);
+  }
+
+  /** The framing for the current building and phase, or null (the Home hero and pages without data keep config.cam). */
+  viewFor() {
+    const v = this.cur && this.views && this.views[this.cur.id];
+    if (!v) return null;
+    return v[this.cur.config.asBuilt ? '0' : String(this.phase)] || v['0'] || null;
+  }
+
+  /** Phase change: glide the target and the spherical offset together (never a straight line through the building). */
+  glideToPose(instant) {
+    if (instant || this.reduced) { this.resetView(true); return; }
+    if (!this.controls.enabled && this.tween) { this.resetView(); return; }   // mid building swap: the swap's own flight lands on the new framing
+    this.cancelReturn();
+    this.tween = null;
+    const { pos, tgt } = this.orbitPose();
+    const c = this.controls;
+    c.enabled = true;
+    const s0 = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(c.target));
+    const s1 = new THREE.Spherical().setFromVector3(pos.clone().sub(tgt));
+    c.autoRotate = false;
+    this.moved = false;
+    this.ret = { s0, s1, t0: c.target.clone(), t1: tgt, t: 0, dur: PHASE_GLIDE };
     this.kick();
   }
 
@@ -826,6 +861,8 @@ export class Stage {
     this.camera.updateProjectionMatrix();
     // art review r1-2 S1: the stage can be posed before it has a size (aspect 1); once it is a phone-shaped stage, pose it again
     if (this.cur && this.mode !== 'walk' && this.poseNarrow !== undefined && this.poseNarrow !== (this.camera.aspect < 0.9)) this.resetView(true);
+    // r7 K3: posed before the stage had its size (aspect 1, the 1.4x back-off), or the stage changed shape: pose again unless the viewer moved it
+    else if (this.cur && this.mode !== 'walk' && this.posedKey !== undefined && this.posedKey !== this.poseKey() && !this.moved && !this.ret) this.resetView(true);
     this.dirty = true;
     this.kick();
   }
@@ -847,10 +884,29 @@ export class Stage {
     t.x = clamp(t.x, x0, x1); t.z = clamp(t.z, z0, z1); t.y = clamp(t.y, 0, 12);
   }
 
+  /** How the framing depends on the stage's shape: phone, panel shift, or the back-off of a squarer stage (resize re-poses on a change). */
+  poseKey() {
+    const a = this.camera.aspect;
+    if (a < 0.9) return 'n';
+    if (this.shift && this.shift() > 0) return 's';
+    return a < WIDE ? Math.min(WIDE_MAX, WIDE / a).toFixed(2) : '1';
+  }
+
   orbitPose() {
     const cf = this.cur.config;
     const narrow = this.camera.aspect < 0.9;
     this.poseNarrow = narrow;
+    this.posedKey = this.poseKey();
+    const v = this.viewFor();
+    if (v) {   // r7 K3: this building and phase's own framing (tour.json)
+      const p = narrow && v.phone ? { ...v, ...v.phone } : v;
+      let dist = p.dist;
+      // phone: fit by width, so `fitW` metres either side of the target read across the stage (plus 12%)
+      if (narrow && p.fitW) dist = Math.min(cf.maxD * 0.95, (p.fitW * 1.12) / (Math.tan(THREE.MathUtils.degToRad(18)) * this.camera.aspect));
+      else if (!narrow && this.shift && this.shift() > 0) dist *= SHIFT_DIST;
+      else if (!narrow && this.camera.aspect < WIDE) dist *= Math.min(WIDE_MAX, WIDE / this.camera.aspect);
+      return { pos: new THREE.Vector3(...camPos({ az: p.az, el: p.el, dist, tgt: p.tgt })), tgt: new THREE.Vector3(...p.tgt), fov: 36 };
+    }
     const pos = new THREE.Vector3(...cf.cam);
     const tgt = new THREE.Vector3(...cf.target);
     if (narrow && cf.targetCompact) tgt.set(...cf.targetCompact);   // HQ on a phone: aim nearer the hall so the model sits mid-frame
@@ -884,12 +940,14 @@ export class Stage {
     this.cancelReturn();
     if (this.mode === 'walk') { this.enterWalk(instant); return; }
     const { pos, tgt, fov } = this.orbitPose();
+    this.moved = false;
     this.controls.enabled = false;
     this.flyTo(pos, tgt, fov, () => { this.controls.target.copy(tgt); this.controls.enabled = true; this.controls.update(); }, instant);
   }
 
   zoom(dir) {
     this.cancelReturn();
+    this.moved = true;
     if (this.mode === 'walk') { this.moveBy(dir > 0 ? 1.5 : -1.5, 0); return; }
     const c = this.controls;
     const off = this.camera.position.clone().sub(c.target);
@@ -902,6 +960,7 @@ export class Stage {
   }
 
   orbitKey(dTheta, dPhi) {
+    this.moved = true;
     const c = this.controls;
     const off = this.camera.position.clone().sub(c.target);
     const s = new THREE.Spherical().setFromVector3(off);
@@ -943,7 +1002,7 @@ export class Stage {
   stepReturn(dt) {
     const r = this.ret;
     if (!r) return false;
-    r.t = Math.min(1, r.t + dt / RETURN_DUR);
+    r.t = Math.min(1, r.t + dt / (r.dur || RETURN_DUR));
     const k = easeInOut(r.t);
     const c = this.controls;
     c.target.lerpVectors(r.t0, r.t1, k);

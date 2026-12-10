@@ -242,8 +242,20 @@ export function build(b) {
 
   // ---- 4 Close-in and finishes ----
   b.box({ p: 4, m: 'floor', e: false, s: false, a: 'fade' }, 49.3, 0.03, 45.3, 0, 0.15, -23);
-  b.box({ p: [4, 5], m: R('roof', 'r_tpo'), v: 'orbit', a: 'drop' }, 50.3, 0.25, 20, 0, 7.85, -36);
-  b.box({ p: [4, 5], m: R('roof', 'r_tpo'), v: 'orbit', a: 'drop' }, 50.3, 0.25, 4, 0, 7.85, -2);
+  // r7 K2: "the roof deck closes the building in". In the orbit view the roof is closed all round and a cut-away over the sales
+  // floor (x -21..21, z -28..-4) shows the work inside: the cut edge in section (galvanized deck, insulation board, membrane) and,
+  // on the tour's realistic model, the closed deck ghosted over the opening. The full roof lands with opening day.
+  const CUT = [-21, 21, -28, -4];
+  const ring = [[50.3, 18.05, 0, -37.03], [50.3, 4.0, 0, -2], ...[-1, 1].map((sx) => [4.15, 24, sx * 23.075, -16])];   // [w, d, x, z]: rear, front, sides
+  if (b.photo) {
+    const cut = { p: [4, 5], v: 'orbit', a: 'drop', e: false };
+    for (const [w, d, x, z] of ring) {
+      b.box({ ...cut, m: 'r_deck' }, w, 0.06, d, x, 7.9, z);
+      b.box({ ...cut, m: 'r_form' }, w, 0.1, d, x, 7.96, z);
+      b.box({ ...cut, m: 'r_tpo' }, w, 0.04, d, x, 8.06, z);
+    }
+    b.box({ p: [4, 5], v: 'orbit', a: 'fade', e: false, s: false, m: 'r_ghost' }, CUT[1] - CUT[0], 0.04, CUT[3] - CUT[2], 0, 8.04, (CUT[2] + CUT[3]) / 2);
+  } else for (const [w, d, x, z] of ring) b.box({ p: [4, 5], m: 'roof', v: 'orbit', a: 'drop' }, w, 0.25, d, x, 7.85, z);
   b.box({ p: [4, 5], m: R('roof', 'r_tpo'), v: 'walk', a: 'fade' }, 50.3, 0.25, 46, 0, 7.85, -23);
   b.box({ p: 6, m: R('roof', 'r_tpo'), a: 'fade' }, 50.3, 0.25, 46, 0, 7.85, -23);
   b.wall({ p: 4, m: R('wall', 'r_gyp'), solid: true }, -W, -36, -2.5, -36, 5.2, 0.2);

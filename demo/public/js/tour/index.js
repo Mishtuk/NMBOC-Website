@@ -103,6 +103,7 @@ export async function mountTour(rootEl, opts = {}) {
       });
       ui.canvas.style.touchAction = 'pan-y';   // OrbitControls sets 'none' inline, which trapped one-finger swipes on the model; DESIGN 'Input': a vertical swipe scrolls the page, a sideways one orbits, two fingers pinch
       stage.applyPalette(readPalette());
+      stage.setViews(data.buildings);   // r7 K3: each building and phase frames itself (tour.json cams)
       stage.setBuilding(state.building, state.phase);
       stage.setPhase(state.phase, true);
       if (state.view === 'walk') stage.setMode('walk', true);

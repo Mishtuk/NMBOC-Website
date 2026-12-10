@@ -7,14 +7,14 @@ import './reveal.js';   // rule draw-on and photo clip-in on scroll (round 3 B-R
 const root = document.documentElement;
 const dark = matchMedia('(prefers-color-scheme: dark)');
 
-const fab = document.querySelector('[data-theme-fab]');
+const fabs = [...document.querySelectorAll('[data-theme-fab]')];   // the header button (1100px up) and the round one in the footer partial (below that)
 function paintTheme() {
   const saved = readPref(localStorage, 'nmboc-theme');
   const now = effectiveTheme(saved, dark.matches);
   for (const sw of document.querySelectorAll('[data-theme-switch]')) {
     for (const b of sw.querySelectorAll('[data-theme-set]')) { const on = b.dataset.themeSet === now; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
   }
-  fab?.setAttribute('aria-label', fabLabel(saved, dark.matches));   // the icon follows the CSS; the label follows the theme in force
+  for (const f of fabs) f.setAttribute('aria-label', fabLabel(saved, dark.matches));   // the icon follows the CSS; the label follows the theme in force
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const metas = [...document.querySelectorAll('meta[name="theme-color"]')];
@@ -38,7 +38,7 @@ for (const sw of document.querySelectorAll('[data-theme-switch]')) {
   });
 }
 // the round theme button: one press flips the theme in force (a 200 ms crossfade when motion is allowed)
-fab?.addEventListener('click', () => {
+for (const f of fabs) f.addEventListener('click', () => {
   const next = nextTheme(readPref(localStorage, 'nmboc-theme'), dark.matches);
   if (document.startViewTransition && !reduced.matches) document.startViewTransition(() => setTheme(next)); else setTheme(next);
 });

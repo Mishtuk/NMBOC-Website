@@ -85,6 +85,14 @@ export function makeMaterials(o = {}) {
     r_dirt: tex('soil', 1, 0, 1.2), r_gravel: tex('gravel', 1, 0, 1.4), r_pile: tex('soil', 1, 0, 1.2), r_pileG: tex('gravel', 1, 0, 1.4),   // piles bring planar world UVs
     r_deck: tex('deck', 0.45, 0.7, 0.6),   // galvanized 1.5 in metal deck
     r_tpo: tex('tpo', 0.55, 0, 0, { snow: '#eef2f6' }),   // white single-ply roof
+    // r7 K2: the ghosted deck over a roof cut-away (phases 4-5): the closed deck's ribs, faint, so the roof reads closed and the
+    // work inside shows through. Always blended, no depth, no shadow; drawn after the interior and its edge lines.
+    r_ghost: () => {
+      const m = maps(std('#eef3f7', 0.5, 0.1), T.deck());
+      Object.assign(m, { transparent: true, depthWrite: false });
+      Object.assign(m.userData, { color: '#eef3f7', overlay: true, opacity: 0.3, order: 1.25 });
+      return m;
+    },
     r_cast: tex('cast', 0.9, 0, 0.8),   // formed concrete (footings, walls, curbs): no joints
     r_floor: tex('floor', 0.4, 0, 0.3),
     r_prim: plain('#8d8f8c', 0.55, 0.35), r_spr: plain('#6e2a22', 0.6, 0.3), r_vest: plain('#c9ea2e', 0.7), r_vesto: plain('#ff7a1a', 0.7), r_ptoilet: plain('#3f7f97', 0.55), r_screen: plain('#2a4333', 0.9), r_post: plain('#a3a7ab', 0.5, 0.6),
