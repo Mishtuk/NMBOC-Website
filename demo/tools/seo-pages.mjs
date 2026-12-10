@@ -58,7 +58,7 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     const desc = `${name}: ${list.length} ${list.length === 1 ? 'photo' : 'photos'} from ${monthName(m.month)}, by NMBOC, a family-owned retail contractor in Ivyland, PA, for national brands.`;
     const images = list.map((p) => bigVariant(p, root));
     jobModels.push({
-      kind: 'job', projectKind: m.kind || '', status: m.status || '', startPost: m.startPost || null, startQuote: m.startQuote || null, id: j.id, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, client: m.client || null, brandSlug: m.brandSlug || null, town, state: st, storeType: j.storeType,
+      kind: 'job', projectKind: m.kind || '', status: m.status || '', startPost: m.startPost || null, startQuote: m.startQuote || null, id: j.id, coverSlug: j.cover || null, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, client: m.client || null, brandSlug: m.brandSlug || null, town, state: st, storeType: j.storeType,
       building: j.building, month: m.month, post: m.post, quote: m.quote, title, desc, photos: list, images,
       ogImage: images[0].path, lastmodFiles: ['data/job-meta.json', 'public/data/jobs.json'],
       trail: [{ name: 'Home', path: '' }, { name: 'Projects', path: 'projects.html' }, { name: name }],
@@ -200,7 +200,7 @@ export const beforeAfter = (j) => {
 `;
 };
 const NO_LEAD = new Set(readData('photo-flags.json').noLead);
-const cover = (j) => [...j.photos].sort((a, b) => (NO_LEAD.has(a.slug) - NO_LEAD.has(b.slug)) || b.phase - a.phase)[0];
+const cover = (j) => j.photos.find((p) => p.slug === j.coverSlug) || [...j.photos].sort((a, b) => (NO_LEAD.has(a.slug) - NO_LEAD.has(b.slug)) || b.phase - a.phase)[0];
 const GRID = '(min-width: 1100px) 22rem, (min-width: 640px) 33vw, 50vw';
 const card = (j) => `<li class="sp-card"><a href="/${esc(j.path)}"><span class="sp-card-img" style="view-transition-name:p-${esc(j.slug)}">${pic(cover(j), GRID, cover(j).alt)}</span><span class="sp-card-t">${esc(j.name)}</span><span class="label">${jobLine(j)}</span></a></li>`;
 

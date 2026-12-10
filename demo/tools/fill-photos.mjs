@@ -5,6 +5,12 @@
 //   bare   only the <picture> (the page's own frame wraps it, e.g. a stage poster); no figure, no caption
 //   model  building letter + phase, e.g. a-4: no matching photo -> the 3D still media/model-a-4-*.webp, captioned "3D model" (D16)
 //   [[slides ...]] -> a photo slideshow, see renderSlides below
+//   Build-time values (r8 E1; C11 "as of" dates, G8 facts line). Filled from the build date, never typed by hand in a page:
+//     [[years]]  -> years since the founding year, a plain number: 2026 - 2001 = 25. The founding year is read from CONTEXT.md
+//                   (the line "NMBOC was founded in 2001"); a missing line leaves the marker and warns, so a test or the eye sees it.
+//     [[asof]]   -> the build year as <time datetime="2026">2026</time>, the "as of" stamp for a count the build filled itself
+//                   (no badge). Only numbers the build computes get one; a typed number such as "13-month warranty" does not.
+//   The year is the site's own (America/New_York), not the machine's UTC. Tests pass { now: Date } to pin it.
 //   neither found -> an empty frame ("Photo to come"); first = first-screen photo (fetchpriority high, not lazy)
 // media.json may be missing (the photo editor runs separately), an array, an object keyed by slug, or { photos: [...] }.
 import fs from 'node:fs';
@@ -119,7 +125,7 @@ export function renderGallery({ root, media, tour, jobs = [], names = loadStoreN
   const covers = new Set();   // a job card's cover photo is not also listed as a loose photo (art review r1-1 #2)
   for (const [k, j] of jobs.entries()) {
     const mine = (j.photos || []).map((p) => ({ phase: p.phase, e: bySlug.get(p.slug) })).filter((p) => p.e && have(root, p.e.slug).length);
-    const cover = coverOf(mine);
+    const cover = mine.find((p) => p.e.slug === j.cover) || coverOf(mine);   // jobs.json "cover" (a photo slug of the job) wins over the latest-phase rule
     if (cover) { cards.push({ e: cover.e, i: -jobs.length + k, job: { ...j, count: mine.length } }); covers.add(cover.e.slug); }
   }
   for (let n = cards.length - 1; n >= 0; n--) if (!cards[n].job && covers.has(cards[n].e.slug)) cards.splice(n, 1);
@@ -326,7 +332,7 @@ export function renderJobCards(body, { root, warn, media, jobs }) {
     const ps = (job?.photos || []).filter((p) => by.has(p.slug) && have(root, p.slug).length);
     if (!ps.length) { warn(`jobcards: no photo for ${r.id}`); return ''; }
     const top = Math.max(...ps.map((p) => +p.phase || 0));
-    const e = by.get(ps.find((p) => (+p.phase || 0) === top).slug);
+    const e = by.get((ps.find((p) => p.slug === job.cover) || ps.find((p) => (+p.phase || 0) === top)).slug);   // jobs.json "cover" wins over the latest-phase rule
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
     const pic = picture(e.slug, variants(root, e), e.alt || '', { w, h, sizes: a.desc === true ? JOB_SIZES : '(min-width: 820px) 40vw, 100vw' });
     const d = a.desc === true ? `<p class="jobcard-d">${esc(jobBlurb(job, job?.photos || ps, phases))}</p>` : '';
@@ -423,10 +429,26 @@ export function renderTourPhoto(body, { root, jobs, tour, warn }) {
   return `<figure class="fig" data-tp-photo data-ready data-key="${r.key}">${r.html}</figure>`;
 }
 
+// Founding year from CONTEXT.md ("NMBOC was founded in 2001"); null when the file or the line is missing.
+export function foundingYear(file = path.resolve(ROOT, '..', '..', 'CONTEXT.md')) {
+  try { const m = /NMBOC was founded in (\d{4})\b/.exec(fs.readFileSync(file, 'utf8')); return m ? +m[1] : null; } catch { return null; }
+}
+const siteYear = (now) => +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric' }).format(now);
+/** [[years]] and [[asof]] (see the header). opts: { now: Date, contextFile: path, warn: fn }. */
+export function fillBuildValues(html, opts = {}) {
+  const year = siteYear(opts.now || new Date());
+  const warn = opts.warn || ((m) => console.warn(m));
+  return html.replace(/\[\[years\]\]/g, (m) => {
+    const founded = foundingYear(opts.contextFile);
+    if (!founded) { warn('years: no "NMBOC was founded in YYYY" line in CONTEXT.md'); return m; }
+    return String(year - founded);
+  }).replace(/\[\[asof\]\]/g, () => `<time datetime="${year}">${year}</time>`);
+}
+
 export function fillPhotos(html, opts = {}) {
   const root = opts.root || ROOT;
   const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root), jobs: opts.jobs ?? readJobs(root), warn: opts.warn || ((m) => console.warn(m)) };
-  return html.replace(/\[\[gallery-filters\]\]/g, () => renderFilters(renderGallery(ctx), { brands: loadBrands(root), states: readJson(path.join(root, '..', 'data', 'states.json'), {}) })).replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx))
+  return fillBuildValues(html, opts).replace(/\[\[gallery-filters\]\]/g, () => renderFilters(renderGallery(ctx), { brands: loadBrands(root), states: readJson(path.join(root, '..', 'data', 'states.json'), {}) })).replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx))
     .replace(/\[\[tourui part=(\w+)\]\]/g, (m, part) => (ctx.tour ? staticTourUI(ctx.tour, part) : '')).replace(/\[\[tourphoto\b([^\]]*)\]\]/g, (m, body) => renderTourPhoto(body, ctx))
     .replace(/\[\[jobcards\b([^\]]*)\]\]/g, (m, body) => renderJobCards(body, ctx)).replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[examples\b([^\]]*)\]\]/g, (m, body) => renderExamples(body, ctx)).replace(/\[\[areas\]\]/g, () => renderAreas(ctx)).replace(/\[\[news\b([^\]]*)\]\]/g, (m, body) => renderNews(body, ctx));
 }
