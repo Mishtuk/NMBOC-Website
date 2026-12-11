@@ -34,14 +34,14 @@ test('filters combine with the type; empty brand or state matches all', () => {
   assert.ok(!matchesFilters(card, { type: 'all', brand: 'ross-dress-for-less', state: '' }));
   assert.ok(!matchesFilters(card, { type: 'all', brand: '', state: 'nj' }));
 });
-test('chips are built from the gallery only, in default state, and escaped', () => {
+test('filter selects are built from the gallery only, default to everything, and escape', () => {
   const g = '<li data-brand="a&quot;b" data-state="nj"></li><li data-state="nj" hidden></li>';
   const html = renderFilters(g, { brands: [{ slug: 'a&quot;b', name: '<b>X</b>' }, { slug: 'none', name: 'Unused' }], states: { nj: { name: 'New "Jersey"' } } });
-  assert.ok(!html.includes('<b>') && !html.includes('Unused'));
-  assert.match(html, /aria-pressed="false"/);
-  assert.ok(!html.includes('aria-pressed="true"'));
+  assert.ok(!html.includes('<b>') && !html.includes('Unused') && !html.includes('selected'));
+  assert.match(html, /<select data-f="brand"><option value="">All<\/option><option value="a&#38;quot;b">&#60;b&#62;X/);
+  assert.match(html, /<option value="nj">New &#34;Jersey&#34;<\/option>/);
   assert.match(html, /Showing 1 of 2 photos/);
-  assert.match(html, /title="New &#34;Jersey&#34;"/);
+  assert.equal((html.match(/<label class="pf">/g) || []).length, 3);
 });
 test('gallery cards carry brand and state from a job', () => {
   const media = [{ slug: 'p', category: 'construction', width: 4, height: 3 }];

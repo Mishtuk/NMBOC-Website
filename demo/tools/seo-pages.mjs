@@ -6,7 +6,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, urlOf, readData, DEFAULT_OG_IMAGE, NEWS_TAG, newsEntries, shortDate, slugify, sourceOf } from './seo-lib.mjs';
-import { placeName } from '../public/js/viewer-core.js';
 import { gridLead } from '../public/js/projects-core.js';
 import { brandTile, renderReels, loadMedia, variants } from './fill-photos.mjs';
 
@@ -158,7 +157,7 @@ const ext = (href, text, about = '') => `<a class="arrow-link" href="${esc(href)
 const townList = (t, more = 0) => { const a = more > 0 ? [...t, `${more} more`] : t; return a.length < 3 ? a.join(' and ') : a.slice(0, -1).join('; ') + ' and ' + a[a.length - 1]; };
 /** A quote cut mid-sentence starts lowercase: show the cut with an ellipsis. */
 const q = (s) => /^[a-z]/.test(s) ? `…${s}` : s;
-const jobLine = (j) => [j.projectKind && j.projectKind[0].toUpperCase() + j.projectKind.slice(1), placeName(`${j.town}, ${j.state}`), monthName(j.month)].filter(Boolean).map((t) => `<span class="nobr">${esc(t)}</span>`).join(' · ');
+const jobLine = (j) => [j.projectKind && j.projectKind[0].toUpperCase() + j.projectKind.slice(1), `${j.town}, ${j.state}`, monthName(j.month)].filter(Boolean).map((t) => `<span class="nobr">${esc(t)}</span>`).join(' · ');
 
 function pic(p, sizes, alt, { eager = false, big = false } = {}) {
   const ws = (p.w || []).filter((w) => fs.existsSync(path.join(PUBLIC, 'media', `${p.slug}-${w}.webp`))).sort((a, b) => a - b);
@@ -184,6 +183,19 @@ const gallery = (j, list) => `<ul class="sp-grid sp-gal" style="--c:${list.lengt
 ${list.map((p, i) => `<li class="${lead(i, list.length).trim()}"><figure class="fig"><button type="button" class="photo-open" data-slug="${esc(p.slug)}" style="${focus(p)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button>${photoCap(j, p) ? `<figcaption>${photoCap(j, p)}</figcaption>` : ''}</figure></li>`).join('\n')}
 </ul>`;
 const extraGallery = (list, name) => gallery({ brand: name }, list);
+/** r8 G12 job page: every photo in phase order, no lead tile. First photo of a phase: id="ph-N", caption "05 Fixtures and storefront"; the rest "Phase 5". */
+const two = (n) => String(n).padStart(2, '0');
+export const phaseGallery = (list, phases) => `<ul class="sp-grid sp-gal sp-ph" style="--c:${list.length < 2 ? 2 : Math.min(list.length, 4)}">
+${list.map((p, i) => { const first = p.phase && list.findIndex((x) => x.phase === p.phase) === i;
+  const cap = !p.phase ? '' : first ? `<figcaption class="ph-first"><span class="num">${two(p.phase)}</span> ${esc(phases[p.phase - 1]?.title || `Phase ${p.phase}`)}</figcaption>` : `<figcaption>Phase ${p.phase}</figcaption>`;
+  return `<li${first ? ` id="ph-${p.phase}"` : ''}><figure class="fig"><button type="button" class="photo-open" data-slug="${esc(p.slug)}" style="${focus(p)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button>${cap}</figure></li>`; }).join('\n')}
+</ul>`;
+/** The rail: seven rows; a row with photos is a link to its first photo, a row without is plain text "no photos posted" (contract: r9 log A2). */
+export const phaseIndex = (list, phases) => `<nav class="sp-idx" aria-label="Photos by build phase"><ol class="plx">
+${[1, 2, 3, 4, 5, 6, 7].map((n) => { const c = list.filter((p) => p.phase === n).length, nm = esc(phases[n - 1]?.title || `Phase ${n}`);
+  const inner = `<i></i><span class="num">${n}</span><span class="nm">${nm}</span><span class="ct">${c ? `${c} photo${c === 1 ? '' : 's'}` : 'no photos posted'}</span>`;
+  return c ? `<li><a href="#ph-${n}">${inner}</a></li>` : `<li><span class="off">${inner}</span></li>`; }).join('\n')}
+</ol><p class="plx-say">Sorted by build phase, as read from each photo.</p></nav>`;
 /** Round 3 N-R1: before / after slider, only for a job with both a phase 1 and a phase 6 photo. The top photo is clipped by --pos, which the range input sets (js/site.js). */
 export const beforeAfter = (j) => {
   const b = j.photos.find((p) => p.phase === 1), a = [...j.photos].reverse().find((p) => p.phase === 6);
@@ -205,9 +217,8 @@ const GRID = '(min-width: 1100px) 22rem, (min-width: 640px) 33vw, 50vw';
 const card = (j) => `<li class="sp-card"><a href="/${esc(j.path)}"><span class="sp-card-img" style="view-transition-name:p-${esc(j.slug)}">${pic(cover(j), GRID, cover(j).alt)}</span><span class="sp-card-t">${esc(j.name)}</span><span class="label">${jobLine(j)}</span></a></li>`;
 
 /** Compact facts block for a job page. Only facts the data states; an unknown one is left out, never guessed. */
-export const jobFacts = (j) => {
-  const rows = [['Store', j.brand], ['Town', j.town && j.state ? placeName(`${j.town}, ${j.state}`) : ''], ['Work', j.projectKind && j.projectKind[0].toUpperCase() + j.projectKind.slice(1)],
-    ['Stage', j.status], ['Posted', j.month && monthName(j.month)], ['Photos', j.photos?.length || '']].filter(([, v]) => v);
+export const jobFacts = (j) => {   // r8 G12: Store, Town, Stage. The date is in the line above the title; the photo count is in the rail.
+  const rows = [['Store', j.brand], ['Town', j.town && j.state ? `${j.town}, ${j.state}` : ''], ['Stage', j.status]].filter(([, v]) => v);
   return rows.length ? `<dl class="facts job-facts">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="word">${esc(v)}</dd></div>`).join('')}</dl>` : '';
 };
 
@@ -223,9 +234,10 @@ export const relatedJobs = (j, jobs) => {
 
 export function renderJobPage(j, all) {
   const sections = `<section class="sec" aria-labelledby="sp-photos">
-<div class="wrap">
-<h2 id="sp-photos">Photos from ${esc(j.name)}</h2>
-${gallery(j, j.photos.length > 1 ? j.photos.filter((p) => p !== cover(j)) : j.photos)}
+<div class="wrap sp-rail">
+<h2 id="sp-photos">Photos<span class="vh"> from ${esc(j.name)}</span></h2>
+${phaseIndex(j.photos, all.tour?.phases || [])}
+${phaseGallery(j.photos, all.tour?.phases || [])}
 </div>
 </section>`;
   const lastPhase = Math.max(...j.photos.map((p) => p.phase), 1);
@@ -242,9 +254,9 @@ ${jobFacts(j)}
 ${beforeAfter(j)}${sections}
 <section class="sec" aria-labelledby="sp-3d">
 <div class="wrap g12 offset">
-<div class="offset-fig"><div class="frame" style="--ratio:4/3">${pic(still, '(min-width: 1100px) 55vw, 100vw')}</div></div>
+<figure class="offset-fig sp-3d-fig"><div class="frame" style="--ratio:4/3">${pic(still, '(min-width: 1100px) 55vw, 100vw')}</div><figcaption>A typical retail store in 3D, not this building.</figcaption></figure>
 <div class="offset-text">
-<h2 id="sp-3d">Tour a store like ${esc(j.name)} in 3D</h2>
+<h2 id="sp-3d">In 3D<span class="vh">: a store like ${esc(j.name)}</span></h2>
 <p class="sec-lede">Walk a 3D store from empty site to opening day.</p>
 <p><a class="arrow-link" href="/tour.html?building=${esc(j.building)}&amp;phase=${lastPhase}">Open the virtual tour</a></p>
 </div>
@@ -252,7 +264,7 @@ ${beforeAfter(j)}${sections}
 </section>
 <section class="sec tint" aria-labelledby="sp-more">
 <div class="wrap">
-<h2 id="sp-more">Related work to ${esc(j.name)}</h2>
+<h2 id="sp-more">Related work<span class="vh"> to ${esc(j.name)}</span></h2>
 <ul class="sp-cards">
 ${more.map(card).join('\n')}
 </ul>
@@ -327,7 +339,7 @@ export function jobLogData(models = buildModels()) {
   const rows = [...models.jobs].sort((a, b) => b.month.localeCompare(a.month)).map((j) => {
     const bm = j.brandSlug && models.brands.find((b) => b.slug === j.brandSlug);
     return { id: j.id, month: j.month, client: j.brand || j.client || 'Not named', clientPage: bm ? bm.path : null, town: j.town, state: j.state,
-      work: j.projectKind ? j.projectKind[0].toUpperCase() + j.projectKind.slice(1) : 'Store project', status: j.status || '', path: j.path, name: j.name, brand: j.brand || '', service: serviceFor(j).path };
+      phases: j.photos.map((p) => p.phase), status: j.status || '', path: j.path, name: j.name, brand: j.brand || '', service: serviceFor(j).path };
   });
   // About "Where we build" (7.3 row 6): jobs on this site per state, most first then by name; the state page link only where one exists
   const by = new Map();

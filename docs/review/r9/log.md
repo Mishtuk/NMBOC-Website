@@ -433,4 +433,4 @@ Built before the stop, left in place because it builds, passes and reads correct
   (job log columns). Shots `.work/shots/qa/proj-*` (radios gone), `.work/shots/r9-e2/log-*.png`, `proj-top-390-light.png`.
 
 Checks: `node --test` 249, pass 247, fail 2 (the two staleness tests). `node tools/contrast.mjs` 0 FAIL. check-site on
-`/projects.html`, `/projects/ross-sunnyside-ny.html`, `/projects/ross-lake-grove-ny.html`: see `.work/shots/r9-e2/check-site.txt`.
+`/projects.html`, `/projects/ross-sunnyside-ny.html`, `/projects/ross-lake-grove-ny.html`: **PASS** (`.work/shots/r9-e2/check-site.txt`).

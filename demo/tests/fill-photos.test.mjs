@@ -202,10 +202,13 @@ test('[[news n=8 row]] is a slider: 8 "n of 8" slides, 8 dot buttons, no Pause /
   assert.ok(!out.includes('<b>x') && out.includes('&#60;b&#62;'));
 });
 
-test('job log hides the Work column (class no-work) only when every row has the same Work value', () => {
-  const row = (work) => ({ month: '2026-01', client: 'A', town: 'T', state: 'PA', work, status: 'Open', path: 'p.html', name: 'N' });
-  assert.match(jobLogTable([row('Store project'), row('Store project')]), /class="joblog no-work"/);
-  assert.doesNotMatch(jobLogTable([row('Store project'), row('Interior fit-out')]), /no-work/);
+test('job log (r8 G15): Date, Client, Town, Phases, Status, Job; the Phases cell hides its dots and says the phases in text', () => {
+  const row = (phases) => ({ month: '2026-01', client: 'A', town: 'T', state: 'PA', phases, status: 'Open', path: 'p.html', name: 'N' });
+  const t = jobLogTable([row([1, 1, 2, 3]), row([5])]);
+  assert.deepEqual([...t.matchAll(/<th scope="col"[^>]*>([^<]+)</g)].map((m) => m[1]), ['Date', 'Client', 'Town', 'Phases', 'Status', 'Job']);
+  assert.match(t, /<td role="cell" class="jl-ph"><span class="pl" aria-hidden="true">(<i class="on"><\/i>){3}(<i><\/i>){4}<\/span><span class="vh">Photos from phases 1 to 3<\/span><\/td>/);
+  assert.match(t, /<span class="vh">Photos from phase 5<\/span>/);
+  assert.ok(!/Store project|Anchor store|jl-work/.test(t));
 });
 
 test('[[areas]] table: state link only where a page exists, every cell escaped', () => {

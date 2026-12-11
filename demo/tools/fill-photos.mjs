@@ -156,17 +156,19 @@ export function renderGallery({ root, media, tour, jobs = [], names = loadStoreN
   }).join('\n');
 }
 
-// [[gallery-filters]] -> brand and state chips (and the count) built from the rendered gallery: only brands and states that have a card. Default state: nothing pressed.
+// [[gallery-filters]] -> one row of native selects (r8 G15): Show (the ?type= kind of work), Brand, State, built from the rendered gallery:
+// only brands and states that have a card. Default: everything. The count is announced (aria-live polite).
 export function renderFilters(galleryHtml, { brands = [], states = {} } = {}) {
   const seen = (attr) => new Set([...galleryHtml.matchAll(new RegExp(`<li [^>]*data-${attr}="([^"]+)"`, 'g'))].map((m) => m[1]));
   const hasB = seen('brand'), hasS = seen('state');
-  const chip = (attr, v, label, title) => `<button type="button" class="chip" data-${attr}="${esc(v)}" aria-pressed="false"${title ? ` title="${esc(title)}"` : ''}>${esc(label)}</button>`;
-  const bs = brands.filter((b) => hasB.has(b.slug)).map((b) => chip('brand', b.slug, b.name));
-  const ss = [...hasS].sort().map((k) => chip('state', k, k.toUpperCase(), Object.hasOwn(states, k) ? states[k]?.name : ''));
-  const group = (id, label, chips) => chips.length ? `<div class="chips" role="group" aria-labelledby="${id}"><span class="chips-l" id="${id}">${label}</span>${chips.join('')}</div>` : '';
+  const opt = (v, label) => `<option value="${esc(v)}">${esc(label)}</option>`;
+  const sel = (key, label, opts) => `<label class="pf"><span class="pf-l">${label}</span><span class="select"><select data-f="${key}">${opts.join('')}</select></span></label>`;
+  const types = [['all', 'All'], ['buildout', 'Build-outs'], ['groundup', 'Ground-up'], ['maintenance', 'Maintenance']].map(([v, l]) => opt(v, l));
+  const bs = [opt('', 'All'), ...brands.filter((b) => hasB.has(b.slug)).map((b) => opt(b.slug, b.name))];
+  const ss = [opt('', 'All'), ...[...hasS].sort().map((k) => opt(k, Object.hasOwn(states, k) && states[k]?.name ? states[k].name : k.toUpperCase()))];
   const total = (galleryHtml.match(/<li /g) || []).length;
   const shown = (galleryHtml.match(/<li (?![^>]*\bhidden\b)/g) || []).length;
-  return `<div class="wrap filters2" data-filters>${group('f-brand', 'Brand', bs)}${group('f-state', 'State', ss)}<p class="fcount" data-count role="status">${esc(countLine(shown, total))}</p><button type="button" class="btn-link" data-clear hidden>Clear filters</button></div>`;
+  return `<div class="wrap filters2 pfilt" data-filters>${sel('type', 'Show', types)}${sel('brand', 'Brand', bs)}${sel('state', 'State', ss)}<p class="fcount" data-count role="status" aria-live="polite">${esc(countLine(shown, total))}</p><button type="button" class="btn-link" data-clear hidden>Clear filters</button></div>`;
 }
 
 // [[slides ...]] -> a photo slideshow (D19). The first slide ships as an <img>; the rest ship inside <template> so nothing loads until slides.js asks.
@@ -307,16 +309,26 @@ export function renderJobLog(body, { root, warn }) {
   if (n > 0) rows = rows.slice(0, n);
   return jobLogTable(rows);
 }
-// Home job cards (desc): one real-data line, e.g. "Anchor store. 7 photos, phases 1 to 3: site and demolition to MEP rough-in." Phase names come from data/tour.json.
+// Phase line (r8 G5, markup contract in docs/review/r9/log.md A2): seven dots, filled = the job has photos from that phase. Never progress, never a store type.
 const JOB_SIZES = '(min-width: 1100px) 380px, (min-width: 640px) 46vw, 100vw';
-const lc = (t) => (/^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
-function jobBlurb(job, ps, phases) {
-  const ns = ps.map((p) => +p.phase || 0).filter(Boolean), lo = Math.min(...ns), hi = Math.max(...ns);
-  const nm = (n) => phases[n - 1]?.short;
-  const photos = `${ps.length} photo${ps.length === 1 ? '' : 's'}`;
-  const span = !ns.length ? '' : lo === hi ? `, phase ${lo}${nm(lo) ? `: ${lc(nm(lo))}` : ''}` : `, phases ${lo} to ${hi}${nm(lo) && nm(hi) ? `: ${lc(nm(lo))} to ${lc(nm(hi))}` : ''}`;
-  return `${job?.storeType ? `${job.storeType}. ` : ''}${photos}${span}.`;
+/** [1,1,2,3,5] -> "phases 1 to 3 and 5"; [5] -> "phase 5"; [2,3] -> "phases 2 and 3". */
+export function phaseSpan(nums) {
+  const s = [...new Set(nums.map(Number).filter((n) => n >= 1 && n <= 7))].sort((a, b) => a - b);
+  const runs = [];
+  for (const n of s) { const r = runs[runs.length - 1]; if (r && n === r[1] + 1) r[1] = n; else runs.push([n, n]); }
+  const parts = runs.flatMap(([a, b]) => (b - a >= 2 ? [`${a} to ${b}`] : a === b ? [`${a}`] : [`${a}`, `${b}`]));
+  const list = parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return s.length ? `phase${s.length > 1 ? 's' : ''} ${list}` : '';
 }
+const dots = (nums) => { const on = new Set(nums.map(Number)); return [1, 2, 3, 4, 5, 6, 7].map((n) => (on.has(n) ? '<i class="on"></i>' : '<i></i>')).join(''); };
+/** Job card line: "7 photos from phases 1 to 3", aria-label word for word the visible words. */
+export function phaseRow(nums) {
+  const count = `${nums.length} photo${nums.length === 1 ? '' : 's'}`, span = phaseSpan(nums);
+  const words = span ? `${count} from ${span}` : count;
+  return `<p class="pl-row"><span class="pl" role="img" aria-label="${esc(words)}">${dots(nums)}</span>\n<span><b>${esc(count)}</b>${span ? ` from ${esc(span)}` : ''}</span></p>`;
+}
+/** Job log cell: dots hidden, the same words as visually hidden text (no count: the Job link names the job). */
+export const phaseCell = (nums) => `<td role="cell" class="jl-ph"><span class="pl" aria-hidden="true">${dots(nums)}</span><span class="vh">${phaseSpan(nums) ? `Photos from ${esc(phaseSpan(nums))}` : 'No photos'}</span></td>`;
 // [[jobcards n=6]] -> a 2-up grid of large photo cards for the newest jobs (Home). Cover = the job's latest-phase photo (same rule as the gallery).
 export function renderJobCards(body, { root, warn, media, jobs }) {
   const a = parseMarker(body);
@@ -325,8 +337,6 @@ export function renderJobCards(body, { root, warn, media, jobs }) {
   const n = parseInt(a.n, 10);
   if (n > 0) rows = rows.slice(0, n);
   const by = new Map(media.map((e) => [e.slug, e]));
-  let phases = [];
-  if (a.desc === true) try { phases = JSON.parse(fs.readFileSync(path.join(root, 'data', 'tour.json'), 'utf8')).phases || []; } catch { warn('jobcards: data/tour.json missing'); }
   const cards = rows.map((r) => {
     const job = jobs.find((j) => j.id === r.id);
     const ps = (job?.photos || []).filter((p) => by.has(p.slug) && have(root, p.slug).length);
@@ -335,17 +345,17 @@ export function renderJobCards(body, { root, warn, media, jobs }) {
     const e = by.get((ps.find((p) => p.slug === job.cover) || ps.find((p) => (+p.phase || 0) === top)).slug);   // jobs.json "cover" wins over the latest-phase rule
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
     const pic = picture(e.slug, variants(root, e), e.alt || '', { w, h, sizes: a.desc === true ? JOB_SIZES : '(min-width: 820px) 40vw, 100vw' });
-    const d = a.desc === true ? `<p class="jobcard-d">${esc(jobBlurb(job, job?.photos || ps, phases))}</p>` : '';
+    const d = phaseRow(r.phases || ps.map((p) => +p.phase || 0));   // the job page's own photo list (joblog.json), so card, log and rail agree
     return `<li class="jobcard"><div class="frame" style="--ratio:4/3${focus(e)}">${pic}</div><div class="jobcard-b"><p class="label"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time> &middot; ${esc(r.status)}</p><h3><a href="/${esc(r.path)}">${esc(r.client)}, ${esc(r.town)},&nbsp;${esc(r.state)}<span class="vh">: photos</span></a></h3>${d}</div></li>`;
   }).join('\n');
   return `<ul class="jobcards">${cards}</ul>`;
 }
 const placeCell = (r) => `${esc(r.town)},&nbsp;${esc(r.state)}`;
 export function jobLogTable(rows) {
-  const oneWork = new Set(rows.map((r) => r.work)).size < 2;   // every row the same: hide the Work column (css .no-work)
-  const th = ['Date', 'Client', 'Town', 'Work', 'Status', 'Job'].map((h) => `<th scope="col" role="columnheader"${h === 'Work' ? ' class="jl-work"' : ''}>${h}</th>`).join('');
-  const tr = rows.map((r) => `<tr role="row"><td role="cell"><time class="status" datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time></td><td role="cell"><span class="status">${r.clientPage ? `<a href="/${esc(r.clientPage)}">${esc(r.client)}</a>` : esc(r.client)}</span></td><td role="cell">${placeCell(r)}</td><td role="cell" class="jl-work"><span class="status">${esc(r.work)}</span></td><td role="cell"><span class="status jl-status">${esc(r.status)}</span></td><td role="cell"><a class="arrow-link" href="/${esc(r.path)}">Photos<span class="vh"> for ${esc(r.name)}</span></a></td></tr>`).join('\n');
-  return `<div class="joblog-wrap"><table class="joblog${oneWork ? ' no-work' : ''}" role="table"><caption>Jobs with photos on this site.</caption><thead role="rowgroup"><tr role="row">${th}</tr></thead><tbody role="rowgroup">
+  // r8 G15: Date, Client, Town, Phases, Status, Job. No store type or 'Work' column (confirmed for 0 of 13 jobs).
+  const th = ['Date', 'Client', 'Town', 'Phases', 'Status', 'Job'].map((h) => `<th scope="col" role="columnheader">${h}</th>`).join('');
+  const tr = rows.map((r) => `<tr role="row"><td role="cell"><time class="status" datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time></td><td role="cell"><span class="status">${r.clientPage ? `<a href="/${esc(r.clientPage)}">${esc(r.client)}</a>` : esc(r.client)}</span></td><td role="cell">${placeCell(r)}</td>${phaseCell(r.phases || [])}<td role="cell"><span class="status jl-status">${esc(r.status)}</span></td><td role="cell"><a class="arrow-link" href="/${esc(r.path)}">Photos<span class="vh"> for ${esc(r.name)}</span></a></td></tr>`).join('\n');
+  return `<div class="joblog-wrap"><table class="joblog" role="table"><caption>Jobs with photos on this site.</caption><thead role="rowgroup"><tr role="row">${th}</tr></thead><tbody role="rowgroup">
 ${tr}
 </tbody></table></div>`;
 }

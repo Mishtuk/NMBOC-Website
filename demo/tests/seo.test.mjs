@@ -275,9 +275,10 @@ test('before/after slider: only for a job with a phase 1 and a phase 6 photo', a
 
 test('job facts block lists known facts only and escapes', () => {
   
-  const h = jobFacts({ brand: 'A<b>', town: '', state: '', projectKind: '', status: '', month: '2026-11', photos: [1, 2] });
-  assert.match(h, /A&#60;b&#62;/); assert.match(h, /Nov|November/); assert.match(h, /<dd class="word">2</);
-  for (const k of ['Town', 'Work', 'Stage']) assert.ok(!h.includes(`<dt>${k}</dt>`));
+  const h = jobFacts({ brand: 'A<b>', town: '', state: '', projectKind: 'remodel', status: '', month: '2026-11', photos: [1, 2] });
+  assert.match(h, /A&#60;b&#62;/);
+  for (const k of ['Town', 'Work', 'Stage', 'Posted', 'Photos']) assert.ok(!h.includes(`<dt>${k}</dt>`), k);   // r8 G12: Store, Town, Stage only
+  assert.match(jobFacts({ brand: 'B', town: 'Columbia', state: 'MD', status: 'Open' }), /<dt>Town<\/dt><dd class="word">Columbia, MD<\/dd>/);
   assert.equal(jobFacts({}), '');
 });
 
