@@ -323,6 +323,7 @@ export function renderBrands(body, { root, warn }) {
 const JOB_SIZES = '(min-width: 1100px) 380px, (min-width: 640px) 46vw, 100vw';
 const JOB_LEAD = '(min-width: 1100px) 806px, 100vw';
 const WALL_SIZES = '(min-width: 1100px) 395px, (min-width: 640px) 46vw, 96px';   // below 640 the wall is compact rows with a 96 px cover
+const WALL_LEAD = '(min-width: 1100px) 806px, (min-width: 640px) 92vw, 96px';   // the wall's lead spans both columns from 640 (r9 R3)
 /** [1,1,2,3,5] -> "phases 1 to 3 and 5"; [5] -> "phase 5"; [2,3] -> "phases 2 and 3". */
 export function phaseSpan(nums) {
   const s = [...new Set(nums.map(Number).filter((n) => n >= 1 && n <= 7))].sort((a, b) => a - b);
@@ -352,7 +353,7 @@ export function renderJobCards(body, { root, warn, media, jobs }) {
   return `<ul class="jobcards">${rows.map((r, i) => jobCard(r, { root, warn, by, jobs, sizes: !desc ? '(min-width: 820px) 40vw, 100vw' : i ? JOB_SIZES : JOB_LEAD, box: desc && !i ? 16 / 9 : 4 / 3 })).join('\n')}</ul>`;   // Home's first card is the two-column lead (r9 B3 note: it loaded the 480 w file)
 }
 // [[jobwall]] -> the Projects job wall (r9 H12): every job in joblog.json as the shared job card, newest first. The first card is the lead
-// (.jw-lead: two columns from 640 px, cover left and words right, so 17 jobs fill the wall with no short row). Each card carries its
+// (.jw-lead: Home's lead, the cover over both columns from 640 px with the words under it, so 17 jobs fill 18 cells with no short row). Each card carries its
 // brand, state and photo categories, which js/projects.js filters on. The first three covers load at once; the rest are lazy.
 export function renderJobWall({ root, warn, media, jobs, brands = loadBrands(root) }) {
   const rows = jobRowsOr(root, warn, 'jobwall');
@@ -361,7 +362,7 @@ export function renderJobWall({ root, warn, media, jobs, brands = loadBrands(roo
     const job = jobs.find((j) => j.id === r.id);
     const cats = [...new Set(jobPhotos(job, by, root).ps.map((p) => by.get(p.slug).category).filter(Boolean))].join(' ');
     const brand = brandKey(job?.client, slugs), st = stateKey(job?.town);
-    return jobCard(r, { root, warn, by, jobs, sizes: WALL_SIZES, box: i ? 3 / 2 : 8 / 7, eager: i < 3, first: !i, cls: i ? '' : ' jw-lead sig',   // the lead's cover is as tall as its row: about 8:7; .sig = the page head's one marked object (r8 G4)
+    return jobCard(r, { root, warn, by, jobs, sizes: i ? WALL_SIZES : WALL_LEAD, box: [16 / 9, 395 / 452][i] || 3 / 2, eager: i < 3, first: !i, cls: i ? '' : ' jw-lead sig',   // Home's lead (r9 R3): 16:9 cover over both columns; at 1100 the card beside it stretches its cover to the lead's height (395 x 452); .sig = the page head's one marked object (r8 G4)
       attrs: `${brand ? ` data-brand="${esc(brand)}"` : ''}${st ? ` data-state="${esc(st)}"` : ''} data-cats="${esc(cats)}"` })
       .replace('<time ', '<time class="status" ').replace('<span><b>', '<span class="status"><b>');   // a date or a photo count is a value that several jobs share (kit check-site list rule; the job log table marked its cells the same way)
   }).filter(Boolean);
@@ -426,6 +427,7 @@ export function newsCard(p, ctx, { sizes = NEWS_SIZES, eager = false, more = fal
 }
 
 // [[news n=8 row]] -> the Home news row: the newest n posts that have their own picture, as news cards (track B lays out the row and its buttons).
+// [[news n=8 row type=project]] keeps only that post type.
 // A post whose picture is already on the page (a Latest jobs cover, a slideshow) is left out, never given another picture.
 export function renderNews(body, ctx) {
   const a = parseMarker(body);
@@ -433,7 +435,7 @@ export function renderNews(body, ctx) {
   try { items = JSON.parse(fs.readFileSync(path.join(ctx.root, '..', 'data', 'news.json'), 'utf8')); } catch { ctx.warn('news: data/news.json missing'); return ''; }
   const n = parseInt(a.n, 10) > 0 ? parseInt(a.n, 10) : 6;
   const used = ctx.used || new Set();
-  const cards = newsEntries(items).filter((p) => !used.has(p.image)).map((p) => newsCard(p, ctx)).filter(Boolean).slice(0, n);
+  const cards = newsEntries(items).filter((p) => !used.has(p.image) && (!a.type || p.type === a.type)).map((p) => newsCard(p, ctx)).filter(Boolean).slice(0, n);   // type=project: the News page's card set (r9 R1)
   return cards.length ? `<ul class="ncards">${cards.join('\n')}</ul>` : '<p class="pg-empty">No posts to show yet.</p>';
 }
 

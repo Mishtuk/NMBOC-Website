@@ -193,7 +193,7 @@ ${list.map((p, i) => { const first = p.phase && list.findIndex((x) => x.phase ==
 </ul>`;
 /** The rail: seven rows; a row with photos is a link to its first photo, a row without is plain text "no photos posted" (contract: r9 log A2). */
 export const phaseIndex = (list, phases) => `<nav class="sp-idx" aria-label="Photos by build phase"><ol class="plx">
-${[1, 2, 3, 4, 5, 6, 7].map((n) => { const c = list.filter((p) => p.phase === n).length, nm = esc(phases[n - 1]?.title || `Phase ${n}`);
+${[1, 2, 3, 4, 5, 6, 7].map((n) => { const c = list.filter((p) => p.phase === n).length, nm = esc(phases[n - 1]?.title || `Phase ${n}`).replace(/\brough-in\b/, '<span class="nobr">rough-in</span>');   // r9 R8: never "rough- / in"
   const inner = `<i></i><span class="num">${n}</span><span class="nm">${nm}</span><span class="ct">${c ? `${c} photo${c === 1 ? '' : 's'}` : 'no photos posted'}</span>`;
   return c ? `<li><a href="#ph-${n}">${inner}</a></li>` : `<li><span class="off">${inner}</span></li>`; }).join('\n')}
 </ol><p class="plx-say">Sorted by build phase, as read from each photo.</p></nav>`;
@@ -215,7 +215,17 @@ export const beforeAfter = (j) => {
 const NO_LEAD = new Set(readData('photo-flags.json').noLead);
 const cover = (j) => j.photos.find((p) => p.slug === j.coverSlug) || [...j.photos].sort((a, b) => (NO_LEAD.has(a.slug) - NO_LEAD.has(b.slug)) || b.phase - a.phase)[0];
 const GRID = '(min-width: 1100px) 22rem, (min-width: 640px) 33vw, 50vw';
-const card = (j) => `<li class="sp-card"><a href="/${esc(j.path)}"><span class="sp-card-img" style="view-transition-name:p-${esc(j.slug)}">${pic(cover(j), GRID, cover(j).alt)}</span><span class="sp-card-t">${esc(j.name)}</span><span class="label">${jobLine(j)}</span></a></li>`;
+
+/** r9 R10: related jobs as the shared job card (jobCard(), as on Home, Tour and Projects): cover, date and status, title as the link, phase line.
+ *  .jobwall layout (seo-pages.css): 3 across at 1100, 2 from 640, compact rows below. */
+const RELATED_SIZES = '(min-width: 1100px) 395px, (min-width: 640px) 46vw, 96px';
+const cardCtx = (all) => all._cardCtx ||= { rows: jobLogData(all).rows, root: all.root || PUBLIC, by: new Map(loadMedia(all.root || PUBLIC).map((e) => [e.slug, e])), jobs: readPublic('jobs.json') };
+export const jobCardList = (list, all) => {
+  const c = cardCtx(all);
+  const lis = list.map((j) => { const r = c.rows.find((x) => x.id === j.id); return r ? jobCard(r, { root: c.root, by: c.by, jobs: c.jobs, sizes: RELATED_SIZES, box: 3 / 2 }) : ''; })
+    .filter(Boolean).map((h) => h.replace('<time ', '<time class="status" ').replace('<span><b>', '<span class="status"><b>'));   // shared values (kit check-site list rule), as on the Projects wall
+  return lis.length ? `<ul class="jobcards jobwall">${lis.join('\n')}</ul>` : '';
+};
 
 /** Compact facts block for a job page. Only facts the data states; an unknown one is left out, never guessed. */
 export const jobFacts = (j) => {   // r8 G12: Store, Town, Stage. The date is in the line above the title; the photo count is in the rail.
@@ -254,21 +264,17 @@ ${jobFacts(j)}
 <blockquote class="sp-quote"><p>${esc(`“${q(j.startQuote)}”`)}</p><p>${ext(j.startPost, 'From our start-of-job post', j.name)}</p></blockquote>` : ''}`, cover(j), j.slug)}
 ${beforeAfter(j)}${sections}
 <section class="sec" aria-labelledby="sp-3d">
-<div class="wrap g12 offset">
-<figure class="offset-fig sp-3d-fig"><div class="frame" style="--ratio:4/3">${pic(still, '(min-width: 1100px) 55vw, 100vw')}</div><figcaption>A typical retail store in 3D, not this building.</figcaption></figure>
-<div class="offset-text">
-<h2 id="sp-3d">In 3D<span class="vh">: a store like ${esc(j.name)}</span></h2>
+<div class="wrap sp-3d">
+<h2 id="sp-3d">In 3D<span class="vh"> view of a store like ${esc(j.name)}</span></h2>
 <p class="sec-lede">Walk a 3D store from empty site to opening day.</p>
-<p><a class="arrow-link" href="/tour.html?building=${esc(j.building)}&amp;phase=${lastPhase}">Open the virtual tour</a></p>
-</div>
+<figure class="sp-3d-fig"><div class="frame" style="--ratio:4/3">${pic(still, '(min-width: 820px) 30rem, 100vw')}</div><figcaption>A typical retail store in 3D, not this building.</figcaption></figure>
+<p class="sp-3d-go"><a class="arrow-link" href="/tour.html?building=${esc(j.building)}&amp;phase=${lastPhase}">Open the virtual tour</a></p>
 </div>
 </section>
 <section class="sec tint" aria-labelledby="sp-more">
 <div class="wrap">
 <h2 id="sp-more">Related work<span class="vh"> to ${esc(j.name)}</span></h2>
-<ul class="sp-cards">
-${more.map(card).join('\n')}
-</ul>
+${jobCardList(more, all)}
 <p class="sp-links"><a class="arrow-link" href="/${esc(svc.path)}">${esc(svc.name)}</a> <a class="arrow-link" href="/projects.html">All projects</a>${st ? ` <a class="arrow-link" href="/${esc(st.path)}">More work in ${esc(st.name)}</a>` : ''}</p>
 </div>
 </section>
@@ -276,12 +282,17 @@ ${nextPair}
 ${foot}`;
 }
 
-const yearRange = (ms) => { const ys = ms.map((m) => +m.slice(0, 4)); const a = Math.min(...ys), b = Math.max(...ys); return a === b ? String(a) : `${a}–${String(b).slice(2)}`; };
+/** r9 R7 (H13) jobs table: the link, Status, Posted, Photos (data-l names the column on phones, where rows stack). */
+const jobsTable = (list, first, link) => `<div class="sp-table-wrap"><table class="sp-table">
+<thead><tr><th scope="col">${first}</th><th scope="col">Status</th><th scope="col">Posted</th><th scope="col">Photos</th></tr></thead>
+<tbody>
+${list.map((j) => `<tr><th scope="row"><a href="/${esc(j.path)}">${link(j)}</a></th><td class="status" data-l="Status">${esc(j.status || '')}</td><td class="status" data-l="Posted">${esc(monthName(j.month))}</td><td data-l="Photos">${j.photos.length}</td></tr>`).join('\n')}
+</tbody></table></div>`;
 
 export function renderStatePage(s, all) {
   const sorted = [...s.jobs].sort((a, b) => b.month.localeCompare(a.month));
   const towns = new Set(sorted.map((j) => j.town));
-  const rows = sorted.map((j) => `<tr><th scope="row"><a href="/${esc(j.path)}">${esc(j.name)}</a></th><td>${esc(j.town)},&nbsp;${esc(j.state)}</td><td>${esc(monthName(j.month))}</td></tr>`).join('\n');
+  const since = Math.min(...sorted.map((j) => +j.month.slice(0, 4)));
   return `${head(s)}${splitHead(`${crumbs(s.trail)}
 <p class="label">Where we build</p>
 <h1>Retail construction in ${esc(s.name)}</h1>
@@ -289,25 +300,19 @@ export function renderStatePage(s, all) {
 <dl class="facts">
 <div><dt>Jobs on this site</dt><dd>${sorted.length}</dd></div>
 <div><dt>Towns</dt><dd>${towns.size}</dd></div>
-<div><dt>Posted</dt><dd class="word">${esc(yearRange(sorted.map((j) => j.month)))}</dd></div>
+<div><dt>Posted</dt><dd class="word">Since ${since}</dd></div>
 </dl>`, cover(sorted[0]))}
 <section class="sec" aria-labelledby="st-log">
 <div class="wrap">
 <h2 id="st-log">Jobs in ${esc(s.name)}</h2>
-<div class="sp-table-wrap"><table class="sp-table">
-<thead><tr><th scope="col">Job</th><th scope="col">Town</th><th scope="col">Posted</th></tr></thead>
-<tbody>
-${rows}
-</tbody></table></div>
+${jobsTable(sorted, 'Job', (j) => esc(j.name))}
 </div>
 </section>
 <section class="sec tint" aria-labelledby="st-photos">
 <div class="wrap">
 <h2 id="st-photos">Photos from ${esc(s.name)}</h2>
-<ul class="sp-cards" style="--c:${sorted.length < 5 ? Math.max(sorted.length, 2) : sorted.length === 6 ? 3 : 4}">
-${sorted.map(card).join('\n')}
-</ul>
-<p class="sp-links"><a class="arrow-link" href="/about.html">We work nationwide from Ivyland, PA</a>${all.states.filter((x) => x !== s).map((x) => ` <a class="arrow-link" href="/${esc(x.path)}">${esc(x.name)}</a>`).join('')}</p>
+${jobCardList(sorted, all)}
+<p class="sp-links"><a class="arrow-link" href="/about.html#where-h">All states</a>${all.states.filter((x) => x !== s).map((x) => ` <a class="arrow-link" href="/${esc(x.path)}">${esc(x.name)}</a>`).join('')}</p>
 </div>
 </section>
 ${nextPair}
@@ -358,11 +363,11 @@ const wordCount = (s) => String(s).trim().split(/\s+/).length;
 
 export function renderBrandPage(b, all) {
   const br = b.brand, jobs = b.jobs;
-  const years = yearRange(jobs.map((j) => j.month));
-  const rows = jobs.map((j) => `<tr><th scope="row"><a href="/${esc(j.path)}">${esc(j.name)}</a></th><td>${esc(j.town)},&nbsp;${esc(j.state)}</td><td>${esc(monthName(j.month))}</td></tr>`).join('\n');
   const quotes = jobs.filter((j) => j.quote && wordCount(j.quote) <= 20).slice(0, 3);
   const others = all.brands.filter((x) => x !== b).slice(0, 6);
-  const visit = /^https:\/\//.test(br.url || '') ? `<p class="bp-visit"><a class="btn btn-2" href="${esc(br.url)}" target="_blank" rel="noopener noreferrer">Visit the ${esc(br.name)} website<span class="vh"> (opens in a new tab)</span></a></p>` : '';
+  const visit = /^https:\/\//.test(br.url || '') ? `<div class="wrap"><p class="bp-visit"><a href="${esc(br.url)}" target="_blank" rel="noopener noreferrer">Visit the ${esc(br.name)} website<span class="vh"> (opens in a new tab)</span></a></p></div>` : '';   // r9 R7: a plain link at the end of the page, not a head button
+  const photoCount = jobs.reduce((n, j) => n + j.photos.length, 0) + b.extras.length;
+  const fewExtras = b.extras.length > 0 && b.extras.length < 3;   // fewer than 3 loose photos join the photo section as its last group, no section of their own
   const lede = `From NMBOC's own project posts: ${jobs.length} ${jobs.length === 1 ? 'job' : 'jobs'} in ${b.towns.length <= 3 ? townList(b.towns) : `${b.towns.length} towns`}.`;
   return `${head(b)}${splitHead(`${crumbs(b.trail)}
 <p class="label">Client</p>
@@ -370,31 +375,29 @@ export function renderBrandPage(b, all) {
 <p class="lede">${esc(lede)}</p>
 <dl class="facts">
 <div><dt>Jobs on this site</dt><dd>${jobs.length}</dd></div>
-<div><dt>${b.states.length === 1 ? 'State' : 'States'}</dt><dd class="word">${esc(b.states.join(', '))}</dd></div>
-<div><dt>Posted</dt><dd class="word">${esc(years)}</dd></div>
+<div><dt>Photos</dt><dd>${photoCount}</dd></div>
+<div><dt>Latest post</dt><dd class="word">${esc(monthName(jobs[0].month))}</dd></div>
 </dl>
 <div class="bp-side">
 <span class="bp-logo"><img src="/${esc(br.file)}" alt="${esc(br.name)}" width="${+br.width}" height="${+br.height}">${br.nameLabel ? `<span class="logo-name">${esc(br.name)}</span>` : ''}</span>
-${visit}
+<p class="actions"><a class="btn" href="/request-a-bid.html">Request a bid</a> <a class="arrow-link" href="/projects.html">All projects</a></p>
 </div>`, cover(jobs[0]))}
 <section class="sec" aria-labelledby="bp-log">
 <div class="wrap">
 <h2 id="bp-log">Jobs for ${esc(br.name)}</h2>
-<div class="sp-table-wrap"><table class="sp-table">
-<thead><tr><th scope="col">Job</th><th scope="col">Town</th><th scope="col">Posted</th></tr></thead>
-<tbody>
-${rows}
-</tbody></table></div>
+${jobsTable(jobs, 'Town', (j) => `${esc(j.town)},&nbsp;${esc(j.state)}`)}
 </div>
 </section>
 <section class="sec tint" aria-labelledby="bp-photos">
 <div class="wrap">
 <h2 id="bp-photos">Photos from ${esc(br.name)} jobs</h2>
 ${jobs.map((j) => `<h3 class="label bp-cap">${esc(j.name)}</h3>
-${gallery(j, [...j.photos].sort((x, y) => (NO_LEAD.has(x.slug) - NO_LEAD.has(y.slug)) || y.phase - x.phase))}`).join('\n')}
+${gallery(j, [...j.photos].sort((x, y) => (NO_LEAD.has(x.slug) - NO_LEAD.has(y.slug)) || y.phase - x.phase))}`).join('\n')}${fewExtras ? `
+<h3 class="label bp-cap">More ${esc(br.name)} photos</h3>
+${extraGallery(b.extras, br.name)}` : ''}
 </div>
 </section>
-${b.extras.length ? `<section class="sec" aria-labelledby="bp-more">
+${b.extras.length >= 3 ? `<section class="sec" aria-labelledby="bp-more">
 <div class="wrap">
 <h2 id="bp-more">More ${esc(br.name)} photos</h2>
 ${extraGallery(b.extras, br.name)}
@@ -414,6 +417,7 @@ ${others.length ? `<section class="sec tint" aria-labelledby="bp-other">
 <ul class="logos">${others.map((o) => brandTile(o.brand, `/${o.path}`)).join('')}</ul>
 </div>
 </section>` : ''}
+${visit}
 ${nextPair}
 ${foot}`;
 }
@@ -441,7 +445,7 @@ export function renderNewsFilters(rows) {
 export const NEWS_FIRST = 12;   // project cards shown before "Show all"
 const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** A ruled text row: date, type, title as the link (no image, no "View post"). */
-const newsRow = (p) => `<li data-type="${esc(p.type)}"><time datetime="${esc(p.date)}">${MON3[+p.date.slice(5, 7) - 1]} ${+p.date.slice(8, 10)}</time><span class="nl-type">${esc(NEWS_KIND(p.type))}</span><a href="/${esc(p.path)}">${esc(p.pageTitle)}</a></li>`;
+const newsRow = (p) => `<li data-type="${esc(p.type)}"><time datetime="${esc(p.date)}">${MON3[+p.date.slice(5, 7) - 1]} ${+p.date.slice(8, 10)}</time><span class="nl-type status">${esc(NEWS_KIND(p.type))}</span><a href="/${esc(p.path)}">${esc(p.pageTitle)}</a></li>`;
 /** Text rows grouped by month (h3 month labels). */
 const newsList = (rows) => byMonth(rows).map((g) => `<div class="nl-month"><h3 class="nl-m">${esc(g.label)}</h3><ul class="nlist">
 ${g.rows.map(newsRow).join('\n')}
@@ -449,8 +453,8 @@ ${g.rows.map(newsRow).join('\n')}
 
 /**
  * r9 H1 News page. "Project updates" first: Project posts with their own picture as news cards (A3 markup), the first 12 shown, the rest in
- * the DOM with hidden="until-found" (Ctrl+F finds them) behind a real "Show all" button (js/news.js). A Project post with no own picture is a
- * text row under the cards. Then "Company news": every other post as a ruled text list by month. Every post appears exactly once.
+ * the DOM with hidden="until-found" (Ctrl+F finds them) behind a real "Show all" button (js/news.js). Then "More news": every other post, and
+ * each Project post with no own picture (r9 R18, type "Project update"), as a ruled text list by month. Every post appears exactly once.
  */
 export function renderNewsPage(n, all) {
   const rows = newsEntries(n.items);
@@ -458,21 +462,20 @@ export function renderNewsPage(n, all) {
   const proj = rows.filter((p) => p.type === 'project');
   const cards = [], plain = [];
   for (const p of proj) { const c = newsCard(p, ctx, { sizes: NEWS_PAGE_SIZES, eager: cards.length < 3, more: cards.length >= NEWS_FIRST }); (c ? cards : plain).push(c || p); }
-  const company = rows.filter((p) => p.type !== 'project');
+  const company = rows.filter((p) => p.type !== 'project' || plain.includes(p));   // r9 R18: a Project post with no picture sits in its month in the list, never alone under the button
   const more = cards.length > NEWS_FIRST;
-  const projSec = proj.length ? `<section class="sec n-sec" aria-labelledby="n-proj" data-news-sec>
+  const projSec = cards.length ? `<section class="sec n-sec" aria-labelledby="n-proj" data-news-sec>
 <div class="wrap">
 <h2 id="n-proj">Project updates</h2>
 ${cards.length ? `<ul class="ncards">
 ${cards.join('\n')}
 </ul>` : ''}${more ? `
-<div class="n-more"><button type="button" class="btn btn-2" data-show-more>Show all ${cards.length} project updates</button><p class="fcount" data-more-count aria-live="polite">Showing ${NEWS_FIRST} of ${cards.length} project updates</p></div>` : ''}${plain.length ? `
-<div class="nl">${newsList(plain)}</div>` : ''}
+<div class="n-more"><button type="button" class="btn btn-2" data-show-more>Show all ${cards.length} project updates</button><p class="fcount" data-more-count aria-live="polite">Showing ${NEWS_FIRST} of ${cards.length} project updates</p></div>` : ''}
 </div>
 </section>` : '';
   const coSec = company.length ? `<section class="sec n-sec" aria-labelledby="n-co" data-news-sec>
 <div class="wrap">
-<h2 id="n-co">Company news</h2>
+<h2 id="n-co">More news</h2>
 <div class="nl">${newsList(company)}</div>
 </div>
 </section>` : '';
@@ -486,9 +489,6 @@ ${nextPair}
 <script type="module" src="/js/news.js"></script>
 ${foot}`;
 }
-
-/** A3 "Where to next?" pair (contract in docs/review/r9/log.md A3). */
-const next2 = (id, links) => `<nav class="next2" aria-labelledby="${id}"><div class="wrap"><h2 id="${id}">Where to next?</h2><ul class="link-row">${links.map(([href, t]) => `<li><a class="arrow-link" href="${esc(href)}">${esc(t)}</a></li>`).join('')}</ul></div></nav>`;
 
 /**
  * r9 H2 news post page: the post in our words, its own picture (a square graphic sits whole in a square frame inside the grid; only a photo
@@ -518,7 +518,7 @@ export function renderNewsItemPage(m, all = null) {
   const nav = [['Newer', m.newer], ['Older', m.older]].filter(([, x]) => x)
     .map(([k, x]) => `<li><span class="label">${k}</span> <a class="arrow-link" href="/${esc(x.path)}">${esc(x.title)}</a></li>`).join('\n');
   const same = (m.same || []).filter((x) => x.path !== m.newer?.path && x.path !== m.older?.path);
-  return `${head(m)}<div class="wrap g12 offset offset--r offset--wide sp-head sp-hero sig">
+  return `${head(m)}<div class="wrap g12 offset offset--r offset--wide sp-head sp-hero ni-head sig">
 <div class="offset-text">
 ${text}
 </div>${ph ? `
@@ -536,7 +536,7 @@ ${same.map((x) => `<li><a class="arrow-link" href="/${esc(x.path)}">${esc(x.titl
 </ul>` : ''}
 </div>
 </section>
-${next2('ni-next', [['/news.html', 'All news'], ['/projects.html', 'All projects']])}
+<nav class="next2" aria-labelledby="ni-next"><div class="wrap"><h2 id="ni-next">Where to next?</h2><p class="actions"><a class="btn" href="/news.html">All news</a><a class="btn btn-2" href="/projects.html">All projects</a></p></div></nav>
 ${foot}`;
 }
 

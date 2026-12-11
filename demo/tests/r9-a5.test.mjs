@@ -26,14 +26,6 @@ test('D4: Services panel never runs off a short window, and flattens its photos 
   assert.ok(flatImg > flat.indexOf('.svc-panel img { display: block;'), 'the short-window ratio comes after the base ratio, so it wins');
 });
 
-test('D5: tiny loops on touch screens and phones are stills with no controls', () => {
-  const m = flat.match(/@media \(hover: none\), \(max-width: 819px\) \{ @container slides \(max-width: 13rem\) \{ (.*?) \} \}/);
-  assert.ok(m, 'container rule present');
-  assert.match(m[1], /\.slides-ctl \{ display: none; \}/);
-  assert.match(m[1], /\.slide, \.slide\.is-peek \{ opacity: 0; transition: none; \}/);
-  assert.match(m[1], /\.slide:first-child \{ opacity: 1;/);
-});
-
 test('D6: brand names break between words, never inside one', () => {
   assert.doesNotMatch(flat, /\.logo-name \{[^}]*overflow-wrap: anywhere/);
   assert.match(flat, /\.logo-name \{ overflow-wrap: break-word; \}/);

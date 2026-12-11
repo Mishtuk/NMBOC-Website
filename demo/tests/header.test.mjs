@@ -42,12 +42,12 @@ test('the action bar Call cell is the emergency line', () => {
   assert.ok(html.includes('aria-label="Emergency line, call 888-340-6900, answered 24/7">Emergency</a>'));
 });
 
-test('phone by the forms: service (the form only: one line) and bid carry the number; careers does not', () => {
+test('phone by the forms: service carries the number (the form only: one line); bid (r9 H17) and careers do not', () => {
   const svc = read('public/request-service.html');
   assert.equal((svc.match(/class="form-call form-call-service"/g) || []).length, 1, 'in the form, not repeated in the aside');
   assert.ok(/form-call-service[^\n]*\s*<p class="nothing">Nothing is sent/.test(svc), 'right before the Nothing is sent line');
   const bid = read('public/request-a-bid.html');
-  assert.ok(/class="form-call form-call-bid"/.test(bid));
+  assert.ok(!/form-call/.test(bid), 'r9 H17: the "Prefer to talk? Call" strip is gone from the bid form');
   assert.ok(!/form-call/.test(read('public/careers.html')));
 });
 

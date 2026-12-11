@@ -317,6 +317,9 @@ html.build-scroll .build__inset:not([hidden]) { display: block; }
 #job-log .jobcard:first-child h3 { font-size: var(--step-1); }
 @media (min-width: 640px) { #job-log .jobcard:first-child { grid-column: span 2; } #job-log .jobcard:first-child .frame { aspect-ratio: 16 / 9; } }
 @media (max-width: 639px) { #job-log .jobcard:first-child .frame { aspect-ratio: 16 / 10; } }
+/* r9 R4: from 640 every card spans two subgrid rows (cover, words), so covers end on one line and captions start on one line. The lead's
+   neighbour drops its 4:3 and stretches to the row (contain: size keeps its photo out of the row height; the img is object-fit: cover). */
+@media (min-width: 640px) { #job-log .jobcard { grid-row: span 2; grid-template-rows: subgrid; } #job-log .jobcard:nth-child(2) .frame { aspect-ratio: auto; contain: size; } }
 /* r8 G8: one facts line under the brand wall (years and as-of filled at build time) */
 .facts-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); margin: var(--s-4) 0 0; padding-top: var(--s-2); border-top: 1px solid var(--line); font-size: var(--step--1); line-height: 1.5; }
 .facts-line > span + span::before { content: "\00B7" / ""; margin-right: var(--s-3); color: var(--muted); }
@@ -352,7 +355,12 @@ html.build-scroll .build__inset:not([hidden]) { display: block; }
 .nrow .ncards { --n: 1; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - (var(--n) - 1) * var(--s-4)) / var(--n)); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 6px; padding: 6px; margin: -6px; }
 .nrow .ncard { scroll-snap-align: start; }
 .nrow.is-ready .ncards { scrollbar-width: none; }
-.nrow-ctl { display: flex; justify-content: flex-end; gap: var(--s-2); margin: var(--s-3) 0 0; }
+/* r9 R1: project photo posts only, all in the 4:3 card (the News page cards' set); other post types and square graphics stay on News.
+   The arrows sit on the heading line beside "All news", so the row ends on the captions. */
+.nrow .ncard:not([data-type="project"]), .nrow .ncard--sq { display: none; }
+.nrow-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4); }
+@media (min-width: 820px) { .split-head > .nrow-top { justify-self: stretch; } }
+.nrow-ctl { display: flex; gap: var(--s-2); margin: 0; } .nrow-ctl[hidden] { display: none; }   /* no script: no dead buttons (reels.js shows them) */
 .nrow-ctl svg { width: 22px; height: 22px; }
 @media (min-width: 640px) { .nrow .ncards { --n: 2; } }
 @media (min-width: 1100px) { .nrow .ncards { --n: 3; } }

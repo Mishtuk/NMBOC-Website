@@ -47,7 +47,7 @@ test('G9 wall CSS: 4 across under 640, 5 from 640, 7 from 1100; the second line 
 });
 
 test('G9 news row: the 8 E3 .ncard cards in one snapping row of whole cards, two arrow buttons, no focus trap, no auto-advance', () => {
-  const row = main.slice(main.indexOf('<div class="nrow">'), main.indexOf('</section>', main.indexOf('<div class="nrow">')));
+  const row = main.slice(main.indexOf('aria-labelledby="news-h"'), main.indexOf('</section>', main.indexOf('<div class="nrow">')));   // r9 R1: the buttons moved up beside "All news"
   assert.equal((row.match(/<li class="ncard/g) || []).length, 8);
   const btns = [...row.matchAll(/<button type="button" class="btn btn-2 btn-icon" data-dir="(-?1)" aria-label="([^"]+)">/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(btns, [['-1', 'Previous news'], ['1', 'Next news']]);
@@ -75,7 +75,7 @@ test('G9 Ross: every Sunnyside Ross card on Home uses job-anchor-sunnyside-ny-p5
   const cards = main.split(/(?=<(?:li|article) class="(?:ncard|jobcard))/).slice(1);
   const ross = cards.filter((c) => /Ross[^<]{0,40}Sunnyside/.test(c.slice(0, c.search(/<\/(?:li|article)>/))));
   assert.ok(ross.length >= 1, 'a Ross Sunnyside card is on Home');
-  for (const c of ross) assert.match(c.slice(0, c.search(/<\/(?:li|article)>/)), /job-anchor-sunnyside-ny-p5-3-/);
+  for (const c of ross.filter((x) => x.startsWith('<li class="jobcard'))) assert.match(c.slice(0, c.search(/<\/(?:li|article)>/)), /job-anchor-sunnyside-ny-p5-3-/);   // fix B: a Ross news card may carry its own post photo (p1-1); the Guitar Center rule below stays
   assert.ok(!/job-anchor-sunnyside-ny-p5-[12]-/.test(main));
 });
 

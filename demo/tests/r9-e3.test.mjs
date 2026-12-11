@@ -13,10 +13,10 @@ const rows = newsEntries(readData('news.json'));
 const news = read('news.html');
 const main = (h) => h.slice(h.indexOf('<main'), h.indexOf('</main>'));
 
-test('H1: News opens on "Project updates" cards, then "Company news" text rows; every post exactly once, none added', () => {
+test('H1: News opens on "Project updates" cards, then "More news" text rows (r9 R18); every post exactly once, none added', () => {
   const m = main(news);
   const h2 = [...m.matchAll(/<h2 id="([^"]+)"[^>]*>([^<]*)</g)].map((x) => x[2]);
-  assert.deepEqual(h2.slice(0, 2), ['Project updates', 'Company news']);
+  assert.deepEqual(h2.slice(0, 2), ['Project updates', 'More news']);
   const cards = [...m.matchAll(/<li class="ncard[^"]*" data-type="(\w+)"/g)].map((x) => x[1]);
   const text = [...m.matchAll(/<li data-type="(\w+)"><time/g)].map((x) => x[1]);
   assert.equal(cards.length + text.length, rows.length, 'count equals the news data');
@@ -61,7 +61,7 @@ test('H1: a Project post with no own picture becomes a text row (fixture); compa
     { date: '2026-11-01', type: 'team', title: 'Team <b>day</b>', text: 't', url: 'https://www.instagram.com/nmboc_/p/QR/', job: null, image: null }];
   const html = renderNewsPage({ ...models.news, items }, models);
   assert.doesNotMatch(html, /class="ncard/);
-  assert.match(html, /<li data-type="project"><time datetime="2026-11-02">Nov 2<\/time><span class="nl-type">Project update<\/span><a href="\/news\/no-picture-job.html">No picture job<\/a><\/li>/);
+  assert.match(html, /<li data-type="project"><time datetime="2026-11-02">Nov 2<\/time><span class="nl-type status">Project update<\/span><a href="\/news\/no-picture-job.html">No picture job<\/a><\/li>/);
   assert.match(html, /<h3 class="nl-m">November 2026<\/h3>/);
   assert.ok(html.includes('Team &#60;b&#62;day') && !html.includes('<b>day'));
 });
@@ -84,7 +84,7 @@ test('H2: news post pages: "More news" with Newer / Older, same-type links, no f
     assert.match(html, /<h2 id="ni-more">More news<span class="vh">/);
     if (m.newer) assert.ok(html.includes(`<span class="label">Newer</span> <a class="arrow-link" href="/${m.newer.path}">`), m.path);
     if (m.older) assert.ok(html.includes(`<span class="label">Older</span> <a class="arrow-link" href="/${m.older.path}">`), m.path);
-    assert.match(html, /<nav class="next2" aria-labelledby="ni-next"><div class="wrap"><h2 id="ni-next">Where to next\?<\/h2><ul class="link-row"><li><a class="arrow-link" href="\/news.html">All news<\/a><\/li><li><a class="arrow-link" href="\/projects.html">All projects<\/a><\/li><\/ul><\/div><\/nav>/);
+    assert.match(html, /<nav class="next2" aria-labelledby="ni-next"><div class="wrap"><h2 id="ni-next">Where to next\?<\/h2><p class="actions"><a class="btn" href="\/news.html">All news<\/a><a class="btn btn-2" href="\/projects.html">All projects<\/a><\/p><\/div><\/nav>/);   // r9 R2: two buttons, as every other "Where to next?"
     assert.doesNotMatch(html, /class="wrap next-pair/);
     if (m.photo) assert.equal(m.photo.slug, ownImage(rows.find((r) => r.path === m.path), media).slug, 'own picture only');
     if (m.photo?.square) assert.match(html, /<div class="offset-fig ni-sq"><div class="frame" style="--ratio:1\/1;/);
@@ -123,10 +123,11 @@ test('H2: below 640 the current crumb and its separator are hidden on pages with
 });
 
 test('news.json image ties: the post\'s own picture or null; never a stand-in', () => {
-  for (const n of readData('news.json')) if (n.image !== null) assert.ok(ownImage(n, media), `${n.title}: ${n.image}`);
+  for (const n of readData('news.json')) if (n.image !== null && !n.graphic) assert.ok(ownImage(n, media), `${n.title}: ${n.image}`);
   for (const code of ['DaN5iXKDlX6', 'DVtm3BHDlON']) assert.equal(readData('news.json').find((n) => n.url.includes(code)).image, null, 'a video still with a play glyph is no picture');
-  const proj = news.slice(news.indexOf('id="n-proj"'), news.indexOf('id="n-co"'));
-  assert.match(proj, /<li data-type="project"><time datetime="2026-03-10">Mar 10<\/time><span class="nl-type">Project update<\/span><a href="\/news\/new-ross-store-opens-in-lake-grove-ny.html">/, 'a Project post with no own picture is a text row under the cards');
+  const proj = news.slice(news.indexOf('id="n-proj"'), news.indexOf('id="n-co"')), list = news.slice(news.indexOf('id="n-co"'));
+  assert.doesNotMatch(proj, /<li data-type=/, 'r9 R18: nothing sits between the Show all button and the next heading');
+  assert.match(list, /<h3 class="nl-m">March 2026<\/h3><ul class="nlist">[\s\S]*?<li data-type="project"><time datetime="2026-03-10">Mar 10<\/time><span class="nl-type status">Project update<\/span><a href="\/news\/new-ross-store-opens-in-lake-grove-ny.html">/, 'a Project post with no own picture is a row in its month');
 });
 
 // ---- H22 slides (E part): drive slides.js with a tiny fake DOM; record every timer it sets ----
@@ -181,4 +182,18 @@ test('Projects: projects.js loads without error when the filter row is not on th
   g.history = { pushState() {}, replaceState() {} };
   g.location = { hash: '', search: '', pathname: '/projects.html' };
   try { await assert.doesNotReject(import(`../public/js/projects.js?nocount-${Math.random()}`)); } finally { Object.assign(g, saved); }
+});
+
+// ---- r9 fix pass, track E (review-1 R2): graphic posts show no picture anywhere ----
+test('R2: a post marked graphic (logo or collage, stored cut) has no picture on News, Home or its own page', () => {
+  const g = readData('news.json').filter((n) => n.graphic);
+  assert.ok(g.length >= 7, 'the photo editor\'s list is in the data');
+  const home = read('index.html');
+  for (const n of g) {
+    assert.equal(ownImage(n, media), null, n.title);
+    const page = read(rows.find((r) => r.url === n.url).path);
+    assert.ok(!page.includes(`/media/${n.image}-`), `${n.title}: own page`);
+    assert.ok(!news.includes(`/media/${n.image}-`) && !home.includes(`/media/${n.image}-`), `${n.title}: News and Home`);
+  }
+  assert.match(fs.readFileSync(path.join(PUBLIC, 'css', 'seo-pages.css'), 'utf8'), /\.ni-head \.offset-fig \{ margin-top: var\(--s-5\); \}/, 'a picture that stays never touches the header');
 });

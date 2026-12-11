@@ -94,7 +94,7 @@ export function viewModel(index, slug, phases = []) {
   return {
     heading: job ? jobLine(job) : categoryLabel(photo.cat),
     sub: job ? jobCount(items.length) : 'From NMBOC job sites',
-    items: items.map((p) => ({ slug: p.slug, caption: captionOf(p, phases) })),
+    items: items.map((p) => ({ slug: p.slug, caption: captionOf(p, phases), phase: p.phase })),
     at: Math.max(0, items.findIndex((p) => p.slug === slug)),
     related: relatedWork(index, slug).map((q) => {
       const qj = jobOf(index, q.slug);
@@ -104,6 +104,9 @@ export function viewModel(index, slug, phases = []) {
     }),
   };
 }
+
+/** "More from this job" (r9 H12, review R20): the job's other photos, phase order, not the one on screen. */
+export const moreFrom = (view, at) => (view ? view.items.filter((_, i) => i !== at) : []);
 
 /** The job photos for a building type + phase (tour side panel), spread across jobs, at most `cap`. */
 export function tourPhotos(index, building, phase, cap = 8) {

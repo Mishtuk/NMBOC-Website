@@ -1,8 +1,8 @@
 // Job photo viewer: one shared dialog for every job photo on the site (slideshow slides, Projects cards, tour panel photos).
-// It shows that job's photos in phase order and a "Related work" row. Built on first use; all text goes in with textContent.
+// It shows that job's photos in phase order, a "More from this job" row, then a "Related work" row. Built on first use; all text goes in with textContent.
 // Native <dialog>: Esc closes, the page behind is inert, focus stays inside; Tab is also wrapped by hand for older engines.
 import { loadJobData } from './job-data.js';
-import { viewModel, srcsetOf, midSrc } from './viewer-core.js';
+import { viewModel, moreFrom, srcsetOf, midSrc } from './viewer-core.js';
 import { axisOf, commitDrag, dragSpeed, wrapIndex } from './slides-core.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -54,16 +54,21 @@ function build() {
   const capText = el('span'), count = el('span', 'vh');
   cap.append(capText, ' ', count);
 
-  const rel = el('section', 'pv-rel');
-  rel.setAttribute('aria-labelledby', 'pv-rel-h');
-  const relH = el('h3', 'pv-rel-h', 'Related work');
-  relH.id = 'pv-rel-h';
-  const relList = el('ul', 'pv-rel-list');
-  rel.append(relH, relList);
+  const strip = (id, text, cls) => {
+    const sec = el('section', cls);
+    sec.setAttribute('aria-labelledby', id);
+    const h = el('h3', 'pv-rel-h', text);
+    h.id = id;
+    const list = el('ul', 'pv-rel-list');
+    sec.append(h, list);
+    return [sec, list];
+  };
+  const [more, moreList] = strip('pv-more-h', 'More from this job', 'pv-rel pv-more');
+  const [rel, relList] = strip('pv-rel-h', 'Related work', 'pv-rel');
 
-  dlg.append(top, stage, cap, rel);
+  dlg.append(top, stage, cap, more, rel);
   document.body.append(dlg);
-  ui = { dlg, title, sub, close, stage, img, msg, prev, next, capText, count, rel, relList };
+  ui = { dlg, title, sub, close, stage, img, msg, prev, next, capText, count, more, moreList, rel, relList };
 
   close.addEventListener('click', () => dlg.close());
   prev.addEventListener('click', () => go(-1));
@@ -89,11 +94,12 @@ function paintImage(item) {
   img.src = midSrc(photo);
 }
 
-function paintRelated() {
-  const { relList, rel } = ui;
-  relList.textContent = '';
-  rel.hidden = view.related.length === 0;
-  for (const r of view.related) {
+// One thumbnail row: "More from this job" (r.label is the caption, no phase tag) or "Related work". `pick` runs on a click.
+function paintStrip(sec, list, rows, pick) {
+  list.textContent = '';
+  list.scrollLeft = 0;
+  sec.hidden = rows.length === 0;
+  for (const r of rows) {
     const photo = data.index.photos.get(r.slug);
     const li = el('li');
     const b = el('button', 'pv-thumb');
@@ -109,11 +115,15 @@ function paintRelated() {
     const name = el('span', 'pv-thumb-name', r.label);
     const ph = el('span', 'label', r.phase ? `Phase ${r.phase}` : '');
     b.append(im, name, ph);
-    b.addEventListener('click', () => { show(r.slug); ui.title.focus({ preventScroll: true }); });
+    b.addEventListener('click', () => { pick(r.slug); ui.title.focus({ preventScroll: true }); });
     li.append(b);
-    relList.append(li);
+    list.append(li);
   }
 }
+const paintRelated = () => paintStrip(ui.rel, ui.relList, view.related, show);
+const paintMore = () => paintStrip(ui.more, ui.moreList,
+  moreFrom(view, at).map((m) => ({ slug: m.slug, label: m.phase ? `Phase ${m.phase}` : m.caption, phase: 0, name: m.caption })),
+  (slug) => showItem(view.items.findIndex((m) => m.slug === slug)));
 
 function showItem(i) {
   at = wrapIndex(i, view.items.length);
@@ -121,6 +131,7 @@ function showItem(i) {
   ui.capText.textContent = item.caption;
   ui.count.textContent = view.items.length > 1 ? `${at + 1} of ${view.items.length}` : '';
   paintImage(item);
+  paintMore();
 }
 
 function show(slug) {
@@ -132,7 +143,6 @@ function show(slug) {
   ui.prev.hidden = ui.next.hidden = !many;
   paintRelated();
   showItem(view.at);
-  ui.relList.scrollLeft = 0;
   return true;
 }
 const go = (d) => { if (view && view.items.length > 1) showItem(at + d); };

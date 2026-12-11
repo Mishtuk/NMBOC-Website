@@ -130,3 +130,14 @@ test('the built data hangs together: every job photo is in photos.json under its
   assert.ok(j.some((job) => relatedWork(idx, job.photos[0].slug).length > 0));
   for (const e of idx.photos.values()) assert.ok(relatedWork(idx, e.slug).length <= MAX_RELATED);
 });
+test('R20: "More from this job" lists the job\'s other photos in phase order, never the one on screen; a loose photo has none', async () => {
+  const { moreFrom } = await import('../public/js/viewer-core.js');
+  const vm = viewModel(index, 'j1-2b');
+  assert.deepEqual(slugs(moreFrom(vm, vm.at)), ['j1-1', 'j1-2a', 'j1-5']);
+  assert.deepEqual(slugs(moreFrom(vm, 0)), ['j1-2a', 'j1-2b', 'j1-5']);
+  assert.deepEqual(moreFrom(viewModel(index, 'o1'), 0), []);
+  assert.deepEqual(moreFrom(null, 0), []);
+  const src = fs.readFileSync(new URL('../public/js/viewer.js', import.meta.url), 'utf8');
+  assert.ok(src.indexOf("'More from this job'") > 0 && src.indexOf("'More from this job'") < src.indexOf("'Related work'"), 'More from this job is built first');
+  assert.match(src, /dlg\.append\(top, stage, cap, more, rel\)/, 'strip order in the dialog: more, then related');
+});

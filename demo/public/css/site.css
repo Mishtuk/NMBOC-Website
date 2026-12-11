@@ -422,6 +422,7 @@ main > .dark:last-child { padding-bottom: var(--s-5); }   /* a band closer sits 
 @media (min-width: 640px) { .logos li { flex-basis: calc((100% - 3 * var(--s-2)) / 4); } }
 @media (min-width: 1100px) { .logos li { flex-basis: calc((100% - 8 * var(--s-2)) / 9); } }   /* 9 across: 27 logos fill three rows (AD r2-3 N3) */
 .logo-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; width: 100%; height: 4.5rem; padding: .625rem 1rem; border: 1px solid var(--logo-line, var(--line)); border-radius: 4px; background: var(--logo-tile); color: #1A1A1A; font: 600 .875rem/1.15 var(--font-body); text-align: center; text-decoration: none; cursor: pointer; }
+:is(.logo-btn, .bv-logo, .bp-logo):has(img[src$="/homegoods.webp"], img[src$="/allied.webp"]) { background: #fff; }   /* r9 R12 fallback: these two files carry a white box; drop when clear marks arrive */
 .logo-btn img { display: block; max-width: 100%; max-height: 100%; width: var(--lw, auto); height: auto; object-fit: contain; min-height: 0; }
 .logo-btn:has(.logo-name) img { max-height: 2.25rem; }
 .logo-name { overflow-wrap: break-word; }
@@ -775,7 +776,6 @@ dialog.lb::backdrop { background: var(--band); opacity: .92; }
 .slides-vp { container: slides / inline-size; }
 @container slides (max-width: 11rem) { .slides-ctl { right: 4px; bottom: 4px; } .slides-ctl :is(.slides-prev, .slides-next) { display: none; } .slides-ctl button.slides-play:not([hidden]) { border-left: 0; } }
 /* r9 D5: on touch screens and phones a loop too small for the 48 px cluster (Home's service thumbnails) shows as a still: first photo, no controls, nothing moves */
-@media (hover: none), (max-width: 819px) { @container slides (max-width: 13rem) { .slides-ctl { display: none; } .slide, .slide.is-peek { opacity: 0; transition: none; } .slide:first-child { opacity: 1; transform: none !important; } } }
 .slides-bare { position: absolute; inset: 0; }
 @media (prefers-reduced-motion: reduce) { .slide, .slides.is-snapping .slide { transition: none; } }
 
@@ -1070,7 +1070,7 @@ html:not(.js) .filters2 { display: none; }
 html.pv-open, html.bv-open { overflow: hidden; }
 dialog.lb.pv { background: var(--band); }
 dialog.lb.pv::backdrop { background: var(--band); opacity: 1; }
-dialog.lb.pv[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: var(--s-2); padding: var(--s-3) var(--gutter); }
+dialog.lb.pv[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: var(--s-2); padding: var(--s-3) var(--gutter); }
 .pv-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
 .pv-title { margin: 0; font-size: var(--step-1); line-height: 1.2; }
 .pv-title::before { display: none; }
@@ -1090,6 +1090,8 @@ dialog.lb.pv[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
 .pv-prev:focus-visible, .pv-next:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .pv-cap { margin: 0; font: 600 var(--step--1)/1.35 var(--font-body); display: flex; flex-wrap: wrap; gap: 0 var(--s-2); align-items: baseline; }
 .pv-rel { min-width: 0; }
+/* r9 review R20: "More from this job" then "Related work"; side by side from 1100 so the photo keeps its height on a laptop */
+@media (min-width: 1100px) { dialog.lb.pv[open] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; column-gap: var(--s-4); } dialog.lb.pv > :not(.pv-rel) { grid-column: 1 / -1; } .pv-more[hidden] + .pv-rel { grid-column: 1 / -1; } }
 .pv-rel[hidden] { display: none; }
 .pv-rel-h { margin: 0 0 var(--s-1); font-size: var(--step-0); }
 .pv-rel-h::before { display: none; }

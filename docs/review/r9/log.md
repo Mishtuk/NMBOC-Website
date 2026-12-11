@@ -1596,3 +1596,226 @@ Files touched: `demo/tests/{seo,chrome-r7,r9-c3}.test.mjs`, new `demo/tests/r9-f
 
 Still red / not done: Tour LCP 2.91 s > 2.5 s (first paint, not the still); TBT at 1280 above the scan (single run, noisy; H21); H19 alpha
 stills not attempted; `.reel*` rules in site.css still unused (B4/E3 note, not in this brief). No git run beyond read-only.
+
+## Fix A or C (review-1 section 2, tracks A and C: R19, R20, R21, R22; Final note on "Ongoing care, 24/7")
+
+Probe (one Chrome, closed): `.work/r9/fixac/probe.mjs`, output `probe.txt` and PNGs there. Shots (one pass, tour, 1280 and true 390, light
+and dark): `.work/shots/r9-fix/tour-*`.
+- **R20 done.** Viewer shows "More from this job" (the job's other photos, phase order, never the one on screen; a click steps to it in the
+  same job) then "Related work". `viewer-core.js` new `moreFrom(view, at)`, `viewModel` items carry `phase`; `viewer.js` one `paintStrip()`
+  for both rows, repainted on every step. Thumb label in the job row is "Phase N" (full caption in the button name). site.css: dialog gets a
+  fifth row; at 1100 and up the two rows sit side by side so the photo keeps its height (`.work/r9/fixac/viewer-1280.png`: photo 348x463,
+  6 + 8 thumbs; `viewer-390.png`: rows stacked). Probe: "More from this job 6", "Related work 8"; after Next still 6, caption moves on.
+- **R19 done.** `tour.css` below 640: `.models-own .model-tag` hidden, thumbnails 4:3 (`r9-fix/tour-390-{light,dark}-2.jpg`: no tags).
+- **R21 done.** `tour.css` below 640: Recent projects as compact ruled rows, 96 px square cover, date, title at `--step-0`, phase line
+  (`r9-fix/tour-390-dark-1.jpg`: names on one line, phase line one line). In `-light-1.jpg` two covers are still their grey placeholder:
+  capture timing on the 2295x3060 files; dark shows all four.
+- **R22 done.** Phase chip hidden at 1100 and up; panel h2 `[data-tp-title]:focus:not(:focus-visible) { outline: 0 }`. Mouse click on
+  phase 7 at 1280 (`tour-1280-p7-mouse.png`): no chip, no box round "Ongoing care, 24/7". Keyboard focus keeps the UA ring.
+- **Final note, "Ongoing care, 24/7" at 390: no fix needed.** The hit is the stepper's screen-reader text `span.tour-vh` (1 px box,
+  scrollWidth 146, visually hidden by design). Visible labels at 390: caption "07 Ongoing care 24/7" whole (`tour-390-band-p7.png`),
+  index row 270 px inside its row.
+- **R12 skipped (track B).** The A fallback (`background: #fff` on one dark tile) is only needed if B cannot get a clean file.
+- Section 3 soften items: none fall in A or C files (heading mark rule kept as the review says).
+
+Checks: `node --test` 376, 372 pass. Red: `tour-still` staleness (mine: `tour.css` is in TOUR_SRC), "G9 news row" and "G9 Ross"
+(Home, track B R1 in progress), "news.json image ties" (track E R2 in progress). check-site `/tour.html /projects.html`: PASS
+(`.work/r9/fixac/check-site.txt`). `contrast.mjs`: 0 FAIL. Shots: zero page errors; tour 390 scrollWidth 390, no small targets.
+Tests: `demo/tests/r9-fix-ac.test.mjs` (new, 4), `demo/tests/viewer-core.test.mjs` (+1, R20 `moreFrom` and strip order).
+
+Files touched: `demo/public/js/{viewer,viewer-core}.js`, `demo/public/css/{site,tour}.css`, those two tests, built pages from
+`node tools/build.mjs`. Not touched: header, footer, layout.css, site.js, tour.html, tour-page.js, js/tour/**, tour.json, still.css.
+
+For the closing step: **re-shoot the tour stills** (`tour.css` changed; `tour-still` staleness is red). For track E: the tour's
+`[[jobcards]]` covers keep `sizes="(min-width: 820px) 40vw, 100vw"`, so a 96 px phone row asks for a 100vw file; `fill-photos.mjs` could
+give the tour cards a phone size like the job wall's `coverSizes()`.
+
+## Fix B (track B, Home: review-1 R1, R4, R11, R12, R25; section 3 soften items 2, 3, 5)
+
+Numbers from one probe `demo/.work/r9/fixb/probe.mjs` -> `probe.txt` (1280, 800, 390 light, 1280 dark; reduced motion); close-ups
+`.work/shots/r9-fix/fixb-{jobs,news,ways,wall,eyebrow}-*.png`; shot pass `node demo/tools/qa/shots.mjs '' home` copied to
+`.work/shots/r9-fix/home-{1280,390}-{light,dark}-*.jpg` (scrollW = width, `small:` and `the:` empty at all four; Home 10,230 px at 1280,
+9,796 at 390). Tests `demo/tests/r9-fixb.test.mjs` (5).
+- [x] **R1 done.** Home news row shows project posts with a photo only, all in the 4:3 card: `hero.css` `.nrow .ncard:not([data-type="project"]),
+  .nrow .ncard--sq { display: none; }` (pure CSS, works without script; hidden cards leave the tab order and their lazy images never load).
+  Probe: 7 of 8 cards shown, all `project`, ratios 1.333; no graphic, so the three captions sit on one line (`fixb-news-1280-light.png`).
+  Arrows moved up beside "All news" on the heading line (`.split-side.nrow-top`: link left, buttons at the right edge from 820; one line
+  under the h2 below 820); the row now ends on the captions (title to section end 83 px at 1280, 58 at 390). Also fixed: `.nrow-ctl` had
+  `display: flex` over `[hidden]`, so the dead buttons showed without script (`.nrow-ctl[hidden] { display: none; }`). `reels.js` finds the
+  buttons from the section. Soften item 3 done.
+  - **For track E (optional, tidier):** the filter belongs in the build. `fill-photos.mjs` `renderNews`: after `newsEntries(items)` add
+    `.filter((p) => !a.type || p.type === a.type)` and skip `isGraphic(e)` cards when `a.type` is set; then Home's marker becomes
+    `[[news n=8 row type=project]]` (track B) and the hide rule can go. Not needed for R1 to hold.
+- [x] **R4 done.** `hero.css`: `@media (min-width: 640px) { #job-log .jobcard { grid-row: span 2; grid-template-rows: subgrid; }
+  #job-log .jobcard:nth-child(2) .frame { aspect-ratio: auto; contain: size; } }`. Every card takes two subgrid rows (cover, words) so auto
+  placement stays clean at 640 to 1099 too; the neighbour's frame stretches to the row (the brief's `height: 100%` would add the frame's
+  `margin-bottom` and end 8 px low; `contain: size` keeps a tall photo from growing the row). Probe 1280: lead 803x452, neighbour 394x452,
+  both covers end at y 2745, both captions start at 2761 (was 452 vs 296, a 155 px band). 800: neighbour 368x276 level with card 3. Below
+  640 nothing changes. **For track E (R3):** same rule, one shot compare: covers level, captions level (`fixb-jobs-1280-light.png`).
+- [x] **R11 done.** The three chart photos are `[[photo slug=... ratio=4/3 sizes="(min-width: 820px) 192px, 352px"]]` stills (first photo
+  of each old list: build-slatwall, cons-framing-banner, maint-scaffold-repair; width and height set). Probe: 0 `data-play`, 0
+  `.slides-ctl`, 0 `tabindex` in `#services`; 176x132 at 1280, 79x59 at 390. Settles device D5 and A5's note (no focusable carousel left).
+  Soften item 2 done. The freed slide photos let E3's row pick other posts (row now 7 project + 1 event before the hide rule).
+  - **For track A:** the A5 tiny-loop still rule (`@media (hover: none), (max-width: 819px) { @container slides (max-width: 13rem) ...}`)
+    now matches nothing on the 15 pages; delete with its `r9-a5` test line when convenient.
+- [ ] **R12 partly (logged, files not swapped).** Corner-pixel check over all 27 `media/brands-color/*.webp`: opaque white corners on
+  **allied.webp** and **homegoods.webp** only (Harbor Freight is already clear: alpha corners; Advance Auto Parts and Wilder have their own
+  black / blue box, which is their mark). No clear-background source exists: `docs/assets/brands-color/` holds the same two white files,
+  `.work/sources-keep/` does not exist, and the originals in `downloads/logos/` (`allied.jpg`, `homegoods.png`) are white too. Nothing
+  fabricated, no filter. Test `r9-fixb` R12 pins the list, so any new white-box file fails.
+  - **For the photo editor:** clear-background HomeGoods and Allied marks from a real source (brand site or press kit SVG/PNG), same
+    gentle-fetch rules; copy into `demo/public/media/brands-color/` and `docs/assets/brands-color/`, then drop them from the R12 test list.
+  - **For track A (the review's one-tile fallback, until then):** `site.css`, after the `.logo-btn` rule:
+    `:is(.logo-btn, .bv-logo, .bp-logo):has(img[src$="/homegoods.webp"], img[src$="/allied.webp"]) { background: #fff; }` (light is
+    already #fff; dark gets a white tile so the file's white box disappears). Soften item 5: token kept, as ruled.
+- [x] **R25 done.** Eyebrow: `<span class="nobr">Ivyland, PA &middot; 25 years</span>` (words unchanged); probe at 390: line 1 "Retail
+  contractor for national brands ·", line 2 "Ivyland, PA · 25 years" (`fixb-eyebrow-390-light.png`). Lone last logo: already centred by
+  `site.css` `.logos { justify-content: center }` (Verizon and the last landlord row sit mid-row, `home-390-light-4.jpg`); no tile resized;
+  test pins it.
+
+Checks:
+- `node --test` (demo): 388 tests, 387 pass, 1 fail: `tour-still` staleness (expected, closing step re-shoots). Output `demo/.work/r9/fixb/test.txt`.
+- check-site `/`: **PASS** (`demo/.work/r9/fixb/check-site.txt`). `node tools/contrast.mjs`: 0 FAIL. `node tools/build.mjs`: clean.
+
+Files: `demo/src/pages/index.html` (eyebrow span, three chart stills, news heading line), `demo/public/css/hero.css` (R4 rule after the H15
+block; R1 rules in the news row block), `demo/public/js/reels.js` (button lookup), `demo/tests/r9-fixb.test.mjs` (new, 5),
+`demo/tests/r9-b4.test.mjs` (row slice starts at the section, since the buttons moved; the Ross p5-3 rule now applies to the Latest jobs
+card, a Ross news card may carry its own post photo `p1-1`; the no-Guitar-Center rule unchanged). Not changed: `brands.json`, logo files,
+`news-core.js`, hero JS. Scratch: `demo/.work/r9/fixb/`, `.work/shots/r9-fix/`.
+
+Sources of words: no new words.
+
+For the closing step: nothing to re-shoot from track B (no hero or 3D change).
+
+## Fix E (track E: review-1 R2, R3, R7, R8, R9, R10, R18; section 3 soften item 1)
+
+Evidence shots opened first (`r9-after/proj-1280-light-0`, `extra/{job,brand,where,newsitem}-1280-light`, `live/{newsitem-1280-top,job-1280-photos}`).
+After shots (one Chrome pass, 1280 and true 390, light and dark): `.work/shots/r9-fix/{proj,news,job,brand,where,newsitem,newsphoto}-*`
+(shots.mjs only knows the 15 top-level pages, so a scratch copy with my 7 pages wrote straight to `r9-fix/`; same capture code).
+- [x] **R3 done (soften 1).** `.jw-lead` is Home's lead: cover over both columns at 16:9, date, title `--step-1`, phase line under it;
+  `picture { position: absolute }` and the two-column inner grid deleted. At 1100+ the lead and the card beside it share two subgrid rows
+  (`grid-row: span 2; grid-template-rows: subgrid`), neighbour `.frame { aspect-ratio: auto; height: 100% }`. Lead `sizes` =
+  `(min-width: 1100px) 806px, (min-width: 640px) 92vw, 96px`. 17 jobs fill 18 cells. Shot `proj-1280-light-0.jpg`: covers end on one
+  line, captions start on one line, same as Home. (B made every Home card subgrid with `contain: size` on the neighbour; same look.)
+- [x] **R2 done.** `news.json` `"graphic": true` on 7 posts whose stored cover is a logo or collage graphic (looked at each of the 10
+  downloaded covers on one contact sheet: ICSC two weeks, 9/11 ceremony flag, Club Champion, TJ Maxx Langhorne, Andorra, Vendor night,
+  TJ Maxx Nottingham); `news-images.mjs` carries the same list so a re-run keeps it. `seo-lib` `ownImage()` returns null for a graphic,
+  so the one rule covers News, Home and the post page: text head on its page (`newsitem-1280-light-0`), text row on News. A picture
+  that stays has `var(--s-5)` above it (`.ni-head .offset-fig`), photos keep the bleed (`newsphoto-1280-light-0`). Closer: `.btn` All
+  news, `.btn-2` All projects (inside `nav.next2`, instead of the A3 link row, as R2 says).
+- [x] **R18 done.** Project posts with no picture (Lake Grove + the 4 graphic project posts) sit in their month in the list as
+  "Project update"; heading "Company news" -> "More news" (it now holds project rows). Nothing between Show all and the heading
+  (`news-1280-light-1`). Cards 22 -> 18 ("Show all 18 project updates"). Type column 6.5rem at 1100+ so "Project update" is one line.
+- [x] **R7 done.** Brand head: `.btn` Request a bid + arrow link All projects; brand site a plain link at the end (new tab said in hidden
+  text). Facts: Jobs on this site (numeral), Photos (numeral, jobs + loose photos), Latest post (word size, "November 2026"). State:
+  "Since 2023" at word size, numerals `nowrap`. Tables: link, Status, Posted, Photos, `th scope`, max 52rem, rows stack below 640
+  (`td::before` column name). Brand table's link is the Town; the state table keeps Job (link) because two PA jobs share Bridgeville.
+  Fewer than 3 loose photos: an h3 group "More Burlington photos" at the end of the photos section, no own section. State foot row
+  starts "All states" (-> `about.html#where-h`). Shots `brand-*`, `where-*`.
+- [x] **R8 done.** Rail 21rem; name and count stacked (count 14 px line under the name); `hyphens: none`; "rough-in" in a `.nobr`
+  in the rail (generated, not via `nobr.mjs`, so Home/tour text is untouched). `job-1280-light-0`: no broken names, rows >= 48 px.
+- [x] **R9 done (H19 layout).** `.sp-3d` grid: still max 30rem, 1 px `--line` border, no bleed; heading, sentence and link beside it
+  from 820; below 820 heading, sentence, still, caption, link (DOM order). Still `sizes` `(min-width: 820px) 30rem, 100vw`.
+- [x] **R10 done.** Job "Related work" and state job cards use the shared `jobCard()` (`jobCardList`, `.jobcards.jobwall`: 3 across
+  at 1100, 2 from 640, compact rows below), "Oct 2026 · In construction" + phase line. Old `sp-card` markup and CSS deleted.
+- Not changed: brand/state/job "Where to next?" pair (buttons, as R2 asks of the news item); `projects.html`, `jobs.json`, JS files.
+
+Checks: `node --test` 397, 396 pass; red: `tour-still` staleness only (tour sources, track C; not mine). New `tests/r9-fixe.test.mjs`
+(6: R3, R7 x2, R8, R9, R10); `r9-e3.test.mjs` updated (More news, buttons closer, graphic ties, R18 row in its month) + 1 new R2 test.
+check-site on the 7 pages: first run 5 problems (repeated "Project update"/"In construction" in lists, vh ": a store like" line,
+`p.wrap` gutter) -> fixed (`class="status"` on those cells, vh " view of a store like", link in `div.wrap`) -> **PASS**
+(`.work/r9/fixe/check-site{,-2}.txt`). `contrast.mjs` 0 FAIL. The brand 390 shot showed 398 px scroll ("November 2026" at numeral
+size); fixed by the word-size rule after the shot pass; check-site's 320-1600 overflow pass is green on it (not re-shot).
+
+Files: `demo/tools/{seo-lib,seo-pages,fill-photos,news-images}.mjs`, `demo/public/css/seo-pages.css`, `demo/data/news.json` (graphic
+flags), `demo/tests/r9-fixe.test.mjs` (new), `demo/tests/r9-e3.test.mjs`, built pages via `node tools/build.mjs`.
+Words: UI labels only ("Photos", "Latest post", "Since", "Status", "All states", "More news", "More <brand> photos", "view of a store like").
+
+For others / closing step:
+- **B:** `[[news n=8 row type=project]]` is now supported in `renderNews` (your Fix B note); swap the marker and drop the hide rule.
+- Re-shoot `brand-390-*` and `where-*` in the closing shot pass (word-size facts changed after my shots).
+- `docs/review/r3/news-images.md` is regenerated only when `news-images.mjs` runs (needs the gitignored downloads).
+
+## Fix D (track D, review-1 fix pass: R5, R6, R13, R14, R15, R16, R17, R23, R24; soften 4 and 6)
+
+Done (evidence; shots in `.work/shots/r9-fix/{rbo,gu,na,fm,rab,e404,priv,careers,feat}-{1280,390}-{light,dark}-*.jpg`, one shot pass):
+- [x] **R5 (H5) Retail build-outs.** `.jump` row gone, "What we do" row deleted, "Building inside an open store" merged into "How a
+  build-out works" (audit stays step 2; the phase row now sits under the steps), 4 `.rs` rows (was 7). One statement at `--step-2`, full
+  wrap width, `--text`, between the photo band and "How": "Our proprietary In-Store Productivity Audit evaluates customer traffic flow,
+  peak hours, and employee movement to develop construction strategies that reduce disruption and protect revenue." (word for word,
+  nmboc.com/why-nmboc, `.work/html/why-nmboc.html`). Shot `rbo-1280-light-0.jpg`.
+- [x] **R13 (H5) Ground-up spine.** Numerals `--step-2`/600/`--accent`/tabular in a 3.5rem column; each phase name (`--step-1`) is the
+  link to `tour.html?phase=N` (48 px); the seven "See it in 3D" gone (grep 0); one arrow link under the intro, "See these phases in 3D".
+  Phase names unchanged. Finished-store photo already spans 1-7 with left bleed (layout.css `.offset`). Shot `gu-1280-light-1.jpg`.
+- [x] **R14 National accounts.** Band heading "Rollout photos" in `.split-head` with grey line "Real jobs for national retail brands."
+  (true of the three captioned jobs) and "All project photos" link. Logos moved into the head's left column under the button (4 by 2,
+  row max 34rem: "15rem per row of four" would make 60 px tiles, so read as a cap, not a size), facts sentence under them; the photo
+  spans both head rows. 390 order unchanged (h1, lede, button, photo, logos, facts; D2 test passes). Shots `na-1280-light-0.jpg`, `na-390-dark-0.jpg`.
+- [x] **R15.** `.fm-look h2 { padding-bottom: var(--s-2) }`; `.bid-aside h2 + .rules { margin-top: var(--s-2) }` so "After you send it"
+  matches "What helps us quote". Shots `fm-1280-light-0.jpg`, `rab-1280-light-0.jpg`.
+- [x] **R16 (H17) Request a bid.** `{{> form-call-bid}}` strip removed from the page; step fieldset top rule off (legend words and
+  "Step 1 of 4" stay); aside is "What helps us quote", "After you send it", "Prefer to talk?" (email + phone, then the store-emergency
+  sentence last, now "...or call the same number, answered 24/7"); "Good to know" gone. To meet "phone at most twice inside main" the
+  dark `.sales-line` band ("Rather start with a call?", the number twice more) was also removed: it repeated "Prefer to talk?". Phone in
+  main: 2 (noscript line, aside).
+- [x] **R17 (H18) 404.** `.btn` Request service, `.btn-2` Go to Home, `.btn-2 .btn-call` Call 888-340-6900 (phone glyph), then the
+  "Where to next?" next2 with Projects, Virtual tour, Services (`/#services`), Careers as one block (no top rule); `main` min 60svh,
+  centred. Shot `e404-1280-light-0.jpg`.
+- [x] **R23 (H18) Privacy.** Heavy rules between sections off (`.priv > section + section`), keeping the one under the lede and the one
+  above "Where to next?"; each form name links to its form (`/request-service.html#form`, `/request-a-bid.html#form`, `/careers.html#apply`),
+  48 px. Closer is now the A3 next2 contract. Shot `priv-1280-light-0.jpg` (taken before the 48 px rule on the h2 links; check-site re-run passes).
+- [x] **R24 Careers.** Closer h2 "Not ready to apply yet?", `.btn` "Email employment@nmboc.com" (breaks inside the address at 200% text),
+  link "See open roles". Form-side slideshow starts on `build-ceiling-work` (not a page head; `maint-stair-rail` moved last); hidden below 820.
+  Shot `careers-390-light-4.jpg`.
+- [x] **R6 (H18) About this concept.** Order: lede, "What is in the concept" (phase sentence as its intro), "Facts to confirm with NMBOC",
+  "Owner notes", "Try the color sets", next2 "Where to next?" (tour, Home). 16 items in four headed groups of four ("For a store that needs
+  service", "For a buyer planning work", "For a job seeker", "Under the hood"), number `--step-1` `--accent`, two plain sentences from the
+  old "What it does / Why it helps" lines (no labels, "in seconds" dropped, no %), one link per group naming the page (Request service,
+  Request a bid, Careers, Home). Item 9 now "Job wall": "Projects opens on a wall of dated jobs and their photos from public posts, with a
+  full-screen photo viewer." Shot `feat-1280-light-0.jpg`.
+- Soften 4 (marks on Build-outs: fewer rows) and 6 (Careers closer wording): done as R5 and R24.
+
+Checks: `node --test` 397 tests, 396 pass, 1 fail `tour-still` staleness (not track D). New `tests/r9-fixd.test.mjs` (9 tests).
+`tests/header.test.mjs` bid assertion flipped to "no call strip" (H17; it tests my page). check-site on the 9 pages: PASS after one fix
+(Careers 200% text overflow from the closer email button). `tools/contrast.mjs`: 0 FAIL. Probe: no sideways scroll at 390, no "The" headings.
+
+Files: `demo/src/pages/{retail-build-outs,commercial-construction,national-accounts,request-a-bid,404,privacy,careers,features}.html`,
+`demo/public/css/pages.css`, `demo/tests/r9-fixd.test.mjs` (new), `demo/tests/header.test.mjs` (one assertion).
+Privacy, 404, features and request-a-bid now link `pages.css`. `features.html` and `404.html` are LF (`.gitattributes` eol=lf).
+
+For the closing step:
+- **next2 links vs buttons.** Review-1 calls the news item's link closer a defect ("every other has two buttons"), but A3's next2
+  contract is `ul.link-row` arrow links; Features, Privacy and 404 now emit the contract, so all next2 closers are links. Designer to rule.
+- **H5 row cap on National accounts:** 5 `.rs` rows (included, how, questions, "Who leads it", Examples). Not in R14's fix; the r9-fixd
+  test counts only Build-outs, Ground-up (0) and Maintenance (0). One merge would close it.
+- Unused now: `src/partials/form-call-bid.html` and `site.css` `.form-call-bid`, `.features` rules, `.sales-line` on the bid page (track A files).
+- Footer emails break mid-address at 390 (`careers-390-light-4.jpg`), track A.
+
+## Close (fix pass)
+
+Cross-track edits applied (exact ones from the Fix notes):
+- Track A (Fix B note): `site.css` A5 tiny-loop rule (`@container slides (max-width: 13rem)`) deleted with its `r9-a5` D5 test.
+- Track A (Fix B R12 fallback): `site.css` after `.logo-btn`: `:is(.logo-btn, .bv-logo, .bp-logo):has(img[src$="/homegoods.webp"],
+  img[src$="/allied.webp"]) { background: #fff; }` (until clear marks arrive).
+- Track B (Fix E note): Home marker now `[[news n=8 row type=project]]`; hero.css hide rule kept (r9-fixb pins it; still hides any
+  square card). `tests/news-filter.test.mjs` Home row test now expects project posts only (row: 8 project cards, was 7 + 1 hidden event).
+- Not applied (not exact or a ruling): tour `[[jobcards]]` phone `sizes` (A/C note), next2 links vs buttons and National accounts 5 `.rs`
+  rows (D notes, designer), unused `form-call-bid` partial / `.form-call-bid` / `.features` / `.sales-line` rules and footer emails
+  breaking at 390 (track A), HomeGoods/Allied clear marks (photo editor).
+
+Regeneration: `node tools/build.mjs` (exit 0, 96 indexable pages) twice. `blueprint`/`elevation` not run (`hero-model`, `elev-model`
+green). `shoot-models.mjs http://127.0.0.1:4321 tour` (tour.css changed in Fix A/C): wide 77 KB, tall 52/42 KB, tall-780 33/26 KB.
+Model stills not stale, not re-shot.
+
+Verification (outputs `demo/.work/r9/close-*`):
+- `node --test`: **396 tests, 396 pass** (397 - D5 removed).
+- Kit check-site, 19 pages in one run (14 src pages + news.html, plus ross-sunnyside-ny, burlington, tj-maxx-remodel-in-langhorne-pa,
+  new-jersey): **PASS, exit 0**. Note: from Git Bash it needs `MSYS_NO_PATHCONV=1` or the `/` paths get rewritten.
+- `contrast.mjs`: 0 FAIL. `a11y.mjs all`: all ok, 0 FAIL. `tour-phone.mjs`: errors [], small [] (frames `demo/.work/r9/close-tour-phone/`).
+
+Shots: `node demo/tools/qa/shots.mjs` (all 15 pages, 1280/390, light/dark): 284 files, errors none; scrollW = width on all 60,
+no "The" headings, only small target the hidden honeypot input. Moved to `.work/shots/r9-after2/`. Brand/where 390 not re-shot
+(shots.mjs knows top-level pages only); check-site's 320-1600 overflow pass is green on them.
+
+Files: `demo/public/css/site.css`, `demo/src/pages/index.html`, `demo/tests/{r9-a5,news-filter}.test.mjs`, tour stills +
+`tools/tour-stills.json` hash, built pages. No git run beyond read-only.

@@ -146,9 +146,10 @@ export const postCode = (url) => (String(url).match(/\/p\/([\w-]+)/) || [])[1] |
 /**
  * The post's OWN picture: the media.json entry named by news.json "image" whose sourcePage is this post's shortcode.
  * Anything else (a stand-in, a photo from another post of the same job) is null: the post then shows no picture (r9 H1).
+ * A post marked "graphic" (its picture is a logo or collage graphic, stored cut: r9 review R2) shows no picture anywhere either.
  */
 export const ownImage = (n, media) => {
-  const code = postCode(n && n.url), e = code && n.image ? media.find((m) => m.slug === n.image) : null;
+  const code = postCode(n && n.url), e = code && n.image && !n.graphic ? media.find((m) => m.slug === n.image) : null;
   return e && e.sourcePage === code ? e : null;
 };
 /** "2026-11-25" -> "Nov 25, 2026" */

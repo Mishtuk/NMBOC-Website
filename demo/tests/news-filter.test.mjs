@@ -28,14 +28,14 @@ test('built news.html: chips default unpressed, every post has a data-type, coun
   for (const t of new Set(rows.map((r) => r.type))) assert.ok(f.includes(`data-type="${t}"`));
 });
 
-test('Home news row (H1 cards): the 8 newest posts with their own picture not already on Home, in order, each linking to its news page', () => {
+test('Home news row (H1 cards): the 8 newest project posts with their own picture not already on Home (type=project, r9 Fix B R1), in order, each linking to its news page', () => {
   const rows = newsEntries(readData('news.json'));
   const media = readData('media.json');
   const html = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
   const at = html.indexOf('<ul class="ncards">'), end = html.indexOf('</ul>', at);
   const row = html.slice(at, end), rest = html.slice(0, at) + html.slice(end);
   const used = new Set([...rest.matchAll(/\/media\/([\w.-]+?)-\d+\.webp/g)].map((x) => x[1]));
-  const want = rows.filter((r) => ownImage(r, media) && !used.has(r.image)).slice(0, 8);
+  const want = rows.filter((r) => r.type === 'project' && ownImage(r, media) && !used.has(r.image)).slice(0, 8);
   const links = [...row.matchAll(/<h3 class="ncard-t"><a href="([^"]*)">/g)].map((x) => x[1]);
   assert.deepEqual(links, want.map((r) => `/${r.path}`));
   for (const l of links) assert.ok(fs.existsSync(path.join(PUBLIC, l)), l);

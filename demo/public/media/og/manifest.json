@@ -191,6 +191,12 @@
     "height": 630,
     "alt": "Sierra, Bridgeville PA: open sales floor with empty shelving runs, bright ceiling lights and a wall sign"
   },
+  "news/two-weeks-to-icsc-new-york.html": {
+    "path": "/media/og/news-two-weeks-to-icsc-new-york.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
   "news/thanksgiving-thanks.html": {
     "path": "/media/og/news-thanksgiving-thanks.jpg",
     "width": 1200,
@@ -286,6 +292,12 @@
     "width": 1200,
     "height": 630,
     "alt": "Ross, Sunnyside NY: entrance of a new storefront with large lettering and glass doors"
+  },
+  "news/9-11-ceremony-and-our-25th-anniversary.html": {
+    "path": "/media/og/news-9-11-ceremony-and-our-25th-anniversary.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
   },
   "news/team-birthdays-aug-2026.html": {
     "path": "/media/og/news-team-birthdays-aug-2026.jpg",
@@ -431,11 +443,35 @@
     "height": 630,
     "alt": "Large building with a blue roof beyond an open grass field"
   },
+  "news/club-champion-project-in-springhouse-pa.html": {
+    "path": "/media/og/news-club-champion-project-in-springhouse-pa.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "news/tj-maxx-remodel-in-langhorne-pa.html": {
+    "path": "/media/og/news-tj-maxx-remodel-in-langhorne-pa.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "news/andorra-shopping-center-in-philadelphia-pa.html": {
+    "path": "/media/og/news-andorra-shopping-center-in-philadelphia-pa.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
   "news/2026-vendor-appreciation-night.html": {
     "path": "/media/og/news-2026-vendor-appreciation-night.jpg",
     "width": 1200,
     "height": 630,
-    "alt": "2026 Vendor Appreciation Night | NMBOC"
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "news/tj-maxx-remodel-in-nottingham-md.html": {
+    "path": "/media/og/news-tj-maxx-remodel-in-nottingham-md.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
   },
   "news/team-birthdays-jan-2026.html": {
     "path": "/media/og/news-team-birthdays-jan-2026.jpg",
@@ -471,15 +507,9 @@
     "brands/dds-discounts.html",
     "brands/five-below.html",
     "brands/starbucks.html",
-    "news/two-weeks-to-icsc-new-york.html",
     "news/9-11-flag-raising-recap-and-25-years.html",
-    "news/9-11-ceremony-and-our-25th-anniversary.html",
     "news/ross-project-in-sunnyside-ny-jun-2026.html",
     "news/ross-project-in-somers-point-nj-may-27-2026.html",
-    "news/barnes-noble-at-noble-town-center.html",
-    "news/club-champion-project-in-springhouse-pa.html",
-    "news/tj-maxx-remodel-in-langhorne-pa.html",
-    "news/andorra-shopping-center-in-philadelphia-pa.html",
-    "news/tj-maxx-remodel-in-nottingham-md.html"
+    "news/barnes-noble-at-noble-town-center.html"
   ]
 }

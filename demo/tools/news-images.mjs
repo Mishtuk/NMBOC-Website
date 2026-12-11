@@ -12,6 +12,9 @@ let media = JSON.parse(fs.readFileSync(MEDIA, 'utf8'));
 const KEEP = new Set(['Andorra Shopping Center in Philadelphia, PA', 'TJ Maxx remodel in Nottingham, MD', '2026 Vendor Appreciation Night', 'TJ Maxx remodel in Langhorne, PA', 'Club Champion project in Springhouse, PA', 'New Ross store opens in Lake Grove, NY', 'Barnes & Noble at Noble Town Center', 'Ross project in Somers Point, NJ', 'Flags for veterans with Northampton Township police', '9/11 ceremony and our 25th anniversary', '9/11 flag raising recap and 25 years', 'Two weeks to ICSC New York']);
 const bySlug = (s) => media.find((m) => m.slug === s);
 const NO_PICTURE = new Set(['DaN5iXKDlX6', 'DVtm3BHDlON']);   // r9 E3: covers are video stills with a play glyph in the picture (nothing plays): no picture
+// r9 review R2 (photo editor's look at each stored cover): logo or collage graphics, stored as a cut square. A graphic post shows no
+// picture anywhere (seo-lib ownImage): a text head on its own page, a text row on News, never on Home. The image tie is kept as data.
+const GRAPHIC = new Set(['DgF7LO3JeL7', 'DdFGCxtpA7m', 'DVgeTb4jsMz', 'DVeGEbkjoYV', 'DU6BTD3DnYL', 'DUHegthjDeB', 'DUEaFHpDnTY']);
 const best = (list) => list.find((m) => m.phase === 6) || list.find((m) => m.phase >= 1 && m.phase <= 5) || list[0];
 const rows = [];
 for (const n of news) {
@@ -31,6 +34,7 @@ for (const n of news) {
     image = slug; how = 'own post (public post image downloaded)';
   } else { image = null; how = 'no own picture (none shown)'; }
   n.image = image;
+  if (GRAPHIC.has(code) && image) { n.graphic = true; how += ', graphic: no picture shown'; } else delete n.graphic;
   rows.push(`| ${n.date} | ${n.type} | ${n.title.replace(/\|/g, '/')} | ${image} | ${how} |`);
 }
 const crlf = (o, ind) => JSON.stringify(o, null, ind).replace(/\n/g, '\r\n') + '\r\n';   // the data files are CRLF, indent 2 (media) / 1 (news)
