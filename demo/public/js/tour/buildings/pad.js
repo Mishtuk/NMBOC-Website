@@ -120,6 +120,7 @@ export function build(b) {
   b.wall(cope, X0, Z0, X1, Z0, 0.25, 0.5, H + 0.6).wall(cope, X0, Z1, X1, Z1, 0.25, 0.5, H + 0.6);
   b.wall(cope, X0, Z0, X0, Z1, 0.25, 0.5, H + 0.6).wall(cope, X1, Z0, X1, Z1, 0.25, 0.5, H + 0.6);
   b.box({ p: [4, 5], m: R('roof', 'r_tpo'), v: 'orbit', a: 'drop' }, 18, 0.2, 4.6, 0, H - 0.05, -3.7);
+  if (b.photo) b.box({ p: [4, 5], v: 'orbit', a: 'fade', e: false, s: false, m: 'r_ghost' }, 17.7, 0.04, 6.25, 0, H + 0.11, 1.72);   // r9 M9: the open part of the roof as a ghosted deck (same cut-away as the anchor and the strip unit)
   b.box({ p: [4, 5], m: R('roof', 'r_tpo'), v: 'walk', a: 'fade' }, 18, 0.2, 11, 0, H - 0.05, -0.5);
   b.box({ p: 6, m: R('roof', 'r_tpo'), a: 'fade' }, 18, 0.2, 11, 0, H - 0.05, -0.5);
   b.box({ p: 4, m: 'floor', e: false, s: false, a: 'fade' }, 17.4, 0.03, 10.4, 0, 0.15, -0.5);
@@ -149,7 +150,7 @@ export function build(b) {
   b.box(curb, 21, 0.15, 1.6, -0.5, 0, -7.6);
   if (b.photo) {   // a tree well flush with the asphalt: a kerb ring round turf
     for (const [w, d, x, z] of [[6, 0.3, 22, -12], [6, 0.3, 22, -8], [0.3, 4, 19, -10], [0.3, 4, 25, -10]]) b.box({ p: PV, m: 'concrete', s: false, e: false }, w, 0.15, d, x, 0, z);
-    b.box({ p: PV, m: 'r_turf', s: false, e: false }, 5.6, 0.12, 3.8, 22, 0, -10);
+    b.box({ p: PV, m: 'r_grass', s: false, e: false }, 5.6, 0.12, 3.8, 22, 0, -10);
   } else b.box({ p: 4, m: 'tree', e: false, s: false }, 6, 0.3, 4, 22, 0, -10);
 
   // ---- 5 Fixtures, storefront and drive-thru ----
@@ -165,7 +166,7 @@ export function build(b) {
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 0.1, 2.2, 4.6, X0 - 0.12, 0.8, -0.2);
   b.box({ p: 5, m: 'glass', e: false }, 0.1, 1.2, 1.5, X1 + 0.1, 1.1, 0);
   b.box({ p: 5, m: 'steel', a: 'drop' }, 1.8, 0.18, 3.4, X1 + 0.9, 3.0, 0);
-  if (b.photo) { signBand(b, 5, -6.4, 4.9, 4.8, 1.5, 5.93, 'r_accent', 'drop', true); signBand(b, 5, 2.5, 3.55, 10, 0.55, Z1 + 0.25, 'r_accent', 'drop', true); }
+  if (b.photo) { signBand(b, 5, -6.4, 4.9, 4.8, 1.5, 5.93, 'r_accent'); signBand(b, 5, 2.5, 3.55, 10, 0.55, Z1 + 0.25, 'r_accent'); }   // blank bands (r9 M17: the cream letter blocks stood in for a brand name)
   else {
     b.box({ p: 5, m: 'accent', a: 'drop' }, 4.8, 1.5, 0.14, -6.4, 4.9, 5.86);
     b.box({ p: 5, m: 'accent', a: 'drop' }, 10, 0.55, 0.12, 2.5, 3.55, Z1 + 0.2);
@@ -226,8 +227,8 @@ export function build(b) {
     }
   } else for (const z of [-8, -2, 4]) b.box(lane, 0.5, 0.012, 1.6, 12.6, 0.06, z).box(lane, 1.3, 0.012, 0.4, 12.6, 0.06, z + 0.9);
   // drive-thru queue: along the back lane toward +x, then up the right lane to the window (x 9.9, z 0)
-  for (const [x, z, ry] of [[12.4, 8.5, 0], [12.4, 0.6, 0], [12.4, -8, 0], [-6, -16, Math.PI / 2]]) b.car({ p: 6, a: 'drop' }, x, z, ry);
-  reserve(lot.slots, -5.35, 17.15);   // phase 7: the service van's stall
+  [[12.4, 8.5, 0], [12.4, 0.6, 0], [12.4, -8, 0], [-6, -16, Math.PI / 2]].forEach(([x, z, ry], i) => b.car({ p: 6, a: 'drop' }, x, z, ry, b.photo ? ['rGrey', 'rWhite', 'rNavy', 'rSilver'][i] : 'wall', b.photo ? ['csuv', 'sedan3', 'suv', 'xsuv'][i] : undefined));   // r9: four different cars in the queue (were four identical white ones)
+  reserve(lot.slots, -5.35, 17.15);   // phase 7: the service SUV's stall
   park(b, 6, rng(5), lot.slots, [2.5, 5], 8, 36, 20, 52);
   for (const [x, z] of [[22, -10], [-29.6, 19.8], [-32.5, 4], [32.5, 28], [-32.5, -18]]) b.tree({ p: 6 }, x, z, 5.5, 'deciduous');
 

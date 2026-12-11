@@ -31,10 +31,6 @@ const bbBump = lazy(() => canvasTex(240, (x, S) => {
   for (let j = 0; j < 3; j++) { x.fillStyle = '#e0e0e0'; x.fillRect((j * 0.4 + 0.37) * k, 0, 0.06 * k, S); }
 }, BB, false));
 // dune grass: alpha cards of thin blades
-const duneMap = lazy(() => canvasTex(128, (x, S) => {
-  const rnd = rng(83); x.fillStyle = '#000'; x.fillRect(0, 0, S, S); x.strokeStyle = '#fff'; x.lineCap = 'round';
-  for (let i = 0; i < 60; i++) { const bx = 8 + rnd() * (S - 16), lean = (rnd() - 0.5) * 30; x.lineWidth = 1 + rnd() * 1.5; x.beginPath(); x.moveTo(bx, S); x.quadraticCurveTo(bx + lean * 0.3, S * 0.5, bx + lean, S * (0.05 + rnd() * 0.35)); x.stroke(); }
-}, 0, false));
 const plain = (c, rough = 0.85, metal = 0, extra = {}) => () => { const m = std(c, rough, metal, extra); m.userData.color = c; return m; };
 const glow = (c, e, k) => plain(c, 0.9, 0, { emissive: e, emissiveIntensity: k });   // lit from inside: the sun never reaches past the glass
 
@@ -79,7 +75,7 @@ export const materials = {
   r_sideB: () => { const m = std('#e7d6a8', 0.85, 0); m.map = bbMap(); m.userData.color = '#e7d6a8'; return m; },
   r_sideC: () => { const m = std('#c9d3c2', 0.85, 0); m.map = bbMap(); m.userData.color = '#c9d3c2'; return m; },
   r_shingle: plain('#5d5a55', 0.95),
-  r_dune: () => { const m = std('#b3ad72', 1); Object.assign(m, { alphaMap: duneMap(), alphaToCoverage: true, alphaTest: 0.4, side: THREE.DoubleSide }); m.userData.color = '#b3ad72'; return m; },
+  r_dune: () => { const m = std('#ffffff', 1); m.side = THREE.DoubleSide; m.userData.color = '#ffffff'; return m; },   // dune grass: solid clumps shaded by vertex colour (r9 M21: was an alpha card)
 };
 
 /** Gable roof (ridge along x) over a w x d box whose top is y: a triangular prism rising h. */
@@ -91,10 +87,59 @@ function gable(b, o, w, d, h, x, y, z) {
   b.push(o, g);
 }
 
+/** A town of houses on lots along real streets (r9 M22, M36; Staten Island uses it too). The houses used to be scattered over open lawn,
+ *  the far ones blank boxes. cross: x of the north-south streets; blocks: [x0, x1] between them; streets: [zc, width, faces, only, noRoad],
+ *  one east-west street each, with a row of lots on the sides in `faces` (1: the row whose fronts look +z) in the blocks `only` (indices;
+ *  all when unset); eye: the orbit target (houses within `low` of it stay two storeys, under the camera's ring; none beyond `far`).
+ *  Materials by name from the caller's table: r_shingle, r_white, r_glass, r_conc, r_cast, r_asphR, the sidings and the door paints. */
+export function town(b, p, r, { sides, doors, cross, blocks, streets, eye, far = 138, low = 48, tall = 0.35, zs = [-16, 300] }) {
+  const o = (m, x = {}) => ({ p, m, e: false, s: false, ...x }), W = o('r_white'), G = o('r_glass'), C = o('r_conc'), ASPH = o('r_asphR');
+  /** One house: siding, a shingle gable, windows that run right through it so every side has them (one box serves two walls), and on its
+   *  street side (face 1 looks +z) a door in a white casing, now and then a porch, a front walk, and a concrete drive down to the kerb at zk. */
+  const house = (x, z, w, d, fl, face, zk) => {
+    const h = fl * 3, near = Math.hypot(x - eye[0], z - eye[1]) < 78, zf = z + (face * d) / 2;
+    b.box(o(sides[Math.floor(r() * sides.length)]), w, h, d, x, 0, z); gable(b, o('r_shingle'), w, d, 2.4, x, h, z);
+    for (let f = 0; f < fl; f++) {
+      const wy = 0.9 + f * 3;
+      for (let i = 0; i < 3; i++) {
+        if (near && f === 0 && i === 1) continue;                                         // the door's bay
+        const wx = x - w / 3 + (i * w) / 3;
+        if (near) b.box(W, 1.22, 1.62, d + 0.04, wx, wy - 0.11, z);                       // white casings
+        b.box(G, 1.0, 1.4, d + 0.1, wx, wy, z);
+      }
+      for (const dz of near ? [-d / 4, d / 4] : [0]) { if (near) b.box(W, w + 0.04, 1.62, 1.22, x, wy - 0.11, z + dz); b.box(G, w + 0.1, 1.4, 1.0, x, wy, z + dz); }
+    }
+    if (near) {
+      b.box(W, 1.25, 2.3, 0.08, x, 0, zf); b.box(doors[Math.floor(r() * doors.length)], 0.95, 2.1, 0.12, x, 0, zf);     // front door, a colour per house
+      b.box(C, 1.6, 0.2, 1.1, x, 0, zf + face * 0.55);                                                                 // stoop
+      if (fl === 2 && r() < 0.6) { b.box(W, w * 0.5, 0.12, 1.8, x, 2.7, zf + face * 0.9); for (const sx of [-1, 1]) b.box(W, 0.14, 2.7, 0.14, x + sx * w * 0.23, 0, zf + face * 1.7); }   // a porch roof on posts
+      b.box(o('r_cast'), 0.5, 1.3, 0.7, x + w * 0.3, h + 0.9, z);                                                      // chimney
+    }
+    b.box(C, 1.1, 0.06, Math.abs(zk - zf) - 1.5, x, 0, (zk + face * 1.5 + zf) / 2);                                    // front walk to the sidewalk
+    b.box(C, 2.6, 0.06, Math.abs(zk - z), x + w / 2 + 1.7, 0, (zk + z) / 2);                                           // the drive
+  };
+  for (const x of cross) b.box(ASPH, 8, 0.035, zs[1], x, 0, zs[0]);
+  const X0 = blocks[0][0], X1 = blocks[blocks.length - 1][1];
+  for (const [zc, w, faces = [-1, 1], only, noRoad] of streets) {
+    const bl = only ? only.map((i) => blocks[i]) : blocks;
+    if (!noRoad) for (const [x0, x1] of only ? bl : [[X0 + 5.5, X1 - 5.5]]) b.box(ASPH, x1 - x0 + 11, 0.04, w, (x0 + x1) / 2, 0, zc);
+    for (const face of faces) for (const [x0, x1] of bl) {
+      b.box(C, x1 - x0 + 3, 0.15, 1.5, (x0 + x1) / 2, 0, zc - face * (w / 2 + 0.75));                                   // sidewalk and kerb
+      b.box(o('r_cast'), x1 - x0 + 3, 0.18, 0.2, (x0 + x1) / 2, 0, zc - face * (w / 2 + 0.1));
+      const n = Math.max(1, Math.floor((x1 - x0) / 13.1)), pitch = (x1 - x0) / n, z = zc - face * (w / 2 + 10.5);
+      for (let i = 0; i < n; i++) {
+        const lx = x0 + (i + 0.5) * pitch, dist = Math.hypot(lx - eye[0], z - eye[1]), hw = 7.6 + r() * 2.4, three = r() < tall, gap = r() < 0.07;
+        if (dist > far || gap) continue;                                                  // beyond the haze; a vacant lot now and then
+        house(lx - 1.4 + (pitch - 13.1) / 2, z + (r() - 0.5) * 1.2, hw, 10, three && dist > low ? 3 : 2, face, zc - face * (w / 2 + 1.5));
+      }
+    }
+  }
+}
+
 export function build(b) {
   const p = 0, r = rng(29);
   b.remap = { ...REMAP, wall: 'r_white', glass: 'r_glass' };
-  for (const k of [...KEEP_UV, 'r_dune']) b.keepUV.add(k);
+  for (const k of KEEP_UV) b.keepUV.add(k);
   b.hero = [[0, 4]];
   b.cams = [config.cam, [-3, 1.7, 8], [-13, 1.6, -1]];
   const o = (m, x = {}) => ({ p, m, e: false, ...x });
@@ -159,7 +204,13 @@ export function build(b) {
   b.box(TM, 3.2, 0.06, 0.16, 0, 3.66, 0.1); b.box(TM, 3.2, 0.06, 0.16, 0, 4.52, 0.1);
   for (const x of [-1.3, 1.3]) { b.box(o('r_black', S), 0.05, 0.05, 0.45, x, 4.62, 0.3); b.box(o('r_black', S), 0.16, 0.08, 0.1, x, 4.58, 0.55); }   // gooseneck lamps over the sign
   // back door and a timber service stair landing
+  // the kitchen's back door (r9 M22: was a pure black rectangle): a grey steel leaf in a dark frame under a transom, a wall light, a stoop
   b.box(o('r_black', S), 1.2, 2.9, 0.06, 4.6, 0.3, Z0 - 0.02);
+  b.box(o('r_steel', S), 1.0, 2.15, 0.06, 4.6, 0.3, Z0 - 0.06); b.box(o('r_glass', S), 1.0, 0.5, 0.05, 4.6, 2.6, Z0 - 0.05);
+  b.box(o('r_glass', S), 0.22, 0.7, 0.03, 4.85, 1.5, Z0 - 0.1); b.box(o('r_black', { ...S, fine: true }), 0.05, 0.16, 0.08, 4.22, 1.3, Z0 - 0.12);
+  b.box(o('r_lamp', S), 0.32, 0.2, 0.16, 4.6, 3.35, Z0 - 0.08); b.box(o('r_conc', S), 1.8, 0.3, 1.1, 4.6, 0, Z0 - 0.55);
+  for (const x of [X0 + 0.5, X1 - 0.5]) b.cyl(o('r_white', S), 0.06, 4.0, x, 0.1, Z0 - 0.08, 'y', 6);                 // downspouts off the roof scuppers
+  b.box(o('r_steel', S), 0.5, 0.7, 0.25, -7.6, 1.1, Z0 - 0.12); b.cyl(o('r_steel', { ...S, fine: true }), 0.03, 1.1, -7.6, 0, Z0 - 0.12, 'y', 5);   // gas meter and its riser
   b.box(o('r_cast', S), 2.2, 0.3, 1.4, 4.6, 0, Z0 - 0.7);
   footRect(b, p, X0, Z0, X1, 0, '', 1.2);
 
@@ -194,24 +245,37 @@ export function build(b) {
     b.pipe(o('r_black', S), a, c, 0.012, 3);
     for (let k = 1; k < 8; k++) { const t = k / 8, sag = Math.sin(t * Math.PI) * 0.35; b.ico(o('r_bulb', S), 0.05, a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t - sag - 0.06, a[2] + (c[2] - a[2]) * t, 0); }
   }
-  // dune-grass beds edging the terrace and along the front (sand mulch, blade cards)
+  // dune-grass beds edging the terrace and along the front: sand mulch and clumps of grass. r9 M21: each clump is solid geometry, two
+  // ragged funnels of blades round a centre spike, dark at the root and straw at the tips (the two alpha cards per clump shimmered
+  // and read as saw-teeth from above)
+  const tuft = (x, z, hh) => {
+    const warm = r() * 0.12;
+    for (const [rt, rb, h] of [[0.5, 0.1, hh * 0.62], [0.36, 0.08, hh * 0.86], [0.17, 0.05, hh * 1.1]]) {   // three rings of six blades: tips out and up, notches between
+      const g = new THREE.CylinderGeometry(rt, rb, h, 12, 1, true), P = g.attributes.position, col = new Float32Array(P.count * 3);
+      for (let i = 0; i < P.count; i++) {
+        const top = i < 13, tip = top && i % 2 === 1, k = tip ? 0.85 + ((i * 7) % 5) * 0.08 : 0.45;
+        if (top) P.setXYZ(i, P.getX(i) * k, tip ? P.getY(i) * (0.75 + ((i * 3) % 4) * 0.17) : P.getY(i) * 0.1, P.getZ(i) * k);
+        col.set(tip ? [0.6 + warm, 0.58, 0.33] : top ? [0.4 + warm, 0.44, 0.23] : [0.22, 0.27, 0.13], i * 3);   // straw tips over olive roots
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      g.computeVertexNormals();
+      b.push(o('r_dune', { ...S, vcol: true }), g.rotateY(r() * 6.28).translate(x, 0.15 + h / 2, z));
+    }
+  };
   const dune = (x0, z0, x1, z1) => {
     b.box(o('r_sand', S), Math.abs(x1 - x0) + 0.6, 0.1, Math.abs(z1 - z0) + 0.6, (x0 + x1) / 2, 0.05, (z0 + z1) / 2);
-    const n = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.5));
-    for (let i = 0; i <= n; i++) {
-      const t = i / n, x = x0 + (x1 - x0) * t + (r() - 0.5) * 0.3, z = z0 + (z1 - z0) * t + (r() - 0.5) * 0.3, hh = 0.6 + r() * 0.35;
-      for (const a of [r() * 3, r() * 3 + 1.6]) b.push(o('r_dune', S), new THREE.PlaneGeometry(0.8, hh).rotateY(a).translate(x, 0.15 + hh / 2, z));
-    }
+    const n = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.55));
+    for (let i = 0; i <= n; i++) { const t = i / n; tuft(x0 + (x1 - x0) * t + (r() - 0.5) * 0.25, z0 + (z1 - z0) * t + (r() - 0.5) * 0.25, 0.75 + r() * 0.4); }
   };
   dune(-15.1, -8.6, -15.1, -0.6); dune(-14.8, -0.4, -9.6, -0.4);
   dune(-8.4, 0.35, -2.6, 0.35); dune(2.6, 0.35, 8.4, 0.35);
-  b.box(o('r_conc', S), 70, 0.15, 2.4, 0, 0, 1.2);                                                              // sidewalk
-  b.box(o('r_cast', S), 70, 0.18, 0.25, 0, 0, 2.4);                                                              // kerb
-  b.box(o('r_asphR', S), 90, 0.04, 10, 0, 0, 7.4);                                                               // street
-  b.box(o('r_conc', S), 70, 0.15, 2.4, 0, 0, 13.6);
-  b.box(o('r_cast', S), 70, 0.18, 0.25, 0, 0, 12.4);
-  b.box(o('r_white', S), 70, 0.01, 0.12, 0, 0.045, 7.4);                                                         // centre line
-  b.box(o('r_white', S), 70, 0.01, 0.1, 0, 0.045, 4.8);                                                          // parking lane line
+  b.box(o('r_asphR', S), 356, 0.04, 10, 2, 0, 7.4);                                                              // the avenue, out to the haze
+  for (const [x0, x1] of [[-176, -137.5], [-126.5, -47.5], [-38, 44], [53.5, 132.5], [143.5, 180]]) for (const sg of [-1, 1]) {   // a 2.4 m sidewalk and a kerb each side, block by block
+    b.box(o('r_conc', S), x1 - x0, 0.15, 2.4, (x0 + x1) / 2, 0, 7.4 + sg * 6.2);
+    b.box(o('r_cast', S), x1 - x0, 0.18, 0.25, (x0 + x1) / 2, 0, 7.4 + sg * 5.0);
+  }
+  b.box(o('r_white', S), 76, 0.01, 0.12, 3, 0.045, 7.4);                                                         // centre line
+  b.box(o('r_white', S), 76, 0.01, 0.1, 3, 0.045, 4.8);                                                          // parking lane line
   // side lot: asphalt, five stalls, a timber dumpster enclosure at the back
   b.box(o('r_asphL', S), 15, 0.04, 14, 17, 0, -7);
   for (let i = 0; i <= 5; i++) b.box(o('r_white', S), 0.1, 0.01, 5, 10.5 + i * 2.7, 0.045, -9.5);
@@ -223,36 +287,28 @@ export function build(b) {
   for (const x of [-6, 18]) { b.cyl(o('r_steel'), 0.09, 7.5, x, 0.15, 2.1, 'y', 8, 0.06); b.strut(o('r_steel', S), [x, 7.3, 2.1], [x, 7.7, 3.8], 0.07); b.box(o('r_lamp', S), 0.3, 0.05, 0.7, x, 7.6, 4.0); }
   b.cyl(o('r_red', S), 0.14, 0.7, -10, 0.15, 2.0, 'y', 8);
 
-  // ===== neighbours (plain massing, no signs): two-storey shops along the avenue, pastel houses behind =====
+  // ===== neighbours (plain massing, no signs): two-storey shops along the avenue, pastel houses behind. r9 M22: the town is laid out on streets =====
   for (const [x0, x1, m, h] of [[-36, -16.5, 'r_facC', 7.3], [25, 42, 'r_facA', 7.3]]) {
     const cx = (x0 + x1) / 2, w = x1 - x0;
-    b.box(o(m, { solid: true }), w, h, 15, cx, 0, -7.5); b.box(o('r_roofN', S), w - 0.3, 0.05, 14.7, cx, h, -7.5);
+    b.box(o(m, { solid: true }), w, h, 15, cx, 0, -7.5); b.box(o('r_roofN', S), w - 0.3, 0.07, 14.7, cx, h, -7.5);   // 2 cm proud of the coping (r9: they were level and fought)
     b.box(o('r_cast', S), w + 0.1, 0.3, 15.1, cx, h - 0.25, -7.5);
     b.box(o('r_glass'), w - 2, 2.6, 0.06, cx, 0.4, 0.02); b.box(o('r_black', S), w, 0.5, 0.2, cx, 3.1, 0.08);
     foot(b, p, x0, 0, x1, 0, 0, 1, 1.2);
   }
-  const SIDES = ['r_sideA', 'r_sideB', 'r_sideC', 'r_bb'];
-  const house = (x, z, w, d, fl) => {   // a shore house: siding, gable roof of grey shingle, two rows of windows facing the camera side
-    const h = fl * 3, m = SIDES[Math.floor(r() * SIDES.length)];
-    b.box(o(m, S), w, h, d, x, 0, z); gable(b, o('r_shingle', S), w, d, 2.4, x, h, z);
-    for (let f = 0; f < fl; f++) for (let i = 0; i < 3; i++) {
-      const wx = x - w / 3 + (i * w) / 3, wy = 0.9 + f * 3;
-      if (f === 0 && i === 1) { b.box(o('r_white', S), 1.2, 2.3, 0.05, wx, 0, z + d / 2 + 0.01); b.box(o('r_black', S), 0.95, 2.1, 0.05, wx, 0, z + d / 2 + 0.03); continue; }   // front door in a white casing
-      b.box(o('r_white', S), 1.22, 1.62, 0.05, wx, wy - 0.11, z + d / 2 + 0.01);                                     // white window casing
-      b.box(o('r_glass', S), 1.0, 1.4, 0.06, wx, wy, z + d / 2 + 0.02);
-    }
-    if (fl === 2 && r() < 0.6) { b.box(o('r_white', S), w * 0.5, 0.12, 1.8, x, 2.7, z + d / 2 + 0.9); for (const sx of [-1, 1]) b.box(o('r_white', S), 0.14, 2.7, 0.14, x + sx * w * 0.23, 0, z + d / 2 + 1.7); }   // a porch roof on posts
+  // Blocks between the cross streets; three streets run east-west behind the avenue and two beyond it, a row of lots along each side of every one.
+  const BLK = [[-176, -137.5], [-126.5, -47.5], [-36.5, 42.5], [53.5, 132.5], [143.5, 180]];
+  town(b, p, r, { sides: ['r_sideA', 'r_sideB', 'r_sideC', 'r_bb'], doors: [o('r_timber'), o('r_black', S), o('r_steel', S), o('r_sand', S)],
+    cross: [-132, -42, 48, 138], blocks: BLK, streets: [[-144.5, 8], [-93.5, 8], [-42.5, 8], [58.4, 8], [109.4, 8]], eye: [-1.5, -5] });
+  b.box(o('r_asphL', S), 79, 0.04, 6, 3, 0, -18.5);                                        // the alley behind the avenue's shops
+  // the avenue's other shops: across the street, and both sides of it in the next blocks (flat-roofed, two storeys at most, no signs)
+  const shop = (x, w, zc, d, front, tall) => {
+    const m = r() < 0.5 ? 'r_facB' : 'r_facD', h = tall ? 7.3 : 4.1;   // the two facade tones already drawn across the street (no new draw groups)
+    b.box(o(m, S), w, h, d, x, 0, zc); b.box(o('r_cast', S), w + 0.1, 0.3, d + 0.1, x, h - 0.25, zc); b.box(o('r_roofN', S), w - 0.4, 0.06, d - 0.4, x, h, zc);
+    b.box(o('r_glass', S), w - 2, 2.5, 0.06, x, 0.4, zc + front * (d / 2 + 0.02)); b.box(o('r_black', S), w, 0.45, 0.16, x, 3.0, zc + front * (d / 2 + 0.05));
   };
-  for (const [x, z] of [[-30, -28], [-18, -27], [-5, -29], [8, -27], [21, -28], [34, -27], [-24, -42], [-10, -41], [5, -42], [19, -41], [32, -42]]) house(x, z, 8 + r() * 3, 10, r() < 0.6 ? 2 : 3);
-  for (const [x, w] of [[-8, 16], [10, 14], [28, 16]]) {   // across the street: low shops and houses (left of x -16 kept open: the orbit camera stands there)
-    const tall = r() < 0.5;
-    if (tall) house(x, 21, w, 10, 2);
-    else { b.box(o(r() < 0.5 ? 'r_facB' : 'r_facD', S), w, 4.1, 10, x, 0, 20.5); b.box(o('r_roofN', S), w - 0.3, 0.05, 9.7, x, 4.1, 20.5); b.box(o('r_glass', S), w - 2, 2.5, 0.06, x, 0.4, 15.48); }
-  }
-  for (let i = 0; i < 46; i++) {   // the town beyond, to the haze
-    const a = r() * Math.PI * 2, d = 60 + r() * 140, x = Math.cos(a) * d, z = Math.sin(a) * d - 10;
-    if (z > 15 && Math.abs(x) < 30) continue;
-    house(x, z, 8 + r() * 6, 9 + r() * 4, r() < 0.7 ? 2 : 3);
+  for (const [x, w] of [[-8, 16], [10, 14], [28, 16]]) shop(x, w, 20.5, 10, -1, r() < 0.5);   // left of x -16 kept open: the orbit camera stands there
+  for (const [x0, x1] of [BLK[1], BLK[3]]) for (const [zc, d, front] of [[-7.5, 15, 1], [21, 11, -1]]) {
+    for (let x = x0 + 1; x < x1 - 9;) { const w = Math.min(x1 - 1 - x, 12 + r() * 9); shop(x + w / 2, w, zc, d, front, r() < 0.55); x += w + (r() < 0.25 ? 3.5 : 0); }
   }
 
   // ===== cars, people =====

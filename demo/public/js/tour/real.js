@@ -329,49 +329,6 @@ export function twigTex(seed = 31) {
   return { alphaMap: t };
 }
 
-/** Summer crown card: about 60 pointed leaves on short twigs, thickest at the middle and gone at the edge (a soft round silhouette, so
- *  mips of far cards fade to a haze, not a square). Returns { alphaMap (white leaves on black), map (grey leaf shades with a darker midrib) };
- *  the colour comes from the material and the per-card vertex colours. */
-export function leafTex(seed = 33) {
-  const S = 256, rand = rng(seed), a = cv(S, S), ax = a.getContext('2d'), m = cv(S, S), mx = m.getContext('2d');
-  ax.fillStyle = '#000'; ax.fillRect(0, 0, S, S); mx.fillStyle = '#8c8c8c'; mx.fillRect(0, 0, S, S);   // the colour map's empty texels carry the mean leaf grey, so mips of the edge never go pale or dark
-  const leaf = (x, y, ang, len, wd, grey) => {
-    for (const [cx, fill] of [[ax, '#fff'], [mx, `rgb(${grey},${grey},${grey})`]]) {
-      cx.save(); cx.translate(x, y); cx.rotate(ang); cx.fillStyle = fill;
-      cx.beginPath(); cx.moveTo(0, 0); cx.quadraticCurveTo(len * 0.45, -wd, len, 0); cx.quadraticCurveTo(len * 0.45, wd, 0, 0); cx.fill();
-      if (cx === mx) { cx.strokeStyle = `rgb(${grey * 0.62},${grey * 0.62},${grey * 0.62})`; cx.lineWidth = 0.8; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(len * 0.9, 0); cx.stroke(); }
-      cx.restore();
-    }
-  };
-  const R = S * 0.47;
-  for (let t = 0; t < 24; t++) {   // short leafy twigs from random points, leaves pointing out along them
-    const th = rand() * 6.2832, r = Math.sqrt(rand()) * R * 0.8, px = S / 2 + Math.cos(th) * r, py = S / 2 + Math.sin(th) * r, ta = rand() * 6.2832;
-    for (let i = 0; i < 5; i++) {
-      const d = i * 9, bx = px + Math.cos(ta) * d, by = py + Math.sin(ta) * d;
-      if (Math.hypot(bx - S / 2, by - S / 2) > R) continue;
-      for (const sd of [-1, 1]) leaf(bx, by, ta + sd * (0.7 + rand() * 0.5), 18 + rand() * 14, 4.5 + rand() * 2.5, 112 + rand() * 70);
-    }
-  }
-  const f = ax.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S * 0.5);   // no square edge
-  f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,1)'); ax.fillStyle = f; ax.fillRect(0, 0, S, S);
-  const al = new THREE.CanvasTexture(a), mp = new THREE.CanvasTexture(m);
-  mp.colorSpace = THREE.SRGBColorSpace; mp.anisotropy = 4; al.anisotropy = 4;
-  return { alphaMap: al, map: mp };
-}
-
-/** A hedgerow card for the far tree line (alpha map, 256 x 128): one lumpy, wide ellipse of overlapping foliage balls with a soft rim. */
-export function hedgeTex(seed = 35) {
-  const W = 256, H = 128, rand = rng(seed), c = cv(W, H), x = c.getContext('2d');
-  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
-  for (let i = 0; i < 70; i++) {
-    const a = rand() * 6.2832, d = Math.sqrt(rand()), px = W / 2 + Math.cos(a) * d * W * 0.36, py = H * 0.55 + Math.sin(a) * d * H * 0.3, r = 12 + rand() * 20;
-    const g = x.createRadialGradient(px, py, r * 0.3, px, py, r); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.75, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2);
-  }
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
-  return { alphaMap: t };
-}
-
 /** Farmland beyond the lot: big soft tone patches, a few field edges and furrow stripes. Tile 160 m. */
 export function farmTex(seed = 41, lush = false) {
   const S = 1024, rand = rng(seed), c = cv(S, S), x = c.getContext('2d');
@@ -561,22 +518,22 @@ export function brickTex({ base = '#8a4f3d', mortar = '#b4ada0', seed = 61 } = {
 }
 
 /** Site soil or crushed stone: clods and blotches, stones of mixed grey and tan, a couple of soft tyre ruts. Tile 8 m. */
-export function soilTex({ base = '#75634d', stones = 0.4, seed = 71, S = 1024 } = {}) {
-  const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d'), ppm = S / 8;
+export function soilTex({ base = '#75634d', stones = 0.4, seed = 71, S = 1024, m = 8, ruts = true } = {}) {   // m: tile size (m); ruts false: no tyre-rut bands (they repeat as a plaid from the air)
+  const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d'), ppm = S / m;
   x.fillStyle = base; x.fillRect(0, 0, S, S); bx.fillStyle = '#808080'; bx.fillRect(0, 0, S, S);
   for (let i = 0; i < 40; i++) blotch(x, rand() * S, rand() * S, 40 + rand() * 160, rand() < 0.5 ? 'rgba(40,30,20,A)' : 'rgba(170,150,120,A)', 0.1 + rand() * 0.18, S, S);
-  for (const f of [0.3, 0.62]) {   // two worn tyre ruts along x
+  if (ruts) for (const f of [0.3, 0.62]) {   // two worn tyre ruts along x
     x.save(); x.filter = `blur(${Math.round(ppm * 0.12)}px)`; x.fillStyle = 'rgba(45,35,25,0.28)'; x.fillRect(0, S * f, S, ppm * 0.45); x.restore();
     bx.fillStyle = '#5a5a5a'; bx.fillRect(0, S * f, S, ppm * 0.45);
   }
   for (let i = 0; i < 700; i++) { const r = 2 + rand() * 7; x.fillStyle = `rgba(${40 + rand() * 40},${30 + rand() * 30},${20 + rand() * 20},0.35)`; x.beginPath(); x.ellipse(rand() * S, rand() * S, r, r * 0.7, rand() * 3, 0, 6.3); x.fill(); }   // clods
-  const n = Math.round(S * S * stones / 120);
-  for (let i = 0; i < n; i++) {   // stones: grey and tan chips 1 to 5 px, lit on one side
-    const g = 110 + rand() * 110, tan = rand() < 0.35, px = rand() * S, py = rand() * S, s = 1 + rand() * 4;
+  const k = 8 / m, n = Math.round(S * S * stones / 120 / k);   // a bigger tile: chips keep their real size (fewer pixels each), twice as many
+  for (let i = 0; i < n; i++) {   // stones: grey and tan chips 1 to 5 px on the 8 m tile, lit on one side
+    const g = 110 + rand() * 110, tan = rand() < 0.35, px = rand() * S, py = rand() * S, s = Math.max(1, (1 + rand() * 4) * k);
     x.fillStyle = tan ? `rgb(${g + 20},${g},${g - 30})` : `rgb(${g},${g},${g + 4})`; x.fillRect(px, py, s, s * 0.8);
     x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(px, py + s * 0.8, s, 1);
     bx.fillStyle = 'rgba(255,255,255,0.6)'; bx.fillRect(px, py, s, s * 0.8);
   }
   grain(x, S, S, 18, rand, 0.3); grain(bx, S, S, 30, rand);
-  return { map: tex(c, { w: 8, h: 8 }), bump: tex(bc, { w: 8, h: 8, srgb: false }) };
+  return { map: tex(c, { w: m, h: m }), bump: tex(bc, { w: m, h: m, srgb: false }) };
 }

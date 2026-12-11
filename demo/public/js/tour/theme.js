@@ -28,6 +28,9 @@ function cssToColor(str, fallback) {
 }
 
 const mix = (a, b, t) => a.clone().lerp(b, t);
+// p.ground of the default scheme (site.css --tour-ground, light and dark) on the day the realistic ground textures were painted. Not a
+// knob: change the ground colour in the token or in readPalette's p.ground line, never here.
+const GROUND_REF = { light: mix(new THREE.Color('#B7C0CB'), new THREE.Color('#a3c784'), 0.7), dark: mix(new THREE.Color('#232B37'), new THREE.Color('#243a26'), 0.6) };
 
 export function readPalette() {
   const cs = getComputedStyle(document.documentElement);
@@ -91,6 +94,11 @@ export function readPalette() {
   // lot trees: canopy a shade deeper than the lawn green, evergreens deeper still, bark a warm grey-brown
   p.leaf = dark ? mix(p.lawn, new THREE.Color('#3a5c3a'), 0.3) : mix(p.lawn, new THREE.Color('#4f7a3c'), 0.3);
   p.conifer = mix(p.leaf, new THREE.Color(dark ? '#16281e' : '#2f4a3a'), 0.45);
+  // r9 M1: the realistic look's ground (lawn, parking islands, far fields) follows the ground token too. Its textures were painted
+  // for today's ground, GROUND_REF, so the tint is 1 there (nothing changes); a new ground colour, set in --tour-ground or in the
+  // p.ground line above, moves every realistic ground surface by the same ratio (stage.js: applyRig and GROUND).
+  const ref = GROUND_REF[dark ? 'dark' : 'light'];
+  p.groundTint = new THREE.Color(p.ground.r / ref.r, p.ground.g / ref.g, p.ground.b / ref.b);
   if (season === 'snow' || season === 'christmas') snowOver(p, base, dark);
   return p;
 }

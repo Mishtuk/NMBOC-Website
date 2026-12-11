@@ -3,16 +3,18 @@
 // shadows and AO decals. Everything is drawn in code (real.js); the HQ's cars, glass, asphalt, trees and people are reused as they are.
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { plasterTex, brickTex, soilTex, ribbedTex, membraneTex, concreteTex, grassTex, farmTex, blockTex, leafTex, hedgeTex, weather, std } from '../real.js';
+import { plasterTex, brickTex, soilTex, ribbedTex, membraneTex, concreteTex, grassTex, farmTex, blockTex, asphaltTex, weather, std } from '../real.js';
 import { materials as HQM } from './hq.js';
+import { worker } from './site.js';
 
 const lazy = (f) => { let v; return () => (v ||= f()); };
 const maps = (m, t, bump = 0) => { m.map = t.map; if (t.bump && bump) { m.bumpMap = t.bump; m.bumpScale = bump; } return m; };
 const plain = (color, rough, metal = 0, snow) => () => { const m = std(color, rough, metal); m.userData.color = color; if (snow) m.userData.snow = snow; return m; };
-const hash = (m, fragment) => {   // world-position hash shader tweak (leaf breakup)
+const hash = (m, fragment, lit = '') => {   // world-position shader tweak (leaf breakup, ground de-tiling); vWp is the world position; lit: a tweak to the lit colour (outgoingLight)
+  m.customProgramCacheKey = () => fragment + lit;   // one program per tweak (three keys programs on the hook's source, which is the same text for all of these)
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <color_fragment>', '#include <color_fragment>\n' + fragment);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <color_fragment>', '#include <color_fragment>\n' + fragment).replace('#include <opaque_fragment>', lit + '\n#include <opaque_fragment>');
   };
   return m;
 };
@@ -21,10 +23,10 @@ const hash = (m, fragment) => {   // world-position hash shader tweak (leaf brea
 export const REMAP = {
   trim: 'r_trim', rim: 'r_rim', steel: 'r_steel', line: 'r_dark', concrete: 'r_conc', light: 'r_lamp', car: 'r_car', blob: 'r_blob', ao: 'r_ao', tint: 'r_tintg',
   wall: 'r_panel', duct: 'r_duct', glass: 'r_glass', ghost: 'r_nbr', ghostGlass: 'r_glass', asphalt: 'r_asphL', earth: 'r_dirt', floor: 'r_floor', roof: 'r_cop',
-  gas: 'r_yellowm', accent: 'r_accent', conifer: 'r_pine', bark: 'r_bark', leaf: 'r_leaf', snow: 'r_snow', leafc: 'r_leafc', leafcore: 'r_core', tail: 'r_red', wood: 'r_ply', tree: 'r_mulch', stone: 'r_stone',
+  gas: 'r_yellowm', accent: 'r_accent', conifer: 'r_pine', bark: 'r_bark', leaf: 'r_leaf', snow: 'r_snow', leafc: 'r_leafc', tail: 'r_red', wood: 'r_ply', tree: 'r_mulch', stone: 'r_stone',
 };
 /** Materials that bring their own UVs (alpha-map decals) or swap the flat-face UVs. */
-export const KEEP_UV = ['r_blob', 'r_ao', 'r_leafc', 'r_tlineC', 'r_pile', 'r_pileG'];
+export const KEEP_UV = ['r_blob', 'r_ao', 'r_leafc', 'r_tlineC', 'r_pile', 'r_pileG'];   // r_leafc, r_tlineC: opaque crowns, no UVs at all
 
 // ---- lighting rig (stage.applyRig): a clear summer day (owner r6 T2: "more vibrant, not so gloomy"): blue sky, a warm key sun with
 // crisper shadows, sky-blue fill; the dark theme is a blue-hour dusk (r6 ad-1 #8: one step brighter and greener than r6 T2). The retail lots are fresher, so the paint is less worn ----
@@ -47,10 +49,15 @@ export function makeMaterials(o = {}) {
   const { panel = '#cfc9bc', trim = '#8f897d', eifs = '#d6cfbf', accent = '#2f4f72', brick = '#8a4f3d', nbr = '#b9b3a6', topY = 8.9, center = [0, 0], block = '#8b8882' } = o;
   const T = {
     panel: lazy(() => plasterTex({ base: '#ffffff', seed: 51, reveal: 1.8, tile: 3.6 })), eifs: lazy(() => plasterTex({ base: '#ffffff', seed: 52, tile: 3.6, speck: 5000, grainAmp: 18 })),
-    brick: lazy(() => brickTex({ base: brick, seed: 61 })), block: lazy(() => blockTex(block, 3, '#8a867e')), soil: lazy(() => soilTex()), gravel: lazy(() => soilTex({ base: '#8a8780', stones: 1.4, seed: 72 })),
+    brick: lazy(() => brickTex({ base: brick, seed: 61 })), block: lazy(() => blockTex(block, 3, '#8a867e')),
+    // r9 M11: bare ground on a 16 m tile with no tyre-rut bands, the lot on a 16 m tile with no track bands (the 8 m tiles read as a plaid and a grid of blotches)
+    soil: lazy(() => soilTex({ m: 16, ruts: false })), gravel: lazy(() => soilTex({ base: '#8a8780', stones: 1.4, seed: 72, m: 16, ruts: false })),
+    asph: lazy(() => asphaltTex({ base: '#45423d', m: 16, cracks: 8, patches: 4, blotches: 8, seed: 5 })),
+    road: lazy(() => asphaltTex({ base: '#403d3a', m: 24, cracks: 9, patches: 4, blotches: 10, seed: 15, lightPatches: 4, stains: 8, sealed: 4 })),   // the street: the HQ's recipe on a 24 m tile, no track bands
+   // M19: a warm grey, so a lane in shade does not go navy under the blue sky
     deck: lazy(() => ribbedTex({ base: '#aeb3b8', ribs: 4, pitch: 0.15, th: 1.2, W: 256, H: 256, seed: 8, dirt: 0.04 })),
     tpo: lazy(() => membraneTex('#a7aaa7', 27)), cast: lazy(() => concreteTex('#a4a198', 14, false)), floor: lazy(() => concreteTex('#b8b6ae', 24)),
-    farm: lazy(() => farmTex(41, true)), cmu: lazy(() => blockTex('#9a9893', 4, '#7f7b74')), leaf: lazy(() => leafTex()), hedge: lazy(() => hedgeTex()),
+    farm: lazy(() => farmTex(41, true)), cmu: lazy(() => blockTex('#9a9893', 4, '#7f7b74')),
   };
   const WALL = { topY, base: 0.36, baseH: 0.7, band: 0.1, streak: 0.12 };
   const tex = (t, rough, metal, bump, e = {}) => () => {
@@ -60,14 +67,10 @@ export function makeMaterials(o = {}) {
     if (e.tint) { m.color.set(e.tint); m.userData.color = e.tint; }
     return e.weather ? weather(m, { key: t + (e.key || ''), ...e.weather }) : m;
   };
-  const cards = (color, tag) => () => {   // alpha leaf cards (alpha to coverage, as the HQ's twig cards): vertex colours or the plain colour
-    const m = std(color, 1), t = T.leaf();
-    Object.assign(m, { map: t.map, alphaMap: t.alphaMap, alphaToCoverage: true, alphaTest: 0.45, side: THREE.DoubleSide }); m.userData.color = color;   // alphaTest with A2C: a crisp, thin edge (no pale fringe)
-    m.customProgramCacheKey = () => 'leafcards';
-    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a *= min(1.0, texture2D(alphaMap, vAlphaMapUv).g * 1.8);'); };
-    return m;
-  };
-  const keep = ['r_trim', 'r_rim', 'r_steel', 'r_dark', 'r_conc', 'r_lamp', 'r_car', 'r_blob', 'r_ao', 'r_tintg', 'r_duct', 'r_glass', 'r_asphL', 'r_asphR', 'r_pine', 'r_bark', 'r_birch',
+  // slow world-space waves over a tiled ground texture, so no two tiles look the same from the air (M11)
+  const DETILE = 'float dn = sin(vWp.x * 0.117 + sin(vWp.z * 0.071) * 2.1) * sin(vWp.z * 0.093 + sin(vWp.x * 0.053) * 1.7) + 0.5 * sin(vWp.x * 0.31 + vWp.z * 0.23) * sin(vWp.z * 0.37 - vWp.x * 0.19); diffuseColor.rgb *= 1.0 + 0.09 * dn;';
+  const crown = (color, glsl) => () => { const m = hash(std(color, 1), glsl); m.userData.color = color; return m; };   // opaque, vertex-coloured foliage
+  const keep = ['r_trim', 'r_rim', 'r_steel', 'r_dark', 'r_conc', 'r_lamp', 'r_car', 'r_blob', 'r_ao', 'r_tintg', 'r_duct', 'r_glass', 'r_asphR', 'r_pine', 'r_bark', 'r_birch',
     'r_red', 'r_yellow', 'r_white', 'r_frame', 'r_rtu', 'r_cop', 'r_stone', 'r_mulch', 'r_skin', 'r_sh1', 'r_sh2', 'r_sh3', 'r_sh4', 'r_jeans', 'r_ppant', 'r_chain', 'r_void', 'r_edge', 'r_ada', 'r_yel2',
     'r_door', 'r_seal', 'r_navy', 'r_wood', 'r_grass', 'r_roof', 'r_roofF', 'r_mhC', 'r_mh', 'r_mhR', 'r_neigh', 'r_neighR', 'r_tline', 'r_tline2', 'r_tlineD', 'r_cont', 'r_contR', 'r_stain', 'r_bluepaint'];
   const m = {};
@@ -80,9 +83,13 @@ export function makeMaterials(o = {}) {
     r_block: tex('block', 0.93, 0, 1.2, { weather: { ...WALL, topY: 1.2, band: 0, streak: 0, base: 0.2, baseH: 0.4, key: 'b' } }),   // split-face wainscot
     r_brick: tex('brick', 0.9, 0, 1.0, { weather: { ...WALL, key: 'k' } }),
     r_cmu: tex('cmu', 0.93, 0, 1.0),   // grey CMU party walls (0.4 x 0.2 m coursing)
-    r_leafc: cards('#ffffff'),
-    r_tlineC: () => { const m = std('#3a4834', 1); Object.assign(m, { alphaMap: T.hedge().alphaMap, alphaToCoverage: true, alphaTest: 0.5, side: THREE.DoubleSide }); m.userData.color = '#3a4834'; return m; },
-    r_dirt: tex('soil', 1, 0, 1.2), r_gravel: tex('gravel', 1, 0, 1.4), r_pile: tex('soil', 1, 0, 1.2), r_pileG: tex('gravel', 1, 0, 1.4),   // piles bring planar world UVs
+    // r9 M5: tree crowns are opaque lobes (kit.leafCrown) with a soft leaf dapple: broad light and shade, and a finer one that fades out by 60 m (nothing sub-pixel to shimmer)
+    r_leafc: crown('#ffffff', 'vec3 lq = vWp * 7.0; lq += 1.6 * sin(lq.yzx * 0.61 + 1.7); float l1 = sin(vWp.x * 2.3 + sin(vWp.y * 1.9) * 1.7) * sin(vWp.z * 2.1 + sin(vWp.x * 1.7) * 1.3); float l2 = sin(lq.x) * sin(lq.y + 1.3 * sin(lq.z)) * sin(lq.z + 0.7 * sin(lq.x)); diffuseColor.rgb *= 1.0 + 0.12 * l1 + 0.34 * l2 * (1.0 - smoothstep(18.0, 55.0, length(vViewPosition)));'),
+    r_tlineC: plain('#ffffff', 1),   // r9 M10: the far tree line, opaque rounded crowns tinted per crown (farContext)
+    // r9 M19: the lit colour is pulled 70 % to grey, so a lane in shade (lit by the blue sky alone) reads as asphalt, not as navy water
+    r_asphL: () => hash(tex('asph', 1, 0, 1.2)(), DETILE, 'outgoingLight = mix(outgoingLight, vec3(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.03, 1.0, 0.97), 0.7);'),
+    r_asphR: () => hash(tex('road', 1, 0, 1.2)(), DETILE, 'outgoingLight = mix(outgoingLight, vec3(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.03, 1.0, 0.97), 0.7);'),
+    r_dirt: () => hash(tex('soil', 1, 0, 1.2)(), DETILE), r_gravel: () => hash(tex('gravel', 1, 0, 1.4)(), DETILE), r_pile: tex('soil', 1, 0, 1.2), r_pileG: tex('gravel', 1, 0, 1.4),   // piles bring planar world UVs
     r_deck: tex('deck', 0.45, 0.7, 0.6),   // galvanized 1.5 in metal deck
     r_tpo: tex('tpo', 0.55, 0, 0, { snow: '#eef2f6' }),   // white single-ply roof
     // r7 K2: the ghosted deck over a roof cut-away (phases 4-5): the closed deck's ribs, faint, so the roof reads closed and the
@@ -90,16 +97,17 @@ export function makeMaterials(o = {}) {
     r_ghost: () => {
       const m = maps(std('#eef3f7', 0.5, 0.1), T.deck());
       Object.assign(m, { transparent: true, depthWrite: false });
-      Object.assign(m.userData, { color: '#eef3f7', overlay: true, opacity: 0.3, order: 1.25 });
+      Object.assign(m.userData, { color: '#eef3f7', overlay: true, opacity: 0.58, order: 1.25 });   // r9 M4: 0.3 was close to invisible over bright steel (the roof read as missing)
       return m;
     },
     r_cast: tex('cast', 0.9, 0, 0.8),   // formed concrete (footings, walls, curbs): no joints
+    r_slab: tex('floor', 0.85, 0, 0.3, { tint: '#8f8c85' }),   // an old slab, worn grey (inline store, before the new floor)
     r_floor: tex('floor', 0.4, 0, 0.3),
     r_prim: plain('#8d8f8c', 0.55, 0.35), r_spr: plain('#6e2a22', 0.6, 0.3), r_vest: plain('#c9ea2e', 0.7), r_vesto: plain('#ff7a1a', 0.7), r_ptoilet: plain('#3f7f97', 0.55), r_screen: plain('#2a4333', 0.9), r_post: plain('#a3a7ab', 0.5, 0.6),
-    r_core: plain('#46692c', 1), r_sign: plain('#8c949a', 0.6, 0.1), r_oxide: plain('#7a4a3b', 0.6, 0.3),   // shop-primed grey joists, red-oxide columns and beams
+    r_sign: plain('#8c949a', 0.6, 0.1), r_oxide: plain('#7a4a3b', 0.6, 0.3),   // shop-primed grey joists, red-oxide columns and beams
     r_stud: plain('#b8bdc2', 0.4, 0.85), r_gyp: plain('#e1dfd8', 0.95), r_ply: plain('#b08d58', 0.85), r_ceil: plain('#e6e5e0', 0.95),
     r_yellowm: plain('#d9a517', 0.55, 0.2), r_orange: plain('#d4631f', 0.7), r_accent: plain(accent, 0.45, 0.25), r_snow: plain('#eef2f6', 1),
-    r_turf: plain('#64883f', 1, 0, '#e8eef5'), r_tlineS: plain('#456a36', 1), r_led: plain('#f1efe8', 0.5, 0.1), r_form: plain('#c2a574', 0.9), r_fab: plain('#232425', 0.9),
+    r_tlineS: plain('#456a36', 1), r_led: plain('#f1efe8', 0.5, 0.1), r_form: plain('#c2a574', 0.9), r_fab: plain('#232425', 0.9),
     r_leaf: () => hash(std('#5a8a38', 1), 'float lo = 0.5 + 0.5 * sin(vWp.x * 1.7 + sin(vWp.z * 1.3) * 2.0) * cos(vWp.y * 2.3 + vWp.z * 1.9); float ln = fract(sin(dot(floor(vWp * 7.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= (0.62 + 0.4 * lo + 0.2 * ln) * (0.62 + 0.45 * smoothstep(1.5, 8.0, vWp.y));'),
     r_shrub: () => hash(std('#4a7a32', 1), 'vec3 lc = floor(vWp * 5.0); float ln = fract(sin(dot(lc, vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= 0.66 + 0.55 * ln;'),
     r_farmX: () => {   // fades out toward the lot: the lawn shows inside ~110 m, the farmland takes over beyond ~180 m
@@ -139,16 +147,9 @@ export function footRect(b, p, x0, z0, x1, z1, skip = '', gr = 1.8) {
   if (!skip.includes('E')) foot(b, p, x1, z0, x1, z1, 1, 0, gr);
   if (!skip.includes('W')) foot(b, p, x0, z0, x0, z1, -1, 0, gr);
 }
-/** A staked or standing person (1.75 m scale figure, small enough in frame that the rigid capsule does not matter). */
-export function person(b, p, x, z, ry, k, tall = 1, y = 0) {
-  const f = (m) => ({ p, m, e: false, s: false, a: 'drop' });
-  const shirt = 'r_sh' + (1 + Math.floor(k * 4) % 4), legs = k < 0.5 ? 'r_jeans' : 'r_ppant';
-  for (const sd of [-1, 1]) b.cyl(f(legs), 0.085, 0.82 * tall, x + Math.cos(ry) * sd * 0.1, y, z - Math.sin(ry) * sd * 0.1, 'y', 6);
-  b.cyl(f(shirt), 0.2, 0.68 * tall, x, y + 0.8 * tall, z, 'y', 8, 0.17);
-  for (const sd of [-1, 1]) b.cyl(f(shirt), 0.055, 0.62 * tall, x + Math.cos(ry) * sd * 0.26, y + 0.82 * tall, z - Math.sin(ry) * sd * 0.26, 'y', 5);
-  b.ico(f('r_skin'), 0.115 * tall, x, y + 1.63 * tall, z, 1);
-  b.contact(p, x, z, 0.6, 0.45, ry, 0.25);
-}
+/** A standing person for scale (r9 M24): the site crew's jointed figure in plain clothes (site.worker, civ), so arms hang by the
+ *  body and the head sits on a neck. Was a cylinder with stick arms and a floating head. */
+export function person(b, p, x, z, ry, k, tall = 1, y = 0) { worker(b, p, x, z, ry, k, tall, y, true); }
 /** Shrub: a smooth squashed blob (r_shrub) on a mulch disc. */
 const _blob = lazy(() => { const g = new THREE.IcosahedronGeometry(1, 1); g.deleteAttribute('uv'); g.deleteAttribute('normal'); const m = mergeVertices(g); m.computeVertexNormals(); return m; });
 export function shrub(b, p, x, z, r = 0.6, h = 0.8, y = 0) {
@@ -164,20 +165,20 @@ export function bed(b, p, x0, z0, x1, z1, every = 1.4, r = 0.55, y = 0) {
     else shrub(b, p, (x0 + x1) / 2 + jx, Math.min(z0, z1) + len * t, r * (0.85 + 0.3 * ((i * 7) % 3) / 2), 0.7 + 0.15 * (i % 2), y);
   }
 }
-/** The world beyond the site: a farmland ring fading in at 110 to 180 m and a thin, dark tree line at 220 to 300 m (cheap: 6-sided cones). */
+/** The world beyond the site: a farmland ring fading in at 110 to 180 m and, at 215 to 300 m, hedgerows: runs of rounded crowns with a soft
+ *  shade band under each run. r9 M10: opaque crowns (were alpha cards: stepped edges, shimmer, lone dark sprites on open grass). */
 export function farContext(b, cx, cz, rng) {
-  const p = 0, ts = rng(5);
+  const p = 0, ts = rng(5), col = new THREE.Color();
   b.push({ p, m: 'r_farmX', s: false, a: 'fade' }, new THREE.RingGeometry(90, 700, 64, 3).rotateX(-Math.PI / 2).translate(cx, 0.05, cz));
-  const up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
-  for (let i = 0; i < 46; i++) {   // low, wide clusters of foliage cards, dark grey-green (the hedgerow seen from the lot)
-    const a = ts() * Math.PI * 2, d = 220 + ts() * 90;
-    if (Math.sin(a * 5 + 1) + Math.sin(a * 11) * 0.5 < -0.6) continue;
-    const tx = cx + Math.cos(a) * d, tz = cz + Math.sin(a) * d, th = 7 + ts() * 5, w = 9 + ts() * 7, o = { p, m: 'r_tlineC', e: false, s: false, a: 'fade' };
-    b.push({ p, m: 'r_blob', e: false, s: false, a: 'fade' }, new THREE.PlaneGeometry(w * 1.7, w * 0.8).rotateX(-Math.PI / 2).translate(tx, 0.07, tz));   // dark ground band under the cluster
-    for (let k = 0; k < 6; k++) {
-      const sz = w * (0.7 + ts() * 0.5), ox = (ts() - 0.5) * w * 1.1, oy = sz * 0.25 - th * 0.15 + ts() * th * 0.55, oz = (ts() - 0.5) * w * 0.7;   // sunk 15 % of the height into the ground
-      q.setFromUnitVectors(up, v3.set((ts() - 0.5) * 0.8, 1, (ts() - 0.5) * 0.8).normalize());
-      b.push(o, new THREE.PlaneGeometry(sz, sz * 0.5).rotateY(ts() * 3.14).applyMatrix4(m4.compose(v3.set(tx + ox, oy, tz + oz), q, one)));
+  for (let i = 0; i < 9; i++) {
+    const a = (i + ts() * 0.7) * Math.PI * 2 / 9, d = 215 + ts() * 85, len = 50 + ts() * 90, dir = a + Math.PI / 2 + (ts() - 0.5) * 0.9, n = Math.round(len / 6.5);
+    const x0 = cx + Math.cos(a) * d, z0 = cz + Math.sin(a) * d, ux = Math.cos(dir), uz = Math.sin(dir);
+    b.push({ p, m: 'r_blob', e: false, s: false, a: 'fade' }, new THREE.PlaneGeometry(16, len + 14).rotateX(-Math.PI / 2).rotateY(Math.PI / 2 - dir).translate(x0, 0.07, z0));   // shade under the run
+    for (let k = 0; k < n; k++) {
+      const t = (k + 0.5) / n - 0.5, h = 7 + ts() * 6, w = 5 + ts() * 4.5, off = (ts() - 0.5) * 5;
+      col.set('#4d6340').offsetHSL((ts() - 0.5) * 0.04, 0, (ts() - 0.5) * 0.06);
+      b.push({ p, m: 'r_tlineC', e: false, s: false, a: 'fade', tint: '#' + col.getHexString() },
+        _blob().clone().scale(w, h * 0.62, w * 0.9).translate(x0 + ux * len * t - uz * off, h * 0.42, z0 + uz * len * t + ux * off));
     }
   }
 }

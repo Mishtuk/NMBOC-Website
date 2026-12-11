@@ -17,6 +17,9 @@ import { easeInOut, shownIn, enterDelay, stepToward, pose, stagger, glowAt, ENTE
 export const BUILDINGS = { A: anchor, B: inline, C: pad, D: hq, E: sunnyside, F: oceancity, G: statenisland };   // E, F, G: real jobs (Sunnyside, NY; Ocean City, NJ; Staten Island, NY), opened from their Project models cards or ?building=
 
 const EYE = 1.65;
+// r9 M1: realistic ground materials (lawns, parking islands, far fields). Their colour is multiplied by palette.groundTint, so the
+// --tour-ground token moves them with the big ground plane (applyRig). The tint is 1 at today's ground colour.
+const GROUND = new Set(['r_farmX', 'r_farm', 'r_grass']), WHITE = new THREE.Color(1, 1, 1);
 // How strongly pieces new in the current phase are tinted toward the accent (big surfaces stay subtle).
 const HL = { ground: 0, accent: 0, wall: 0.2, floor: 0.12, roof: 0.14, concrete: 0.18, asphalt: 0.1, earth: 0, stripe: 0.3, tree: 0.2, foliage: 0.2, steel: 0.72, line: 0.7, duct: 0.6, glass: 0.4, light: 0.5 };
 const RADIUS = 0.3;
@@ -142,15 +145,15 @@ const CARE_DUR = 7;   // s on the tour
 const careHero = (phi) => ({ van: smooth((phi - 6.3) / 0.4), man: clamp((phi - 6.7) / 0.27, 0, 1), vanIn: smooth((phi - 6.24) / 0.1), manIn: smooth((phi - 6.66) / 0.05) });
 const careTour = (k) => ({ van: smooth(k / 0.55), man: clamp((k - 0.62) / 0.38, 0, 1), vanIn: 1, manIn: smooth((k - 0.6) / 0.03) });
 
-// The NMBOC wordmark for the van's sides: the site's own SVG drawn once into a canvas (blue on a light van, white on dark).
-function wordmark(dark, done) {
+// The NMBOC wordmark for the service SUV's front doors: the site's own white SVG drawn once into a canvas.
+function wordmark(done) {
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 562;
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   const img = new Image();
   img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); t.needsUpdate = true; done(); };
-  img.src = `/media/brand/nmboc-wordmark-${dark ? 'white' : 'blue'}.svg`;
+  img.src = '/media/brand/nmboc-wordmark-white.svg';
   return t;
 }   // hero: line strength of the finished-store drawing (drawing -> ghost)
 
@@ -308,13 +311,14 @@ export class Stage {
       });
       const curves = {};
       for (const [k, pts] of Object.entries(res.paths || {})) curves[k] = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
-      const van = res.groups.find((g) => g.move === 'van' && (g.mat === 'wall' || g.mat === 'r_white') && g.e1);
-      if (van) {   // wordmark on both sides, a child of the body so it moves and grows with it
+      const van = res.logo && res.groups.find((g) => g.move === 'van' && (g.mat === 'car' || g.mat === 'r_car'));
+      if (van) {   // r9 M2: the NMBOC mark on both front doors of the black service SUV, a child of the body so it moves and grows with it
+        const L = res.logo;
         van.logo = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-        const geo = new THREE.PlaneGeometry(2.4, 2.4 * 562 / 1024);
+        const geo = new THREE.PlaneGeometry(L.w, L.w * 562 / 1024);
         for (const sx of [-1, 1]) {
           const m = new THREE.Mesh(geo, van.logo);
-          m.position.set(sx * 1.012, 1.62, -0.55);
+          m.position.set(sx * L.x, L.y, L.z);
           m.rotation.y = sx * Math.PI / 2;
           m.renderOrder = ORDER.in + 0.5;
           van.mesh.add(m);
@@ -502,7 +506,7 @@ export class Stage {
       const appear = g.move === 'van' ? c.vanIn : c.manIn;
       const ps = pose(g.anim, g.t, g.dir);
       g.mesh.scale.y = Math.max(0.03, (g.t < 0.999 ? ps.scaleY : 1) * appear);
-      g.mesh.visible = g.t > 0.002 && appear > 0.002;
+      g.mesh.visible = g.t > 0.002 && appear > 0.002 && !(g.seasons && this.palette && !g.seasons.includes(this.palette.season));   // the SUV's snow cap shows in snow only
       if (g.logo) g.logo.opacity = ps.opacity * appear;
     }
     this.dirty = this.shadowDirty = true;
@@ -554,10 +558,12 @@ export class Stage {
   /** Realistic materials in snow seasons: a plain snow colour instead of the texture (userData.snow = hex), else the texture. */
   applySeason(g) {
     const m = g.material, sn = m.userData.snow, on = !!sn && !!this.palette && (this.palette.season === 'snow' || this.palette.season === 'christmas');
+    if (!on && GROUND.has(g.mat) && this.palette && this.palette.groundTint) m.color.set(m.userData.color || '#ffffff').multiply(this.palette.groundTint);   // r9 M1
     if (on === !!m.userData.snowOn) return;
     m.userData.snowOn = on;
     if (on) { m.userData.maps = [m.map, m.bumpMap]; m.map = m.bumpMap = null; m.color.set(sn); }
-    else { [m.map, m.bumpMap] = m.userData.maps || [m.map, m.bumpMap]; m.color.set(m.userData.color || '#ffffff'); }
+    else [m.map, m.bumpMap] = m.userData.maps || [m.map, m.bumpMap];
+    if (!on && !GROUND.has(g.mat)) m.color.set(m.userData.color || '#ffffff');
     m.needsUpdate = true;
   }
 
@@ -771,10 +777,8 @@ export class Stage {
     this.applyRig();
     // season-only pieces (D26: the HQ's Christmas decorations) carry userData.seasons
     for (const c of this.cache.values()) c.root.traverse((o) => { if (o.userData.seasons) o.visible = o.userData.seasons.includes(p.season); });
-    for (const c of this.cache.values()) for (const g of c.groups) if (g.logo && g.logo.dark !== p.dark) {
-      g.logo.map?.dispose();
-      g.logo.dark = p.dark;
-      g.logo.map = wordmark(p.dark, () => { this.dirty = true; this.kick(); });
+    for (const c of this.cache.values()) for (const g of c.groups) if (g.logo && !g.logo.map) {   // white on the black body, in both themes
+      g.logo.map = wordmark(() => { this.dirty = true; this.kick(); });
       g.logo.needsUpdate = true;
     }
     if (this.prog) {
@@ -816,7 +820,7 @@ export class Stage {
       if (cf.ground) {
         const snow = p.season === 'snow' || p.season === 'christmas', gm = snow ? { map: null } : cf.ground();
         if (this.groundMat.map !== gm.map) { this.groundMat.map = gm.map; this.groundMat.needsUpdate = true; }
-        if (snow) this.groundMat.color.copy(p.ground); else this.groundMat.color.set('#ffffff');
+        if (snow) this.groundMat.color.copy(p.ground); else this.groundMat.color.copy(p.groundTint || WHITE);   // r9 M1: the ground token tints the lawn texture (1 at today's colour)
         this.groundMat.roughness = 1;
       }
     } else {

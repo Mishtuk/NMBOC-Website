@@ -196,3 +196,31 @@ test('K11/K12: first.js sets the static caption, view, hint and Previous/Next fr
   assert.equal(hq.cap, 'Ivyland HQ');
   assert.equal(hq.step, undefined);
 });
+
+// ---------- r9 M3 (r7 item 3, r8 G2): each phased building frames every phase itself ----------
+test('M3: tour.json carries a camera for phases 1 to 7 of A, B and C, with a phone framing, inside the orbit limits', async () => {
+  const stage = read('public/js/tour/stage.js');
+  assert.match(stage, /glideToPose\(instant\) \{\s*if \(instant \|\| this\.reduced\) \{ this\.resetView\(true\); return; \}/, 'reduced motion: the framing changes in one cut');
+  for (const [id, file] of [['A', 'anchor'], ['B', 'inline'], ['C', 'pad']]) {
+    const { config } = await import(`../public/js/tour/buildings/${file}.js`);
+    const cams = data.buildings.find((b) => b.id === id).cams;
+    assert.deepEqual(Object.keys(cams), ['1', '2', '3', '4', '5', '6', '7'], `${id}: one camera per phase`);
+    const seen = new Set();
+    for (const [n, c] of Object.entries(cams)) {
+      const at = `${id}${n}`, num = (v) => typeof v === 'number' && Number.isFinite(v);
+      for (const v of [c, c.phone]) {
+        assert.ok(Array.isArray(v.tgt) && v.tgt.length === 3 && v.tgt.every(num), `${at}: target`);
+        assert.ok(num(v.az) && Math.abs(v.az) <= 60, `${at}: seen from the storefront side`);
+        assert.ok(num(v.el) && v.el >= 8 && v.el <= 62, `${at}: above the ground, below the pole`);
+        const [x0, x1, z0, z1] = config.bounds;
+        assert.ok(v.tgt[0] >= x0 && v.tgt[0] <= x1 && v.tgt[2] >= z0 && v.tgt[2] <= z1, `${at}: aimed inside the site`);
+      }
+      assert.ok(num(c.dist) && c.dist >= config.minD && c.dist * 1.4 <= config.maxD, `${at}: distance inside the orbit limits, backed off for a squarer stage too`);
+      assert.ok(num(c.phone.fitW) && c.phone.fitW > 5, `${at}: the phone fits by width`);
+      seen.add([c.tgt, c.dist, c.az, c.el].join());
+    }
+    assert.equal(seen.size, 7, `${id}: no two phases share a framing`);
+    assert.ok(cams['6'].el <= 14 && cams['6'].tgt[2] >= -2, `${id}: opening day lands on the storefront`);
+    assert.ok(cams['4'].el >= 38, `${id}: close-in looks down through the ghosted deck`);
+  }
+});

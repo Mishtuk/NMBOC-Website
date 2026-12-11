@@ -384,9 +384,10 @@ export class Builder {
     kind = kind || (Math.abs(h) < 0.3 ? 'sedan' : Math.abs(h) < 0.8 ? 'suv' : 'pickup');
     // [length, width, body bottom, body top, wheel r, greenhouse: base len, top len, height, z offset, rake]
     const K = { sedan: [4.7, 1.82, 0.3, 0.9, 0.33, 2.7, 1.5, 0.5, -0.2, -0.12], suv: [4.7, 1.9, 0.38, 1.08, 0.37, 3.1, 2.5, 0.6, -0.25, -0.05],
+      care: [4.9, 1.95, 0.4, 1.12, 0.38, 3.3, 2.7, 0.66, -0.6, -0.15],   // r9 M2: the service SUV, long roof and an upright tail
       pickup: [5.4, 2.0, 0.45, 1.15, 0.4, 1.9, 1.45, 0.62, 0.55, -0.02] }[kind];
     const [L, W, yb, yt, wr, gb, gt, gh, gz, rake] = K;
-    this.contact(o.p, x, z, 2.1, 4.6, ry, 0.7);
+    if (!o.move) this.contact(o.p, x, z, 2.1, 4.6, ry, 0.7);   // a moving car's shadow is the sun's own
     let [px, pz] = P(0, 0);
     this.box(paint, W, yt - yb, L, px, yb, pz, ry);                                     // body
     for (const a of [L / 2 - wr - 0.55, -L / 2 + wr + 0.6]) {   // one cylinder per axle: the wheels show below the body sides
@@ -401,7 +402,7 @@ export class Builder {
       [px, pz] = P(sx * (W / 2 - 0.25), L / 2); this.box({ ...lamp, fine: true }, 0.34, 0.13, 0.06, px, yt - 0.22, pz, ry);    // headlamps
       [px, pz] = P(sx * (W / 2 - 0.2), -L / 2); this.box(tail, 0.3, 0.16, 0.06, px, yt - 0.24, pz, ry);    // tail lamps
       [px, pz] = P(sx * (W / 2 + 0.05), gz + gb / 2 - 0.15); this.box({ ...paint, fine: true }, 0.12, 0.1, 0.16, px, yt + 0.06, pz, ry);   // mirrors
-      if (kind === 'suv') { [px, pz] = P(sx * (W / 2 - 0.3), gz + rake); this.box({ ...paint, fine: true }, 0.06, 0.05, gt - 0.2, px, yt + gh + 0.04, pz, ry); }   // roof rails
+      if (kind === 'suv' || kind === 'care') { [px, pz] = P(sx * (W / 2 - 0.3), gz + rake); this.box({ ...paint, fine: true }, 0.06, 0.05, gt - 0.2, px, yt + gh + 0.04, pz, ry); }   // roof rails
     }
     [px, pz] = P(0, L / 2); this.box({ ...glass, fine: true }, W - 0.9, 0.2, 0.06, px, yt - 0.3, pz, ry);   // grille
     [px, pz] = P(0, L / 2 - 0.02); this.box(paint, W + 0.04, 0.16, 0.1, px, yb + 0.02, pz, ry);   // body-colour bumpers
@@ -431,9 +432,9 @@ export class Builder {
       glass: { ...o, m: 'tint', e: false }, lamp: { ...o, m: 'light', e: false, s: false }, tyre: { ...o, m: 'line', e: false, s: false },
       rim: { ...o, m: 'rim', e: false, s: false }, rail: { ...o, m: 'steel', e: false, s: false },
     };
-    this.contact(o.p, x, z, 2.2, 5.0, ry, 0.7);
-    if (!lo || lo === 3) this.contact(o.p, x, z, 1.8, 4.3, ry, 0.3);   // lo: 1 far, 2 aerial-only   // tighter, darker core under the body
-    if (this.remap.blob) {   // a soft dark blob on the ground under the car (alpha map with its own UVs), the overcast-light contact shadow
+    if (!o.move) this.contact(o.p, x, z, 2.2, 5.0, ry, 0.7);
+    if (!o.move && (!lo || lo === 3)) this.contact(o.p, x, z, 1.8, 4.3, ry, 0.3);   // lo: 1 far, 2 aerial-only   // tighter, darker core under the body
+    if (this.remap.blob && !o.move) {   // a soft dark blob on the ground under the car (alpha map with its own UVs), the overcast-light contact shadow
       const c = Math.cos(ry), s = Math.sin(ry), zc = CARSPEC[kind].L * 0.02;
       this.push({ ...o, m: 'blob', e: false, s: false, a: 'fade' }, new THREE.PlaneGeometry(2.7, 5.9).rotateX(-Math.PI / 2).rotateY(ry).translate(x + s * zc, 0.06, z + c * zc));
     }
@@ -487,75 +488,61 @@ export class Builder {
     return this;
   }
 
-  /** Summer crown for a realistic tree: about 85 leaf cards (alpha leaves) inside an ovoid, thicker toward the shell, each sprouting outward
-   *  and a little up, vertex-coloured mid-olive with a darker underside and a lighter top. o: the push options (material leafc, vcol). */
+  /** Summer crown for a realistic tree (r9 M5; r7 item 7 "soft trees"): an opaque, smooth-shaded canopy of overlapping lumpy lobes. No alpha
+   *  cards: their cut-out edges speckled up close and were the main shimmer as the camera moved. One big lobe with eight smaller ones
+   *  round and over it, each pushed in and out by a smooth wave so the outline is leafy, vertex-coloured darker underneath and lighter
+   *  on top with a little hue change per lobe (the material adds the leaf dapple). o: the push options (material leafc, vcol). */
   leafCrown(o, cx, cy, cz, Rh, Rv, h, seed) {
     let a = Math.floor(seed * 4e6 + cx * 131 + cz * 17) >>> 0;
     const rnd = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const base = new THREE.Color('#5f7340'), col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), q = new THREE.Quaternion();
-    const close = this.near(cx, cz, 20), n = Math.round((80 + h * 5) * (close ? 1.8 : 1));   // within 20 m of a hero camera: half-size cards, almost twice as many
-    for (let i = 0; i < n; i++) {
-      const th = rnd() * 6.2832, ph = Math.acos(2 * rnd() - 1), k = 0.25 + 0.75 * Math.cbrt(rnd());
-      const dx = Math.sin(ph) * Math.cos(th), dy = Math.cos(ph) * (ph > 1.57 ? 0.8 : 1), dz = Math.sin(ph) * Math.sin(th), sz = h * 0.3 * (close ? 0.5 : 1) * (0.8 + rnd() * 0.45);
-      const px = cx + dx * Rh * k, py = cy + dy * Rv * k, pz = cz + dz * Rh * k, t = (dy * k + 1) / 2;   // 0 underside .. 1 top
-      d.set(dx, dy * 0.8 + 0.3, dz).normalize(); q.setFromUnitVectors(up, d);
-      const g = new THREE.PlaneGeometry(sz, sz).rotateY(rnd() * 6.2832).rotateX((rnd() - 0.5) * 1.3).rotateZ((rnd() - 0.5) * 1.3);
-      g.applyMatrix4(_m.compose(_p.set(px, py, pz), q, _v.set(1, 1, 1)));
-      const f = 0.62 + 0.7 * t * t + (rnd() - 0.5) * 0.18, hue = (rnd() - 0.5) * 0.05, cc = new Float32Array(12);
-      for (let j = 0; j < 4; j++) {
-        col.copy(base).offsetHSL(hue, 0, 0).multiplyScalar(f * (0.92 + rnd() * 0.16));
-        cc.set([col.r, col.g, col.b], j * 3);
+    const base = new THREE.Color('#4f6b38'), col = new THREE.Color(), fine = this.near(cx, cz, 45);   // near a hero camera: finer lobes (a round outline at eye level)
+    const lobe = (detail, rx, ry, rz, px, py, pz) => {
+      const g = proto(`lobe|${detail}`, () => { const i = new THREE.IcosahedronGeometry(1, detail); i.deleteAttribute('uv'); i.deleteAttribute('normal'); return mergeVertices(i); });
+      const P = g.attributes.position, n = P.count, cc = new Float32Array(n * 3), nn = new Float32Array(n * 3), ph = rnd() * 6.2832, hue = (rnd() - 0.5) * 0.04, lum = 0.92 + rnd() * 0.16;
+      for (let i = 0; i < n; i++) {
+        const x = P.getX(i), y = P.getY(i), z = P.getZ(i);   // on the unit sphere
+        const k = 1 + 0.15 * Math.sin(3.1 * x + ph) * Math.sin(2.7 * y + 1.3 * ph) + (detail > 1 ? 0.08 * Math.sin(6.3 * z + 2 * ph) * Math.sin(5.9 * x - ph) : 0);
+        const wx = px + x * rx * k, wy = py + y * ry * k * (y < 0 ? 0.8 : 1), wz = pz + z * rz * k, t = Math.min(1, Math.max(0, (wy - (cy - Rv)) / (2 * Rv)));   // t: 0 underside .. 1 top of the crown
+        P.setXYZ(i, wx, wy, wz);
+        // the normal leans toward "out from the crown's middle", so the crown is lit as one soft mass, not as a pile of balls
+        _d.set((wx - cx) / Rh, (wy - cy + Rv * 0.3) / Rv, (wz - cz) / Rh).normalize().multiplyScalar(1.3).add(_p.set(x, y, z)).normalize();
+        nn.set([_d.x, _d.y, _d.z], i * 3);
+        col.copy(base).offsetHSL(hue, 0, 0).multiplyScalar((0.55 + 0.6 * t) * lum);
+        cc.set([col.r, col.g, col.b], i * 3);
       }
       g.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(nn, 3));
       this.push(o, g);
+    };
+    const D = fine ? 2 : 1;
+    lobe(2, Rh * 0.78, Rv * 0.85, Rh * 0.78, cx, cy, cz);
+    const n = 7, a0 = rnd() * 6.2832;
+    for (let i = 0; i < n; i++) {   // a ring of lobes round the middle, heights staggered
+      const an = a0 + (i + (rnd() - 0.5) * 0.5) * 6.2832 / n, d = Rh * (0.5 + rnd() * 0.16), r = Rh * (0.38 + rnd() * 0.16);
+      lobe(D, r, r * 0.82, r, cx + Math.cos(an) * d, cy + Rv * (-0.3 + 0.55 * ((i % 2) * 0.6 + rnd() * 0.4)), cz + Math.sin(an) * d);
     }
-    if (!close) this.ico({ ...o, m: 'leafcore', vcol: false }, Rv * 0.3, cx, cy - Rv * 0.1, cz, 1);   // within 20 m of a hero camera: no core at all (it showed as a smooth green egg); far crowns get a small one, nothing opaque past the leaf envelope   // a dark core, so the crown is a mass, not a see-through cage
+    for (let i = 0; i < 3; i++) {   // three over the top, off centre
+      const an = a0 + 1 + i * 2.2, r = Rh * (0.34 + rnd() * 0.12);
+      lobe(D, r, r * 0.8, r, cx + Math.cos(an) * Rh * 0.3, cy + Rv * (0.45 + rnd() * 0.18), cz + Math.sin(an) * Rh * 0.3);
+    }
     return this;
   }
 
-  /** Phase 7 care visit: a service van (built at the origin, nose +z) and a handyman, each moved along its path by the
-   *  stage. van: [[x,z],...] from the lot entrance to a stall near the door; man: from the van's door into the store. */
+  /** Phase 7 care visit: the NMBOC service vehicle and a handyman, each built at the origin (nose +z) and moved along its path by the
+   *  stage. r9 M2 (owner, by name): a black SUV about 4.9 m long with the NMBOC mark on its front doors (the stage hangs the mark
+   *  at this.logo), not a box van. The tour's realistic look gets the lofted SUV, the Home hero the drawn one. van: [[x,z],...] from
+   *  the lot entrance to a stall near the door; man: from the SUV's door into the store. */
   careVisit(van, man) {
-    if (this.remap) return this.careVisitReal(van, man);
-    const v = { p: [7, 7], a: 'grow', move: 'van' }, w = { p: [7, 7], a: 'grow', move: 'man', e: false };
-    this.box({ ...v, m: 'wall' }, 2.0, 2.2, 5.2, 0, 0.3, 0);                       // body (the wordmark goes on its sides)
-    this.box({ ...v, m: 'wall', e: false }, 1.9, 0.5, 1.0, 0, 0.3, 3.0);           // low nose
-    this.box({ ...v, m: 'glass', e: false }, 1.8, 0.75, 0.08, 0, 1.45, 2.62);      // windshield
-    for (const sx of [-1, 1]) {
-      this.box({ ...v, m: 'glass', e: false }, 0.06, 0.6, 1.0, sx * 1.0, 1.55, 1.85);   // cab windows
-      this.box({ ...v, m: 'accent', e: false }, 0.05, 0.22, 5.0, sx * 1.0, 0.85, 0);    // accent stripe
-    }
-    this.box({ ...w, m: 'line' }, 0.36, 0.85, 0.24, 0, 0, 0);          // legs
-    this.box({ ...w, m: 'steel' }, 0.48, 0.62, 0.3, 0, 0.85, 0);       // work shirt
-    this.box({ ...w, m: 'wall' }, 0.22, 0.24, 0.22, 0, 1.5, 0);        // head
-    this.cyl({ ...w, m: 'accent' }, 0.17, 0.12, 0, 1.72, 0, 'y', 10, 0.12);   // hard hat
-    this.box({ ...w, m: 'accent' }, 0.12, 0.22, 0.42, 0.32, 0.38, 0.05);     // toolbox in the right hand
-    this.paths = { van, man };
-    return this;
-  }
-
-  /** The phase 7 visit for a realistic building: a white cargo van (cab, windshield and side glass, a stripe in the building's accent,
-   *  tyres, bumpers, mirrors) and a handyman in work clothes with a hard hat and a toolbox. */
-  careVisitReal(van, man) {
-    const v = { p: [7, 7], a: 'grow', move: 'van' }, w = { p: [7, 7], a: 'grow', move: 'man', e: false, s: false };
-    const nv = { ...v, e: false };
-    this.box({ ...v, m: 'r_white' }, 2.0, 1.9, 5.2, 0, 0.45, -0.5);                          // cargo body (the wordmark goes on its sides)
-    this.frustum({ ...nv, m: 'r_white' }, 2.0, 2.0, 1.96, 1.5, 1.9, 0, 0.45, 2.5, 0, -0.3);   // cab with a raked front
-    this.box({ ...nv, m: 'r_glass' }, 1.7, 0.8, 0.06, 0, 1.25, 3.2, 0, 0, -0.28);              // windshield
-    for (const sx of [-1, 1]) {
-      this.box({ ...nv, m: 'r_glass' }, 0.05, 0.7, 1.1, sx * 1.0, 1.3, 2.35);                 // cab windows
-      this.box({ ...nv, m: 'r_accent' }, 0.05, 0.2, 5.0, sx * 1.01, 0.95, -0.5);               // stripe
-      this.box({ ...nv, m: 'r_dark', s: false }, 0.1, 0.12, 0.3, sx * 1.05, 1.5, 3.1);         // mirror
-      for (const z of [-1.9, 2.4]) this.cyl({ ...nv, m: 'r_dark', s: false }, 0.36, 0.3, sx * 0.95, 0.36, z, 'x', 10);   // tyres
-    }
-    this.box({ ...nv, m: 'r_dark', s: false }, 2.04, 0.2, 0.2, 0, 0.35, 3.85);                 // front bumper
-    this.box({ ...nv, m: 'r_dark', s: false }, 2.04, 0.2, 0.2, 0, 0.35, -3.1);                 // rear bumper
-    this.box({ ...nv, m: 'r_dark', s: false }, 1.9, 0.3, 4.9, 0, 0.25, -0.5);                  // underbody
-    this.box({ ...w, m: 'r_ppant' }, 0.36, 0.85, 0.24, 0, 0, 0);          // legs
-    this.box({ ...w, m: 'r_sh3' }, 0.48, 0.62, 0.3, 0, 0.85, 0);          // work shirt
-    this.box({ ...w, m: 'r_skin' }, 0.22, 0.24, 0.22, 0, 1.5, 0);         // head
-    this.cyl({ ...w, m: 'r_yellow' }, 0.17, 0.12, 0, 1.72, 0, 'y', 10, 0.12);   // hard hat
-    this.box({ ...w, m: 'r_red' }, 0.12, 0.22, 0.42, 0.32, 0.38, 0.05);   // toolbox in the right hand
+    const real = !!this.remap, w = { p: [7, 7], a: 'grow', move: 'man', e: false, s: real ? false : undefined };
+    const M = real ? { legs: 'r_ppant', shirt: 'r_sh3', head: 'r_skin', hat: 'r_yellow', box: 'r_red' } : { legs: 'line', shirt: 'steel', head: 'wall', hat: 'accent', box: 'accent' };
+    this.car({ p: [7, 7], a: 'grow', move: 'van' }, 0, 0, 0, 'rBlack', real ? 'suv' : 'care');
+    // the mark sits on the front door, under the front side window: [half-width out, centre height, z, width] (m)
+    this.logo = real ? { x: 1.0, y: 0.86, z: -0.2, w: 0.95 } : { x: 0.99, y: 0.76, z: 0.45, w: 1.0 };
+    this.box({ ...w, m: M.legs }, 0.36, 0.85, 0.24, 0, 0, 0);          // legs
+    this.box({ ...w, m: M.shirt }, 0.48, 0.62, 0.3, 0, 0.85, 0);       // work shirt
+    this.box({ ...w, m: M.head }, 0.22, 0.24, 0.22, 0, 1.5, 0);        // head
+    this.cyl({ ...w, m: M.hat }, 0.17, 0.12, 0, 1.72, 0, 'y', 10, 0.12);   // hard hat
+    this.box({ ...w, m: M.box }, 0.12, 0.22, 0.42, 0.32, 0.38, 0.05);     // toolbox in the right hand
     this.paths = { van, man };
     return this;
   }
@@ -658,6 +645,6 @@ export class Builder {
       mesh.receiveShadow = true;
       out.push({ mesh, lines: null, from: p.from, to: p.to, mat: 'stripe', anim: 'fade', view: p.view, paint: { rects: p.rects, bounds: [x0, x1, z0, z1] } });
     }
-    return { groups: out, colliders: this.colliders, anchors: this.anchors, pads: this.pads, paths: this.paths };
+    return { groups: out, colliders: this.colliders, anchors: this.anchors, pads: this.pads, paths: this.paths, logo: this.logo };
   }
 }

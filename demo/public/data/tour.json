@@ -56,6 +56,15 @@
       "name": "Anchor store",
       "short": "Anchor",
       "tagline": "A large-format box in a busy shopping center, built while the neighbors stay open.",
+      "cams": {
+        "1": { "tgt": [0, 1, -20], "dist": 96, "az": 30, "el": 36, "phone": { "tgt": [0, 1, -16], "az": 8, "el": 40, "fitW": 36 } },
+        "2": { "tgt": [0, 4, -20], "dist": 94, "az": 26, "el": 30, "phone": { "tgt": [0, 4, -16], "az": 10, "el": 32, "fitW": 34 } },
+        "3": { "tgt": [0, 5, -20], "dist": 96, "az": 22, "el": 36, "phone": { "tgt": [0, 5, -16], "az": 8, "el": 40, "fitW": 34 } },
+        "4": { "tgt": [0, 5, -16], "dist": 98, "az": 8, "el": 40, "phone": { "tgt": [0, 5, -15], "az": 6, "el": 50, "fitW": 33 } },
+        "5": { "tgt": [0, 4, -12], "dist": 88, "az": 28, "el": 20, "phone": { "tgt": [0, 2, 4], "az": 12, "el": 26, "fitW": 33 } },
+        "6": { "tgt": [0, 4, -2], "dist": 80, "az": 16, "el": 12, "phone": { "tgt": [0, 2, 12], "az": 8, "el": 20, "fitW": 33 } },
+        "7": { "tgt": [5, 3, 4], "dist": 66, "az": 32, "el": 15, "phone": { "tgt": [4, 2, 14], "az": 14, "el": 22, "fitW": 33 } }
+      },
       "phases": {
         "1": "We clear the old pad, haul away the debris and set new footings, keeping the center open and safe for the tenants on either side.",
         "2": "The slab goes down, then the steel columns, girders and roof joists, and the tall entry parapet that gives the store its presence.",
@@ -84,6 +93,15 @@
       "name": "Strip-center store",
       "short": "Strip center",
       "tagline": "A tenant build-out inside an existing strip-center shell. Step inside to see it come together.",
+      "cams": {
+        "1": { "tgt": [0, 2, -9], "dist": 50, "az": 22, "el": 42, "phone": { "tgt": [0, 2, -10], "az": 8, "el": 50, "fitW": 14 } },
+        "2": { "tgt": [0, 2.5, -9], "dist": 48, "az": 30, "el": 36, "phone": { "tgt": [0, 2.5, -10], "az": 10, "el": 44, "fitW": 14 } },
+        "3": { "tgt": [0, 3, -9], "dist": 50, "az": 16, "el": 42, "phone": { "tgt": [0, 3, -11], "az": 6, "el": 52, "fitW": 14 } },
+        "4": { "tgt": [0, 2.5, -9], "dist": 52, "az": 6, "el": 46, "phone": { "tgt": [0, 2.5, -9], "az": 4, "el": 58, "fitW": 13 } },
+        "5": { "tgt": [0, 2.5, -1], "dist": 38, "az": 24, "el": 18, "phone": { "tgt": [0, 2, 3], "az": 10, "el": 24, "fitW": 13 } },
+        "6": { "tgt": [0, 2.5, 3], "dist": 32, "az": 8, "el": 9, "phone": { "tgt": [0, 2, 6], "az": 6, "el": 16, "fitW": 12 } },
+        "7": { "tgt": [1, 1.5, 8], "dist": 40, "az": 30, "el": 16, "phone": { "tgt": [1, 1.5, 11], "az": 14, "el": 22, "fitW": 13 } }
+      },
       "phases": {
         "1": "The previous tenant's fit-out comes out: old walls, ceilings and finishes, down to the shell, with the storefront boarded and the neighbors undisturbed.",
         "2": "Metal studs lay out the new plan: the sales floor, a stockroom, restrooms and an office, framed to the tenant's drawings.",
@@ -112,6 +130,15 @@
       "name": "Pad building",
       "short": "Pad",
       "tagline": "A ground-up retail pad building with a drive-thru lane, on its own pad site in a shopping center.",
+      "cams": {
+        "1": { "tgt": [0, 0.5, 0], "dist": 56, "az": 36, "el": 36, "phone": { "tgt": [0, 0.5, 0], "az": 20, "el": 40, "fitW": 20 } },
+        "2": { "tgt": [0, 1.5, 0], "dist": 46, "az": 40, "el": 28, "phone": { "tgt": [0, 1.5, 0], "az": 22, "el": 32, "fitW": 15 } },
+        "3": { "tgt": [0, 2, 0], "dist": 44, "az": 32, "el": 32, "phone": { "tgt": [0, 2, 0], "az": 18, "el": 34, "fitW": 15 } },
+        "4": { "tgt": [0, 2.5, 0], "dist": 46, "az": 24, "el": 44, "phone": { "tgt": [0, 2.5, 0], "az": 12, "el": 48, "fitW": 14 } },
+        "5": { "tgt": [0, 2.5, 2], "dist": 42, "az": 30, "el": 20, "phone": { "tgt": [0, 1.5, 6], "az": 16, "el": 26, "fitW": 14 } },
+        "6": { "tgt": [0, 2.5, 4], "dist": 40, "az": 30, "el": 11, "phone": { "tgt": [0, 1.5, 9], "az": 14, "el": 18, "fitW": 14 } },
+        "7": { "tgt": [-2, 1.5, 9], "dist": 40, "az": -14, "el": 16, "phone": { "tgt": [-2, 1.5, 12], "az": -10, "el": 22, "fitW": 14 } }
+      },
       "phases": {
         "1": "We clear and grade the pad, bring in utilities and pour the footings, with erosion control around the site from day one.",
         "2": "The slab is poured and the walls, roof framing and the tower element at the entry are framed and braced.",

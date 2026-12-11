@@ -1,6 +1,6 @@
 // B. Inline store in a strip centre: a tenant build-out inside an existing shell. The bay is 12 x 24 m
 // (x -6..6, z -24..0); four dimmed neighbour bays share the walkway canopy. The interior is the point.
-import { rng, bay, park, reserve, lightPole } from './common.js';
+import { rng, bay, park, reserve, regulars, lightPole } from './common.js';
 import { pickup, toilet, crew, pallet, joist, hung, mullions, signBand, rolloff, board, pile } from './site.js';
 import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, roadRing, roofCap } from './retail.js';
 
@@ -61,7 +61,7 @@ export function build(b) {
 
   // ---- existing centre and shell (p 0) ----
   b.box({ p: 0, m: 'asphalt', ...ctx, a: 'fade' }, 72, 0.04, 31.5, 0, 0, 19.75);
-  b.box({ p: 0, m: 'asphalt', ...ctx, a: 'fade' }, 72, 0.04, 8, 0, 0, -28.5);
+  b.box({ p: 0, m: 'asphalt', ...ctx, a: 'fade' }, 72, 0.04, 8.5, 0, 0, -28.25);   // r9 M19: paved up to the rear wall (a sliver of lawn showed)
   b.box({ p: 0, m: 'concrete', s: false }, 64, 0.15, 4, 0, 0, 2);
   for (const sx of [-1, 1]) {
     b.box({ p: 0, m: R('ghost', sx < 0 ? 'r_nbr' : 'r_brick') }, 23.85, 6.8, 24, sx * 18.075, 0, -12);
@@ -73,7 +73,7 @@ export function build(b) {
   }
   b.box({ p: 0, m: R('roof', 'r_trimP') }, 60.4, 0.35, 3, 0, 4.0, 1.5);
   for (let x = -30; x <= 30; x += 6) b.cyl({ p: 0, m: R('wall', 'r_trimP'), e: false }, 0.16, 4.0, x, 0.15, 2.8, 'y', 8);
-  b.box({ p: 0, m: R('concrete', 'r_asphL'), s: false }, 11.75, 0.15, 23.75, 0, 0, -12);   // the old slab, dark with age (it showed as a pale veil under the joists)
+  b.box({ p: 0, m: R('concrete', 'r_slab'), s: false }, 11.75, 0.15, 23.75, 0, 0, -12);   // the old slab: worn grey concrete (r9 M18: as asphalt it was a near-black void; pale concrete showed as a veil under the joists)
   const so = { p: 0, m: R('wall', 'r_brick'), solid: true };
   b.wall(so, -6, Z, 6, Z, 6.8, 0.25);
   b.wall(so, -6, Z, -6, 0, 6.8, 0.25);
@@ -88,11 +88,13 @@ export function build(b) {
     const cut = { p: [0, 5], v: 'orbit', a: 'drop', e: false };
     b.box({ ...cut, m: 'r_deck' }, 12.2, 0.06, 9, 0, SH, -19.5); b.box({ ...cut, m: 'r_form' }, 12.2, 0.1, 9, 0, SH + 0.06, -19.5); b.box({ ...cut, m: 'r_tpo' }, 12.2, 0.04, 9, 0, SH + 0.16, -19.5);
   } else b.box({ p: [0, 5], m: R('roof', 'r_tpo'), v: 'orbit', a: 'drop' }, 12.2, 0.25, 9, 0, SH, -19.5);
+  if (b.photo) b.box({ p: [0, 5], v: 'orbit', a: 'fade', e: false, s: false, m: 'r_ghost' }, 11.75, 0.04, 15.1, 0, SH + 0.14, -7.45);   // r9 M8: the rest of the roof as a ghosted deck (same cut-away as the anchor and the pad): the roof is on, the work shows through
   b.box({ p: [0, 5], m: R('roof', 'r_tpo'), v: 'walk', a: 'fade' }, 12.2, 0.25, 24, 0, SH, -12);
   b.box({ p: 6, m: R('roof', 'r_tpo'), a: 'fade' }, 12.2, 0.25, 24, 0, SH, -12);
   // the centre's lot (existing): sidewalk z 0..4, fire lane z 4..11, a head-to-head bay (11..22), a 7.3 m aisle and a
   // single row along the far edge, nose to the edge; curbed islands at the row ends and x +-11, poles on those islands
-  const lot = [bay(b, 6, 0, -32.4, 32.4, 16.5, { islands: [-11, 11], ada: 1, adaAt: 0 }), bay(b, 6, 0, -32.4, 32.4, 34.8, { rows: 's', islands: [-11, 11] })];
+  const runP = b.photo ? [0, 6, 0] : undefined;   // r9 M13: the neighbours' stalls are striped and in use in every phase; the run in front of the unit is restriped for opening day
+  const lot = [bay(b, 6, 0, -32.4, 32.4, 16.5, { islands: [-11, 11], ada: 1, adaAt: 0, runP }), bay(b, 6, 0, -32.4, 32.4, 34.8, { rows: 's', islands: [-11, 11], runP })];
   for (const x of [-11, 11]) for (const z of [16.5, 32]) lightPole(b, 0, x, z, 8);
 
   // ---- 1 Interior demolition ----
@@ -184,7 +186,8 @@ export function build(b) {
 
   // ---- 6 Opening day ----
   const slots = lot.flatMap((l) => l.slots);
-  reserve(slots, 2.75, 19.15);   // phase 7: the service van's stall
+  reserve(slots, 2.75, 19.15);   // phase 7: the service SUV's stall
+  if (b.photo) for (const sx of [-1, 1]) regulars(b, rng(31 + sx), slots.filter((s) => s.x * sx > 11), [sx * 18, 2], 5);   // r9 M13: five cars at each side's open stores, phases 1 to 7
   park(b, 6, rng(9), slots, [0, 2], 8, 40, 20, 52);
   for (const x of [-32.4, 32.4]) b.tree({ p: 6 }, x, 16.5, 5.5, 'deciduous');   // end caps (the far row's caps keep the poles' light clear)
   for (const x of [-9, 9]) b.box({ p: 6, m: 'concrete' }, 1.2, 0.7, 1.2, x, 0.15, 3.4);

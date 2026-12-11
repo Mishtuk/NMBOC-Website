@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { rng } from './common.js';
 import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, footRect, person, ground } from './retail.js';
 import { materials as SS } from './sunnyside.js';
+import { town } from './oceancity.js';
 import { asphaltTex, std } from '../real.js';
 
 const lazy = (f) => { let v; return () => (v ||= f()); };
@@ -58,7 +59,7 @@ export const materials = {
   r_lotN: () => { const m = std('#ffffff', 0.92, 0); m.map = lotTex(); m.userData.color = '#ffffff'; return m; },
   r_mull: plain('#3a3d40', 0.45, 0.5),        // dark grey storefront frames
   r_signF: plain('#1f5bd1', 0.5, 0.05),       // the recessed sign field
-  r_signBx: plain('#2a69e0', 0.35, 0.1),      // the generic sign box in it (blank)
+  r_signBx: plain('#eef0f1', 0.45, 0),        // the face of the generic sign cabinet in it (blank white acrylic: no name or logo)
   r_vinB: glow('#2459c9', 0.25),              // plain vinyl panels behind the glass (no text)
   r_vinW: glow('#f2f2ee', 0.3),
   r_frost: glow('#e6e8e8', 0.35),             // frosted film on the neighbours' glass
@@ -69,15 +70,6 @@ export const materials = {
   r_side: plain('#c8c2b2', 0.9), r_side2: plain('#a9b2b6', 0.9), r_side3: plain('#d9d2c0', 0.9),   // houses beyond
   r_shingle: plain('#55524e', 0.95),
 };
-
-/** Gable roof (ridge along x) over a w x d box whose top is y. */
-function gable(b, o, w, d, h, x, y, z) {
-  const s = new THREE.Shape([new THREE.Vector2(-d / 2 - 0.3, 0), new THREE.Vector2(d / 2 + 0.3, 0), new THREE.Vector2(0, h)]);
-  const g = new THREE.ExtrudeGeometry(s, { depth: w + 0.4, bevelEnabled: false });
-  g.deleteAttribute('uv');
-  g.rotateY(Math.PI / 2).translate(x - w / 2 - 0.2, y, z);
-  b.push(o, g);
-}
 
 export function build(b) {
   const p = 0, r = rng(31);
@@ -147,7 +139,10 @@ export function build(b) {
   for (const [a, c] of [[TX0, -7.1], [7.1, TX1]]) b.box(T, c - a, ST - SB, 1.2, (a + c) / 2, SB, (TF + FZT) / 2);
   b.box(o('r_signF'), 14.2, ST - SB, 1.05, 0, SB, (TF - 0.15 + FZT) / 2);                                  // sign field, recessed 0.15
   for (const [w, h, x, y] of [[14.3, 0.07, 0, SB], [14.3, 0.07, 0, ST - 0.07], [0.07, ST - SB, -7.12, SB], [0.07, ST - SB, 7.12, SB]]) b.box(o('r_coping', S), w, h, 0.06, x, y, TF - 0.15);   // its dark edge
-  b.box(o('r_signBx', { s: true }), 9.0, 2.3, 0.14, 0.2, 3.95, TF - 0.08);                                // the generic sign box (blank: no name or logo)
+  // the generic sign cabinet (blank: no name or logo). r9 M37: it was a box a shade lighter than the field, 7 cm proud, and read as a
+  // ghost image; now a real cabinet: aluminium returns standing 0.3 m off the field (they cast a shadow on it), a white face set in their frame
+  b.box(o('r_steel'), 9.0, 2.3, 0.3, 0.2, 3.95, TF);
+  b.box(o('r_signBx', S), 8.76, 2.06, 0.04, 0.2, 4.07, TF + 0.15);
   b.box(o('r_coping', S), TX1 - TX0 + 0.1, 0.14, 1.3, 0, TH, (TF + FZT) / 2);                              // dark coping cap
   for (const x of [TX0, TX1]) b.box(T, 0.3, TH - HW, -FZT + 0.2, x + (x < 0 ? 0.15 : -0.15), HW, FZT / 2 - 0.1);   // tower returns over the wing roofs
   b.box(o('r_tile'), TX1 - TX0, TH - ROOF, 0.3, 0, ROOF, FZT - 0.15);                                      // the tower's back (seen from the roof side)
@@ -214,27 +209,20 @@ export function build(b) {
   for (let k = 0; k < 7; k++) b.box(o('r_white', S), 0.4, 0.012, 5.4, -1.5 + k * 0.5, 0.046, 6.4);         // crosswalk over the fire lane to the store
   for (const x of [-3.875, 3.875]) b.box(o('r_bluepaint', S), 1.2, 0.012, 1.2, x, 0.046, 11.2);           // ADA stall markings (plain blue squares)
   // road round the lot, grass beyond
-  b.box(o('r_asphR', S), 170, 0.04, 11, 0, 0, LZ1 + 6.5);
+  b.box(o('r_asphR', S), 343, 0.04, 11, 0, 0, LZ1 + 6.5);
   b.box(o('r_cast', S), 170, 0.17, 0.25, 0, 0, LZ1 + 0.5);
-  b.box(o('r_white', S), 170, 0.01, 0.12, 0, 0.05, LZ1 + 6.5);
+  b.box(o('r_white', S), 343, 0.01, 0.12, 0, 0.05, LZ1 + 6.5);
   b.box(o('r_lotN', S), 12, 0.04, 50, -64, 0, -20); b.box(o('r_lotN', S), 12, 0.04, 50, 64, 0, -20);       // drives along the ends
   b.box(o('r_lotN', S), 140, 0.04, 10, 0, 0, Z0 - 5);                                                       // service drive behind
   for (const x of [-60, 60]) b.box(o('r_lotN', S), 10, 0.04, 44, x, 0, 25);
 
-  // ===== houses and trees round about (plain massing, no signs) =====
-  const SIDES = ['r_side', 'r_side2', 'r_side3', 'r_white'];
-  const house = (x, z, w, d) => {
-    b.box(o(SIDES[Math.floor(r() * SIDES.length)], S), w, 5.6, d, x, 0, z); gable(b, o('r_shingle', S), w, d, 2.2, x, 5.6, z);
-    for (const wx of [x - w / 4, x + w / 4]) for (const wy of [1, 3.8]) { b.box(o('r_white', S), 1.1, 1.4, 0.05, wx, wy - 0.06, z + d / 2 + 0.01); b.box(o('r_glass', S), 0.9, 1.2, 0.06, wx, wy, z + d / 2 + 0.02); }
-  };
-  for (let x = -70; x <= 70; x += 14) house(x + (r() - 0.5) * 3, 72 + r() * 3, 8 + r() * 2, 10);
-  for (let x = -66; x <= 66; x += 12) b.tree({ p }, x + (r() - 0.5) * 4, 62, 9, r() < 0.3 ? 'evergreen' : 'deciduous');
+  // ===== houses and trees round about (no signs). r9 M36: the houses stand on lots along streets (they were blank boxes dropped on the
+  // grass): a row facing the road in front, streets behind the store and beyond, and the blocks to either side past the cross streets =====
+  town(b, p, r, { sides: ['r_side', 'r_side2', 'r_side3', 'r_white'], doors: [o('r_coping', S), o('r_stake', S), o('r_steel', S), o('r_mulch', S)],
+    cross: [-80, 80], blocks: [[-166, -85.5], [-74.5, 74.5], [85.5, 166]], eye: [0, -2], far: 160, tall: 0, zs: [-14, 290],
+    streets: [[LZ1 + 6.5, 11, [-1], null, true], [LZ1 + 6.5, 11, [1], [0, 2], true], [-13, 8, [-1, 1], [0, 2]], [-80, 8], [113, 8], [-138, 8, [-1]]] });
+  for (let x = -66; x <= 66; x += 12) b.tree({ p }, x + (r() - 0.5) * 4, 62.6, 9, r() < 0.3 ? 'evergreen' : 'deciduous');
   for (let x = -66; x <= 66; x += 10) b.tree({ p }, x + (r() - 0.5) * 3, -50 - r() * 4, 10, r() < 0.4 ? 'evergreen' : 'deciduous');
-  for (let i = 0; i < 40; i++) {
-    const a = r() * Math.PI * 2, d = 95 + r() * 120, x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (z > 40 && Math.abs(x) < 25) continue;
-    house(x, z, 8 + r() * 3, 9 + r() * 3);
-  }
 
   // ===== cars (two dark SUVs right in front, as the photo), people =====
   const paints = ['rWhite', 'rSilver', 'rBlack', 'rGrey', 'rNavy', 'rWhite', 'rRed', 'rSlate', 'rSilver', 'rBlack'];

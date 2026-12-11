@@ -62,7 +62,7 @@ export const T = {
   stone: lazy(() => stoneTex()), conc: lazy(() => concreteTex()), grass: lazy(() => grassTex(6, 1024, true)),
   asphL: lazy(() => asphaltTex({ base: '#3a3b3e', m: 8, cracks: 3, patches: 2, blotches: 8, seed: 5, tracks: true })),   // fresh lot, as in 100736
   asphR: lazy(() => asphaltTex({ base: '#403d3a', m: 12, cracks: 4, patches: 2, blotches: 14, seed: 15, tracks: true, lightPatches: 3, stains: 8, sealed: 3 })),   // warm dark street, old patching, wet stains, sealed cracks (photos)
-  asphY: lazy(() => asphaltTex({ base: '#65676a', m: 8, S: 512, cracks: 4, patches: 2, blotches: 10, seed: 25 })),
+  asphY: lazy(() => { const t = asphaltTex({ base: '#65676a', m: 31, S: 1024, cracks: 9, patches: 2, blotches: 9, seed: 25 }); t.map.rotation = t.bump.rotation = 0.52; return t; }),   // r9 M27: a 31 m tile turned 30 degrees (was 8 m, square to the yard: its blotches repeated as a grid)
   roof: lazy(() => membraneTex('#3b4048', 7)), roofF: lazy(() => membraneTex('#59606a', 17)), door: lazy(() => doorTex()), chain: lazy(() => chainTex()), twig: lazy(() => twigTex()), blob: lazy(() => blobTex()), aoStrip: lazy(() => aoTex()), farm: lazy(() => farmTex(41, true)), foam: lazy(() => foamTex()),
 };
 const maps = (m, t, bump = 0) => { m.map = t.map; if (t.bump && bump) { m.bumpMap = t.bump; m.bumpScale = bump; } return m; };
@@ -108,14 +108,16 @@ export const materials = {
   r_car: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.32, metalness: 0.45, envMapIntensity: 0.9, clearcoat: 1, clearcoatRoughness: 0.08, vertexColors: true }); m.userData.color = '#ffffff'; return m; },
   // crown cards: an alpha map of fine twigs only (see twigTex), purple-grey, alpha-to-coverage (MSAA) so far cards fade to a thin haze
   // instead of snapping to leaf shapes; alpha is boosted 1.6x in the shader (an even 30 % grey haze at range, not dark specks)
-  r_twig: () => { const m = std('#4a6431', 1); m.alphaMap = T.twig().alphaMap; Object.assign(m, { alphaToCoverage: true, side: THREE.DoubleSide }); m.userData.color = '#4a6431';   // r6: summer leaf green (was bare purple-grey #403b3a)
-   
+  // r9 M6: the summer leaves are solid masses now (r_crown); these cards are the bare winter twigs only (snow seasons), so purple-grey again
+  r_twig: () => { const m = std('#403b3a', 1); m.alphaMap = T.twig().alphaMap; Object.assign(m, { alphaToCoverage: true, side: THREE.DoubleSide }); m.userData.color = '#403b3a';
     m.customProgramCacheKey = () => 'twigcover';
     m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a *= min(1.0, texture2D(alphaMap, vAlphaMapUv).g * 1.6);'); };
     return m; },
   r_farm: () => {   // fades out toward the lot: the lawn's own texture shows inside ~120 m, the farmland takes over beyond ~190 m
     const m = maps(std('#ffffff', 1), T.farm()), c = rot([10, 0, 0]);
     Object.assign(m, { transparent: true, depthWrite: false }); m.userData.color = '#ffffff';
+    m.userData.overlay = true;   // r9 M27: always blended (the stage turned a landed piece opaque, so the fade was a hard circle at 100 m)
+    m.userData.ground = true;    // far ground: follows the lawn (a hook for the stage's ground colour, r9 M1)
     m.customProgramCacheKey = () => 'farmfade';
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -137,6 +139,16 @@ export const materials = {
     return m; }, r_edge: plain('#4f6a34', 1), r_mh: plain('#4e4438', 0.9), r_mhR: plain('#3a3530', 0.9), r_mhC: plain('#8a8780', 0.9), r_yel2: plain('#c9a227', 0.7),
   r_sh1: plain('#1d2a4a', 0.85), r_sh2: plain('#a89878', 0.85), r_sh3: plain('#6a6d72', 0.85), r_sh4: plain('#d8d8d4', 0.85), r_jeans: plain('#3c4a5e', 0.9),
   r_red: plain('#c23a30', 0.5, 0.1), r_yellow: plain('#e0b81c', 0.55), r_stain: plain('#625d52', 0.9), r_mulch: plain('#2a2118', 1),
+  // r9 M6 / M26 / M33: foliage as solid, smooth-shaded masses (tree crowns, shrubs, conifer boughs), coloured per vertex (shaded underneath and
+  // inside, lit on top). No alpha: nothing to sort, speckle or shimmer. Leaf light and shade is three octaves of smooth world-space noise (0.6 m clumps
+  // always; 0.2 m sprays inside 90 m; 6 cm leaves inside 34 m), so each octave is gone before it is smaller than a pixel.
+  r_crown: () => { const m = std('#ffffff', 1); m.userData.color = '#ffffff'; m.customProgramCacheKey = () => 'crown';
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;\nfloat ch3(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }\nfloat cnz(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(ch3(i), ch3(i + vec3(1, 0, 0)), f.x), mix(ch3(i + vec3(0, 1, 0)), ch3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(ch3(i + vec3(0, 0, 1)), ch3(i + vec3(1, 0, 1)), f.x), mix(ch3(i + vec3(0, 1, 1)), ch3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }').replace('#include <color_fragment>', '#include <color_fragment>\nfloat cvd = length(vViewPosition); diffuseColor.rgb *= max(0.35, 1.0 + (cnz(vWp * 1.6) - 0.5) * 0.7 + (cnz(vWp * 5.5) - 0.5) * 0.55 * (1.0 - smoothstep(25.0, 90.0, cvd)) + (cnz(vWp * 17.0) - 0.5) * 0.5 * (1.0 - smoothstep(8.0, 34.0, cvd)));');
+    };
+    return m; },
+  r_mulchL: plain('#5b4a37', 1),
   r_ada: plain('#3e63a8', 0.8), r_bluepaint: plain('#27559f', 0.45, 0.2), r_cont: plain('#2f5f9a', 0.6, 0.3), r_contR: plain('#8a8c8f', 0.6, 0.3),
 };
 const groundTex = lazy(() => { const g = T.grass().map.clone(); g.repeat.set(1400 / 20, 1400 / 20); g.needsUpdate = true; return g; });   // beyond 125 m the farmland ring (build) covers it
@@ -721,20 +733,47 @@ export function build(b) {
   b.cyl({ p, m: 'r_white', e: false }, 0.16, 0.08, 66.8, 0.62, 22, 'y', 10);
   b.cyl({ p, m: 'r_red', e: false }, 0.06, 0.4, 66.8, 0.4, 22, 'x', 8);
 
-  // trees (photos 100711 / 100736): tall dormant crowns 15 to 18 m, a low fork, tapered branching skeletons (4 levels, each
-  // segment two bent sub-segments narrowing to 0.7 of its base), and the crown as a volume of fine-twig cards inside an
-  // ellipsoid, thickest toward its outer shell. Young staked trees are four or five whips and no cards.
+  // trees (photos 100711 / 100736, Earth 9/2025): 15 to 17 m shade trees with a low fork and a tapered branching skeleton (6 levels, each
+  // limb two bent sub-segments narrowing to 0.7 of its base). r9 M6: in leaf, the crown is a mass of smooth lumps set on the ends of the
+  // third and fourth order limbs, so it follows the skeleton, is full from every side and has no alpha cards (those were pale, see-through
+  // and shimmered). In the snow seasons the leaves go, and the two finest limb orders and a haze of twig cards show instead.
+  const SNOWY = ['snow', 'christmas'], LEAFY = ['normal'];
   const vn = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
   const cross = (a, c) => [a[1] * c[2] - a[2] * c[1], a[2] * c[0] - a[0] * c[2], a[0] * c[1] - a[1] * c[0]];
   const _tq = new THREE.Quaternion(), _tm = new THREE.Matrix4(), _tu = new THREE.Vector3(0, 1, 0), _td = new THREE.Vector3(), _tp = new THREE.Vector3(), _ts = new THREE.Vector3(1, 1, 1);
-  const seg = (a, e, r0, r1, m) => {   // tapered limb a -> e (radius r0 at a, r1 at e)
+  const seg = (a, e, r0, r1, m, season) => {   // tapered limb a -> e (radius r0 at a, r1 at e)
     _td.set(e[0] - a[0], e[1] - a[1], e[2] - a[2]);
     const len = _td.length(), g = new THREE.CylinderGeometry(r1, r0, len, 5, 1, true).deleteAttribute('uv');
     _tq.setFromUnitVectors(_tu, _td.normalize());
     g.applyMatrix4(_tm.compose(_tp.set((a[0] + e[0]) / 2, (a[1] + e[1]) / 2, (a[2] + e[2]) / 2), _tq, _ts));
-    b.push({ p, m, e: false, s: false, a: 'drop' }, g);
+    b.push({ p, m, e: false, s: false, a: 'drop', season }, g);
   };
-  const twigCards = (cx, cy, cz, Rh, Rv, n, size) => {   // n alpha cards inside the ellipsoid, each sprouting outward, 2.5 to 4 m (x size / 3.2)
+  // one foliage lump: a 42-vertex ball with every vertex pushed in or out a little (so no two silhouettes match), smooth normals
+  const lumpProto = [0, 1].map((detail) => {   // [small (12 vertices, 20 faces), full (42, 80)]
+    const g = new THREE.IcosahedronGeometry(1, detail); g.deleteAttribute('uv'); g.deleteAttribute('normal');
+    const m = mergeVertices(g), pos = m.attributes.position, lr = rng(303 + detail);
+    for (let i = 0; i < pos.count; i++) { const k = 0.84 + lr() * 0.32; pos.setXYZ(i, pos.getX(i) * k, pos.getY(i) * k, pos.getZ(i) * k); }
+    return m;
+  });
+  const _lc = new THREE.Color(), _lb = new THREE.Color();
+  // a lump of radius rh (rv up) at (x, y, z). cen / R: the centre and radius of the whole mass it belongs to: vertices low in it or facing
+  // into it are shaded (down to 0.5), the top and the outside are lit (to 1.1). o: push options (material r_crown, vcol).
+  const lump = (o, x, y, z, rh, rv, cen, R, hex, small = false) => {
+    const g = lumpProto[small ? 0 : 1].clone().rotateX(tr() * 6.2832).rotateY(tr() * 6.2832).scale(rh, rv, rh).translate(x, y, z);
+    g.computeVertexNormals();
+    const pos = g.attributes.position, nor = g.attributes.normal, col = new Float32Array(pos.count * 3);
+    _lb.set(hex).offsetHSL((tr() - 0.5) * 0.035, 0, (tr() - 0.5) * 0.03);
+    for (let i = 0; i < pos.count; i++) {
+      const dx = pos.getX(i) - cen[0], dy = pos.getY(i) - cen[1], dz = pos.getZ(i) - cen[2], l = Math.hypot(dx, dy, dz) || 1;
+      const out = Math.max(0, (dx * nor.getX(i) + dy * nor.getY(i) + dz * nor.getZ(i)) / l), t = Math.min(1, Math.max(0, dy / R * 0.5 + 0.5));
+      _lc.copy(_lb).multiplyScalar(0.46 + 0.36 * t + 0.28 * out * Math.min(1, l / R));
+      col[i * 3] = _lc.r; col[i * 3 + 1] = _lc.g; col[i * 3 + 2] = _lc.b;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    b.push(o, g);
+  };
+  const LEAF = { p, m: 'r_crown', e: false, a: 'drop', vcol: true, season: LEAFY }, SHRUB = { p, m: 'r_crown', e: false, a: 'drop', vcol: true };
+  const twigCards = (cx, cy, cz, Rh, Rv, n, size) => {   // winter only: n alpha cards of fine twigs inside the ellipsoid, each sprouting outward
     for (let i = 0; i < n; i++) {
       const th = tr() * 6.2832, ph = Math.acos(2 * tr() - 1), k = 0.2 + 0.8 * Math.cbrt(tr());   // fills the whole dome, a little thicker toward the shell
       const d = [Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)], sz = (1.9 + tr() * 1.2) * size;
@@ -743,11 +782,11 @@ export function build(b) {
       _tq.setFromUnitVectors(_tu, _td.set(...up));
       const g = new THREE.PlaneGeometry(sz, sz).rotateY(tr() * 6.2832).rotateX((tr() - 0.5) * 1.2).rotateZ((tr() - 0.5) * 1.2);
       g.applyMatrix4(_tm.compose(_tp.set(pt[0], pt[1], pt[2]), _tq, _ts));
-      b.push({ p, m: 'r_twig', e: false, s: false, a: 'drop' }, g);
+      b.push({ p, m: 'r_twig', e: false, s: false, a: 'drop', season: SNOWY }, g);
     }
   };
-  const bigTree = (x, z, H, cards = 130) => {
-    const k = H / 16, lens = [0.17 * H, 0.37 * H, 0.26 * H, 0.18 * H, 0.127 * H, 0.09 * H], r0 = 0.28 * k;
+  const bigTree = (x, z, H, hex = '#4d6534', cards = 90) => {
+    const k = H / 16, lens = [0.17 * H, 0.37 * H, 0.26 * H, 0.18 * H, 0.127 * H, 0.09 * H], r0 = 0.28 * k, tips = [];
     const grow = (p0, d0, level, r) => {
       const len = lens[level], m = level < 2 ? 'r_birch' : 'r_bark';
       let q = p0, d = d0, rr = r;
@@ -755,9 +794,10 @@ export function build(b) {
       for (let i = 0; i < 2; i++) {   // two sub-segments, a +-8 deg bend each, narrowing to 0.7 r
         d = vn([d[0] + (tr() - 0.5) * 0.28, d[1] + (tr() - 0.5) * 0.28, d[2] + (tr() - 0.5) * 0.28]);
         const e = [q[0] + d[0] * len / 2, q[1] + d[1] * len / 2, q[2] + d[2] * len / 2], r1 = r * (i ? 0.7 : 0.85);
-        seg(q, e, rr, r1, m);
+        seg(q, e, rr, r1, m, level >= 4 ? SNOWY : undefined);   // the two finest orders only show bare (in leaf they are inside the crown)
         q = e; rr = r1; pts.push(q); rads.push(r1);
       }
+      if (level >= 2 && level <= 4) tips.push([q, level]);
       if (level >= 5) return;
       const n = level === 0 ? 2 + (tr() < 0.5 ? 1 : 0) : 3, az0 = tr() * 6.2832, [u, v] = (() => { const a = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], uu = vn(cross(d, a)); return [uu, cross(d, uu)]; })();
       for (let c = 0; c < n; c++) {
@@ -765,16 +805,24 @@ export function build(b) {
         const o = pts[i0].map((w, j) => w + (pts[i0 + 1][j] - w) * f);
         const th = ((25 + tr() * 15) * Math.PI) / 180, az = az0 + (c * 6.2832) / n + (tr() - 0.5) * 0.7;
         const cd = vn([0, 0, 0].map((_, j) => d[j] * Math.cos(th) + (u[j] * Math.cos(az) + v[j] * Math.sin(az)) * Math.sin(th) + (j === 1 ? 0.14 : 0)));
-        grow(o, cd, level + 1, (level === 0 ? 0.6 : 0.6) * r);
+        grow(o, cd, level + 1, 0.6 * r);
       }
     };
     grow([x, 0, z], vn([(tr() - 0.5) * 0.12, 1, (tr() - 0.5) * 0.12]), 0, r0);
-    twigCards(x, 0.62 * H, z, 0.4 * H, 0.33 * H, cards, k * 1.0);   // crown dome: width 0.8 H, base about 0.29 H (4.6 m on 16 m)
+    // the crown: its centre and reach from the limb ends, then a lump on every third-order end and on two in three fourth-order ends
+    const cen = [0, 1, 2].map((j) => tips.reduce((s, [q]) => s + q[j], 0) / tips.length), R = Math.max(...tips.map(([q]) => Math.hypot(q[0] - cen[0], q[1] - cen[1], q[2] - cen[2]))) + 0.08 * H;
+    tips.forEach(([q, level], i) => {   // second-order ends: the inner mass; third: the main clumps; fourth: small sprays on the outside
+      if (level === 4 && i % 3 === 0) return;
+      const rh = (level === 2 ? 0.17 + tr() * 0.03 : level === 3 ? 0.1 + tr() * 0.03 : 0.076 + tr() * 0.036) * H, out = level === 4 ? 0.03 : 0;
+      lump(LEAF, q[0] + (q[0] - cen[0]) * out, q[1] + (q[1] - cen[1]) * out, q[2] + (q[2] - cen[2]) * out, rh, rh * (0.62 + tr() * 0.2), cen, R, hex);
+    });
+    lump(LEAF, cen[0], cen[1] - 0.02 * H, cen[2], 0.21 * H, 0.16 * H, cen, R, hex);   // a core mass: no daylight straight through the middle
+    twigCards(x, 0.62 * H, z, 0.4 * H, 0.33 * H, cards, k * 1.0);
   };
-  bigTree(-37.4, 12.5, 16); bigTree(-21.1, 27.3, 17); bigTree(22.3, 25.7, 15);
+  bigTree(-37.4, 12.5, 16); bigTree(-21.1, 27.3, 17, '#465f31'); bigTree(22.3, 25.7, 15, '#536a35');
   const young = (x, z) => {
-    seg([x, 0, z], [x, 2.2, z], 0.05, 0.035, 'r_birch');   // staked sapling: a trunk and four or five tapered whips
-    const n = 4 + (tr() < 0.5 ? 1 : 0), a0 = tr() * 6.2832;
+    seg([x, 0, z], [x, 2.2, z], 0.05, 0.035, 'r_birch');   // staked sapling: a trunk and four or five tapered whips, each ending in a small tuft of leaves
+    const n = 4 + (tr() < 0.5 ? 1 : 0), a0 = tr() * 6.2832, cen = [x, 3.3, z];
     for (let i = 0; i < n; i++) {
       const th = 0.2 + tr() * 0.35, az = a0 + (i * 6.2832) / n + tr() * 0.5, len = 1.7 + tr() * 0.6;
       let q = [x, 2.1, z], d = vn([Math.sin(th) * Math.cos(az), Math.cos(th), Math.sin(th) * Math.sin(az)]), r = 0.03;
@@ -783,18 +831,43 @@ export function build(b) {
         const e = [q[0] + d[0] * len / 2, q[1] + d[1] * len / 2, q[2] + d[2] * len / 2];
         seg(q, e, r, r * (j ? 0.45 : 0.7), 'r_bark'); q = e; r *= j ? 0.45 : 0.7;
       }
+      const rh = 0.3 + tr() * 0.14; lump(LEAF, x + (q[0] - x) * 0.7, q[1] - 0.3, z + (q[2] - z) * 0.7, rh, rh * 1.15, cen, 1.3, '#5b7438', true);
     }
-    b.cyl({ p, m: 'r_mulch', e: false, s: false, a: 'fade' }, 0.8, 0.04, x, 0, z, 'y', 12);
-    for (const d of [-0.5, 0.5]) b.cyl({ p, m: 'r_wood', e: false, s: false }, 0.03, 1.6, x + d, 0, z, 'y', 5);
-    b.box({ p, m: 'r_white', e: false, s: false }, 1.0, 0.04, 0.03, x, 1.3, z);   // the tie between the stakes
+    lump(LEAF, x, 3.0, z, 0.48, 0.62, cen, 1.3, '#5b7438', true); lump(LEAF, x, 3.75, z, 0.36, 0.5, cen, 1.3, '#5b7438', true);   // an upright young crown
+    b.cyl({ p, m: 'r_mulchL', e: false, s: false, a: 'fade' }, 0.6, 0.04, x, 0, z, 'y', 12);   // a ring of brown mulch (was near-black and read as a dot from above)
+    for (const d of [-0.5, 0.5]) b.cyl({ p, m: 'r_wood', e: false, s: false, fine: true }, 0.03, 1.6, x + d, 0, z, 'y', 5);
+    b.box({ p, m: 'r_white', e: false, s: false, fine: true }, 1.0, 0.04, 0.03, x, 1.3, z);   // the tie between the stakes
   };
   [-30, -18, -6, 8, 20, 32, 44, 56].forEach((x, i) => young(x, i % 2 ? 52 : 48.5));
   for (const z of [-19, -10, -1, 8, 17]) young(65, z);
   young(56.5, 41); young(61, 47.5);
+  // r9 M26: a spruce is a stack of drooping bough skirts, not three cones: each tier a fan from the stem out to a jagged rim (long boughs
+  // and short ones in turn, the long ones hanging lower), smooth-shaded, dark at the stem and under the tier above, lighter at the tips,
+  // closed underneath by a dark cap. tiers x 4 x segs triangles.
+  const spruce = (o, x, z, h, tiers = 10, segs = 9, shade = 1, wide = 1) => {
+    const y0 = h * 0.09, R0 = h * (0.19 + tr() * 0.035) * wide, step = (h - y0) / tiers, n = segs * 2;
+    for (let i = 0; i < tiers; i++) {
+      const f = i / tiers, r = R0 * Math.pow(1 - f, 0.9) + h * 0.012, yr = y0 + step * i, ya = Math.min(h, yr + step * (i === tiers - 1 ? 1 : 2.15)), a0 = tr() * 6.2832;
+      const P = [0, ya, 0], C = [0.62, 0.62, 0.62], I = [];
+      for (let k = 0; k < n; k++) {   // rim: long boughs (even k) and short ones between them
+        const a = a0 + (k / n) * 6.2832, long = k % 2 === 0, rr = r * (long ? 0.92 + tr() * 0.2 : 0.6 + tr() * 0.14), yy = yr - (long ? r * (0.2 + tr() * 0.12) : -r * 0.08);
+        P.push(Math.cos(a) * rr, yy, Math.sin(a) * rr); const c = long ? 1.22 + tr() * 0.14 : 0.86; C.push(c, c, c);
+      }
+      for (let k = 0; k < n; k++) I.push(0, 1 + ((k + 1) % n), 1 + k);
+      const c0 = n + 1;   // underside cap: its own rim vertices (a crisp edge), dark toward the stem
+      for (let k = 0; k < n; k++) { P.push(P[(1 + k) * 3], P[(1 + k) * 3 + 1], P[(1 + k) * 3 + 2]); C.push(0.5, 0.5, 0.5); }
+      P.push(0, yr + r * 0.25, 0); C.push(0.3, 0.3, 0.3);
+      for (let k = 0; k < n; k++) I.push(c0 + n, c0 + k, c0 + ((k + 1) % n));
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+      g.setAttribute('color', new THREE.Float32BufferAttribute(C.map((c) => c * shade * (0.9 + 0.2 * f)), 3));
+      b.push({ ...o, vcol: true }, g.translate(x, 0, z));
+    }
+  };
   const pine = (x, z, h) => {
     const k = h * (0.85 + tr() * 0.3);
-    b.cyl({ p, m: 'r_bark', e: false, a: 'drop' }, 0.2, k * 0.3, x, 0, z, 'y', 6, 0.12);
-    for (let i = 0; i < 6; i++) b.cyl({ p, m: 'r_pine', e: false, a: 'drop' }, k * (0.36 - i * 0.05) + 0.2, k * 0.34, x, k * (0.12 + i * 0.13), z, 'y', 9, 0);
+    b.cyl({ p, m: 'r_bark', e: false, a: 'drop' }, 0.03 * k, k * 0.22, x, 0, z, 'y', 6, 0.02 * k);
+    spruce({ p, m: 'r_pine', e: false, a: 'drop' }, x, z, k);
   };
   for (const [x, z, h] of [[-55, -30, 9], [-57, -22, 11], [-54, -14, 8], [-58, -6, 10], [-55, 2, 9], [-57, 10, 11], [-54, 18, 8], [-56, -38, 10], [-58, -46, 9]]) pine(x, z, h);
 
@@ -803,20 +876,18 @@ export function build(b) {
   const cx0 = 10, cz0 = 0;
   b.push({ p, m: 'r_farm', s: false, a: 'fade' }, new THREE.RingGeometry(100, 700, 72, 4).rotateX(-Math.PI / 2).translate(cx0, 0.05, cz0));
   const ts = rng(5);
-  const blob = () => { const g = new THREE.IcosahedronGeometry(1, 1); g.deleteAttribute('uv'); g.deleteAttribute('normal'); const m = mergeVertices(g); m.computeVertexNormals(); return m; };   // smooth, not faceted
+  const FAR = { p, m: 'r_crown', e: false, s: false, a: 'fade', vcol: true };
   for (let i = 0; i < 230; i++) {   // tree line 250 to 400 m out, in clumps with gaps
     const a = ts() * Math.PI * 2, d = 250 + ts() * 150;
     if (Math.sin(a * 5 + 1) + Math.sin(a * 11) * 0.5 < -0.6) continue;   // gaps
-    const tx = cx0 + Math.cos(a) * d, tz = cz0 + Math.sin(a) * d, th = 8 + ts() * 6, conifer = ts() < 0.55;
-    const o = { p, e: false, s: false, a: 'fade' };
-    if (conifer) { const w = 3 + ts() * 2; b.cyl({ ...o, m: 'r_tline' }, w, th, tx, 0, tz, 'y', 6, 0.4); b.cyl({ ...o, m: 'r_tlineD' }, w * 1.02, th * 0.32, tx, 0, tz, 'y', 6, w * 0.7); }   // two-tone: a darker lower ring
-    else {   // deciduous clump: three or four smooth squashed blobs merged, darker underneath
-      const w = 4 + ts() * 2, nb = 3 + (ts() < 0.5 ? 1 : 0);
-      for (let q = 0; q < nb; q++) {
-        const a2 = ts() * 6.2832, d2 = ts() * w * 0.45, bw = w * (0.55 + ts() * 0.3);
-        b.push({ ...o, m: 'r_tline2' }, blob().scale(bw, th * (0.16 + ts() * 0.06), bw).translate(tx + Math.cos(a2) * d2, th * (0.46 + ts() * 0.1), tz + Math.sin(a2) * d2));
-      }
-      b.push({ ...o, m: 'r_tlineD' }, blob().scale(w * 0.8, th * 0.12, w * 0.8).translate(tx, th * 0.3, tz));
+    const tx = cx0 + Math.cos(a) * d, tz = cz0 + Math.sin(a) * d, th = 8 + ts() * 6, conifer = ts() < 0.34;
+    if (conifer) spruce({ p, m: 'r_tline', e: false, s: false, a: 'fade' }, tx, tz, th * 1.25, 3, 5, 1.1, 1.45);   // r9 M26: the near spruces' bough tiers, three of them and fuller (was a cone on a darker ring)
+    else {   // a broadleaf tree as four lumps (r9: was three or four flat discs over a dark one): two for the crown, a small one on its shoulder, a shaded one to the ground
+      const a2 = ts() * 6.2832, cen = [tx, th * 0.55, tz], hex = ts() < 0.5 ? '#44592f' : '#4c6133';
+      lump(FAR, tx, th * 0.6, tz, th * 0.36, th * 0.34, cen, th * 0.5, hex);
+      lump(FAR, tx + Math.cos(a2) * th * 0.27, th * 0.5, tz + Math.sin(a2) * th * 0.27, th * 0.29, th * 0.27, cen, th * 0.5, hex);
+      lump(FAR, tx - Math.cos(a2) * th * 0.2, th * 0.8, tz - Math.sin(a2) * th * 0.2, th * 0.2, th * 0.18, cen, th * 0.5, hex, true);
+      lump(FAR, tx, th * 0.2, tz, th * 0.24, th * 0.22, cen, th * 0.5, hex, true);
     }
   }
   for (const [x, z, w, d] of [[225, -5, 40, 60], [235, 80, 36, 50], [30, -175, 60, 40], [-75, -190, 60, 40]]) {   // light-grey warehouses, 6 m tall
@@ -838,7 +909,27 @@ export function build(b) {
     b.ico(f('r_skin'), 0.115 * tall, x, 1.63 * tall, z, 1);   // head
     b.contact(p, x, z, 0.6, 0.45, ry, 0.25);
   };
-  person(-1.4, 26.4, 0.2); person(1.1, 25.9, -0.4, 0.97); person(9.5, 25, Math.PI / 2, 1.03); person(14.2, 24.9, Math.PI / 2 + 0.2, 0.96); person(-26.6, 10.1, 0.3);   // two walking along the front walk
+  person(-1.4, 26.4, 0.2); person(1.1, 25.9, -0.4, 0.97); person(9.5, 25.5, Math.PI / 2, 1.03); person(14.2, 25.4, Math.PI / 2 + 0.2, 0.96); person(-26.6, 10.1, 0.3);   // two walking along the front walk
+
+  // r9 M33 (Street View 13): clipped shrubs in a mulch bed each side of the three front arches, and a sign post at the head of each
+  // accessible stall (white post, plain blue plate: no lettering)
+  const planting = (ax, wz, half) => {   // ax: the arch centre, wz: the wall face, half: how far the bed runs each side
+    for (const sd of [-1, 1]) {
+      const x0 = ax + sd * 2.45, x1 = ax + sd * half;
+      b.box({ p, m: 'r_mulchL', e: false, s: false, a: 'fade' }, Math.abs(x1 - x0), 0.09, 0.95, (x0 + x1) / 2, 0, wz + 0.5);
+      for (let u = 0.75, i = 0; u < half - 2.45 - 0.3; u += 1.45 + tr() * 0.25, i++) {
+        const sx = x0 + sd * u, big = i < 2, rh = big ? 0.72 + tr() * 0.1 : 0.45 + tr() * 0.1, hh = big ? 1.45 + tr() * 0.25 : 0.8 + tr() * 0.15;
+        lump(SHRUB, sx, hh * 0.52, wz + 0.52, rh, hh * 0.56, [sx, hh * 0.45, wz + 0.5], hh * 0.7, big ? '#3f6630' : '#6f8a64');
+      }
+    }
+  };
+  planting(0.5, pz1, 8.6); planting(-25.2, bz1 + 0.2, 5.0); planting(25.7, bz1 + 0.2, 5.0);
+  for (const s of slots) if (s.row === rows[0] && ada.has(s) && !s.taken) {
+    const sx = s.mid + (NZ - s.row.z) * TAN, post = { p, m: 'r_white', e: false, s: false, fine: true };
+    b.cyl(post, 0.03, 2.1, sx, 0.06, NZ - 0.45, 'y', 6);
+    b.box({ p, m: 'r_ada', e: false, s: false, fine: true }, 0.3, 0.45, 0.02, sx, 1.62, NZ - 0.42);
+    b.box(post, 0.3, 0.15, 0.02, sx, 1.44, NZ - 0.42);
+  }
 
   // corner monument sign on the lawn by the entry drive (owner photo 112834): cream face, dark blue frame and posts
   const navy = { p, m: 'r_navy' };

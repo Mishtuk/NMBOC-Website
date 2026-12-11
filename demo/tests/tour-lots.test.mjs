@@ -26,7 +26,9 @@ test('anchor: small screens leave out the sub-pixel detail, car paints ride as v
   assert.ok(count(false) < count(true) * 0.75, 'phones get far fewer pieces');
   const b = new Builder();
   anchor.build(b);
-  const cars = [...b.groups.values()].filter((g) => g.mat === 'car');
-  assert.equal(cars.length, 1, 'every car body in one group');
+  const cars = [...b.groups.values()].filter((g) => g.mat === 'car' && !g.move);   // r9 M2: the service SUV drives in, so its body is a mesh of its own
+  assert.equal(cars.length, 1, 'every parked car body in one group');
+  assert.equal([...b.groups.values()].filter((g) => g.mat === 'car' && g.move === 'van').length, 1, 'the service SUV: one black body');
+  assert.ok(b.logo && b.logo.w > 0.5, 'the NMBOC mark for its front doors');
   assert.ok(cars[0].vc && cars[0].geos.every((g) => g.attributes.color), 'each piece carries its paint');
 });

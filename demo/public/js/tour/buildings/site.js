@@ -196,8 +196,8 @@ function ik(a, t, l1, l2, pole) {
 /** A worker with joints (human proportions, 1.75 m): thighs and shins, upper arms and forearms bent at the knee and elbow, boots, a torso shirt under a
  *  slightly larger hi-vis vest shell, a head, and a hard hat (a dome with a 3 cm brim and a short peak). Three poses by seed k: standing (one leg
  *  0.15 m forward, elbows bent 15 to 30 degrees), carrying a board in both hands, kneeling and bending over the work. y: standing level. */
-export function worker(b, p, x, z, ry, k = 0.3, tall = 1, y = 0) {
-  const f = local(b, x, z, ry), o = { p, e: false, s: false, a: 'drop' }, pose = Math.floor(k * 100) % 3;
+export function worker(b, p, x, z, ry, k = 0.3, tall = 1, y = 0, civ = false) {   // civ: a shopper (retail.person): standing, no vest, hair for a hard hat
+  const f = local(b, x, z, ry), o = { p, e: false, s: false, a: 'drop' }, pose = civ ? 0 : Math.floor(k * 100) % 3;
   const shirt = 'r_sh' + (1 + Math.floor(k * 4) % 4), legs = k < 0.5 ? 'r_jeans' : 'r_ppant', S = (v) => [v[0] * tall, y + v[1] * tall, v[2] * tall];
   const pt = (A, B, r, m, seg = 6) => b.pipe({ ...o, m }, f.P(...S(A)), f.P(...S(B)), r * tall, seg);
   // [hip height, hip z, torso pitch (rad, forward)], left and right ankle, left and right hand
@@ -219,7 +219,7 @@ export function worker(b, p, x, z, ry, k = 0.3, tall = 1, y = 0) {
     b.frustum({ ...o, m }, (w(t0) + g) * tall, (d(t0) + g) * tall, (w(t1) + g) * tall, (d(t1) + g) * tall, L * Math.cos(pitch) * tall, q[0], base[1], q[2], ry, L * Math.sin(pitch) * tall);
   };
   taper(shirt, 0, 0.5, 0);
-  taper(k > 0.5 ? 'r_vesto' : 'r_vest', 0.1, 0.47, 0.04);
+  if (!civ) taper(k > 0.5 ? 'r_vesto' : 'r_vest', 0.1, 0.47, 0.04);
   pt(sh, neck.map((v, i) => v + tdir[i] * 0.14), 0.05, 'r_skin', 6);   // neck
   for (const [sd, hand] of [[-1, hL], [1, hR]]) {   // arms: upper arm 0.3, forearm 0.27, elbows bent back
     const [el, hh] = ik([sd * 0.22, sh[1] - 0.04, sh[2]], hand, 0.3, 0.27, [sd * 0.4, -0.2, -1]);
@@ -230,6 +230,7 @@ export function worker(b, p, x, z, ry, k = 0.3, tall = 1, y = 0) {
   const hd = neck.map((v, i) => v + tdir[i] * 0.15 + (i === 2 ? 0.03 : 0));   // head, ahead of the shoulders when bending
   b.ico({ ...o, m: 'r_skin' }, 0.105 * tall, ...f.P(...S(hd)), 1);
   const hat = { ...o, m: k * 7 % 1 > 0.5 ? 'r_white' : 'r_yellow' }, hq = f.P(...S([hd[0], hd[1] + 0.05, hd[2]]));
+  if (civ) { b.cyl({ ...o, m: 'r_dark' }, 0.108 * tall, 0.075 * tall, hq[0], hq[1] - 0.015 * tall, hq[2], 'y', 8, 0.06 * tall); b.contact(p, x, z, 0.6, 0.45, ry, 0.25); return; }   // hair
   b.cyl(hat, 0.125 * tall, 0.05 * tall, hq[0], hq[1], hq[2], 'y', 10, 0.115 * tall);   // dome: two stacked tapers
   b.cyl(hat, 0.115 * tall, 0.06 * tall, hq[0], hq[1] + 0.05 * tall, hq[2], 'y', 10, 0.04 * tall);
   b.cyl(hat, 0.155 * tall, 0.02 * tall, hq[0], hq[1], hq[2], 'y', 10);   // brim, 3 cm wider than the dome
@@ -276,21 +277,12 @@ export function mullions(b, p, cx, w, y0, h, z, doorAt = cx) {
   b.box(o, 0.05, tr - 0.1, 0.1, doorAt, y0 + 0.04, z + 0.14);
 }
 /** A blank sign band set back 5 cm in a 10 cm frame, with a dark raceway line underneath: it casts a contact line, not a flat sticker. */
-export function signBand(b, p, cx, y, w, h, z, panel = 'r_sign', a = 'drop', text = false) {
+export function signBand(b, p, cx, y, w, h, z, panel = 'r_sign', a = 'drop') {
   const o = { p, e: false, s: false, a }, f = { ...o, m: 'r_frame', s: true };
   b.box({ ...o, m: panel, s: true }, w, h, 0.05, cx, y, z);
   b.box(f, w + 0.2, 0.1, 0.14, cx, y + h, z); b.box(f, w + 0.2, 0.1, 0.14, cx, y - 0.1, z);
   for (const sx of [-1, 1]) b.box(f, 0.1, h + 0.2, 0.14, cx + sx * (w / 2 + 0.05), y - 0.1, z);
   b.box({ ...o, m: 'r_dark' }, w * 0.8, 0.1, 0.16, cx, y - 0.24, z - 0.02);   // raceway
-  if (text) {   // generic channel-letter blocks (a wordmark stand-in: no name, no logo): cream bars of varying width on the panel
-    let x = cx - w * 0.34;
-    for (let i = 0; i < 9 && x < cx + w * 0.34 - 0.2; i++) {
-      const lw = (0.22 + 0.12 * ((i * 5) % 4)) * (h / 1.0) + 0.1;
-      b.box({ ...o, m: 'r_white' }, lw, h * 0.46, 0.04, x + lw / 2, y + h * 0.27, z + 0.04);
-      if (i % 3 === 1) b.box({ ...o, m: panel }, lw * 0.4, h * 0.16, 0.05, x + lw / 2, y + h * 0.42, z + 0.045);   // counter of the letter
-      x += lw + 0.1 * (h / 1.0 + 0.5);
-    }
-  }
 }
 
 // ---------- demolition ----------

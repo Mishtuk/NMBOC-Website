@@ -1,6 +1,6 @@
 // A. Anchor store in a shopping centre: ~25,000 sq ft box (50 x 46 m), tall parapet entry, dimmed neighbours, parking.
 // Units are metres. The storefront faces +z; the box spans x -25..25, z -46..0.
-import { rng, bay, park, reserve, lightPole } from './common.js';
+import { rng, bay, park, reserve, regulars, lightPole } from './common.js';
 import { excavator, crane, pickup, boxTruck, toilet, crew, pallet, fence, hung, mullions, signBand, pile, board } from './site.js';
 import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, aoStrip, footRect, person, bed, farContext, roadRing, roofCap } from './retail.js';
 
@@ -33,7 +33,7 @@ export function build(b) {
   b.box({ p: 0, m: 'concrete', s: false }, 136, 0.15, 5, 0, 0, 2.5);
   for (const sx of [-1, 1]) {
     const cx = sx * 45;
-    b.box({ p: 0, m: 'ghost' }, 38, 7, 40, cx, 0, -20);
+    b.box({ p: 0, m: 'ghost' }, 38.8, 7, 40, cx - sx * 0.4, 0, -20);   // r9 M15: the neighbours abut the anchor (a 1 m strip of lawn showed between them)
     b.box({ p: 0, m: 'ghost' }, 14, 1.6, 1.2, cx + sx * 4, 7, -0.4);
     b.box({ p: 0, m: 'ghostGlass', e: false }, 28, 3.2, 0.1, cx, 0.15, 0.05);
     if (b.photo) { mullions(b, 0, cx, 28, 0.15, 3.2, 0.05); signBand(b, 0, cx, 4.3, 10, 1.1, 0.07, 'r_sign', 'fade'); }
@@ -45,7 +45,7 @@ export function build(b) {
   const BAYS = [17.5, 35.8, 54.1], SIDES = [[-61.6, -34, -6.4], [6.4, 34, 61.6]];
   const lot = [];
   for (const zc of BAYS) for (const [x0, mid, x1] of SIDES) {
-    lot.push(bay(b, 6, 0, x0, x1, zc, { islands: [mid], ada: zc === BAYS[0] ? 2 : 0, adaAt: Math.abs(x0) < Math.abs(x1) ? x0 : x1 }));
+    lot.push(bay(b, 6, 0, x0, x1, zc, { islands: [mid], ada: zc === BAYS[0] ? 2 : 0, adaAt: Math.abs(x0) < Math.abs(x1) ? x0 : x1, runP: b.photo ? (x0 < 0 ? [0, 6] : [6, 0]) : undefined }));   // r9 M13: the neighbours' half of the lot is in use in every phase; the store's own frontage is striped for opening day
     for (const x of [mid, Math.abs(x0) < Math.abs(x1) ? x0 : x1]) lightPole(b, 0, x, zc);
   }
   for (const sx of [-1, 1]) b.box({ p: 0, m: 'concrete', s: false }, 59, 0.15, 0.4, sx * 34.5, 0, 60.6);   // far curb, open at the spine
@@ -91,7 +91,7 @@ export function build(b) {
   for (const [x, y, z] of [[30, 0.5, -52], [30, 0.5, -53.1], [30, 1.45, -52.55]]) b.cyl({ p: [1, 2], m: C1, e: false }, 0.5, 2.4, x, y, z, 'x', 10);
   // site fence (until the storefront goes in) and dumpster
   for (const [x0, z0, x1, z1] of [[-27, -48, 27, -48], [-27, -48, -27, 4], [27, -48, 27, 4], [-27, 4, -6, 4], [6, 4, 27, 4]]) {
-    if (b.photo) fence(b, [1, 4], x0, z0, x1, z1);   // posts every 3 m, dark-green privacy screen
+    if (b.photo) fence(b, [1, z0 === z1 && z0 < 0 ? 3 : 4], x0, z0, x1, z1);   // posts every 3 m, dark-green privacy screen; r9 M14: the rear run comes down before the docks and their apron go in (it ran through them)
     else b.wall({ p: [1, 4], m: R('duct', 'r_chain'), e: false, s: false, a: 'fade' }, x0, z0, x1, z1, 1.8, 0.05);
   }
   b.box({ p: [1, 4], m: R('steel', 'r_pine') }, 2.6, 1.8, 6.8, 33, 0, 8.5, Math.PI / 2);   // dumpster in the staging lane, clear of the stalls
@@ -383,7 +383,7 @@ export function build(b) {
   b.box({ ...L5, fine: true }, 4.4, 0.02, 1.6, 0, 0.15, 1.2);         // walk-off mat
   for (let x = -7.5; x <= 7.6; x += 2.5) for (const z of [1.5, 3.2]) b.box(LT5, 0.4, 0.04, 0.4, x, 4.86, z);
   for (const x of [-7, -2.6, 2.6, 7]) b.strut(S5, [x, 5.2, 3.9], [x, 8.3, 1.82], 0.06);
-  b.box({ p: 5, m: 'wall', e: false }, 10.5, 0.28, 0.2, 0, 9.55, 2.06);     // raceway
+  if (!b.photo) b.box({ p: 5, m: 'wall', e: false }, 10.5, 0.28, 0.2, 0, 9.55, 2.06);     // raceway (r9 M16: not on the realistic band, where a cream bar across the middle read as struck-out lettering)
   const pack = (x, z, ry) => {
     b.box(S5, 0.42, 0.34, 0.26, x, 5.8, z, ry);
     b.box(LT5, 0.36, 0.04, 0.2, x - Math.sin(ry) * 0.02, 5.77, z - Math.cos(ry) * 0.02, ry);
@@ -430,7 +430,7 @@ export function build(b) {
     for (let x = -3.5; x <= 3.6; x += 1) b.box(paint, 0.5, 0.01, d, x, 0.04, z);
   for (const sx of [-1, 1]) b.box(paint, 58, 0.01, 0.12, sx * 33, 0.04, 5.4);   // fire-lane line along the curb
   const slots = lot.flatMap((l) => l.slots);
-  reserve(slots, 9.2, 20.15);   // phase 7: the service van's stall
+  reserve(slots, 9.2, 20.15);   // phase 7: the service SUV's stall
   // cart corrals: one stall wide at the run ends by the mid islands (parking-lots.md rule 11), open to the aisle
   for (const [x, z, sd] of [[31.2, 14.85, -1], [-31.2, 14.85, -1], [31.2, 38.45, 1], [-31.2, 33.15, -1]]) {
     reserve(slots, x, z);
@@ -445,6 +445,7 @@ export function build(b) {
     if (b.photo) for (const dy of [0.17, 0.33]) b.box({ p: 6, m: 'r_white', e: false, a: 'drop' }, dy > 0.2 ? 0.8 : 1.1, 0.06, 0.02, x, 1.15 + dy, zb + sd * 0.035);   // two light text bars
     b.box({ p: 6, m: 'duct', e: false, a: 'drop' }, 0.6, 0.95, 2.4, x, 0.05, zb + sd * 1.4);   // nested carts
   }
+  if (b.photo) for (const sx of [-1, 1]) regulars(b, rng(21 + sx), slots.filter((s) => s.x * sx > 34), [sx * 45, 3], 6);   // r9 M13: six cars at each open neighbour, phases 1 to 7
   park(b, 6, rng(4), slots, [0, 3], 10, 62, 18, 32);
   // the opening-day delivery: a box truck backed into the right dock
   if (b.photo) { boxTruck(b, 6, 3, D - 5.3, Math.PI); b.contact(6, 3, D - 5.3, 2.8, 9.8, 0, 0.8); }   // backed against the dock face, nose away from the wall
@@ -482,14 +483,13 @@ export function build(b) {
   if (b.photo) {
     // AO at every wall foot (the overcast light has no direct shade); the neighbours' fronts and the entry pylons too
     footRect(b, 2, -W, D, W, 0);
-    footRect(b, 0, 26, -40, 64, 0, 'W'); footRect(b, 0, -64, -40, -26, 0, 'E');
+    footRect(b, 0, 25.2, -40, 64, 0, 'W'); footRect(b, 0, -64, -40, -25.2, 0, 'E');
     // planting beds flanking the storefront, shrubs along the walk, and people for scale by the doors
     bed(b, 6, -24.3, 0.7, -10.9, 2.4, 1.4, 0.55, 0.15); bed(b, 6, 10.9, 0.7, 24.3, 2.4, 1.4, 0.55, 0.15);
     [[-3.2, 6.4, 0.3], [2.6, 7.6, -0.5], [-9.4, 3.2, 1.2], [5.4, 3.0, 2.2], [13.2, 8.2, 0.8]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.37) % 1, 0.96 + 0.05 * (i % 3)));
-    for (const sx of [-1, 1]) roofCap(b, sx * 45, -20, 38, 40, 7);
-    // dock side: bollards at the well, grime streaks under each scupper and the dock lights
+    for (const sx of [-1, 1]) roofCap(b, sx * 44.6, -20, 38.8, 40, 7);
+    // dock side: bollards at the well and a shade under each dock light (r9 M30: the grime streaks under the scuppers read as grey pilasters, gone)
     for (const [x, z] of [[-4.6, D - 1.4], [15.2, D - 1.4], [-4.6, D - 7.6], [15.2, D - 7.6]]) b.cyl({ p: 5, m: 'r_yellow', e: false, a: 'drop' }, 0.13, 1.0, x, 0, z, 'y', 8);
-    for (const x of [-21, -9, 17, 23]) aoStrip(b, 4, x - 0.3, D - 0.19, x + 0.3, D - 0.19, 7.7, 0, -5.4, 0);
     for (const x of DOCKS) aoStrip(b, 4, x + 1.55, D - 0.34, x + 1.95, D - 0.34, 3.7, 0, -2.6, 0);
     // crew, pickups, a portable toilet (above) and the material for each phase
     crew(b, [1, 1], [[10.5, -21, 3.4], [-8, -25, 1.2], [-2, -31, 0.3], [14, -31, 2.2], [-16, -14, 4.2], [20, -42, 1]]);

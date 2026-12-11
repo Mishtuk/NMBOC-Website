@@ -18,11 +18,11 @@ export const STALL = 2.75, DEPTH = 5.5;
 const ISLAND = 2.75;   // one stall wide
 
 /** A parking bay along x between end caps at x0 and x1 (island centres), head line at z = zc. rows: 'both' (head to head),
- *  'n' (one row on +z) or 's' (one row on -z). islands: interior island centres. Paint and the stall runs come in phase p;
+ *  'n' (one row on +z) or 's' (one row on -z). islands: interior island centres. Paint and the stall runs come in phase p
+ *  (runP: a phase per stall run instead, e.g. [0, 6]: the neighbours' run is already striped, the store's own comes with opening day);
  *  the curbed islands are part of the lot (phase isl). Returns { slots, islands }: slots [{ x, z, ry, row, run }] where a
  *  car sits centred and nose-in (row -1 / +1, run = stall run index); islands [{ x, z, end }]. */
-export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 0, adaAt = x0 } = {}) {
-  const paint = { p, m: 'stripe' };
+export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 0, adaAt = x0, runP } = {}) {
   const curb = { p: isl, m: 'concrete', s: false, e: false };
   const sides = rows === 'both' ? [-1, 1] : rows === 'n' ? [1] : [-1];
   const zl = rows === 'n' ? zc : zc - DEPTH, zh = rows === 's' ? zc : zc + DEPTH;
@@ -31,12 +31,13 @@ export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 
   stops.forEach((x, i) => {
     isles.push({ x, z: (zl + zh) / 2, end: i === 0 || i === stops.length - 1 });
     b.box(curb, ISLAND - 0.5, 0.15, zh - zl - 0.6, x, 0, (zl + zh) / 2);
-    if (b.remap) b.box({ p: isl, m: 'r_turf', e: false, s: false }, ISLAND - 1.1, 0.18, zh - zl - 1.2, x, 0, (zl + zh) / 2);   // planted: a kerb ring round turf
+    // planted (r9 M12): the lawn's own textured grass inside the kerb ring (was one flat bright-green slab); it takes the ground colour token with the lawn
+    if (b.remap) b.box({ p: isl, m: 'r_grass', e: false, s: false }, ISLAND - 1.1, 0.18, zh - zl - 1.2, x, 0, (zl + zh) / 2);
   });
   for (let i = 0; i < stops.length - 1; i++) {
     const a = stops[i] + ISLAND / 2, c = stops[i + 1] - ISLAND / 2;
     const n = Math.floor((c - a) / STALL + 1e-6);
-    const s0 = (a + c) / 2 - (n * STALL) / 2;
+    const s0 = (a + c) / 2 - (n * STALL) / 2, paint = { p: runP ? runP[i] : p, m: 'stripe' };
     for (let k = 0; k <= n; k++) b.box(paint, 0.1, 0.01, zh - zl - 0.4, s0 + k * STALL, 0.04, (zl + zh) / 2);   // stall lines
     if (rows === 'both') b.box(paint, n * STALL, 0.01, 0.1, (a + c) / 2, 0.04, zc);   // head line between the rows
     for (let k = 0; k < n; k++) for (const sd of sides) {
@@ -50,7 +51,7 @@ export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 
     const hatch = near[j * 3 + 1];
     if (!hatch) break;
     hatch.taken = true;
-    for (let h = -1; h <= 1; h += 0.5) b.box(paint, 0.08, 0.01, 1.8, hatch.x + h * 0.9, 0.04, zc + sides[0] * 2.75, Math.PI / 4);
+    for (let h = -1; h <= 1; h += 0.5) b.box({ p: runP ? runP[hatch.run] : p, m: 'stripe' }, 0.08, 0.01, 1.8, hatch.x + h * 0.9, 0.04, zc + sides[0] * 2.75, Math.PI / 4);
   }
   return { slots, islands: isles };
 }
@@ -78,7 +79,19 @@ export function park(b, p, r, slots, door, near = 12, far = 60, lod = 40, lod2 =
   }
 }
 
-/** Keep the stall at (x, z) free (the care visit's van parks there). */
+/** r9 M13: the open stores next door have customers in every phase. Parks `n` cars (far model, phase 0) in `slots`, nearest `door` first
+ *  with a few gaps, and marks those stalls taken so opening day's cars park round them. */
+export function regulars(b, r, slots, door, n) {
+  const near = slots.filter((s) => !s.taken).sort((u, v) => Math.hypot(u.x - door[0], u.z - door[1]) - Math.hypot(v.x - door[0], v.z - door[1]));
+  const bodies = ['rWhite', 'rGrey', 'rBlack'];   // three paints: each paint and phase range is one more draw call
+  for (let i = 0; i < near.length && n > 0; i++) {
+    if (r() < 0.45) continue;
+    const s = near[i]; s.taken = true; n--;
+    b.car({ p: 0, a: 'drop' }, s.x + (r() - 0.5) * 0.4, s.z + (r() - 0.5) * 0.4, s.ry + (r() - 0.5) * 0.08, bodies[Math.floor(r() * bodies.length)], RKINDS[Math.floor(r() * RKINDS.length)], 1);
+  }
+}
+
+/** Keep the stall at (x, z) free (the care visit's SUV parks there). */
 export function reserve(slots, x, z) {
   const s = slots.find((q) => Math.abs(q.x - x) < 0.2 && Math.abs(q.z - z) < 0.3);
   if (!s) throw new Error(`no stall at ${x}, ${z}`);
@@ -87,7 +100,7 @@ export function reserve(slots, x, z) {
 
 export function lightPole(b, p, x, z, h = 9) {
   if (b.retail) {   // dark bronze tapered pole on a concrete pedestal, two flat heads on arms
-    b.cyl({ p, m: 'r_frame', e: false }, 0.17, h - 0.6, x, 0.6, z, 'y', 8, 0.1);
+    b.cyl({ p, m: 'r_frame', e: false }, 0.1, h - 0.6, x, 0.6, z, 'y', 8, 0.07);   // r9 M29: 0.2 m at the base (was 0.34 m: a black column)
     b.box({ p, m: 'r_cast', e: false }, 0.75, 0.6, 0.75, x, 0, z);
     for (const sd of [-1, 1]) {
       b.box({ p, m: 'r_frame', e: false, s: false }, 1.0, 0.14, 0.42, x + sd * 0.6, h - 0.12, z);
