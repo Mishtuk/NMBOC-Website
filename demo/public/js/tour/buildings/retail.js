@@ -39,7 +39,7 @@ export const RIG = {
   exposure: { light: 1.08, dark: 1.42 },
   shadowR: 3, bg: 1, paint: 0.8,
 };
-export const FOG = [200, 820];   // clear air: the haze starts further out than under the HQ's overcast
+export const FOG = [150, 700];   // clear air. r8 G14: the haze is complete where the 1400 m ground plane ends (700 m), so the ground has no far edge, and starts at 150 m so the far tree lines (215 to 300 m) sit back in it (was 200 to 820)
 const lawn = lazy(() => { const g = grassTex(6, 1024, true).map; g.repeat.set(1400 / 20, 1400 / 20); g.needsUpdate = true; return g; });
 export const ground = () => ({ map: lawn() });
 

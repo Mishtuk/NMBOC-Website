@@ -19,6 +19,19 @@ export const config = {
 // painted tilt-up panels in a warm greige, EIFS entry tower, split-face wainscot, a dark teal sign band (no name, no logo)
 export const materials = makeMaterials({ panel: '#afa491', trim: '#716b60', eifs: '#b9b2a0', accent: '#245f96', nbr: '#bab4a7', topY: 8.9, center: [0, -10], block: '#8d8a84' });
 
+/** r8 G10: the finished storefront's front face as line segments [x0, y0, z0, x1, y1, z1, ...], for the Home hero's first drawing
+ *  only (stage.enableProgress, tools/blueprint.mjs): the glazing outline with its mullions and transom, and the entrance pair.
+ *  Front face only, no sign lettering. The numbers are those of "5 Fixtures and storefront" in build(); the sidewalk's own edge
+ *  is the sill line, and the sign band, canopy and parapet are already in the drawing as their own edges. */
+export function storefront() {
+  const z = 0.42, s = [], L = (x0, y0, x1, y1) => s.push(x0, y0, z, x1, y1, z);
+  L(-8.8, 4.75, 8.8, 4.75); L(-8.8, 0.15, -8.8, 4.75); L(8.8, 0.15, 8.8, 4.75);   // glazing: head and jambs
+  for (const x of [-6.6, -4.4, -2.2, 2.2, 4.4, 6.6]) L(x, 0.15, x, 4.75);          // mullions
+  L(-8.8, 2.5, 8.8, 2.5); L(0, 2.5, 0, 4.75);                                      // transom
+  L(-2.2, 2.18, 2.2, 2.18); L(0, 0.15, 0, 2.18);                                   // entrance: header and the doors' meeting line
+  return s;
+}
+
 export function build(b) {
   const W = 25, D = -46, H = 8.9;
   const ctx = { e: false, s: false };

@@ -50,7 +50,7 @@ export const config = {
     bg: 1,                 // sky background at full strength so it meets the fog at the horizon
     paint: 0.66,           // lot paint (#d9d8d0 x 0.66 = about #b4b3ac) worn through in places (stage.bakePaint)
   },
-  fog: [200, 820],        // clear air, as retail.js FOG
+  fog: [150, 700],        // clear air, as retail.js FOG (r8 G14)
   ground: () => ({ map: groundTex() }),
 };
 

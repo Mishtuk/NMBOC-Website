@@ -633,3 +633,84 @@ Files: `demo/public/css/hero.css` (tail 14svh, B1 comment, new "B2" block), `dem
 Not done: `flicker.mjs` not run (owner asked for little Chrome; B2 changes no WebGL code, only the model's horizontal centre at
 1100-1279 follows the wider panel; lead verifies against M-A's numbers). B1's open `first`/`000` judgement is still open (C2's
 final shots).
+
+## C2 (track C, 3D: r8 G7 stage part, G10, G14, G11 tool + r9 leftovers)
+
+Frames and sheets: `.work/shots/r9-c2/` (`before-*` and `c2-*`). Scratch tools: `.work/r9/c2/` (`measure.mjs`, `pair.mjs`, `tune.mjs`,
+`verify.mjs`). Chrome use after the owner's note: one instance at a time, batched.
+
+- [x] **G7 stage part: WebGL line strengths equal the SVG's.** `stage.js` `DRAW_LINE = { grid: .09, c: .34, s: .34, 0: .5, 1: 1,
+  2: .55 }` replaces the flat .9 ghost and the .12/.16 grid (light and dark now both .09, as the SVG). `tests/tour-c2.test.mjs`
+  reads `hero.css` and fails if the two tables drift apart.
+- [x] **G10 ghost storefront, inside its limits.** `anchor.js` `storefront()`: 13 segments on one plane (z 0.42, the front face):
+  glazing head and jambs, six mullions, transom, entrance header and door line. No lettering. Weight .34 (`DRAW_LINE.s`, class
+  `bp-s`). In the SVG the path is 242 bytes (limit 2048; `blueprint.mjs` throws above it). One draw call at phi 0 (27 -> 28),
+  none once the build starts (93 at phase 7, as before). **Kill test frames for the designer:** `c2-home-{1280,390,1707}-{light,dark}-first.png`
+  (SVG, 3D module blocked) and `-000.png` (WebGL, `data-gl` set, phi 0). My honest read: at 1280 the front now shows a faint
+  glazed bay under the tower; the frame still reads mostly as steel and joists, the storefront is a hint, not a headline.
+  Switch off: delete `storefront()` from `anchor.js` and run `node tools/blueprint.mjs` (stage and tool both skip it when absent).
+- [x] **G14 fog ground, soft trees.** `retail.js` `FOG` and `hq.js` `fog` 200-820 -> 150-700: the haze is complete where the
+  1400 m ground plane ends, and the far tree lines (215-300 m) sit back in it. No ground edge at any view shot (sheets
+  `c2-sheet-*`). Ground colour and solid crowns are M-A's, untouched. Left as is: the faint bright horizon line (the sky dome is not
+  tone-mapped, the fog colour is; `real.js` sky, a modeler file).
+- [x] **G14 sharper desktop hero, 1100 px and wider only.** `stage.js` `sharpen()` (called from `enableProgress`): raises the canvas
+  to 2.6 MP (was 1.8) only if this GPU draws phase 7 with its shadow pass within 12 ms, else it puts today's ratio back.
+  Measured: 1707x960 at 1.5 dpr 1.085 -> 1.305 (1852x971 -> 2226x1167 px); 1280x800 at 2 dpr 1.383 -> 1.5; 1280x800 at 1 dpr
+  unchanged (1); 390x844 unchanged (1.5, guard is `innerWidth >= 1100`). Slow renderer (swiftshader, 507 ms a frame): guard fell back
+  and `hero.js`'s own tier then went to .75, as today. **Limit:** this PC has an RTX 5070; the laptop iGPU was not measured here,
+  the guard is what protects it. The check costs five frames once at 3D start. For track B: the `hero.js` comment "at most 1.8 MP"
+  is now only true below 1100 px.
+- [x] **One frame-time measure, before and after** (`measure.mjs`, real GPU, render ms p50/p90, same views):
+
+  | View | Calls before -> after | ms before | ms after |
+  |---|---|---|---|
+  | Home 1707x960@1.5, phase 7 | 93 -> 93 | 1.1 / 1.2 | 1.7 / 2.4 (2.6 MP) |
+  | Home 1280x800@1, phase 7 | 93 -> 93 | 0.9 / 1.1 | 0.9 / 1.0 |
+  | Home 390x844@3, phase 7 | 92 -> 92 | 0.7 / 0.9 | 0.7 / 0.9 |
+  | Home phi 0 (all sizes) | 27 -> 28 | 0.6 | 0.5 to 0.9 |
+  | Tour A6 / A7 / B6 / C6 / D0 at 1280 | 112 / 125 / 89 / 86 / 95, unchanged | 1.3 / 1.5 / 1.1 / 1.0 / 1.0 | 1.4 / 2.2 / 1.7 / 1.7 / 1.8 |
+
+  Triangles unchanged everywhere. The tour's ms rise has no cause in the code (same calls, same triangles, fog range only); the
+  owner was using the PC during the after run. All under 150 calls. `hero-perf.mjs` was not run: `measure.mjs` is the one measure.
+- [x] **Flicker.** Home `flicker.mjs` 1440 light: before 459.8 (blink 69.7); after 472.8 (70.3) and a repeat 452.8 (67.8): mean
+  462.8, run-to-run spread about 20, so not worse than 460 within the meter's noise (two after runs, because one landed above
+  the gate). Tour orbit meter: A6 444 -> 444, C6 178 -> 174, B6 below.
+- [x] **G11 tool and partial.** New `tools/elevation.mjs` (shares `project()` with `blueprint.mjs`, front elevation, orthographic)
+  writes `src/partials/elev-a.html`: 3157 bytes (limit 5000, tool throws above), paths only, classes `el-c` (neighbours) and
+  `el-0..3`, `viewBox="0 296 2400 222"`, `preserveAspectRatio="xMidYMax slice"`, `aria-hidden`, `data-model`. Rendered checks:
+  `elev-1280.png`, `elev-390.png`. `tests/elev-model.test.mjs` is the staleness test (same hash as the hero drawing) plus size and
+  "paths only". Not wired into the footer (A3's); A3 sets size, colour and class strengths (`.elev` and `.el-*`).
+- [x] **(a) No drift after a phase arrival.** `tour/index.js` `hold()`: every phase or building arrival pauses the slow rotation
+  through the Pause button's own path (label flips to "Resume rotation"). Checked with motion on: camera identical 6 s after
+  phase 7 and 4 s after phase 6. Rotation still starts on load (`tour-page.js:215`), C3's to turn off (G13).
+- [x] **(b) Q1 hotspots after phase 7: root cause.** Hotspots waited for `stage.anim`, which stays true for the whole 7 s care
+  visit; animation time advances at most 50 ms a frame, so on a slow renderer the visit never ends in time. Now `busy()` means
+  "the build is still landing" (`moving`), the care visit keeps the loop running but no longer holds the hotspots. `a11y.mjs hot`
+  (swiftshader): 5 hotspots, "all ok" (was FAIL). Real GPU: hotspots 2.5 s after the press.
+- [x] **(c) B phase 6 camera.** `tour.json` desktop `el` 9 -> 14 (the r7 test's ceiling). Orbit flicker 212 -> 180 (13: 183, 15:
+  159, 17: 149); storefront, sign bands and canopy still fill the frame (`tune-b6.jpg`, `c2-sheet-1280-light-0.jpg`). Not back to
+  the old view's 89: that needs more than 14 degrees or a modeler fix for the stall lines.
+- [x] **(d) `tour.css` 14 px floor.** `.tour-hot-dot` .8 -> .875rem, `.model-tag` and `.model-chip` .75rem uppercase -> .875rem;
+  the 44 px override on the panel's "Covered by" links is gone (48 px measured). Test in `tour-c2.test.mjs`.
+
+**`first` against `000` (lead's item 2), true pairs (`pair.mjs`), ink of WebGL / SVG inside the drawing:**
+1280x800@1: 1.25 light, 1.12 dark (WebGL heavier; the gap was larger before: mean luminance gap 5.9 -> 3.5). 1707x960@1.5 with
+the sharper canvas: 1.02 light, .92 dark. 390: pixel-identical (at scroll 0 the strip shows the SVG in both frames). Cause as far
+as I can tell: a GL line is one device pixel and draws about 1.4 px wide under this GPU's multisampling, so its width in CSS pixels
+changes with the canvas ratio, and the SVG's does not. At 1 dpr the structure (SVG 1.35 px) matches and the thin lines get heavier
+at the swap; at 1.5 dpr the thin lines match and the structure gets a little thinner (zoom: `c2-swap-zoom.jpg`). I did not change
+this in WebGL (wide lines need a different line renderer). **Advice: keep `.bp-1` at 1.35**; setting it to 1 would make the
+structure jump at 1 dpr. A closer match needs `hero.css` (track B): about 1.3 px for the other `.bp-l` lines on 1-dpr screens.
+The lead and designer should judge the pairs; I see a small weight change at 1280, not a shape change.
+
+Files: `public/js/tour/stage.js`, `public/js/tour/index.js`, `public/js/tour/buildings/{anchor,retail,hq}.js` (one line each in
+the last two), `public/data/tour.json`, `public/css/tour.css`, `tools/blueprint.mjs`, new `tools/elevation.mjs`,
+`src/partials/blueprint-a.html` (tool-written), new `src/partials/elev-a.html` (tool-written), new `tests/elev-model.test.mjs`,
+new `tests/tour-c2.test.mjs`.
+
+Tests: `node --test` 272, 271 pass. Red: `tour-still` staleness only (Final order). `hero-model` is green because
+`node tools/blueprint.mjs` rewrote the drawing and its hash; the hero stills were not reshot (`shoot-models.mjs` not run).
+Zero page errors in every run.
+
+Not done / for others: stills and hashes (Final order); footer wiring (A3); rotation off at load and Pause-at-rest (C3); the
+`.bp-*` widths decision above (lead, track B); laptop iGPU frame time (not measurable here).

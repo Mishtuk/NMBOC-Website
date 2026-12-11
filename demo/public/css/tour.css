@@ -85,7 +85,7 @@
 .tour-hot-dot {
   display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
   background: var(--accent); color: var(--accent-ink); border: 2px solid var(--surface);
-  font-size: 0.8rem; font-weight: 600;
+  font-size: 0.875rem; font-weight: 600;   /* r9: the 14 px floor (was 12.8 px) */
 }
 .tour-hot-l {
   position: absolute; left: 44px; top: 50%; transform: translateY(-50%); white-space: nowrap;
@@ -208,7 +208,7 @@
 /* 8.6 project models: per store type, one placeholder card per job (line drawing of the type + town); a card opens the type */
 .model-chip {
   display: inline-block; margin-top: var(--s-3, 1rem); padding: 2px 8px; background: var(--surface); color: var(--text); border: 1px solid var(--line);
-  font: 600 0.75rem/1.6 var(--font-body); letter-spacing: 0.04em; text-transform: uppercase;
+  font: 600 0.875rem/1.6 var(--font-body);   /* r9: the 14 px floor (was 12 px uppercase) */
 }
 .model-groups { display: grid; gap: var(--s-5, 2.25rem); margin-top: var(--s-4, 1.5rem); }
 .model-group h3 { margin: 0; }
@@ -432,8 +432,7 @@
 /* 700-1099: control row under the stage: hint, then Play all and Previous | Next on one left-aligned line */
 .tour-page .tour-under { margin-block: 0; }
 
-/* panel sections (all widths): Covered by label on its own line, links in a row, each 44px tall */
-@media (min-width: 1100px) { .tour-page .tour-panel .covered a { min-height: 44px; } }   /* phones keep the 48px target (site.css) */
+/* panel sections (all widths): Covered by label on its own line, links in a row, each a 48px target (site.css; r9 scan S19: the 44px desktop override is gone) */
 .tour-page .tour-panel [data-tp-kicker] { font-size: .875rem; }
 
 /* r7 K11, phones: every control in 2 rows (it was 4, plus the hint between them). Row 1: Orbit | Walk, zoom, then Reset view and
@@ -571,7 +570,7 @@ html:not(.js) .tour-picker { display: none; }   /* no script: the picker does no
 .tour-jobchip[hidden] { display: none; }
 /* r6 ad-2 item 4: a job with its own 3D model shows that model's still, tagged (the old dark-mode invert was for line drawings: photos stay as shot) */
 .model-tag { position: absolute; left: 8px; top: 8px; padding: 2px 8px; background: var(--surface); color: var(--text); border: 1px solid var(--line);
-  font: 600 0.75rem/1.6 var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; }
+  font: 600 0.875rem/1.6 var(--font-body); }   /* r9: the 14 px floor (was 12 px uppercase) */
 
 /* ---------- r7 item 1 (K1, K11, K12, K10) ---------- */
 /* K11: under the stepper, wherever it shows numbers only (phones), the chosen phase in words: "06 Opening day" (ui.js bandHTML) */

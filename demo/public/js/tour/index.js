@@ -171,7 +171,7 @@ export async function mountTour(rootEl, opts = {}) {
       const list = (state.phase === 7 && !asBuilt ? b.hotspots || [] : [])   // DESIGN 8: hotspots belong to phase 7 (ongoing care) only
         .filter((h) => h.phases.includes(7) && anchors[h.anchor])
         .map((h) => ({ ...h, anchor: anchors[h.anchor] }));
-      if (stage.anim && list.length) {   // they appear only once the transition has settled (the latest call wins)
+      if (stage.busy() && list.length) {   // they appear only once the transition has settled (the latest call wins); the care visit plays on meanwhile
         hot.set([]);
         stage.onSettle = () => { hot.set(list); stage.dirty = true; stage.kick(); };
       } else {
@@ -207,11 +207,23 @@ export async function mountTour(rootEl, opts = {}) {
     stage.whenSettled(() => { if (gen === flagGen) flagT = setTimeout(() => f.classList.remove('is-on'), 200); });
   }
 
+  // r9: the slow rotation is the viewer's choice. Each phase lands on its own framing (tour.json cams), so a change of phase or
+  // building pauses the rotation (the button then offers Resume): an arrival is never followed by a drift off that framing.
+  function setPaused(p) {
+    if (!stage) return;
+    stage.paused = p;
+    stage.setAutoRotate(stage.autoRotate);
+    if (ui.pause) ui.pause.innerHTML = pauseHTML(t, p);
+    stage.kick();
+  }
+  const hold = () => { if (stage && stage.autoRotate && !stage.paused) setPaused(true); };
+
   const api = {
     setBuilding(id) {
       if (!ids.includes(id) || id === state.building) return;
       state.building = id;
       if (stage) stage.setBuilding(id, state.phase);
+      hold();
       sync();
       showFlag();
     },
@@ -221,6 +233,7 @@ export async function mountTour(rootEl, opts = {}) {
         state.building = phaseBuilding;
         state.phase = n;
         if (stage) stage.setBuilding(phaseBuilding, n);
+        hold();
         sync();
         showFlag();
         return;
@@ -232,6 +245,7 @@ export async function mountTour(rootEl, opts = {}) {
         // r7 K1: under reduced motion a phase change is one cut to that building and phase as a link opens it, the framing included
         // (phases 1-2 sit closer), so the canvas always matches the panel and no Reset is needed. With motion the camera keeps its glide.
         if (stage.reduced && state.view === 'orbit') stage.resetView(true);
+        hold();
       }
       sync();
       showFlag();
@@ -336,12 +350,6 @@ export async function mountTour(rootEl, opts = {}) {
     }, { capture: true, passive: false });
 
     if (ui.pause) {
-      const setPaused = (p) => {
-        stage.paused = p;
-        stage.setAutoRotate(stage.autoRotate);
-        ui.pause.innerHTML = pauseHTML(t, p);
-        stage.kick();
-      };
       const showPause = () => { ui.pause.hidden = !(stage.autoRotate && !rm.matches); };
       on(ui.pause, 'click', () => setPaused(!stage.paused));
       showPause();

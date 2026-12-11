@@ -138,7 +138,13 @@ function unToneMap(col) {
   for (let i = 0; i < 40; i++) { const o = neutral(c); c = c.map((v, j) => Math.max(0, v + (t[j] - o[j]))); }
   return new THREE.Color(c[0], c[1], c[2]);
 }
-const PROG_GHOST = { day: 0.12, draw: 0.9 };
+const PROG_GHOST = { day: 0.12 };   // hero: line strength of the finished-store drawing once the daylight is up
+// r8 G7: the drawing's line strengths (phi 0), the same numbers as the SVG first paint (.bp-* in hero.css), so nothing changes when
+// the canvas takes over. grid: 5 m grid; c: context (neighbours, lot); then the finished store by build rank, 0: site,
+// 1: structure (reads first), 2: systems and finishes. s (r8 G10): the storefront's front face, at the context weight.
+export const DRAW_LINE = { grid: 0.09, c: 0.34, s: 0.34, 0: 0.5, 1: 1, 2: 0.55 };
+// r8 G14 (r7 K5): the sharper Home hero, desktop path only. See Stage.sharpen.
+const DESK = { minW: 1100, budget: 2.6e6, ms: 12 };
 // Phase 7 care visit (owner 2026-12-05: "a little guy in a truck ... a little handyman that will come and fix the store,
 // just walking in"). Hero: driven by phi (van 6.3-6.7, walk 6.7-6.97, so scrolling back reverses it); tour: plays once.
 const CARE_DUR = 7;   // s on the tour
@@ -434,8 +440,10 @@ export class Stage {
     this.kick();
   }
 
-  /** True while pieces or the camera are still moving. */
-  busy() { return !!(this.anim || this.tween); }
+  /** True while a transition is still running: pieces rising or sinking, their glow, the light, a camera flight. The phase 7 care
+   *  visit is not part of it: it plays on for seconds after the build has landed (r9: the hotspots waited for the van to park,
+   *  7 s at best and with no end in sight on a slow renderer, where a frame's time step is capped). */
+  busy() { return !!(this.moving || this.tween); }
 
   bakeLayer(b, l) {
     if (l.mat.map) return;
@@ -491,7 +499,8 @@ export class Stage {
     if (this.cur.curves.van && (instant || this.reduced)) { this.cur.careK = this.phase === 7 ? 1 : 0; this.placeCare(this.cur, careTour(this.cur.careK)); }
     this.applyContact();
     this.applyLit();
-    this.anim = !instant || this.leaving.size > 0 || (this.phase === 7 && this.cur.careK < 1);
+    this.moving = !instant || this.leaving.size > 0;
+    this.anim = this.moving || (this.phase === 7 && this.cur.careK < 1);
     this.dirty = this.shadowDirty = true;
   }
 
@@ -625,17 +634,18 @@ export class Stage {
       if (!busy) { this.drop(b); if (!this.leaving.size) this.frameSun(this.cur.config.shadow.r); }
       busy = busy || was;
     }
+    if (this.litK !== this.litTarget) {
+      this.litK = this.litTarget > this.litK ? Math.min(1, this.litK + dt / ENTER) : Math.max(0, this.litK - dt / ENTER);
+      this.applyLit();
+      busy = true;
+    }
+    this.moving = busy;   // the transition itself (busy(), onSettle); the care visit below keeps the loop running, nothing waits for it
     const cb = this.cur;
     if (cb.curves.van) {   // the care visit plays once while phase 7 shows; it rewinds only once the van has faded out
       const on = this.phase === 7, van = cb.groups.find((g) => g.move === 'van');
       const k = on ? (this.reduced ? 1 : Math.min(1, cb.careK + dt / CARE_DUR)) : van.t > 0 ? cb.careK : 0;
       if (k !== cb.careK || busy) { cb.careK = k; this.placeCare(cb, careTour(k)); }
       if (on && k < 1) busy = true;
-    }
-    if (this.litK !== this.litTarget) {
-      this.litK = this.litTarget > this.litK ? Math.min(1, this.litK + dt / ENTER) : Math.max(0, this.litK - dt / ENTER);
-      this.applyLit();
-      busy = true;
     }
     if (!busy) this.anim = false;
     return busy;
@@ -647,7 +657,7 @@ export class Stage {
     if (this.prog) return;
     if (!this.cur || this.cur.id !== 'A') this.setBuilding('A', 6, true);
     this.prog = { k, phi: 0, last: null };
-    this.anim = false; this.tween = null;
+    this.anim = this.moving = false; this.tween = null;
     this.cancelReturn();
     this.setAutoRotate(false);
     this.controls.enabled = false;
@@ -657,8 +667,17 @@ export class Stage {
       if (g.lines && g.from > 0 && shownIn(g, 6, 'orbit')) {   // the finished store as a drawing: each group's own edges, a second material
         g.ghost = new THREE.LineSegments(g.lines.geometry, new THREE.LineBasicMaterial({ transparent: true }));   // writes depth, as the edges do
         g.ghost.renderOrder = ORDER.ghost;
+        g.ghostK = DRAW_LINE[Math.min(2, Math.max(0, rank(g.mat)))];   // r8 G7: its strength in the drawing
         cur.root.add(g.ghost);
       }
+    }
+    // r8 G10: the finished storefront's front face (glazing and entry outlines) in the first drawing only, at the context weight,
+    // so the first frame reads as a store. Gone with the drawing (by phi 1): the phases build the real one.
+    const front = BUILDINGS[cur.id].storefront;
+    if (front) {
+      this.front = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(front(), 3)), new THREE.LineBasicMaterial({ transparent: true }));
+      this.front.renderOrder = ORDER.ghost;
+      cur.root.add(this.front);
     }
     this.grid = new THREE.GridHelper(240, 48);   // 5 m drawing grid
     this.grid.material.vertexColors = false;
@@ -684,6 +703,25 @@ export class Stage {
       this.rings.push(m);
     }
     this.applyPalette(this.palette);
+    if (window.innerWidth >= DESK.minW && this.palette) this.sharpen();
+  }
+
+  /** r8 G14 (r7 K5): a sharper Home hero on the desktop path only (below 1100 px the ratio is today's). The canvas goes up to
+   *  DESK.budget drawn pixels, but only if this GPU still draws the heaviest phase, shadow pass included, within DESK.ms: room to
+   *  spare inside a 16.7 ms frame, so the visitor's frame time stays the old one. A GPU that cannot keeps today's ratio (the
+   *  laptop iGPU took about 15 ms at 1.8 MP). Timed the way hero.js times its own tier; hero.js's slow tier and watchdog still apply. */
+  sharpen() {
+    const r = this.renderer, was = r.getPixelRatio();
+    const up = pickRatio(this.canvas.clientWidth, this.canvas.clientHeight, { max: this.budgetOpts.max, budget: DESK.budget });
+    if (!(up > was + 0.01)) return;
+    const set = (v) => { r.setPixelRatio(v); this.resize(); };
+    set(up);
+    this.setProgress(7);
+    const g = r.getContext(), px = new Uint8Array(4), ts = [];
+    for (let i = 0; i < 5; i++) { this.shadowDirty = true; const t = performance.now(); this.render(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); ts.push(performance.now() - t); }
+    this.sharpMs = ts.slice(2).sort((a, b) => a - b)[1];   // median of the last three: the first two frames build shaders
+    if (this.sharpMs > DESK.ms) set(was);
+    this.setProgress(0);
   }
 
   /** phi 0..7, already damped by the page: pieces, camera, light accents and contact shadows all follow this one value. */
@@ -702,7 +740,6 @@ export class Stage {
       l.k = l.target = groupT({ from: l.from, to: l.to, mat: 'wall' }, phi);
       if (l.k > 0) this.bakeLayer(this.cur, l);
     }
-    const gb = PROG_GHOST.day + (PROG_GHOST.draw - PROG_GHOST.day) * (1 - smooth((phi - 0.2) / 0.8));
     const base = pal.dark ? 0.4 : 0.5;
     const care = careHero(phi);
     for (const g of this.cur.groups) {
@@ -714,14 +751,15 @@ export class Stage {
       if (draw > 0) {   // drawing: every surface is the paper (exact page colour), edges stronger, light flat
         g.material.color.multiplyScalar(1 - draw);
         g.material.emissive.lerp(this.paperIn, draw);
-        if (g.lines) g.lines.material.opacity = (base + (0.85 - base) * draw) * pose(g.anim, t, g.dir).opacity;
+        if (g.lines) g.lines.material.opacity = (base + ((g.from === 0 ? DRAW_LINE.c : 0.85) - base) * draw) * pose(g.anim, t, g.dir).opacity;   // r8 G7: context falls back
       }
       if (g.ghost) {
-        const o = gb * (1 - t);
+        const o = (PROG_GHOST.day + (g.ghostK - PROG_GHOST.day) * draw) * (1 - t);   // drawing: by rank (G7); daylight: one faint weight
         g.ghost.material.opacity = o;
         g.ghost.visible = o > 0.004;
       }
     }
+    if (this.front) { this.front.material.opacity = DRAW_LINE.s * draw; this.front.visible = draw > 0.004; }
     if (this.cur.curves.van) this.placeCare(this.cur, { ...care, vanIn: 1, manIn: 1 });   // t already carries the appearing
     this.groundMat.color.copy(pal.ground).multiplyScalar(1 - draw);
     if (this.scene.background && this.scene.background.isColor) {   // the drawing's paper (page colour) clears to the day sky as the store goes up
@@ -730,7 +768,7 @@ export class Stage {
     }
     this.groundMat.emissive.copy(this.paperIn).multiplyScalar(draw);
     this.applyContact();
-    this.grid.material.opacity = (pal.dark ? 0.16 : 0.12) * draw;
+    this.grid.material.opacity = DRAW_LINE.grid * draw;
     this.grid.visible = draw > 0.004;
     // the tour's rig (applyPalette, setBuilding: sky, hemisphere, ambient, sun direction); only the drawing crossfade moves it
     if (this.envTex) this.scene.environmentIntensity = 0.35 * (1 - draw);
@@ -786,6 +824,7 @@ export class Stage {
       this.grid.material.color.copy(p.line);
       this.ringMat.color.copy(p.accent);
       for (const g of this.cur.groups) if (g.ghost) g.ghost.material.color.copy(p.line);
+      if (this.front) this.front.material.color.copy(p.line);
       this.prog.last = null;
       this.setProgress(this.prog.phi, { cam: !this.controls.enabled });
     }
