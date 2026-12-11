@@ -13,5 +13,5 @@ test('tour canvas: touch-action pan-y is set after OrbitControls (it sets none i
 });
 
 test('walk pad under 1100px sits on the stage, not under the toolbar', () => {
-  assert.match(read('public/css/tour.css'), /@media \(max-width: 1099px\) \{\s*\.tour-stagebox > \.tour-stage \{ grid-area: 1 \/ 1; \}\s*\.tour-stagebox > \.tour-pad[^}]*grid-area: 1 \/ 1/);
+  assert.match(read('public/css/still.css'), /@media \(max-width: 1099px\) \{\s*\.tour-stagebox > \.tour-stage \{ grid-area: 1 \/ 1; \}\s*\.tour-stagebox > \.tour-pad[^}]*grid-area: 1 \/ 1/);
 });

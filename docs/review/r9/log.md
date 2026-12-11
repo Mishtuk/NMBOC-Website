@@ -732,3 +732,37 @@ Checks:
   `.work/shots/r9-a3/` (Home 390 re-shot after the Pause-only fix); no sideways scroll on any (scrollW = width). Brand page dark
   measured, not shot. Not checked: real touch devices, 200% text on the injected fixtures.
 
+## C4 (track C: r8 C4, scan S16, the still band's own CSS file)
+
+- [x] **Stage rules moved to `css/still.css`.** Every rule a mounted stage needs that is not scoped to the Tour page (`.tour`, segments,
+  `.tour-btn`, stage, canvas, tools, pad, hint, hotspots, card, stepper, `.tour-info`/`.tour-desc`, no-WebGL note and fallback, picker
+  and glyph, the W6 band, `@container` names, flat band, 1100+ tools and card, phase flag, the N10 stage cell and plain pad rule,
+  `.tour-prevnext[hidden]`, `.tour-band-cap { display: none }`), cut and pasted word for word in tour.css's old order. `tour.css` keeps
+  the Tour page only (`.tour-page` rules, loading still, `.tour-pre`, loadbar, models, Seven phases, `.stage-root`, job chip and tag)
+  and imports nothing. Sizes: `still.css` 17,438 bytes (4,577 gzip); `tour.css` 45,693 -> 29,301 bytes (8,068 gzip). The N10 block
+  is split: `.tour-page .tour-stagebox > .tour-pad` stays in tour.css, where it must outweigh the bleed margin rule above it.
+- [x] **Tour page unchanged.** `src/pages/tour.html` and `public/tour-dev.html` (track C's bench, `shoot-models.mjs` loads it) link
+  `still.css` then `tour.css`. Check (`.work/r9/c4/same.mjs`, one Chrome): each page loaded twice, "before" served the saved old
+  tour.css and an empty still.css, "after" the files as shipped; computed style (31 properties plus `::before`/`::after`) and box of
+  every element compared. Tour 1280: 801 elements, 0 differ; tour 390: 797, 0 differ. Retail build-outs with the 3D view on, its
+  `tour.css` link served `still.css` (D2's switch, simulated): 1280 76 elements, 0 differ; 390 76, 0 differ. Zero page errors.
+  Shots (light, after): `.work/shots/r9-c4/c4-tour-{1280,390}-light.png`, `c4-retail-{1280,390}-light-3d.png`, looked at.
+- [x] **Test** `tests/r9-c4.test.mjs` (4 tests): the three service pages carry `data-still`; every class the stage JS writes
+  (`ui.js`, `hotspots.js`, `index.js`) that has a rule outside the Tour page is in `still.css`, and the classes with no rule there are
+  exactly a named list (a dropped rule or a new class fails it: checked by deleting `.tour-hint` from still.css, red, then restored);
+  `still.css` under 18,000 bytes, no `.tour-page`, `.model-`, `.pi-` or `@import`, 14 px floor, no 44 px targets; Tour and bench link
+  `still.css` before `tour.css`. `tests/tour-phone.test.mjs` now reads the N10 stage cell from `still.css` (track C test, own file).
+- [x] **elev-a staleness test:** not added, C2 shipped it (`tests/elev-model.test.mjs`).
+- Build: `node tools/build.mjs` exit 0. `node --test`: 285, 284 pass; red: `tour-still` staleness only (Final order).
+
+Files: new `public/css/still.css`, `public/css/tour.css`, `src/pages/tour.html` (one link), `public/tour-dev.html` (one link),
+new `tests/r9-c4.test.mjs`, `tests/tour-phone.test.mjs` (one path). Scratch: `.work/r9/c4/same.mjs`. No words added to any page.
+
+**For track D (order D2), exact edit:** in `src/pages/retail-build-outs.html`, `src/pages/commercial-construction.html` and
+`src/pages/facility-maintenance.html`, line 3, replace `<link rel="stylesheet" href="/css/tour.css">` with
+`<link rel="stylesheet" href="/css/still.css">` (one link, nothing else). Until then those pages still load the whole tour.css, which
+no longer holds the stage rules: their still band at rest is unchanged (it uses no tour.css rule), but **"Turn on 3D view" shows an
+unstyled stage until D2 makes this switch.** The simulated switch above is that exact edit and gave 0 differences.
+**For the lead:** `tools/shoot-models.mjs:33` hashes `public/css/tour.css` for the tour stills; add `public/css/still.css` to that list
+in the Final order (the stage rules that shape the shot now live there). Both are already part of the red `tour-still` staleness.
+
