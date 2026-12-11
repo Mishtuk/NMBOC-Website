@@ -13,8 +13,12 @@ test('request forms: the error summary takes focus, so it is not also a role=ale
   }
 });
 
-test('tour: buttons whose label changes carry no aria-pressed (label is the state)', () => {
-  for (const f of ['public/js/tour/ui.js', 'public/js/tour/index.js', 'public/js/tour/still.js']) assert.doesNotMatch(read(f), /aria-pressed/, f);
+test('tour: buttons whose label changes carry no aria-pressed (label is the state); the one toggle, Rotate (r8 G13), keeps one name', () => {
+  const ui = read('public/js/tour/ui.js'), idx = read('public/js/tour/index.js');
+  assert.doesNotMatch(read('public/js/tour/still.js'), /aria-pressed/);
+  assert.doesNotMatch(/export const playHTML[^\n]*/.exec(ui)[0] + /[^\n]*data-act="play"[^\n]*/.exec(ui)[0], /aria-pressed/, 'Play all / Stop changes its name');
+  assert.match(ui, /export const pauseHTML = \(t\) => `\$\{icon\('spin'\)\}<span>\$\{esc\(t\.rotate\)\}<\/span>`;/, 'Rotate: fixed name');
+  assert.deepEqual(idx.match(/[^\n]*aria-pressed[^\n]*/g).map((l) => /ui\.pause\.setAttribute\('aria-pressed'/.test(l)), [true], 'index.js sets aria-pressed on Rotate only');
 });
 
 test('season and theme radio buttons: one Tab stop (roving tabindex), arrows move inside', () => {

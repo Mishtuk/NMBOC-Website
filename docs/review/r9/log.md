@@ -1120,3 +1120,333 @@ For other tracks:
 - **Photo-editor:** `news-dy2istzfht7` (Somers Point, May 27) is 152 px wide and is shown about 380 px wide on its card: Real-ESRGAN
   upscale candidate (enlarged-image rule).
 - **Lead:** news.html keeps the old next-pair (H6 does not list News).
+
+## A5 (track A, shared chrome: device-review findings D3, D4, D5, D6, D7, D14 in track A files)
+
+Each finding re-checked against the current CSS first: all five still existed (D5: A3's Pause-only rule still put a 48 px Pause
+on Home's 79 x 59 service thumbnails and the full 144 px cluster on the 156 x 117 ones in landscape). Numbers from one probe
+`demo/.work/r9/a5/probe.mjs` -> `probe.txt`; shots `demo/.work/shots/r9-a5/` (d4, d7) and `.work/shots/qa/{home,proj}-{1280,390}-{light,dark}-*.jpg`.
+- [x] **D3 head photo on short laptops.** `@media (min-width: 820px) and (max-height: 820px) { .photo-band .frame { width: 100%;
+  max-height: max(14rem, calc(100svh - 26rem)) } }` (`width: 100%` needed: without it the cap shrank the frame to 1056 px wide
+  through the ratio), plus the same cap on `.careers-band .head-photo .frame` after its 1100 rule. Ground-up at 1366 x 768: photo
+  352 high (was ~500), h1 399-509, buttons 598-646 (were 702-750); at 1366 x 633: photo 224, buttons 470-518, all in view.
+  Careers 1366 x 768: photo 352 (was 492), h1 at 369; at 633: photo 224, h1 at 241. Above 820 px high nothing changes.
+- [x] **D4 Services drop-down.** Under `(max-height: 760px)` the four photos go 3:1 (rule placed after the base 3:2 so it wins);
+  `.svc-panel` also gets `max-height: calc(100dvh - 7rem); overflow-y: auto; overscroll-behavior: contain` as a floor. 1366 x 620:
+  panel 640 x 441, ends at y 542, scrollHeight = clientHeight (no scroll needed), "Request a bid" at y 481-529 (shot
+  `d4-svc-1366x620.jpg`). 1366 x 768: unchanged 640 x 631.
+- [x] **D5 arrow on thumbnails.** Home still has the three `#services` loops. `@media (hover: none), (max-width: 819px) {
+  @container slides (max-width: 13rem) { ... } }`: no cluster, first photo only, no fade, nothing moves (the never-do rule on
+  auto slides holds: nothing visibly advances). Probe: 360 -> 72x54, 390 -> 79x59, 844 landscape (touch) -> 156x117: `ctl: none`,
+  1 slide visible, on all three. Desktop 1280 (hover) keeps the cluster on its 176 px thumbnails (H22 unchanged). Every other
+  loop on the 15 pages at 390 and 1280 is 301 px or wider and keeps its controls. Shot `qa/home-390-light-2.jpg`.
+  - **For track B (or E):** the CSS still leaves the carousel region focusable (`tabindex="0"`); arrow keys step slides nobody
+    sees. Clean fix: render those three thumbnails as `[[photo ...]]` (stills) in `index.html`, or give `slides.js` a "too small,
+    do not auto-advance" guard; then delete the A5 still rule in `site.css`.
+- [x] **D6 "Metro Commercial".** `.logo-name { overflow-wrap: break-word }` (was `anywhere`), `.logo-btn:has(.logo-name) {
+  padding-inline: .375rem }`. Font stays 14 px (the review's 13 px would break the 14 px floor). Probe: two lines, "Metro /
+  Commercial", text box 81 px at 360 and 390, 115 px in landscape. Shot `qa/home-390-light-4.jpg`.
+- [x] **D7 menu Close.** `.menu-top { position: sticky; top: 0; z-index: 1; background: var(--surface) }`. Services open, menu
+  scrolled to the end: Close at y 8 on 360 x 800 (scrollTop 116), 390 x 844 (72), landscape 844 x 390 (526), and
+  `elementFromPoint` at its centre is Close on all three (shot `d7-menu-844x390.jpg`).
+- [x] **D14 targets in track A files.** `.chip { min-width: var(--tap) }`. Projects now uses selects, so no chip is on the 15 pages
+  (probe: 0 chips under 48 at 390 and 1280). Home news dots: no page renders `.reels-dots` any more (the reel became news cards in
+  E3), so nothing to fix; the dead `.reels-dots` CSS is left (reels.js is track B's). Shots probe `small:` is empty on Home and
+  Projects at 390 and 1280; Tour "Covered by" links are `tour.css` (**track C**, already logged in A2).
+
+Checks:
+- `node --test tests/r9-a5.test.mjs`: 6/6. `chrome-r7` K17 kept passing (the D4 lines sit in a second `.svc-panel` rule).
+- `node --test` (demo): 332 tests, 329 pass, 3 fail: `tour-still` (expected staleness); `hero.test` "reduced motion disables the
+  scroll mapping" (reads `js/hero-mode.js`, track B in progress); none in track A files. `.work/r9/a5/test.txt`.
+- check-site on `/`, Careers, Ground-up, Projects, National accounts: 1 problem, Home at 200% text 1 px wider at 390 (not traced;
+  A5 adds no width: padding got smaller, the panel and menu are closed in that check). `.work/r9/a5/check-site.txt`.
+- `node tools/contrast.mjs`: 0 FAIL.
+- Shots (one pass, Home and Projects, 1280 and true 390, light and dark): no sideways scroll, `the:` empty. D3 and D4 do not show
+  in 1280 x 900 shots (they need a window under 820 / 760 px high); the probe shots cover them.
+
+Not done: D2 (Careers "Apply now" in the head card, track D). Real phones and Safari not checked.
+
+Sources of words: no new words.
+
+Files: `demo/public/css/site.css`, `demo/tests/r9-a5.test.mjs` (new), `docs/review/r9/log.md` (this section). Scratch:
+`demo/.work/r9/a5/`, `demo/.work/shots/r9-a5/`.
+
+## B4 (track B, Home: r8 G9 brand wall and news row, r8 G20 LCP, kill-test leftover)
+
+Numbers from one probe `demo/.work/r9/b4/probe.mjs` -> `probe.txt` (Home, 1280x900 and true 390x844, light and dark, reduced motion
+for instant button moves); close-ups `demo/.work/shots/r9-b4/{wall,row}-{1280,390}-{light,dark}.png`; shot pass `node
+demo/tools/qa/shots.mjs '' home` -> copied to `.work/shots/r9-b4/home-{1280,390}-{light,dark}-*.jpg` (scrollW = width, no small
+targets, no "The" headings at all four). Tests `demo/tests/r9-b4.test.mjs` (7).
+- [x] **G9 wall, row one:** the 13 CONTEXT chains that have a logo in `brands.json`, A to Z: Burlington, Chipotle, Five Below, Harbor
+  Freight, HomeGoods, Marshalls, Michaels, Petco, Ross Dress for Less, Starbucks, TJ Maxx, Ulta Beauty, Verizon (`[[brands slugs=…]]`).
+  Test parses the CONTEXT list and checks the order. No ranking claim.
+- [x] **Quieter second line:** the other 14 (Kimco Realty and Federal Realty, the CONTEXT landlords, plus the other landlords and
+  chains), A to Z, a second `[[brands slugs=…]]`. Marks scale `--k` (row one .7/.9/1 at <640/640/1100; second .55/.7/.7), so mark
+  area at 1280 is ~2,500 px² in row one and ~1,220 px² on the second line; from 1100 the second line is a centred block at 80%
+  width (tiles 163 -> 128 px). Name-only marks (Metro Commercial, Pretium) 14 px weight 400 there, so no louder than the logos.
+  Logos unaltered: no `filter`, `invert`, `opacity`, `background` or blend in the B4 rules (test); tile and dark tone from A3's
+  `--logo-tile` (dark shot: dim white tiles, no border). Every logo keeps its alt (27 of 27, test).
+- [x] **Heading:** "Some of the brands we work for" (the ruling's example), `aria-labelledby`; "leading|trusted" in the section = 0
+  (test). The old lede "Some of the retail brands and landlords we work for." went (it said the same).
+- [x] **Balanced by eye** (`wall-1280-light.png`, `wall-390-light.png`): `--lw` already gives equal area per mark; at 1280 rows 7+6
+  and 7+7, no logo shouts (Starbucks and Chipotle seals sit level with the wordmarks). At 390 every wide wordmark meets the tile edge
+  (67 px), so Five Below and Harbor Freight read smaller than Petco and Ross; the seals were cut to 35 px to match. Two first tries
+  were rejected by eye: second-line tiles 60 px tall squeezed the Metro Commercial mark to 2-6 px (its name takes two lines), so the
+  tiles keep 72 px; same-width second-line tiles at 1280 did not read as a second line, hence the 80% block.
+- [x] **4 columns at 390:** rows 4+4+4+1 (Verizon centred) and 4+4+4+2; tiles 81x72. 5 across from 640, 7 from 1100 (test).
+- [x] **G9 news row:** E3's 8 `.ncard` cards unchanged, in `<div class="nrow">`; one line of whole cards (1 / 2 from 640 / 3 from
+  1100, the `.ncards` counts) that scrolls sideways and snaps (`scroll-snap-type: x mandatory`, cards `start`). Probe: 1280 3 whole,
+  0 cut; 390 1 whole, 0 cut; after Next 1280 first whole card index 3, 0 cut (390: index 1). Two 48x48 `.btn.btn-2.btn-icon`
+  buttons "Previous news" / "Next news" under the row, right; `aria-disabled` at the ends (`rowEnds()` in `news-core.js`, unit
+  test); hidden until script runs (no script: a plain scrollable row with its scrollbar). No auto-advance, no timers; reduced motion
+  jumps instead of gliding.
+- [x] **Traps no focus:** Tab from "All news" (1280 and 390): the 8 card links, each one whole in view when focused, then Previous,
+  Next, then leaves the row (closer: Request service, Request a bid, Apply). `reels.js` has no key, focus, tabindex or inert code
+  (test).
+- [x] **Ross:** the Sunnyside Ross card on Home is the Latest jobs card with `job-anchor-sunnyside-ny-p5-3`; E3's row skips the Ross
+  post because that picture is already on Home. No `sunnyside-ny-p5-1`/`p5-2` (Guitar Center sign) anywhere on Home (test).
+  Local preview only (D27): no change to where the site is served.
+- [x] **G20 LCP** (`perf.mjs`, 3 runs each, `lcp-1280.txt`, `lcp-390.txt`): 1280x800, CPU 1x, no throttle: **H1** 496 / 448 / 436 ms,
+  CLS 0. 390x844, CPU 4x, 4G: **H1** 2,504 / 2,512 / 2,508 ms, CLS 0. The h1 is the LCP at both, so nothing is marked
+  `fetchpriority` (test: none in Home `main`). **For the Final order:** 390 LCP is 4-12 ms over 2.5 s on throttled 4G (A2 saw
+  2.46-2.49 s); it is the text paint waiting on the CSS and the preloaded font, not an image.
+- [x] **Kill-test leftover:** K did not run: the G10 kill test passed at 1280 and only hides the storefront below 640, so `.bp-s` is
+  live; nothing deleted (test pins the phone rule).
+- [x] **B3 open item, phone facts line:** shot now: at 390 one fact a line, no dots, "Nationwide" its own 48 px link
+  (`home-390-light-4.jpg`, `wall-390-light.png`).
+- Home height: 1280 **10,368** px, 390 **9,940** px (B3's shot pass 10,298 / 10,458; E3's 3-up grid of 8 had made it taller).
+- Owner note (from the boss): B3 removed the three small closer-card slideshows because they could only repeat photos; left as is.
+
+Checks:
+- `node --test` (demo): 350 tests, 348 pass, 2 fail: `tour-still` staleness (expected) and `seo` "related jobs" (`retail-build-outs:
+  0 !== 3`, track D's page / track E's related-jobs build, in progress; no B4 file involved). Output `demo/.work/r9/b4/test.txt`.
+- check-site `/`: **PASS** (`demo/.work/r9/b4/check-site.txt`). `node tools/contrast.mjs`: 0 FAIL (`contrast.txt`).
+- `node tools/build.mjs`: clean.
+
+Files: `demo/src/pages/index.html` (brand wall section, news row wrapper and buttons), `demo/public/css/hero.css` (new "B4" block),
+`demo/public/js/news-core.js` (`rowEnds`), `demo/public/js/reels.js` (rewritten: the old drag slider matched no markup since E3;
+track B file outside the B4 list, already loaded by Home, so no new file or request), `demo/tests/r9-b4.test.mjs` (new, 7),
+`demo/tests/r9-b3.test.mjs` (one selector: the wall section is now `sec wall`), `demo/tests/hero.test.mjs` (the no-scroll-jacking
+grep skips the `.nrow` lines: a snap inside its own sideways row is not page scroll), `docs/review/r9/log.md`. `brands.json`: no
+change needed. Scratch: `demo/.work/r9/b4/`, `demo/.work/shots/r9-b4/`, `.work/shots/r9-b4/`.
+
+Sources of words: heading = r8 ruling G9's example; "Previous news" / "Next news" are control names, no claim. No other new words.
+
+For other tracks / the lead:
+- **Track E:** `tools/qa/a11y.mjs` "reels" section tests the old slider (`[data-reels]`), gone since E3; it should drop or test
+  `.nrow`. The ICSC card is a 1:1 graphic beside 4:3 cards, so the first card of the row is taller (A3 contract, left as is).
+- **Track A:** `.reel*`/`.reels*` rules in `site.css` are unused.
+- **Lead:** `COPY.md` still has "Trusted by leading brands" and the old lede, if it lists them (not my file).
+
+## D2 (track D: r8 G16 service-page photo bands, r9 H3 Facility maintenance, H4 National accounts, H6 closers and Examples rows; device D2 Careers; A4 CLS note)
+
+Numbers from one probe before and after (`demo/.work/r9/d2/probe.mjs` -> `before.txt`, `after.txt`; 1280x900, 1280x800, 390x844, light).
+Static checks: `demo/tests/r9-d2.test.mjs` (11 tests, all pass).
+
+| Page | Height 1280 before -> after | Height 390 before -> after | Photo band top at 1280 before -> after |
+|---|---|---|---|
+| Retail build-outs | 3,977 -> 4,136 (+159) | 5,713 -> 6,391 (+678) | 2,333 -> 1,175 |
+| Ground-up retail | 5,184 -> 4,977 (-207) | 7,014 -> 6,763 (-251) | 2,248 -> 1,451 |
+| Facility maintenance | 5,179 -> 4,951 (-228) | 7,107 -> 6,716 (-391) | 3,529 -> 1,321 |
+| National accounts | 3,734 -> 3,922 (+188) | 5,689 -> 6,035 (+346) | none -> 1,180 |
+
+- [x] **G16 band after "What's included"** (or its match): Build-outs and National accounts right after the "What's included" row
+  (the `.rs-wrap` is split around the band); Ground-up: "What's included in ground-up work" moved up under the head and the band
+  follows it (section order otherwise kept; the spine is D4's); Facility maintenance: the match is "What we look after" (the
+  literal "What's included in maintenance" is an h3 deep in "Before it breaks", which would put the band at about 2,150 px).
+  Test: no other h2 between the two. Every band top at 1280 is under 1,600 (table).
+- [x] **G16 3 photos at 3:2**, `ul.pband` (pages.css): 3 columns from 820, one column below; `[[photo ratio=3/2]]` gives width,
+  height and `loading="lazy"`; not in a `.sig` box, so no marks (test). Hover slideshows in the old bands are gone.
+- [x] **G16 links and captions.** Build-outs and National accounts: each photo is a link to its job page, caption "Real NMBOC job ·
+  brand, town" exactly as `joblog.json` names the job (test checks the page exists and the caption = the row's name). Ground-up and
+  Maintenance: **no job page exists** for any construction or maintenance photo (all 17 jobs are build-outs), so those photos are not
+  links and carry no caption (no brand or town to name); the band's own line says what they are.
+- [x] **G16 no phase dots in page heads** (test); Build-outs `.phase-links` row unchanged; **FM jump row removed**.
+- [x] **G16 length.** At 1280 no page is more than 200 px longer (Build-outs +159, National accounts +188; the other two shorter).
+  **Not met at 390** for Build-outs (+678) and National accounts (+346): one column of 3:2 photos replaces Build-outs' 2 x 2 grid,
+  and NA gained a band it never had. I read the 200 px rule as part of "At 1280 ..." (same sentence). Build-outs' jump row, "What we
+  do" row and the open-store merge are D4's (H5) and will take back part of it. For the lead to judge.
+- [x] **`still.css` instead of `tour.css`**: already switched by the lead (log C4); grep `tour.css` on the three still pages = 0 (test).
+  "Turn on 3D view" checked once at 1280 on Build-outs, Maintenance and Ground-up (`.work/r9/d2/toggle.mjs` -> `toggle.txt`): mode
+  `3d`, canvas mounted, stepper/picker/Previous/Next/"Turn off 3D view" styled as before, no errors. Shots
+  `.work/shots/r9-d2/3d-{retail-build-outs,facility-maintenance,commercial-construction}-1280.jpg`.
+- [x] **H3 FM layout.** Head row unchanged (h1, lede, call block). Under it at `--s-5` (`main > .head-call + .sec.fm-look`): the
+  still left, "What we look after" right with its h2 at the top. **Still top at 1280x800: 598 -> 408** (target < 450). The two grey
+  lines are now the still's caption (slides `caption=`; the carousel label keeps "Phase 7 · Ongoing care 24/7"). The still is the
+  LCP at 1280 and at 390 (probe: `maint-ceiling-lift`), so its first slide gets `first` = `fetchpriority="high"`, not lazy (test).
+  Each list title is the link (`h3 > a.arrow-link`, 48 px) to the existing `?issue=` URLs; the five "Request service for this"
+  links are gone (grep 0, test); closing line "Each one opens the service form with the problem chosen." **FM at 390: 391 px
+  shorter** (target >= 120). Maintenance band: cabinet repair, window glass, stair rail; the lift photo is not in it.
+  Call block (service pages only, `.service .head-call > .callblock` in pages.css): 3 px `--accent` top rule at every width; from
+  820 also the 1 px `--line` border (below 820 the block has no box, only its top rule). Light and dark (shots). Request service
+  untouched (it has no `.service` body and does not load pages.css).
+- [x] **H4 NA head**: right column one framed 4:3 photo, `.sig` marks, `brand-fivebelow-staten-island-front` (Five Below
+  storefront with its grand-opening banner, NMBOC's post), caption "Real NMBOC job · Five Below, Staten Island, NY" (the job's own
+  name); no endorsement wording. Not in any other top-level page head (test over 13 pages; it was on no top-level page before). It
+  is the LCP at 1280 and 390, so `first` (eager, `fetchpriority="high"`). Its largest variant is 960 px (shown at 512 css px at
+  1280). Facts block gone; one sentence under the logo strip: "We work nationwide across the United States, with 24/7 emergency
+  response, 25 years in business and a 13-month warranty on qualifying projects." (`[[years]]`). DOM order = 390 order h1, lede,
+  button, photo, logos, facts (test, shot `na-390-light-0.jpg`).
+- [x] **H4 "What's included"**: five lines (multi-site construction management with our own PMs and service pros; brand standards
+  consistent from one location to the next; performance reporting you can share; one number for every store, 24/7; vetted
+  national trade partner network), then "We provide retail build-outs and remodels, ground-up retail construction and facility
+  maintenance with 24/7 emergency response." with the three links. The Call 24/7 button and "Request service" moved into this row
+  from the "Every location, 24/7" row, which is deleted (its sentence is the fourth line), and "Rollouts across many stores" is
+  deleted (its sentence is the second line; its photo went into the band). That keeps 24/7 next to the service actions and brought
+  NA from +497 to +188 at 1280. NA band "Brands we build for" (the old Examples title): HomeGoods Brick, Five Below Gaithersburg,
+  Marshalls Cheektowaga, each linked. NA now has 5 `.rs` rows (was 6); H5's "at most four" count is D4's test: **for the lead**,
+  one more of How / FAQ / Who leads / Examples has to go or the count exempt NA.
+- [x] **H6 closers** (A3 markup word for word, last band, no cite or quote; test): Build-outs "Planning a remodel or a new store?" +
+  Request a bid + "See build-out photos" (replaces the plain `.sec.dark`); Ground-up "Planning a new store?" + Request a bid + "See
+  construction photos" (replaces the self-quote); FM "Something broken right now?" + Call 24/7 + "Request service" (replaces the
+  slogan strip); NA "Planning work across many locations?" + Request a bid + "Email sales@nmboc.com" (replaces `.sales-line`; its
+  extra line and the call link went, the call button is in "What's included").
+- [x] **H6 Examples rows** as `.rs` + `ul.link-row` inside `.rs-wrap`, the same 3 jobs `[[examples]]` rendered before (every link a
+  built page, test). National accounts' row is "Examples"; **Build-outs' row is "Build-out examples"**: kit check-site fails two
+  checked pages with the same h2 ("duplicate heading"). Lead: say if the contract's exact label wins over that check.
+- [x] **H6 X5**: no link text more than twice in any list on the four pages (test), except Ground-up's spine ("See it in 3D" x7),
+  which is D4's (H5).
+- [x] **A4 note, Build-outs CLS 0.0134 at 1280**: cause was `still.js` unhiding "Turn on 3D view" after first paint, which grew the
+  head (the jump row and `.rs-wrap` were the moved nodes). pages.css holds the row: `.js [data-still] .still-actions:has(>
+  [data-3d-toggle]) { min-height: var(--tap) }`. **CLS now 0** on all four pages at 1280x900, 1280x800 and 390.
+- [x] **Device D2, Careers Apply on the first screen**: after D3 the first Apply was at y 806 at 1366x768 (role row), so the head
+  panel gets `<p class="actions"><a class="btn" href="#apply">Apply now</a></p>` under the lede (existing button style and label).
+  Probe at 1366x768: "Apply now" at y 521-569. `r9-d3` test updated (Apply now once, only the head button; "Email us" still 0).
+
+Sources of words (no new claims): band lines and "All ... photos" links are the pages' own; captions from `joblog.json` names in
+the existing "Real NMBOC job · brand, town" form; NA facts and lines from the page's own copy (old facts block, FAQ "We work
+nationwide across the United States", Rollouts sentence, list items) and `docs/research/trust-facts.md`; "We provide" is the only
+glue word; FM caption and closing line from the page / the ruling's text; closer headings: Build-outs' own, "Planning a new store?"
+cut from it, FM's call block "Something broken right now?", NA's own sales-line heading.
+
+Checks:
+- `node tools/build.mjs`: exit 0. `node --test` (demo): 350 tests, 348 pass. Red: `tour-still` staleness (expected) and seo.test.mjs
+  "related jobs ... service pages link only existing jobs" (track E's test reads the old `class="examples"` box, line 300; H6
+  replaced it with the `.rs` Examples row; **for track E**: match `aria-labelledby="ex-h"` ... `</section>` instead).
+- Kit check-site on the 5 pages (Build-outs, Ground-up, Maintenance, National accounts, Careers): **PASS**
+  (`.work/r9/d2/check-site.txt`; first run failed only on the duplicate "Examples" heading, above).
+- `node tools/contrast.mjs`: 0 FAIL (`.work/r9/d2/contrast.txt`).
+- Shots (one pass, `node demo/tools/qa/shots.mjs "" rbo,gu,fm,na,careers`, copied to `.work/shots/r9-d2/`): 1280 and true 390,
+  light and dark; scrollW = width on all 20, no small targets except the Careers honeypot, no "The" headings. Opened:
+  `rbo-1280-light-0`, `gu-1280-light-0`, `fm-1280-light-0`, `fm-390-dark-0`, `fm-390-dark-3` (closer), `na-1280-dark-0` (logo
+  tiles on dark), `na-390-light-0`, `careers-1280-light-0`, and the three 3D shots.
+- Chrome runs: probe x3 (before, after, after the NA cut), the shot pass, check-site x2 (the second after the heading fix), the
+  3D toggle check.
+
+Files: `demo/src/pages/{retail-build-outs,commercial-construction,facility-maintenance,national-accounts,careers}.html`,
+`demo/public/css/pages.css`, `demo/tests/r9-d2.test.mjs` (new, 11 tests), `demo/tests/r9-d3.test.mjs` (one Apply now assert),
+this log. Not touched: `js/service.js` (nothing needed), `site.css`, Request service. Scratch: `demo/.work/r9/d2/`.
+
+## C3 (track C, Tour page: r8 G13, r9 H14 with S12, S19, S20, S25, H6 Tour closer; add-ons K kill test and device D1, D9, D15, D18)
+
+Probe numbers from one headless Chrome per pass (`.work/r9/c3/probe.mjs`, `parts.mjs`, `o200.mjs`); shots `.work/shots/r9-c3/`. No advisor
+was consulted.
+
+**r8 G13, one control language**
+- [x] **Three groups, each labelled.** Picker: `fieldset.tour-buildings` + legend "Building" (a fieldset is a group). Tool bar:
+  `div.tour-tools role="group" aria-label="Model controls"`. Play all, Previous, Next: `div.tour-prevnext role="group" aria-label="Phase controls"`
+  (`ui.js`, so the server-rendered static row matches). Rendered accessibility tree (a11y.mjs): group Building, group View, group Phase controls.
+- [x] **One outer 1 px border at 3:1, no inner borders, fill for selected.** Each group is one box: `border: 1px solid var(--field)` (--field is
+  checked at 3:1 on surface and page by `contrast.mjs`), 1 px gap lines between cells (the group's own colour: --field on picker and Play group,
+  the light --line in the tool bar, as the spec), cells `border: 0`, selected cell accent fill with accent-ink text. Hover `--text` 7% over
+  surface. Focus rings sit inside the cell (`outline-offset: -3px`, so the box's corner clip never cuts them), in accent-ink on a filled cell
+  (light --focus equals --accent). Disabled Previous at phase 1 shows muted text, not opacity (a faded cell let the line colour through).
+- [x] **aria-pressed.** The picker and the Orbit / Walk choice stay native radios (checked is their state; ARIA forbids `aria-pressed` on a radio, and
+  `a11y.mjs` drives them with arrow keys). The one toggle button, **Rotate**, carries `aria-pressed` (false on load) with one fixed name and icon
+  (an orbit arrow: a play triangle read as Play all on phones). `tests/a11y-c4.test.mjs` ("no aria-pressed on a button whose label changes") is
+  narrowed to say exactly that: Play all / Stop has none, Rotate keeps one name, index.js sets it on Rotate only (track C's own test of its files).
+- [x] **Every target 48 px, Play stays visible.** a11y.mjs at 1280: picker 149x48, views 66x48, zoom 48x48, Reset 146x48, Rotate 116x48,
+  Play all 175x48, Previous 131x48, Next 102x48. tour-phone p390, p360, t768: no target under 44 px, `docW = vw`. Play all hides only under
+  reduced motion (unchanged).
+- [x] **First screen at 1280 x 800: 4 bordered boxes** (was 13): stepper band 662x88, picker 301x99, tool bar 497x50, Play | Previous | Next 412x50
+  (every element inside `[data-stage]` with four visible borders, opacity above 0, in the first 800 px). The panel's slideshow buttons have no border.
+- [x] **Seven phases = 7 ruled rows, no second panel.** `ol.pi-rows` (labelled by the h2), each row one `button.pi-row`: number (accent,
+  --step-2, aria-hidden), name (600; the button's name via `aria-labelledby`), first sentence of the phase text for the building on the stage
+  (muted, `aria-describedby`, hidden under 640). DOM order = visual order. Current row `aria-current="step"` + 3 px accent left rule. Rows are
+  built once; a change only moves `aria-current` and rewrites the sentences (focus stays). A row sets the phase, scrolls the stage into view and
+  focuses the panel title (as the building buttons do). Kicker, h3, text and the Previous / Next / Show on the model buttons are gone from the page.
+  Rows at 1280: 53 to 80 px; at 390: 48 px each.
+- [x] **Phase changes from three places only:** stepper, Previous / Next, index rows (tour-page.js has one `setPhase` call, the rows).
+- [x] **No auto-rotation on load.** `index.js` mounts every stage paused (`stage.paused = true` before `setAutoRotate`); Tour still passes
+  `autoRotate: true`, which now only offers the Rotate toggle. Rendered after 7 s: `controls.autoRotate` false, `paused` true, Rotate
+  `aria-pressed="false"`; a press turns it on (`aria-pressed="true"`, focus kept, a11y.mjs). C2's arrival hold is unchanged (test).
+- [x] **390: the model starts at y 421** (bottom of the stepper and caption, where the canvas shows the model; stage top 316; was 509 / 404 at the
+  start of this order). How: the picker is one row of 4 under 640 (names may take two lines, glyphs go under 380 px), its "Building" legend is
+  read but not shown there, head and stage gaps one step smaller. 360 x 780: 420. An em query keeps the 2 x 2 picker with larger browser text.
+  The two-row control layout and the stepper with its caption at 390 are unchanged (r8 "Do not touch" 13; only borders and fills changed).
+- [x] **tour-phone passes** (p390, p360, t768). The first run found Previous / Next 20 px wide at 360 (the group's `nowrap` beat the phone wrap
+  rule); fixed (Play all takes its own row under 380 px) and p360 re-run: no small targets, no covered or missing control.
+
+**r9 H14**
+- [x] **Recent projects:** one row of 4 shared cards at 1100 and up, 2 x 2 below; **397 px tall at 1280** (was 1,312). The four photos show at 16:9
+  at 1100 and up (same pictures and variants, cropped by their own focus point) and the section padding is `--s-4`.
+- [~] **Project models:** own-model jobs (E Ross, Sunnyside; F Restaurant, Ocean City; G Five Below, Staten Island) first as thumbnail cards (each
+  opens its model, "3D model" tag); the other 14 jobs once each as links to their job pages, name "brand, town" from `joblog.json` (`Burlington,
+  Columbia, MD`), two columns, 48 px rows, beside one 12rem still of the typical store (`model-a-6`), under h3 "Other jobs, shown on a typical
+  store", then one "Open the anchor store model" button. No group for the strip or pad model. **Section at 390: 683 px** (was 1,713 at the start of
+  this order), **not the 600 asked**: the 14 links alone are 7 rows x 48 px = 336 px; the rest is h2 47, own cards 147, h3 21, button 48 and
+  padding. Reaching 600 needs fewer rows (for example 3 columns, or the own-model cards as link rows) - a designer call. 1280: 697 px. The old
+  lede ("the rest open the model of their store type") is cut: no longer true.
+- [x] **Head:** h1 and intro on one 12-column grid row, `align-items: last baseline`, intro `justify-self: end`, `max-width: 40ch` (rendered:
+  intro x 692, 554 px wide, its last line on the h1 baseline). Text stays left-aligned inside the right-hand block (say if the designer meant
+  `text-align: right`).
+- [x] **Floors:** "Covered by" links 48 px (S19, rendered 48/48); hotspot numeral `0.875rem` (S20, still.css since C4); `.model-tag` 14 px (D15,
+  rendered 14px x3). **S25:** the phone caption under the stepper wraps instead of clipping (`white-space: normal`); with 200% text it is 53 px
+  tall, nothing clipped (`o200.mjs`).
+- [~] **S12:** `tour.html` preloads the phone still (`tour-first-{light,dark}-tall.webp`, `media` max-width 699 px + colour scheme,
+  `fetchpriority="high"`). perf.mjs tour 390, 4G, CPU 4x, 3 runs: **LCP 3080 / 3088 / 3088 ms** (LCP element the loading still; scan said 3.45 s).
+  One run without the preload: 3896 ms. **2.5 s not met:** FCP equals LCP (3.08 s), so the rest is first paint (render-blocking CSS and the
+  head script), not the picture. **For Final:** a right-sized variant (780 px wide, the still is 1049 x 1311) needs a new still file from the
+  shoot; add `imagesrcset` to the two preload links then. Not shot here.
+
+**H6 Tour closer**
+- [x] `section.sec.dark.closer` with the A3 markup: h2 "Like what you see?" (one line at 1280), one `.btn` "Request a bid", one text link
+  "See real projects" (`arrow-link`). The `nav.next-pair` is gone.
+
+**K (kill test)**
+- [x] `stage.js` `setProgress`: the pinned `const o = DRAW_LINE.s * (1 - groupT(FRONT_UNTIL, phi));` stays; what is assigned is
+  `o * (innerWidth < 640 ? 1 - draw : 1)`. `draw` is in scope (`lightAt(phi).draw`): 1 at phi 0, 0 from phi 1, so below 640 the first frame has no
+  storefront (as `hero.css .bp-s` under 640) and phases 1 to 4 keep it at .34. `storefront()` kept. Checked by code and test, not by a new frame:
+  at scroll 0 the 390 strip shows the SVG in both frames (C2). Test line in `r9-c3.test.mjs` (hero.css rule + stage.js line).
+  `node tools/blueprint.mjs` and `node tools/elevation.mjs` re-run (their staleness tests hash `stage.js`): both partials byte-identical apart
+  from the `data-model` hash (checked with diff).
+
+**Device D1, D9 (and D15, D18)**
+- [x] **D1, WebGL off at 1100 and up:** in fallback mode the root is one column; the note and the photo-by-phase figure span it (figure 60rem max,
+  photo and caption side by side 3:2), the flat stepper's columns are `1fr` (they were the 64 px number columns). Shot
+  `tour-1366-nogl-stage.jpg` (Chrome `--disable-webgl`): figure 834 px wide (was 99), names whole ("Structure and framing", "Opening day"), no
+  sideways scroll. Phones unchanged (rules are 1100 and up).
+- [x] **D9, phone on its side:** under `(orientation: landscape) and (max-height: 34em) and (max-width: 1099px)` the stage is `100svh - 4.5rem`
+  (318 px in a 390 px screen; was 528), the tool bar sits on the stage bottom-left, the hint moves under Previous / Next. Shot
+  `tour-844x390-landscape-stage.jpg`: model, stepper and tool bar on one screen; with the stage at the top of the screen Previous / Next end at
+  y 384.
+- [x] **D15** was already done by C2 (14 px tag and numeral, rendered). **D18:** in Walk on a coarse pointer the hint reads "Use the arrows on
+  the picture to move." (`tour.json hintWalkTouch`, `index.js walkHint()`); keyboard devices keep the key hint.
+
+**Also fixed (found by a11y.mjs once rotation stopped):** a quick tap of W or an arrow key on the canvas in Walk did nothing (key down and up
+inside one frame; the old rotation hid it, the camera moved anyway). `stage.js`: the first key down takes one small step (`stepWalk(0.1)`);
+holding works as before. a11y.mjs "canvas arrow/W keys move camera in walk" now ok at 1280 and 390.
+
+Checks:
+- `node --test`: 350 tests, 348 pass. Red: `tour-still` staleness (expected, Final) and `seo.test.mjs` "related jobs ... service pages link only
+  existing jobs" on `retail-build-outs` (0 !== 3: track D's page, D2 in progress, not a C3 file).
+- `node tools/qa/a11y.mjs tour`: all ok. `a11y.mjs hot`: all ok. `node tools/qa/tour-phone.mjs`: p390, t768 clean; p360 clean after the fix
+  above (`.work/r9/c3/tour-phone*.txt`). `node tools/contrast.mjs`: 0 FAIL.
+- check-site `/tour.html`: 1 problem, **not track C**: "overflow at 200% text: 2px at 390", from `nav.actionbar` and `button.theme-fab`
+  (0-392 and 336-392 px; **for track A**). Every C3 group at 200% text: scrollWidth equals clientWidth (no clipping).
+- Shots (one pass, looked at): `.work/shots/r9-c3/tour-{1280,390}-{light,dark}-{first,full}.jpg`, `tour-844x390-landscape-stage.jpg`,
+  `tour-1366-nogl-stage.jpg`; tour-phone frames in `.work/shots/r9-c3/phone/`. Zero page errors in every run.
+
+Sources of words: index sentences are the first sentence of each building's phase text in `tour.json` (existing); "Other jobs, shown on a
+typical store" is the r9 ruling's wording (H14); job link names are `joblog.json` `name`; closer words are the Tour page's own (h2, button,
+link). New control names (accessible names, not claims): "Rotate", "Model controls", "Phase controls"; touch hint from device review D18.
+Cut: the Project models lede, the Seven phases panel and its three buttons, "Pause rotation" / "Resume rotation".
+
+Files: `demo/src/pages/tour.html`, `demo/public/css/tour.css`, `demo/public/js/tour-page.js`, `demo/public/js/tour/{ui,index,stage}.js`,
+`demo/public/data/tour.json`, new `demo/tests/r9-c3.test.mjs` (13 tests), `demo/tests/tour-r7.test.mjs` (K11 pill test removed, its successor
+is in r9-c3), **outside the order's list:** `demo/tests/a11y-c4.test.mjs` (one test narrowed, see aria-pressed), `demo/src/partials/{blueprint-a,elev-a}.html`
+(tool-written, hash only). `stage.js` is the lead's K add-on. Scratch: `.work/r9/c3/`.
+
+Not done / for others: Project models at 390 is 683 px, not 600 (designer); S12 LCP 3.08 s, not 2.5 (right-sized still for Final; first paint is
+the rest); check-site 200% overflow from the action bar (track A); tour stills and their hash (Final: tour sources changed); `still.css` not
+touched (the stage rules C4 moved there needed no change: every G13 rule is Tour-scoped in `tour.css`).

@@ -88,19 +88,13 @@ test('K11: phones get every control in two rows: icon-only Reset and Pause, "Pla
   assert.match(phone, /\.tour-page \.tour-tools > \.tour-btn > span, \.tour-page \.tour-more \{\s*position: absolute; width: 1px; height: 1px;/);
   assert.match(phone, /\.tour-page \.tour-tools > \.tour-btn \{ flex: none; position: relative; width: 48px;/);
   assert.match(phone, /\.tour-page \.tour-under \{ order: 1; \}/);
-  // the static row matches the live one: Pause rotation is in it (and hidden where nothing rotates)
+  // the static row matches the live one: Rotate is in it (and hidden where nothing rotates)
   const row = staticTourUI(data, 'row');
   assert.match(row, /class="tour-btn tour-pause"/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.tour-pre \.tour-pause \{ display: none; \} \}/);
 });
 
-test('K11: the Seven phases row is shown before it is measured, so the current pill is scrolled whole into view', () => {
-  const page = read('public/js/tour-page.js');
-  const fn = page.slice(page.indexOf('function renderIndex('));
-  const show = fn.indexOf('index.hidden = false;'), measure = fn.indexOf('getBoundingClientRect');
-  assert.ok(show > 0 && measure > show, 'unhide first, then measure');
-  assert.match(fn, /if \(refocus\) \(cur \|\| piList\.querySelector\('button'\)\)\?\.focus\(\{ preventScroll: true \}\);/);
-});
+// K11's Seven phases pill row is gone: r8 G13 made it 7 ruled rows (tests/r9-c3.test.mjs)
 
 // ---------- K12 ----------
 const photos = JSON.parse(read('public/data/photos.json'));

@@ -15,6 +15,7 @@ const ICON = {
   pause: '<path d="M9 5v14M15 5v14"/>',
   play: '<path d="M7 5l12 7-12 7z"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  spin: '<path d="M7 16.5C4.6 15.6 3 14.3 3 12c0-2.8 4-5 9-5s9 2.2 9 5c0 2.4-3.4 4.4-8 4.9"/><path d="M10 14l3 3-3 3"/>',
 };
 // 16px outline glyphs for the building picker (refine-2 8.3): HQ long box + low front box, Anchor wide box with a taller
 // centre bay, Strip center three joined boxes, Pad one small box.
@@ -64,7 +65,7 @@ export const bandHTML = (data, id, current = 0) => `<div class="tour-band" data-
       ${capHTML(data, current)}
     </div>`;
 export function toolsHTML(t, id, pause = '') {
-  return `<div class="tour-tools">
+  return `<div class="tour-tools" role="group" aria-label="${esc(t.tools)}">
       <fieldset class="tour-views btn-group"><legend class="tour-vh">${esc(t.view)}</legend>
         <label class="tour-seg"><input type="radio" name="${id}-v" value="orbit" checked><span>${esc(t.orbit)}</span></label>
         <label class="tour-seg"><input type="radio" name="${id}-v" value="walk"><span>${esc(t.walk)}</span></label>
@@ -82,9 +83,12 @@ const short = (s) => (s.endsWith(' phase') ? `${esc(s.slice(0, -6))}<span class=
 // r7 K11: on a phone the Tour page shows "Play all"; the rest of the name (" phases") is only out of sight there (.tour-more), never gone
 export const moreLabel = (s) => { const m = /^(\S+\s+\S+)(\s.+)$/.exec(s); return m ? `${esc(m[1])}<span class="tour-more">${esc(m[2])}</span>` : esc(s); };
 export const playHTML = (t, on) => `${icon(on ? 'close' : 'play')}<span>${moreLabel(on ? t.stop : t.playAll)}</span>`;
-export const pauseHTML = (t, paused) => `${icon(paused ? 'play' : 'pause')}<span>${esc(paused ? t.play : t.pause)}</span>`;
+// r8 G13: the rotation is a start and stop toggle with one fixed name and icon ("Rotate", an orbit arrow: a play triangle read as
+// Play all on phones); aria-pressed and the accent fill are its state.
+// Nothing turns on load: index.js mounts the stage paused, so the button starts unpressed.
+export const pauseHTML = (t) => `${icon('spin')}<span>${esc(t.rotate)}</span>`;
 export function prevNextHTML(t, { playAll = false, compact = false, playHidden = true } = {}) {
-  return `<div class="tour-prevnext">
+  return `<div class="tour-prevnext" role="group" aria-label="${esc(t.phaseNav)}">
       ${playAll ? `<button type="button" class="tour-btn" data-act="play"${playHidden ? ' hidden' : ''}>${playHTML(t, false)}</button>` : ''}
       ${compact ? '' : '<span class="btn-group">'}
       <button type="button" class="tour-btn" data-act="prev">${icon('prev')}<span>${short(t.prev)}</span></button>
@@ -106,8 +110,8 @@ export function staticTourUI(data, part) {
   }
   if (part === 'picker') return `<fieldset class="tour-buildings" inert><legend class="tour-legend">${esc(t.building)}</legend><div class="tour-segs">${pickerSegs(data, PRE, false, 'A')}</div><p class="tour-jobchip" hidden></p></fieldset>`;
   if (part === 'band') return bandHTML(data, PRE, 6).replace('<div class="tour-band"', '<div inert aria-hidden="true" class="tour-band"');
-  // the Tour page auto-rotates, so its live tools carry Pause rotation: the static row has it too (tour.css hides it under reduced motion)
-  const pause = `<button type="button" class="tour-btn tour-pause">${pauseHTML(t, false)}</button>`;
+  // the Tour page offers Rotate (unpressed: nothing turns on load), so the static row has it too (tour.css hides it under reduced motion)
+  const pause = `<button type="button" class="tour-btn tour-pause" aria-pressed="false">${pauseHTML(t)}</button>`;
   return `<div class="tour tour-pre" inert aria-hidden="true"><div class="tour-stagebox">${toolsHTML(t, PRE, pause)}</div><div class="tour-under"><p class="tour-hint">${esc(t.hintOrbit)}</p></div><div class="tour-phasebar">${prevNextHTML(t, { playAll: true, playHidden: false })}</div></div>`;
 }
 
@@ -121,7 +125,7 @@ export function renderUI(root, data, { compact, playAll = false, lockBuilding = 
   if (fallback) fallback.remove();
 
   const buildings = pickerSegs(data, id, hideAsBuilt);
-  const pauseBtn = `<button type="button" class="tour-btn tour-pause" hidden>${pauseHTML(t, false)}</button>`;
+  const pauseBtn = `<button type="button" class="tour-btn tour-pause" aria-pressed="false" hidden>${pauseHTML(t)}</button>`;
   root.classList.add('tour');
   root.toggleAttribute('data-compact', !!compact);
   root.innerHTML = `

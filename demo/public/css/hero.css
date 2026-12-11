@@ -41,6 +41,7 @@
 .bp-1 { stroke-opacity: 1; stroke-width: 1.35; }
 :is(.bp-2, .bp-3) { stroke-opacity: .55; }
 :is(.bp-c, .bp-s) { stroke-opacity: .34; }   /* neighbours, the lot and the ghost storefront (G10): context weight */
+@media (max-width: 639.98px) { .bp-s { display: none; } }   /* r9 kill test: at phone size the storefront closes up into a grey hatch */
 .build__flip img { width: 100%; height: 100%; object-fit: cover; }
 /* the per-phase stills (no-WebGL flipbook only) are daylight renders: in a dark theme they show as a negative, never a white flash */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .build__flip img { filter: invert(.9) hue-rotate(180deg); } }
@@ -324,3 +325,34 @@ html.build-scroll .build__inset:not([hidden]) { display: block; }
 /* C2 swap first -> 000: at 1280 the WebGL frame carried about 1.25x (light) / 1.12x (dark) the ink of the SVG first paint, so the
    drawing thickened when the canvas took over. From 1100 the other lines match it at 1.3 px; .bp-1 keeps 1.35; phones are already identical. */
 @media (min-width: 1100px) { .bp-l:not(.bp-1) { stroke-width: 1.3; } }
+
+/* B4: Home brand wall and news row (r8 G9) */
+/* Brand wall: the national chains first, then landlords and others on a quieter line (smaller marks, a narrower block from 1100; logos unaltered:
+   tile and border come from site.css --logo-tile). --lw (fill-photos) gives every mark about the same area; --k scales it per line.
+   4 across under 640, 5 from 640, 7 from 1100 (13 + 14 logos: 7+6 and 7+7). */
+.wall .logos { --k: .7; }
+.wall .logos li { flex-basis: calc((100% - 3 * var(--s-2)) / 4); }
+.wall .logo-btn { padding: .5rem .375rem; }
+.wall .logo-btn img { width: calc(var(--lw, 50px) * var(--k)); }
+.wall .logos + .logos { --k: .55; margin-top: var(--s-3); }
+.wall .logos + .logos .logo-name { font-size: var(--step--1); font-weight: 400; }   /* name-only marks (Metro Commercial, Pretium) no louder than the logos */
+@media (min-width: 640px) {
+  .wall .logos { --k: .9; }
+  .wall .logos li { flex-basis: calc((100% - 4 * var(--s-2)) / 5); }
+  .wall .logo-btn { padding: .625rem 1rem; }
+  .wall .logos + .logos { --k: .7; }
+}
+@media (min-width: 1100px) {
+  .wall .logos { --k: 1; }
+  .wall .logos li { flex-basis: calc((100% - 6 * var(--s-2)) / 7); }
+  .wall .logos + .logos { --k: .7; max-width: 80%; margin-inline: auto; }   /* a narrower, centred block: plainly the second line */
+}
+/* News row: one line of whole cards (1 / 2 from 640 / 3 from 1100, the .ncards counts) that scrolls sideways and snaps; reels.js
+   adds the Previous / Next buttons. The 6 px pad keeps a focused card's ring inside the scroll box. */
+.nrow .ncards { --n: 1; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - (var(--n) - 1) * var(--s-4)) / var(--n)); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 6px; padding: 6px; margin: -6px; }
+.nrow .ncard { scroll-snap-align: start; }
+.nrow.is-ready .ncards { scrollbar-width: none; }
+.nrow-ctl { display: flex; justify-content: flex-end; gap: var(--s-2); margin: var(--s-3) 0 0; }
+.nrow-ctl svg { width: 22px; height: 22px; }
+@media (min-width: 640px) { .nrow .ncards { --n: 2; } }
+@media (min-width: 1100px) { .nrow .ncards { --n: 3; } }

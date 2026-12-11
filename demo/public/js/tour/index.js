@@ -1,7 +1,7 @@
 // NMBOC concept site: 3D build-phase tour.
 //   const tour = await mountTour(el, { building:'A', phase:1, view:'orbit', compact:false, hash:true })
 // Words live in /data/tour.json; colours come from CSS custom properties (see theme.js).
-import { renderUI, playHTML, pauseHTML, pad2 } from './ui.js';
+import { renderUI, playHTML, pad2 } from './ui.js';
 import { readPalette, watchTheme } from './theme.js';
 import { Hotspots } from './hotspots.js';
 import { phaseFromHash } from '../home-core.js';
@@ -107,6 +107,7 @@ export async function mountTour(rootEl, opts = {}) {
       stage.setBuilding(state.building, state.phase);
       stage.setPhase(state.phase, true);
       if (state.view === 'walk') stage.setMode('walk', true);
+      stage.paused = true;   // r8 G13: nothing turns on load; autoRotate only offers the Rotate toggle, the viewer starts it
       stage.setAutoRotate(opts.autoRotate ?? compact);
       progress(0.9);
       rootEl.setAttribute('data-tour-mode', '3d');
@@ -119,7 +120,9 @@ export async function mountTour(rootEl, opts = {}) {
 
   // ---------- state -> UI ----------
   // a declaration (hoisted): fail() runs sync() before this line when there is no WebGL
-  function setHint() { ui.hint.textContent = compact && allowed.length > 1 ? t.hintCompact : state.view === 'walk' ? t.hintWalk : t.hintOrbit; }
+  // r9 device D18: a touch screen has no keys; its Walk hint names the on-screen arrows
+  function walkHint() { return (matchMedia('(pointer: coarse)').matches && t.hintWalkTouch) || t.hintWalk; }   // a declaration too (fail() runs first)
+  function setHint() { ui.hint.textContent = compact && allowed.length > 1 ? t.hintCompact : state.view === 'walk' ? walkHint() : t.hintOrbit; }
   function sync(announce = true) {
     const b = data.buildings.find((x) => x.id === state.building);
     const ph = data.phases[state.phase - 1];
@@ -213,7 +216,7 @@ export async function mountTour(rootEl, opts = {}) {
     if (!stage) return;
     stage.paused = p;
     stage.setAutoRotate(stage.autoRotate);
-    if (ui.pause) ui.pause.innerHTML = pauseHTML(t, p);
+    if (ui.pause) ui.pause.setAttribute('aria-pressed', String(!p));   // r8 G13: one name and icon; the state is aria-pressed
     stage.kick();
   }
   const hold = () => { if (stage && stage.autoRotate && !stage.paused) setPaused(true); };

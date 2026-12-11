@@ -14,73 +14,83 @@ const buildingFromQuery = (search, data) => {
 };
 const motionOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== 'off';
 
-// Project models (refine-2 8.6): a placeholder card per job in jobs.json, grouped by store type (each type's name and
-// button words are said once, at group level). A card shows the model still of its store type and the job's town;
-// pressing it opens that store type on the stage. Every text goes in with textContent.
-function renderModels(host, jobs, data, open) {
+// Project models (r9 H14, P-tour-2): a job with its own 3D model keeps a thumbnail card, listed first (the card opens that model). Every
+// other job is listed once, as a link to its job page, beside one still of a typical store, with one "Open the ... model" button. No job
+// is listed under the strip or pad model: no job type is confirmed (r9 mediation 21). Every text goes in with textContent.
+function renderModels(host, jobs, rows, data, open) {
   const box = host.querySelector('[data-models-list]');
-  if (!box || !jobs?.length) return;
-  const line = { A: 'a', B: 'b', C: 'c' };
+  const typical = data.buildings.find((b) => b.id === 'A');
+  if (!box || !jobs?.length || !typical) return;
+  const page = new Map((rows || []).map((r) => [r.id, r]));
+  const own = jobs.filter((j) => j.model);
+  const rest = jobs.filter((j) => !j.model && page.has(j.id));
   box.textContent = '';
-  for (const b of data.buildings) {
-    const mine = jobs.filter((j) => j.building === b.id);
-    if (!mine.length || !line[b.id]) continue;
-    const group = document.createElement('div');
-    group.className = 'model-group';
-    const h = document.createElement('h3');
-    h.id = `models-${b.id}`;
-    h.textContent = b.name;
-    const count = document.createElement('span');
-    count.className = 'model-meta';
-    count.textContent = mine.length === 1 ? '1 job' : `${mine.length} jobs`;
-    h.append(' ', count);
+  const still = (id, sizes) => {
+    const img = document.createElement('img');   // phase 6 is the finished, sunny view of each model
+    const base = `/media/model-${id.toLowerCase()}-6`;
+    img.src = `${base}-480.webp`;
+    img.srcset = `${base}-480.webp 480w, ${base}-960.webp 960w`;
+    img.sizes = sizes;
+    img.width = 960; img.height = 720;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    return img;
+  };
+  if (own.length) {
     const list = document.createElement('ul');
-    list.className = 'models-grid';
-    const seen = new Map();
-    mine.forEach((job) => {
-      const n = (seen.get(job.town) || 0) + 1;
-      seen.set(job.town, n);
+    list.className = 'models-own';
+    for (const job of own) {
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'model-card';
-      btn.setAttribute('aria-describedby', h.id);
+      btn.dataset.model = job.model;
       const frameEl = document.createElement('span');
       frameEl.className = 'model-frame';
-      const img = document.createElement('img');   // the store type's own sunny model still, until the job's own model lands (T4)
-      const base = `/media/model-${job.model ? job.model.toLowerCase() : line[b.id]}-6`;   // phase 6 is the finished, sunny view of each type; a job with its own model (r6 ad-2 item 4) shows that model
-      img.src = `${base}-480.webp`;
-      img.srcset = `${base}-480.webp 480w, ${base}-960.webp 960w`;
-      img.sizes = '(min-width: 1200px) 18rem, (min-width: 900px) 30vw, 45vw';
-      img.width = 960; img.height = 720;
-      img.alt = '';
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      frameEl.append(img);
+      const tag = document.createElement('span');
+      tag.className = 'model-tag';
+      tag.textContent = '3D model';
+      frameEl.append(still(job.model, '(min-width: 820px) 12rem, 30vw'), tag);
       const name = document.createElement('span');
       name.className = 'model-town';
-      name.textContent = job.client ? `${job.client}, ${job.town}` : (n > 1 ? `${job.town}, job ${n}` : job.town);   // brand from jobs.json (AD r2-final F2)
-      if (job.model) {   // a small "3D model" tag on the frame of a job with its own model
-        const tag = document.createElement('span');
-        tag.className = 'model-tag';
-        tag.textContent = '3D model';
-        frameEl.append(tag);
-      }
+      name.textContent = `${job.client}, ${job.town}`;
       btn.append(frameEl, name);
-      btn.addEventListener('click', () => open(job.model || b.id));   // a job modelled from its own photos (T4) opens that model
-      if (job.model) btn.dataset.model = job.model;
+      btn.addEventListener('click', () => open(job.model));
       li.append(btn);
       list.append(li);
-    });
+    }
+    box.append(list);
+  }
+  if (rest.length) {
+    const group = document.createElement('div');
+    group.className = 'model-group';
+    const h = document.createElement('h3');
+    h.id = 'models-typical';
+    h.textContent = data.ui.modelsOther;
+    const fig = document.createElement('span');
+    fig.className = 'model-frame model-still';
+    fig.append(still(typical.id, '12rem'));
+    const list = document.createElement('ul');
+    list.className = 'models-links';
+    for (const job of rest) {
+      const r = page.get(job.id);
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `/${r.path}`;
+      a.textContent = r.name;   // "brand, town"
+      li.append(a);
+      list.append(li);
+    }
     const act = document.createElement('p');
     act.className = 'model-act';
     const openBtn = document.createElement('button');
     openBtn.type = 'button';
     openBtn.className = 'btn btn-2';
-    openBtn.textContent = (data.ui.modelsOpen || 'Open the {type} model').replace('{type}', b.name.toLowerCase());
-    openBtn.addEventListener('click', () => open(b.id));
+    openBtn.textContent = data.ui.modelsOpen.replace('{type}', typical.name.toLowerCase());
+    openBtn.addEventListener('click', () => open(typical.id));
     act.append(openBtn);
-    group.append(h, list, act);
+    group.append(h, fig, list, act);
     box.append(group);
   }
   host.hidden = !box.children.length;
@@ -169,40 +179,44 @@ if (frame && root && panel) {
     els.photo.setAttribute('data-ready', '');   // first photo is in: the panel photo may paint (refine-2 4.6)
   }
 
-  // Seven phases: a numbered stepper (buttons, aria-current) with the chosen phase's text in a panel; steps drive the stage
-  const pi = { kicker: $('[data-pi-kicker]'), title: $('[data-pi-title]'), text: $('[data-pi-text]'), prev: $('[data-pi-prev]'), next: $('[data-pi-next]'), show: $('[data-pi-show]') };
-  let piPhase = 1;
+  // r8 G13: Seven phases is a plain index, 7 ruled rows, one button each (number, name, the phase's first sentence for the building on
+  // the stage). A row sets the phase and brings the stage into view; the current row has aria-current="step". Built once; a change only
+  // moves aria-current and rewrites the sentences. The phase changes from three places only: stepper, Previous and Next, these rows.
   const goPhase = (n) => { if (n >= 1 && n <= data.phases.length) tour?.setPhase(n); };
-  pi.prev.addEventListener('click', () => goPhase(piPhase - 1));
-  pi.next.addEventListener('click', () => goPhase(piPhase + 1));
-  pi.show.addEventListener('click', () => { frame.scrollIntoView({ block: 'start' }); els.title.focus({ preventScroll: true }); });
+  const rows = data.phases.map((ph) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pi-row';
+    const num = document.createElement('span');
+    num.className = 'pi-n';
+    num.setAttribute('aria-hidden', 'true');
+    num.textContent = String(ph.n).padStart(2, '0');
+    const name = document.createElement('span');
+    name.className = 'pi-t';
+    name.id = `pi-t${ph.n}`;
+    name.textContent = ph.short;
+    const desc = document.createElement('span');
+    desc.className = 'pi-d';
+    desc.id = `pi-d${ph.n}`;
+    btn.setAttribute('aria-labelledby', name.id);
+    btn.setAttribute('aria-describedby', desc.id);
+    btn.append(num, name, desc);
+    btn.addEventListener('click', () => {
+      goPhase(ph.n);
+      frame.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' });
+      els.title.focus({ preventScroll: true });
+    });
+    li.append(btn);
+    piList.append(li);
+    return { n: ph.n, btn, desc };
+  });
   function renderIndex(b, current) {
-    piPhase = current || 1;
-    const refocus = piList.contains(document.activeElement);
-    piList.textContent = '';
-    for (const ph of data.phases) {
-      const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      if (ph.n === current) btn.setAttribute('aria-current', 'step');   // current 0 (HQ): none
-      btn.innerHTML = '<span class="pi-n" aria-hidden="true"></span><span class="pi-t"></span>';
-      btn.firstChild.textContent = ph.n;
-      btn.lastChild.textContent = ph.short;
-      btn.setAttribute('aria-label', `Phase ${ph.n}: ${ph.short}`);
-      btn.addEventListener('click', () => goPhase(ph.n));
-      li.append(btn);
-      piList.append(li);
+    for (const r of rows) {
+      r.desc.textContent = firstSentence(b.phases[String(r.n)] || '');
+      if (r.n === current) r.btn.setAttribute('aria-current', 'step'); else r.btn.removeAttribute('aria-current');   // current 0 (HQ): none
     }
-    const ph = data.phases[piPhase - 1];
-    pi.kicker.textContent = data.ui.phaseOf.replace('{n}', piPhase).replace('{total}', data.phases.length);
-    pi.title.textContent = ph.title;
-    pi.text.textContent = b.phases[String(piPhase)] || '';
-    pi.prev.disabled = piPhase <= 1;
-    pi.next.disabled = piPhase >= data.phases.length;
-    index.hidden = false;   // r7 K11: shown before it is measured (hidden, every rect was 0, so the first view left "6 Op" cut at the edge)
-    const cur = piList.querySelector('[aria-current]');   // scroll only the step row, never the page: the chosen pill sits whole, centred
-    if (cur) { const r = cur.getBoundingClientRect(), l = piList.getBoundingClientRect(); piList.scrollLeft += r.left - l.left - (l.width - r.width) / 2; }
-    if (refocus) (cur || piList.querySelector('button'))?.focus({ preventScroll: true });   // the row was rebuilt under the pressed pill: focus stays on the row
+    index.hidden = false;
   }
 
   // r7 K1: the loading still (tour.css "Round 6 T3b") ends for good here, not only through its CSS fade, which the site's reduced-motion
@@ -212,7 +226,8 @@ if (frame && root && panel) {
   tour = await bootStage({
     frame, root, data, text: $('[data-load-text]'),
     opts: {
-      phase: phaseFromQuery(location.search) ?? 6, playAll: true, autoRotate: true,
+      phase: phaseFromQuery(location.search) ?? 6, playAll: true,
+      autoRotate: true,   // offers the Rotate toggle; nothing turns on load (r8 G13: index.js mounts the stage paused)
       building: buildingFromQuery(location.search, data),   // ?building=D opens the Ivyland HQ model
       phaseBuilding: 'A',   // from HQ a phase press opens the Anchor store (call 4, both pages)
       slots: { picker: slot('picker'), card: slot('card') },
@@ -232,7 +247,8 @@ if (frame && root && panel) {
   for (const btn of panel.querySelectorAll('[data-open-b]')) btn.addEventListener('click', () => openBuilding(btn.dataset.openB));
   const models = $('[data-models]');
   if (models) {
-    const jobList = await fetch('/data/jobs.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    renderModels(models, jobList, data, openBuilding);
+    const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const [jobList, log] = await Promise.all([get('/data/jobs.json'), get('/data/joblog.json')]);
+    renderModels(models, jobList, log?.rows, data, openBuilding);
   }
 }

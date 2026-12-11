@@ -764,7 +764,11 @@ export class Stage {
         g.ghost.visible = o > 0.004;
       }
     }
-    if (this.front) { const o = DRAW_LINE.s * (1 - groupT(FRONT_UNTIL, phi)); this.front.material.opacity = o; this.front.visible = o > 0.004; }
+    if (this.front) {   // r9 kill test: below 640 the drawing has no storefront (hero.css .bp-s), it comes in with daylight
+      const o = DRAW_LINE.s * (1 - groupT(FRONT_UNTIL, phi));
+      const a = o * (innerWidth < 640 ? 1 - draw : 1);
+      this.front.material.opacity = a; this.front.visible = a > 0.004;
+    }
     if (this.cur.curves.van) this.placeCare(this.cur, { ...care, vanIn: 1, manIn: 1 });   // t already carries the appearing
     this.groundMat.color.copy(pal.ground).multiplyScalar(1 - draw);
     if (this.scene.background && this.scene.background.isColor) {   // the drawing's paper (page colour) clears to the day sky as the store goes up
@@ -1134,7 +1138,7 @@ export class Stage {
       if (this.ret || this.retT) this.cancelReturn();
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const k = e.key.toLowerCase();
-      if (this.mode === 'walk' && KEYS[k]) { this.keys.add(KEYS[k]); e.preventDefault(); this.kick(); return; }
+      if (this.mode === 'walk' && KEYS[k]) { this.keys.add(KEYS[k]); if (!e.repeat) this.stepWalk(0.1); e.preventDefault(); this.kick(); return; }   // a tap moves too (it ended before the next frame)
       if (this.mode === 'orbit') {
         const step = 0.12;
         const map = { arrowleft: [step, 0], arrowright: [-step, 0], arrowup: [0, -step * 0.6], arrowdown: [0, step * 0.6] };
