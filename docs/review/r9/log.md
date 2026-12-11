@@ -550,6 +550,11 @@ Done-when (rendered numbers from one headless Chrome probe, `.work/r9/a3-probe.t
   48 px (`slides.js` switches the name; unchanged). Request service: `[[slides]]` replaced by `[[photo slug=maint-restroom-repair
   ...]]` (its first slide, same caption "Phase 7 · Ongoing care 24/7", same sizes, same lazy load): built page has no
   `data-play`, no `data-slides`, no `.slides-ctl` (test; rendered: 0 loops, 0 clusters).
+  - Showing the cluster at rest exposed Home's phone ledger thumbnails (79x59 px loops): the 144 px cluster was cut and Pause sat
+    off the photo (the same as on any real phone before, where `hover: none` always showed it). Added `.slides-vp { container:
+    slides / inline-size }` and, under 11rem, Pause only, 4 px from the corner (prev/next hidden; swipe and keys still step).
+    Rendered on all 7 Home loops at 390 and 1280: Pause 48x48 inside its photo, named "Pause slideshow" (`a3-probe.txt`).
+    **For track B:** a 48 px Pause on a 79 px thumbnail is legal but heavy; B may make those three phone thumbnails stills.
 - [x] **H17 FAQ width.** At 1100 and up one rule: `:is(.rail, .rs, .faq-wrap):has(details.faq)` gets `16rem minmax(0, 1fr)`, heading
   column 1, the rest column 2. Rendered at 1280: 256 px on Careers, Ground-up, Maintenance, National accounts, Request a bid,
   Request service, Retail build-outs. Test: every FAQ on the 15 pages sits in a `.rail`, `.rs` or `.faq-wrap`.
@@ -714,3 +719,16 @@ Zero page errors in every run.
 
 Not done / for others: stills and hashes (Final order); footer wiring (A3); rotation off at load and Pause-at-rest (C3); the
 `.bp-*` widths decision above (lead, track B); laptop iGPU frame time (not measurable here).
+
+Checks:
+- `node --test` (demo): 276 tests, 273 pass, 3 fail: `tour-still` (staleness, expected; `hero-model` passes now), `home-core`
+  "no-JS words in the pages match tour.json" (Home phase 1 text vs `tour.json`: tracks B/C in-progress files) and `r9-c4` "still.css
+  is small, page-free ..." (track C's new `still.css`, order C4 running). `tests/r9-a3.test.mjs`: 9/9.
+- check-site (16 pages: the 15 top-level ones plus `/brands/burlington.html`): 1 problem, not track A: `/projects.html` console
+  "TypeError: Cannot set properties of null (setting 'textContent')" (Projects script and page are track E's, E2/E4 in progress;
+  my changes there are CSS only). Everything else passes (`.work/r9/a3-check-site.txt`).
+- `node tools/contrast.mjs`: 0 FAIL. Logo name text #1A1A1A on the dark tile (226,227,227) is about 13:1.
+- Shots (one pass, 1280 and true 390, light and dark): Home, National accounts, Request service, Retail build-outs in
+  `.work/shots/r9-a3/` (Home 390 re-shot after the Pause-only fix); no sideways scroll on any (scrollW = width). Brand page dark
+  measured, not shot. Not checked: real touch devices, 200% text on the injected fixtures.
+

@@ -8,11 +8,11 @@
   --tour-sky:#E6ECF2; --tour-ground:#B7C0CB; --tour-wall:#F7F8FA; --tour-steel:#556072; --tour-accent:#2F5A94; --tour-glass:#7D97B5; --tour-line:#1E2633; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { color-scheme: dark;
-    --bg:#0F1217; --surface:#181C23; --bg2:#161B23; --text:#E9EDF2; --muted:#A6AFBC; --line:#2E3542; --field:#7A8496; --accent:#A9C2E4; --accent-ink:#0B1626; --focus:#C6D6EC; --error:#FF9B8F; --band:#22304A; --band-text:#E9EDF2; --band-accent:#A9C2E4; --band-accent-ink:#0B1626;
+    --bg:#0F1217; --surface:#181C23; --bg2:#161B23; --text:#E9EDF2; --muted:#A6AFBC; --line:#2E3542; --field:#7A8496; --accent:#A9C2E4; --accent-ink:#0B1626; --focus:#C6D6EC; --error:#FF9B8F; --band:#22304A; --band-text:#E9EDF2; --band-accent:#A9C2E4; --band-accent-ink:#0B1626; --logo-tile:color-mix(in srgb, #fff 88%, var(--bg)); --logo-line:transparent;
     --tour-sky:#0C0F14; --tour-ground:#232B37; --tour-wall:#8391A6; --tour-steel:#97A4B7; --tour-accent:#A9C2E4; --tour-glass:#27384D; --tour-line:#DCE3EC; }
 }
 :root[data-theme="dark"] { color-scheme: dark;
-  --bg:#0F1217; --surface:#181C23; --bg2:#161B23; --text:#E9EDF2; --muted:#A6AFBC; --line:#2E3542; --field:#7A8496; --accent:#A9C2E4; --accent-ink:#0B1626; --focus:#C6D6EC; --error:#FF9B8F; --band:#22304A; --band-text:#E9EDF2; --band-accent:#A9C2E4; --band-accent-ink:#0B1626;
+  --bg:#0F1217; --surface:#181C23; --bg2:#161B23; --text:#E9EDF2; --muted:#A6AFBC; --line:#2E3542; --field:#7A8496; --accent:#A9C2E4; --accent-ink:#0B1626; --focus:#C6D6EC; --error:#FF9B8F; --band:#22304A; --band-text:#E9EDF2; --band-accent:#A9C2E4; --band-accent-ink:#0B1626; --logo-tile:color-mix(in srgb, #fff 88%, var(--bg)); --logo-line:transparent;
   --tour-sky:#0C0F14; --tour-ground:#232B37; --tour-wall:#8391A6; --tour-steel:#97A4B7; --tour-accent:#A9C2E4; --tour-glass:#27384D; --tour-line:#DCE3EC; }
 :root { --font-display:"Instrument Sans", "Instrument Sans Fallback", system-ui, sans-serif; --font-body:"Instrument Sans", "Instrument Sans Fallback", system-ui, sans-serif;
   --display:clamp(2.375rem, 1.6rem + 3.4vw, 4.25rem); --step-3:clamp(2rem, 1.5rem + 2.2vw, 3.25rem); --step-2:clamp(1.5rem, 1.25rem + 1.1vw, 2.125rem);
@@ -79,7 +79,11 @@ a[href^="tel:"] { letter-spacing: .01em; }
 .sec { padding-block: var(--section); }
 .sec > .wrap > h2, .sec > .wrap > .head > h2 { margin-bottom: var(--s-2); }
 
-/* dimension rule before every h2 in the page body */
+/* dimension rule (r9 H6 X3): one rule for every section-level h2 in main, drawn as a pseudo-element (empty content, so never in the
+   accessibility tree). :where keeps it weak, so layout.css's rail-head copy (with its reveal) still wins there. Never on an h2 in a
+   card, panel, form, closer or month label (h2.label); Request service stays as it is (r9 change 4.2: only the still and the FAQ width). */
+main :where(h2)::before { content: ""; display: block; width: 4.5rem; height: 12px; margin-bottom: var(--s-2); border-inline: 2px solid var(--signal, var(--accent)); background: linear-gradient(var(--signal, var(--accent)), var(--signal, var(--accent))) left center / 100% 2px no-repeat; }
+:root main :is(article, aside, li, dialog, form, .closer, .next2, .next-pair, .sales-line, .line-end, .closer-quote) h2::before, :root main :has(> form) > h2::before, :root main h2.label::before, :root body.req main h2::before { content: none; }
 .rs > h2 + .sec-lede { margin-top: 0; }
 .sec-lede { margin-top: var(--s-2); color: var(--muted); max-width: var(--measure); text-wrap: balance; }
 .sec > .wrap > h2 + .sec-lede { margin-top: 0; }
@@ -112,7 +116,12 @@ a[href^="tel:"] { letter-spacing: .01em; }
   .actions > .btn:first-child:not(:has(~ .btn)), .still-actions > .btn:first-child:not(:has(~ .btn)), .step-actions > .btn:first-child:not(:has(~ .btn)) { grid-column: 1 / -1; }
   .actions > :not(.btn), .still-actions > :not(.btn) { grid-column: 1 / -1; justify-self: start; }
 }
-.link-row { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
+a.link-row { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }   /* old single-link use, until those pages move to the list */
+/* link row (r9 H6 X4): <ul class="link-row"><li><a class="arrow-link">: each link a 48 px target with its own arrow. In an .rs row it is
+   a content child, so it sits in the right column; a row ending a plain .wrap keeps var(--section) before the next band */
+ul.link-row { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin: 0; padding: 0; list-style: none; }
+ul.link-row > li > a { min-height: var(--tap); }
+.wrap > ul.link-row:last-child { margin-bottom: var(--section); }
 .arrow-link { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; gap: .4rem; }
 .arrow-link::after, .lb-btns [data-lb-next]::after { content: ""; flex: none; width: .95em; height: .95em; background: currentColor; -webkit-mask: var(--i-arrow) center/contain no-repeat; mask: var(--i-arrow) center/contain no-repeat; }
 .lb-btns [data-lb-prev]::before { content: ""; flex: none; width: .95em; height: .95em; background: currentColor; -webkit-mask: var(--i-arrow-l) center/contain no-repeat; mask: var(--i-arrow-l) center/contain no-repeat; }
@@ -383,22 +392,23 @@ main > .dark:last-child { padding-bottom: var(--s-5); }   /* a band closer sits 
 .facts dd.word { font-size: calc(var(--numeral) * .62); line-height: 1.613; }
 .facts dt { margin-top: var(--s-1); font: 600 var(--step--1)/1.3 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); order: 2; }
 .facts > div { display: flex; flex-direction: column; }
-/* brand logos in their own colours (refine-2 6.1): every logo on a white tile in both themes (D18 call 9), so no mark depends on the page colour */
+/* brand logos in their own colours (refine-2 6.1), never filtered: every logo on a --logo-tile (r9 H8: white in light, white 88% over --bg and no border in dark) */
 .logos { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); margin: var(--s-4) 0 0; padding: 0; list-style: none; }
 .logos li { flex: 0 0 calc((100% - 2 * var(--s-2)) / 3); min-width: 0; }
 @media (min-width: 640px) { .logos li { flex-basis: calc((100% - 3 * var(--s-2)) / 4); } }
 @media (min-width: 1100px) { .logos li { flex-basis: calc((100% - 8 * var(--s-2)) / 9); } }   /* 9 across: 27 logos fill three rows (AD r2-3 N3) */
-.logo-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; width: 100%; height: 4.5rem; padding: .625rem 1rem; border: 1px solid var(--line); border-radius: 4px; background: var(--logo-tile); color: #1A1A1A; font: 600 .875rem/1.15 var(--font-body); text-align: center; text-decoration: none; cursor: pointer; }
+.logo-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; width: 100%; height: 4.5rem; padding: .625rem 1rem; border: 1px solid var(--logo-line, var(--line)); border-radius: 4px; background: var(--logo-tile); color: #1A1A1A; font: 600 .875rem/1.15 var(--font-body); text-align: center; text-decoration: none; cursor: pointer; }
 .logo-btn img { display: block; max-width: 100%; max-height: 100%; width: var(--lw, auto); height: auto; object-fit: contain; min-height: 0; }
 .logo-btn:has(.logo-name) img { max-height: 2.25rem; }
 .logo-name { overflow-wrap: anywhere; }
 .logo-btn:hover { border-color: var(--text); }
-.logo-plain, .logo-plain:hover { cursor: default; border-color: var(--line); }
+.logo-plain, .logo-plain:hover { cursor: default; border-color: var(--logo-line, var(--line)); }
 .logo-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 html:not(.js) .logo-btn { cursor: default; }
 html:not(.js) a.logo-btn { cursor: pointer; }
 .logos .logos-more { display: grid; place-items: center; height: 4.5rem; color: var(--muted); font-weight: 600; }
 .logo-strip { padding-block: var(--s-2) 0; }
+main .bp-logo { border-color: var(--logo-line, var(--line)); }   /* brand page logo (seo-pages.css draws the tile; the dark border goes here) */
 .logo-strip .label { color: var(--muted); }
 
 .cols-2 { display: grid; gap: var(--s-5) var(--s-5); grid-template-columns: minmax(0, 1fr); }
@@ -520,8 +530,13 @@ main > .head + .sec, main > .head-split + .sec, main > .head-ledger + .sec, main
 .line-end .row { margin-top: var(--s-3); display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
 .pull { margin: 0; font: 600 var(--step-3)/1.1 var(--font-display); text-wrap: balance; max-width: 22ch; }
 .pull-by { margin-top: var(--s-3); }
-.next-pair { padding-block: var(--section); border-top: 2px solid var(--text); }
-.next-pair h2 { margin-bottom: var(--s-3); }
+.next-pair, .next2 { padding-block: var(--section); border-top: 2px solid var(--text); }
+.next-pair h2, .next2 h2 { margin-bottom: var(--s-3); }
+/* closers (r9 H6): (A) action band <section class="sec dark closer"><div class="wrap closer-in"><h2> + <p class="closer-act"> one .btn, one
+   .arrow-link; (B) <nav class="next2"> "Where to next?" + ul.link-row (above). Heading always; no quote, no cite */
+.closer-in > h2 { margin: 0; }
+.closer-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin-top: var(--s-4); }
+.closer-act .arrow-link { color: var(--band-text); }
 
 /* ---------- service pages ---------- */
 .menu-2 { display: grid; gap: var(--s-4) var(--s-5); grid-template-columns: minmax(0, 1fr); }
@@ -730,9 +745,9 @@ dialog.lb::backdrop { background: var(--band); opacity: .92; }
 .slides-ctl button:hover { background: var(--band); }
 .slides-ctl svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 .slides-ctl button:focus-visible { outline: 3px solid var(--on-photo); outline-offset: -3px; }
-@media (hover: hover) { .js .slides--loop .slides-ctl { clip-path: inset(0 0 100% 0); transition: clip-path var(--t-mark); }
-  .js .slides--loop:hover .slides-ctl, .js .slides--loop:focus-within .slides-ctl { clip-path: inset(0); } }   /* clipped (not opacity 0) until hover; still focusable, and focus reveals them */
-@media (prefers-reduced-motion: reduce) { .slides-ctl { transition: none; } }
+/* r9 H22: the cluster shows at rest; a loop too narrow for all three (under 11rem, e.g. Home's phone thumbnails) keeps only Pause, in the corner */
+.slides-vp { container: slides / inline-size; }
+@container slides (max-width: 11rem) { .slides-ctl { right: 4px; bottom: 4px; } .slides-ctl :is(.slides-prev, .slides-next) { display: none; } .slides-ctl button.slides-play:not([hidden]) { border-left: 0; } }
 .slides-bare { position: absolute; inset: 0; }
 @media (prefers-reduced-motion: reduce) { .slide, .slides.is-snapping .slide { transition: none; } }
 
@@ -847,6 +862,11 @@ form fieldset.field { border: 0; margin: var(--s-3) 0 0; padding: 0; }
 .faq-sec { padding-bottom: var(--section); }
 .form-sec h2, .faq-wrap h2 { margin-bottom: var(--s-2); }
 @media (min-width: 820px) { .faq-wrap { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: var(--s-2) var(--s-5); align-items: start; max-width: none; margin-inline: 0; } .faq-wrap > h2 { grid-row: 1 / span 9; margin: 0; } .faq-wrap > details { grid-column: 2; } }
+@media (min-width: 1100px) {   /* r9 H17: one FAQ label column, 16rem, on every page (rail, ruled-row and .faq-wrap layouts) */
+  :is(.rail, .rs, .faq-wrap):has(details.faq) { grid-template-columns: 16rem minmax(0, 1fr); column-gap: var(--s-5); }
+  :is(.rail, .rs):has(details.faq) > * { grid-column: 2; }
+  :is(.rail, .rs):has(details.faq) > :first-child { grid-column: 1; }
+}
 details.faq summary { justify-content: space-between; gap: var(--s-3); }
 details.faq summary::after { content: ""; flex: none; width: 1.125rem; height: 1.125rem; background: currentColor; -webkit-mask: var(--i-chev) center / contain no-repeat; mask: var(--i-chev) center / contain no-repeat; }
 details.faq[open] summary::after { transform: rotate(180deg); }
@@ -915,7 +935,6 @@ html:not(.js) .filters2 { display: none; }
 .filters2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); margin-block: var(--s-2) var(--s-3); min-height: 2.5rem; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .chips-l { font: 600 var(--step--1)/1.3 var(--font-body); color: var(--muted); margin-right: var(--s-1); }
-@media (max-width: 819px) { .filters2 .chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-block: 4px; margin-inline: calc(-1 * var(--gutter, 16px)); padding-inline: var(--gutter, 16px); scroll-padding-inline: var(--gutter, 16px); } .filters2 .chips > * { flex: none; } }   /* phones: one swipeable row per group, photos stay near the top */
 .chip { min-height: var(--tap); padding: 0 .75rem; border: 1px solid var(--field); border-radius: var(--radius); background: transparent; color: var(--text); font: 600 var(--step--1)/1.2 var(--font-body); white-space: nowrap; cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .chip:focus-visible, .btn-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -1118,7 +1137,7 @@ dialog.bv[open] { display: block; }
 .bv-in { padding: var(--s-3) var(--s-3) var(--s-4); }
 .bv-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "logo close" "title title"; align-items: center; gap: var(--s-2) var(--s-3); }
 @media (min-width: 640px) { .bv-top { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "logo title close"; } }
-.bv-logo { grid-area: logo; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .125rem; width: 160px; max-width: 100%; height: 60px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--logo-tile); color: #1A1A1A; font: 600 .875rem/1.1 var(--font-body); text-align: center; }
+.bv-logo { grid-area: logo; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .125rem; width: 160px; max-width: 100%; height: 60px; padding: 4px 8px; border: 1px solid var(--logo-line, var(--line)); border-radius: 4px; background: var(--logo-tile); color: #1A1A1A; font: 600 .875rem/1.1 var(--font-body); text-align: center; }
 .bv-logo img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; min-height: 0; }
 .bv-logo:has(.logo-name:not([hidden])) img { max-height: 1.75rem; }
 .bv-title { grid-area: title; justify-self: start; margin: 0; font-size: var(--step-2); overflow-wrap: anywhere; }
@@ -1185,6 +1204,23 @@ dialog.bv[open] { display: block; }
 .reels-dots button:hover::before { background: var(--muted); }
 .reels-dots button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) { .reels-dots button::before { transition: none; } }
+
+/* News card (r9 H1): one component for the News page and the Home news row. Picture 4:3, then date and type, then the title, which is
+   the link and covers the card. Nothing over the photo. A square graphic (.ncard--sq) shows whole in a 1:1 frame. 1 / 2 from 640 / 3 from 1100 */
+.ncards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5) var(--s-4); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 640px) { .ncards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .ncards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ncard { position: relative; min-width: 0; }
+.ncard-img { aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); background: var(--bg2); }
+.ncard-img :is(picture, img) { display: block; width: 100%; height: 100%; }
+.ncard-img img { object-fit: cover; }
+.ncard--sq .ncard-img { aspect-ratio: 1; }
+.ncard--sq .ncard-img img { object-fit: contain; }
+.ncard-meta { margin-top: var(--s-2); color: var(--muted); font-size: var(--step--1); line-height: 1.4; }
+.ncard-t { margin-top: .25rem; font: 600 1.0625rem/1.3 var(--font-body); overflow-wrap: anywhere; }
+.ncard-t a { color: inherit; text-decoration: none; }
+.ncard-t a::after { content: ""; position: absolute; inset: 0; }
+.ncard-t a:hover { text-decoration: underline; text-underline-offset: .2em; }
 
 /* Job log table (refine-2 7.7): Home 6 rows, Projects all; one component */
 .joblog { width: 100%; border-collapse: collapse; margin-top: var(--s-3); font-variant-numeric: tabular-nums lining-nums; }
@@ -1407,7 +1443,6 @@ body.careers .owner-ph::before { content: "Owner to fill"; display: block; margi
 @media (min-width: 1100px) { .facts-band .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; } .facts-band .facts > div { padding: 0 var(--s-3); border-top: 0; border-left: 1px solid var(--band-line, var(--line)); } .facts-band .facts > div:first-child { padding-left: 0; border-left: 0; } }
 .about-hero .facts dd { font-size: calc(var(--fact) * .8); line-height: 1.2; }
 @media (min-width: 1100px) { .about-hero .facts { flex-wrap: nowrap; } }
-.facts-band .rail-head > h2::before { display: none; }   /* marks stay at four per page (audit N2) */
 
 /* round 3 S-R2: seven phases on the rail (number, name, sentence, link in cols 5-12) */
 .rail-body.spine { margin-top: 0; }

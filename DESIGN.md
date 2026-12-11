@@ -181,6 +181,7 @@ width/height set, `loading="lazy"` below the fold, first-screen photo `fetchprio
   h3 (project type + state) + one line | phase tag link (numeral + "Phase N" -> `tour.html?phase=N`) and "See the post" link.
 - **Ledger rows** (Home services): grid `fit-content(40%) minmax(0,1fr) auto`: framed photo 4:3 (12rem) | h3 + one line | arrow link. Ruled 1px `--line`, 2px `--text` top and bottom.
 - **Facts band** (`.facts`): `dl` in `repeat(auto-fit, minmax(min(12rem,100%),1fr))`; dd = numeral/word in `--numeral`, dt = label under. Only true facts.
+- **News card** (`.ncards` > `li.ncard`, r9 H1; News page and Home news row): picture 4:3 (a square graphic `.ncard--sq` whole in 1:1, `contain` on `--bg2`), then date · type 14px `--muted`, then the title 17px 600 as the link over the whole card; nothing on the photo, no description; 1 / 2 from 640 / 3 from 1100.
 - **Forms:** labels above fields, required marked "(required)" in text, hints under labels in `--muted`. Inputs `--surface`,
   2px `--field` border, 48px tall, radius 4px; focus = focus ring; invalid (after submit or blur): 2px `--error` border, message
   under the field in `--error` with "Error:" prefix, `aria-describedby`, `aria-invalid`. On submit with errors: summary box at top
