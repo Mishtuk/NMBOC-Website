@@ -163,7 +163,7 @@ html.build-scroll .build__step { display: grid; align-items: center; min-height:
 html.build-scroll .build__step .fig { display: none; }   /* phones: the inset shows the photo; cards are text only */
 html.build-scroll .build__card a { scroll-margin-top: calc(var(--head-h) + var(--frame-h) + var(--s-3)); scroll-margin-bottom: calc(var(--bar-pad) + var(--s-3)); }
 html.build-scroll .build__tail { height: 10svh; }   /* phones: under the pinned frame the tail is blank page, so it only holds the finished store briefly */
-@media (min-width: 1100px) { html.build-scroll .build__tail { height: 30svh; } }
+@media (min-width: 1100px) { html.build-scroll .build__tail { height: 14svh; } }   /* r9 H15 (P-home-3): was 30svh, 240 px of blank column */
 html.build-scroll .build__inset:not([hidden]) { display: block; }
 
 /* ---------- phones and tablets (review-3 S3-1): the model leads the first screen, then the h1 and the two buttons; the lede,
@@ -270,9 +270,9 @@ html.build-scroll .build__inset:not([hidden]) { display: block; }
 /* r8 G7: the panel holds five things (eyebrow and rule, h1, lede, buttons with Apply, emergency line); the tour and skip links
    move to the right of the how-to line in the stepper box (each link shows once at any width: the foot copy is display: none
    here, the box copy below 1100). */
-/* r9 P-home-1: from 1280 the h1 is the largest on the site (59 px at 1280, 64 px max), still three lines: "Then we keep them"
-   needs about 7.75 times the font size, so the column grows with the font (1100-1279 keeps today's size: a wider column
-   there would push the seven stepper labels out of their box) */
+/* r9 P-home-1: from 1280 the h1 is the largest on the site (59 px at 1280, 64 px max), still three lines: "keep them open."
+   is 7.53 times the font size, so the column grows with the font (7.75 leaves room for the fallback font). B2 below takes
+   the same rule down to 1100. */
 @media (min-width: 1280px) {
   .build { --h1: clamp(3.25rem, 2.2rem + 1.9vw, 4rem); --col-w: calc(var(--h1) * 7.75 + 4rem); }
   .build .build__panel h1 { font-size: var(--h1); line-height: 1; }
@@ -284,3 +284,17 @@ html.build-scroll .build__inset:not([hidden]) { display: block; }
   .build__timeline > :not(.build__cue, .build__go) { grid-column: 1 / -1; }
   .build__go { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--s-4); grid-column: 2; grid-row: 1; }
 }
+
+/* B2: r9 H15 hero part */
+/* the 1280 h1 rule from 1100 too (56 px at 1100, three lines). Until about 1175 the stepper box is then under the 33rem the
+   seven labels need, so it shows its own narrow-box state: the current phase name under the dots (the @container rule above). */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .build { --h1: clamp(3.25rem, 2.2rem + 1.9vw, 4rem); --col-w: calc(var(--h1) * 7.75 + 4rem); }
+  .build .build__panel h1 { font-size: var(--h1); line-height: 1; }
+  html:not(.build-scroll) .build { grid-template-columns: calc(var(--h1) * 7.75) minmax(0, 1fr); }   /* tap and no-JS: 5fr was 418 px at 1100, one line short */
+}
+/* "Scroll to watch it go up" shows only while progress is 0 (hero.js sets hidden); the tour and skip links hold that row, so
+   the dots do not move */
+.build__timeline .build__cue[hidden] { display: none; }
+/* P-home-3: the first section after the hero starts closer (with the 14svh tail above) */
+.build + .sec { padding-top: var(--s-5); }

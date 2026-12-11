@@ -47,7 +47,7 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 - Description: Retail contractor for build-outs, ground-up retail construction and 24/7 facility maintenance for national retail brands. Ivyland, PA, 25 years.
 - Eyebrow: Celebrating 25 years · Ivyland, PA
 - h1: Retail contractor for national brands
-- Lede: We build out and look after stores for national retail brands, franchise operators and landlords: retail build-outs, ground-up retail construction and 24/7 facility maintenance.
+- Lede: Retail build-outs, ground-up stores and 24/7 maintenance for national brands and landlords.
 - Emergency line (after the three actions, at the panel foot): Fire, gas smell or someone hurt? Call 911 first. Store emergency? Call 888-340-6900, answered 24/7. (only the 888 number is a link)
 - Buttons: Request service · Request a bid · link: Apply for a job
 - Stage: aria-label from tour.json (`canvasLabel` + building name); hint = tour.json `hintCompact`; building picker label "Building type"

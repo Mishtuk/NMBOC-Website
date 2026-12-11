@@ -17,7 +17,7 @@ function init(root) {
   const steps = [...root.querySelectorAll('.build__step')];
   const cards = steps.map((s) => s.querySelector('.build__card'));
   const names = dots.map((d) => d.getAttribute('aria-label').replace(/^Phase \d: /, ''));
-  const now = $('.build__now'), stepBtns = $('.build__steps'), inset = $('.build__inset');
+  const now = $('.build__now'), stepBtns = $('.build__steps'), inset = $('.build__inset'), cue = $('.build__cue');
   const head = document.querySelector('.site-head');
   const rmq = matchMedia('(prefers-reduced-motion: reduce)');
   const reduced = () => rmq.matches || html.dataset.motion === 'off';
@@ -126,6 +126,8 @@ function init(root) {
   const frames = [];
   function render(force = false) {
     root.style.setProperty('--phi', phiD.toFixed(3));
+    const hint = mode === 'scroll' && phiT > 0;   // r9 H15: "Scroll to watch it go up" only while progress is 0
+    if (cue.hidden !== hint) cue.hidden = hint;
     setCurrent(phaseAt(Math.max(cur, 0), phiD));
     care.set(cur === 7 && (!gl || phiD >= 6.65), !gl);   // with WebGL, once the rings are half in
     if (gl) { gl.s.setProgress(phiD, { cam: mode === 'scroll' }); gl.s.render(force); }
