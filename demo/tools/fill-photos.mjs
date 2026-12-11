@@ -371,9 +371,11 @@ export function renderJobWall({ root, warn, media, jobs, brands = loadBrands(roo
 /**
  * One r8 G5 job card from a joblog.json row (Home, Tour, the Projects wall and a news post's "See this job"): cover, date, the status only
  * where the post states one, brand and town as the link, the phase line. sizes / box: the image's `sizes` and the box ratio it is cropped to.
+ * avoid: a media slug not to use as the cover when the job has another photo (the news post page already shows its own picture).
  */
-export function jobCard(r, { root, warn = () => {}, by, jobs, sizes = JOB_SIZES, box = 4 / 3, eager = false, first = false, cls = '', attrs = '' }) {
-  const { ps, cover } = jobPhotos(jobs.find((j) => j.id === r.id), by, root);
+export function jobCard(r, { root, warn = () => {}, by, jobs, sizes = JOB_SIZES, box = 4 / 3, eager = false, first = false, cls = '', attrs = '', avoid = '' }) {
+  const { ps, cover: c } = jobPhotos(jobs.find((j) => j.id === r.id), by, root);
+  const cover = c && c.slug === avoid ? [...ps].sort((a, b) => (+b.phase || 0) - (+a.phase || 0)).find((p) => p.slug !== avoid) || c : c;   // avoid: a photo already shown above the card (a news post's own picture)
   if (!cover) { warn(`jobcards: no photo for ${r.id}`); return ''; }
   const e = by.get(cover.slug);
   const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;

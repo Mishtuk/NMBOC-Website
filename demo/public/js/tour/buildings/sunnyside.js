@@ -272,6 +272,8 @@ export function build(b) {
   // to back over a rear yard. Heights are whole floors of the facade tile, low inside the camera's orbit, taller further out.
   const XS = [-359, -217, -75, 67, 209, 351], ZS = [-346.5, -257, -167.5, -78, 11.5, 101, 190.5, 280];
   b.box(o('r_asphR', S), 734, 0.04, 654, -4, 0, -33.25);
+  for (const x of XS) b.box(o('r_asphR', S), 12, 0.04, 1400, x, 0, 0);   // r10: the grid's streets run on to the horizon past the last blocks (they stopped at the base's edge)
+  for (const z of ZS) b.box(o('r_asphR', S), 1400, 0.04, 13, 0, 0, z);
   const FAC = ['r_facA', 'r_facB', 'r_facC', 'r_facD'], ROOFT = ['#c4c3be', '#a3a29e', '#e2e1da', '#94938e', '#d0c9bb'];
   /** One building x0..x1, z0..z1 of n floors. Near (inside 150 m): parapet, textured membrane and roof kit; far: a plain roof one tone, a bulkhead. */
   const building = (x0, x1, z0, z1, n, m) => {

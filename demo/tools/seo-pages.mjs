@@ -506,7 +506,7 @@ export function renderNewsItemPage(m, all = null) {
   let job = '';
   if (m.job && all) {
     const row = jobLogData(all).rows.find((r) => r.id === m.job.id);
-    const card = row ? jobCard(row, { root: all.root || PUBLIC, by: new Map(loadMedia(all.root || PUBLIC).map((e) => [e.slug, e])), jobs: readPublic('jobs.json') }) : '';
+    const card = row ? jobCard(row, { root: all.root || PUBLIC, by: new Map(loadMedia(all.root || PUBLIC).map((e) => [e.slug, e])), jobs: readPublic('jobs.json'), avoid: ph?.slug }) : '';   // never the post's own picture twice
     if (card) job = `<section class="sec" aria-labelledby="ni-job">
 <div class="wrap">
 <h2 id="ni-job">See this job<span class="vh"> at ${esc(m.job.name)}</span></h2>
@@ -536,7 +536,7 @@ ${same.map((x) => `<li><a class="arrow-link" href="/${esc(x.path)}">${esc(x.titl
 </ul>` : ''}
 </div>
 </section>
-<nav class="next2" aria-labelledby="ni-next"><div class="wrap"><h2 id="ni-next">Where to next?</h2><p class="actions"><a class="btn" href="/news.html">All news</a><a class="btn btn-2" href="/projects.html">All projects</a></p></div></nav>
+<nav class="next2" aria-labelledby="ni-next"><div class="wrap"><h2 id="ni-next">Where to next?</h2><p class="actions">${m.type === 'hiring' ? '<a class="btn" href="/careers.html#roles-h">See open roles</a><a class="btn btn-2" href="/news.html">All news</a>' : '<a class="btn" href="/news.html">All news</a><a class="btn btn-2" href="/projects.html">All projects</a>'}</p></div></nav>
 ${foot}`;
 }
 

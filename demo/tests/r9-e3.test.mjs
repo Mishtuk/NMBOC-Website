@@ -84,7 +84,9 @@ test('H2: news post pages: "More news" with Newer / Older, same-type links, no f
     assert.match(html, /<h2 id="ni-more">More news<span class="vh">/);
     if (m.newer) assert.ok(html.includes(`<span class="label">Newer</span> <a class="arrow-link" href="/${m.newer.path}">`), m.path);
     if (m.older) assert.ok(html.includes(`<span class="label">Older</span> <a class="arrow-link" href="/${m.older.path}">`), m.path);
-    assert.match(html, /<nav class="next2" aria-labelledby="ni-next"><div class="wrap"><h2 id="ni-next">Where to next\?<\/h2><p class="actions"><a class="btn" href="\/news.html">All news<\/a><a class="btn btn-2" href="\/projects.html">All projects<\/a><\/p><\/div><\/nav>/);   // r9 R2: two buttons, as every other "Where to next?"
+    const pair = m.type === 'hiring' ? '<a class="btn" href="/careers.html#roles-h">See open roles</a><a class="btn btn-2" href="/news.html">All news</a>'   // r10: a hiring post leads to Careers
+      : '<a class="btn" href="/news.html">All news</a><a class="btn btn-2" href="/projects.html">All projects</a>';
+    assert.ok(html.includes(`<nav class="next2" aria-labelledby="ni-next"><div class="wrap"><h2 id="ni-next">Where to next?</h2><p class="actions">${pair}</p></div></nav>`), m.path);   // r9 R2: two buttons, as every other "Where to next?"
     assert.doesNotMatch(html, /class="wrap next-pair/);
     if (m.photo) assert.equal(m.photo.slug, ownImage(rows.find((r) => r.path === m.path), media).slug, 'own picture only');
     if (m.photo?.square) assert.match(html, /<div class="offset-fig ni-sq"><div class="frame" style="--ratio:1\/1;/);

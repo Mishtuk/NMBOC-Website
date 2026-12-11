@@ -232,6 +232,15 @@ export class Stage {
     this.scene.add(this.hemi, this.sun, this.sun.target, this.amb);
 
     this.groundMat = new THREE.MeshStandardMaterial({ ...SURF_DEFAULT, ...OFFSET });   // same offset as the pieces on it
+    // r10: the realistic lawn runs to the horizon as one piece of land (no far ring any more), so broad world-space tone drifts (60 to 300 m)
+    // keep its 20 m tile from reading as a carpet; uLand is 0 for the drawn look's flat ground
+    this.groundLand = { value: 0 };
+    this.groundMat.onBeforeCompile = (sh) => {
+      sh.uniforms.uLand = this.groundLand;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;\nuniform float uLand;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat la = sin(vWp.x * 0.021 + sin(vWp.z * 0.013) * 2.3) * sin(vWp.z * 0.017 + sin(vWp.x * 0.011) * 1.9); float lb = sin(vWp.x * 0.083 + vWp.z * 0.047) * sin(vWp.z * 0.071 - vWp.x * 0.039);\ndiffuseColor.rgb *= 1.0 + uLand * (vec3(0.10, 0.07, 0.02) * la + 0.05 * lb);');
+    };
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), this.groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.02;
@@ -871,6 +880,7 @@ export class Stage {
         if (snow) this.groundMat.color.copy(p.ground); else this.groundMat.color.copy(p.groundTint || WHITE);   // r9 M1: the ground token tints the lawn texture (1 at today's colour)
         this.groundMat.roughness = 1;
       }
+      this.groundLand.value = cf.ground && !(p.season === 'snow' || p.season === 'christmas') ? 1 : 0;
     } else {
       this.scene.backgroundIntensity = 1;
       this.sun.shadow.radius = 3;
@@ -878,6 +888,7 @@ export class Stage {
       if (this.scene.environment !== this.envTex) { this.scene.environment = this.envTex; this.scene.environmentIntensity = 0.35; }
       r.toneMappingExposure = 1.0;
       if (this.groundMat.map) { this.groundMat.map = null; this.groundMat.needsUpdate = true; }
+      this.groundLand.value = 0;
     }
     this.applyAmbient();
     if (r.toneMapping !== tm || r.shadowMap.type !== st) {

@@ -2,7 +2,7 @@
 // (x -6..6, z -24..0); four dimmed neighbour bays share the walkway canopy. The interior is the point.
 import { rng, bay, park, reserve, regulars, lightPole } from './common.js';
 import { pickup, toilet, crew, pallet, joist, hung, mullions, signBand, rolloff, board, pile } from './site.js';
-import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, roadRing, roofCap } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, streets, roofCap } from './retail.js';
 
 export const config = {
   target: [0, 0.5, -10],
@@ -229,8 +229,8 @@ export function build(b) {
     pallet(b, [4, 4], 6.6, -4.5, Math.PI / 2, 'drywall'); pallet(b, [4, 4], -3, 6.2, 0, 'drywall');
     crew(b, [5, 5], [[-2, -5, 0.4, 0.15], [3.2, -8, 2.2, 0.15], [0, -2.2, 3.3, 0.15], [-8, 5, 1.1], [7, 5.4, 2]]);
     pallet(b, [5, 5], -3.4, 6.4, 0, 'glass');
-    roadRing(b, -51, 51, -47, 50);
-    farContext(b, 0, -8, rng);
+    // r10: a street past the front and one down the east side; the lot's aisle, its fire lane and the rear service lane open onto the side street
+    farContext(b, 0, -8, rng, streets(b, { z0: 39, x0: 40, lanes: [[22.2, 29.1, 36], [4.4, 10.8, 36], [-31.5, -25, 36]] }));
   }
 
   // contact shadow: the strip

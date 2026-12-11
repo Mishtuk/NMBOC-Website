@@ -33,11 +33,11 @@ export const KEEP_UV = ['r_blob', 'r_ao', 'r_leafc', 'r_tlineC', 'r_pile', 'r_pi
 export const RIG = {
   sky: 'clear',
   env: { light: 0.9, dark: 0.75 },
-  hemi: { light: ['#d4e4f4', '#7d8a58', 1.0], dark: ['#6a84b4', '#3d4a2a', 1.1] },
-  sun: { light: ['#ffe6c2', 2.4], dark: ['#dcc6ae', 1.6] },
+  hemi: { light: ['#cfe3f8', '#7d8f55', 1.0], dark: ['#6a88c0', '#3d4a2a', 1.1] },
+  sun: { light: ['#ffe0b0', 2.65], dark: ['#e2c8a8', 1.7] },
   amb: { light: 0.03, dark: 0.15 },
   exposure: { light: 1.08, dark: 1.42 },
-  shadowR: 3, bg: 1, paint: 0.8,
+  shadowR: 3, bg: 1, paint: 0.92,
 };
 export const FOG = [150, 700];   // clear air. r8 G14: the haze is complete where the 1400 m ground plane ends (700 m), so the ground has no far edge, and starts at 150 m so the far tree lines (215 to 300 m) sit back in it (was 200 to 820)
 const lawn = lazy(() => { const g = grassTex(6, 1024, true).map; g.repeat.set(1400 / 20, 1400 / 20); g.needsUpdate = true; return g; });
@@ -52,7 +52,7 @@ export function makeMaterials(o = {}) {
     brick: lazy(() => brickTex({ base: brick, seed: 61 })), block: lazy(() => blockTex(block, 3, '#8a867e')),
     // r9 M11: bare ground on a 16 m tile with no tyre-rut bands, the lot on a 16 m tile with no track bands (the 8 m tiles read as a plaid and a grid of blotches)
     soil: lazy(() => soilTex({ m: 16, ruts: false })), gravel: lazy(() => soilTex({ base: '#8a8780', stones: 1.4, seed: 72, m: 16, ruts: false })),
-    asph: lazy(() => asphaltTex({ base: '#45423d', m: 16, cracks: 8, patches: 4, blotches: 8, seed: 5 })),
+    asph: lazy(() => asphaltTex({ base: '#3d3b39', m: 16, cracks: 8, patches: 4, blotches: 8, seed: 5 })),
     road: lazy(() => asphaltTex({ base: '#403d3a', m: 24, cracks: 9, patches: 4, blotches: 10, seed: 15, lightPatches: 4, stains: 8, sealed: 4 })),   // the street: the HQ's recipe on a 24 m tile, no track bands
    // M19: a warm grey, so a lane in shade does not go navy under the blue sky
     deck: lazy(() => ribbedTex({ base: '#aeb3b8', ribs: 4, pitch: 0.15, th: 1.2, W: 256, H: 256, seed: 8, dirt: 0.04 })),
@@ -108,8 +108,8 @@ export function makeMaterials(o = {}) {
     r_stud: plain('#b8bdc2', 0.4, 0.85), r_gyp: plain('#e1dfd8', 0.95), r_ply: plain('#b08d58', 0.85), r_ceil: plain('#e6e5e0', 0.95),
     r_yellowm: plain('#d9a517', 0.55, 0.2), r_orange: plain('#d4631f', 0.7), r_accent: plain(accent, 0.45, 0.25), r_snow: plain('#eef2f6', 1),
     r_tlineS: plain('#456a36', 1), r_led: plain('#f1efe8', 0.5, 0.1), r_form: plain('#c2a574', 0.9), r_fab: plain('#232425', 0.9),
-    r_leaf: () => hash(std('#5a8a38', 1), 'float lo = 0.5 + 0.5 * sin(vWp.x * 1.7 + sin(vWp.z * 1.3) * 2.0) * cos(vWp.y * 2.3 + vWp.z * 1.9); float ln = fract(sin(dot(floor(vWp * 7.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= (0.62 + 0.4 * lo + 0.2 * ln) * (0.62 + 0.45 * smoothstep(1.5, 8.0, vWp.y));'),
-    r_shrub: () => hash(std('#4a7a32', 1), 'vec3 lc = floor(vWp * 5.0); float ln = fract(sin(dot(lc, vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= 0.66 + 0.55 * ln;'),
+    r_leaf: () => hash(std('#4f9434', 1), 'float lo = 0.5 + 0.5 * sin(vWp.x * 1.7 + sin(vWp.z * 1.3) * 2.0) * cos(vWp.y * 2.3 + vWp.z * 1.9); float ln = fract(sin(dot(floor(vWp * 7.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= (0.62 + 0.4 * lo + 0.2 * ln) * (0.62 + 0.45 * smoothstep(1.5, 8.0, vWp.y));'),
+    r_shrub: () => hash(std('#44822e', 1), 'vec3 lc = floor(vWp * 5.0); float ln = fract(sin(dot(lc, vec3(12.9898, 78.233, 37.719))) * 43758.5453); diffuseColor.rgb *= 0.66 + 0.55 * ln;'),
     r_farmX: () => {   // fades out toward the lot: the lawn shows inside ~110 m, the farmland takes over beyond ~180 m
       const f = maps(std('#ffffff', 1), T.farm());
       Object.assign(f, { transparent: true, depthWrite: false }); f.userData.color = '#ffffff'; f.userData.snow = '#e8eef5';
@@ -165,31 +165,59 @@ export function bed(b, p, x0, z0, x1, z1, every = 1.4, r = 0.55, y = 0) {
     else shrub(b, p, (x0 + x1) / 2 + jx, Math.min(z0, z1) + len * t, r * (0.85 + 0.3 * ((i * 7) % 3) / 2), 0.7 + 0.15 * (i % 2), y);
   }
 }
-/** The world beyond the site: a farmland ring fading in at 110 to 180 m and, at 215 to 300 m, hedgerows: runs of rounded crowns with a soft
- *  shade band under each run. r9 M10: opaque crowns (were alpha cards: stepped edges, shimmer, lone dark sprites on open grass). */
-export function farContext(b, cx, cz, rng) {
+/** The world beyond the site (r10, owner: "a seamless map", no "circular things"): the lawn runs on to the horizon as one piece of land
+ *  (the stage's ground plane; the fog closes where it ends), and hedgerows stand along straight field lines parallel to the streets, 215 m
+ *  out and beyond: runs of rounded crowns with a soft shade band under each. Was a farmland ring (a hard circle 90 m out once it had
+ *  landed) and nine hedgerows set in a circle. st: the streets() of this site, so no crown stands on a roadway. */
+export function farContext(b, cx, cz, rng, st) {
   const p = 0, ts = rng(5), col = new THREE.Color();
-  b.push({ p, m: 'r_farmX', s: false, a: 'fade' }, new THREE.RingGeometry(90, 700, 64, 3).rotateX(-Math.PI / 2).translate(cx, 0.05, cz));
-  for (let i = 0; i < 9; i++) {
-    const a = (i + ts() * 0.7) * Math.PI * 2 / 9, d = 215 + ts() * 85, len = 50 + ts() * 90, dir = a + Math.PI / 2 + (ts() - 0.5) * 0.9, n = Math.round(len / 6.5);
-    const x0 = cx + Math.cos(a) * d, z0 = cz + Math.sin(a) * d, ux = Math.cos(dir), uz = Math.sin(dir);
-    b.push({ p, m: 'r_blob', e: false, s: false, a: 'fade' }, new THREE.PlaneGeometry(16, len + 14).rotateX(-Math.PI / 2).rotateY(Math.PI / 2 - dir).translate(x0, 0.07, z0));   // shade under the run
-    for (let k = 0; k < n; k++) {
-      const t = (k + 0.5) / n - 0.5, h = 7 + ts() * 6, w = 5 + ts() * 4.5, off = (ts() - 0.5) * 5;
-      col.set('#4d6340').offsetHSL((ts() - 0.5) * 0.04, 0, (ts() - 0.5) * 0.06);
-      b.push({ p, m: 'r_tlineC', e: false, s: false, a: 'fade', tint: '#' + col.getHexString() },
-        _blob().clone().scale(w, h * 0.62, w * 0.9).translate(x0 + ux * len * t - uz * off, h * 0.42, z0 + uz * len * t + ux * off));
+  const road = (x, z) => st && ((z > st.z0 - 9 && z < st.z0 + (st.w || 11) + 9) || (x > st.x0 - 9 && x < st.x0 + (st.w || 11) + 9));
+  for (const [alongX, off] of [[1, -225], [1, -345], [1, 250], [1, 370], [0, -235], [0, -360], [0, 255], [0, 380]]) {
+    for (let run = 0, at = -400 + ts() * 60; run < 3 && at < 380; run++) {
+      const len = 55 + ts() * 95, n = Math.round(len / 6.5), mid = at + len / 2, pts = [];
+      at += len + 70 + ts() * 150;
+      for (let k = 0; k < n; k++) {
+        const t = (k + 0.5) / n - 0.5, h = 7 + ts() * 6, w = 5 + ts() * 4.5, o2 = (ts() - 0.5) * 5, u = mid + len * t, hue = (ts() - 0.5) * 0.04, lum = (ts() - 0.5) * 0.06;
+        pts.push([alongX ? cx + u : cx + off + o2, alongX ? cz + off + o2 : cz + u, h, w, hue, lum]);
+      }
+      if (pts.some(([x, z]) => road(x, z))) continue;   // a run that would cross a street is left out whole
+      b.push({ p, m: 'r_blob', e: false, s: false, a: 'fade' }, new THREE.PlaneGeometry(alongX ? len + 14 : 16, alongX ? 16 : len + 14).rotateX(-Math.PI / 2).translate(alongX ? cx + mid : cx + off, 0.07, alongX ? cz + off : cz + mid));   // shade under the run
+      for (const [x, z, h, w, hue, lum] of pts) {
+        col.set('#4a6a3a').offsetHSL(hue, 0, lum);
+        b.push({ p, m: 'r_tlineC', e: false, s: false, a: 'fade', tint: '#' + col.getHexString() }, _blob().clone().scale(alongX ? w : w * 0.9, h * 0.62, alongX ? w * 0.9 : w).translate(x, h * 0.42, z));
+      }
     }
   }
 }
-/** A road round a rectangle (x0..x1, z0..z1 is its OUTER edge), width w, with a light concrete kerb on the inner edge: the site is a parcel, not an island. */
-export function roadRing(b, x0, x1, z0, z1, w = 11) {
-  const o = { p: 0, m: 'r_asphR', e: false, s: false, a: 'fade' }, k = { p: 0, m: 'r_conc', e: false, s: false };
-  b.box(o, x1 - x0, 0.04, w, (x0 + x1) / 2, 0, z0 + w / 2); b.box(o, x1 - x0, 0.04, w, (x0 + x1) / 2, 0, z1 - w / 2);
-  b.box(o, w, 0.04, z1 - z0 - 2 * w, x0 + w / 2, 0, (z0 + z1) / 2); b.box(o, w, 0.04, z1 - z0 - 2 * w, x1 - w / 2, 0, (z0 + z1) / 2);
-  const ix0 = x0 + w, ix1 = x1 - w, iz0 = z0 + w, iz1 = z1 - w;
-  b.box(k, ix1 - ix0 + 0.25, 0.15, 0.25, (ix0 + ix1) / 2, 0, iz0); b.box(k, ix1 - ix0 + 0.25, 0.15, 0.25, (ix0 + ix1) / 2, 0, iz1);
-  b.box(k, 0.25, 0.15, iz1 - iz0, ix0, 0, (iz0 + iz1) / 2); b.box(k, 0.25, 0.15, iz1 - iz0, ix1, 0, (iz0 + iz1) / 2);
+/** r10 (owner: "a seamless map with a road leading into it"): the parcel stands on a street corner. One street runs east-west along the
+ *  front (z0 .. z0 + w) and one north-south on the east (x0 .. x0 + w), both to the horizon (700 m, where the fog closes): a kerbed
+ *  sidewalk on the parcel side, kerbs on the far sides, a yellow centre line. drives: [xa, xb, zLot] driveway aprons from the lot's
+ *  edge to the front street; lanes: [za, zb, xLot] the same to the side street. Was roadRing: a closed road round the parcel that led nowhere. */
+export function streets(b, { z0, x0, w = 11, drives = [], lanes = [] }) {
+  const E = 700, L = 260, z1 = z0 + w, x1 = x0 + w, f = { p: 0, e: false, s: false };
+  const A = { ...f, m: 'r_asphR', a: 'fade' }, D = { ...f, m: 'r_asphL', a: 'fade' }, K = { ...f, m: 'r_conc' }, Y = { ...f, m: 'r_yel2' }, WH = { ...f, m: 'r_white' };
+  const runs = (a, c, gaps) => { const out = []; let s = a; for (const [g0, g1] of [...gaps].sort((u, v) => u[0] - v[0])) { out.push([s, g0]); s = g1; } out.push([s, c]); return out; };
+  b.box(A, 2 * E, 0.04, w, 0, 0, z0 + w / 2);
+  b.box(A, w, 0.04, E + z0, x0 + w / 2, 0, (z0 - E) / 2); b.box(A, w, 0.04, E - z1, x0 + w / 2, 0, (z1 + E) / 2);
+  for (const [a, c] of runs(-E, x0, drives)) b.box(K, c - a, 0.15, 2, (a + c) / 2, 0, z0 - 1);            // front sidewalk; its street edge is the kerb
+  for (const [a, c] of runs(-E, z0 - 2, lanes)) b.box(K, 2, 0.15, c - a, x0 - 1, 0, (a + c) / 2);         // side-street sidewalk
+  for (const [a, c] of [[-E, x0], [x1, E]]) b.box(K, c - a, 0.15, 0.25, (a + c) / 2, 0, z1 + 0.125);      // far kerbs
+  b.box(K, E - x1, 0.15, 0.25, (x1 + E) / 2, 0, z0 - 0.125);
+  for (const [a, c] of [[-E, z0], [z1, E]]) b.box(K, 0.25, 0.15, c - a, x1 + 0.125, 0, (a + c) / 2);
+  b.box(K, 0.25, 0.15, E - z1, x0 - 0.125, 0, (z1 + E) / 2);
+  for (const [a, c] of [[-L, x0 - 5], [x1 + 5, L]]) b.box(Y, c - a, 0.02, 0.3, (a + c) / 2, 0.05, z0 + w / 2);   // centre lines, stopped short of the crossing
+  for (const [a, c] of [[-L, z0 - 5], [z1 + 5, L]]) b.box(Y, 0.3, 0.02, c - a, x0 + w / 2, 0.05, (a + c) / 2);
+  b.box(WH, 0.45, 0.01, w / 2 - 0.5, x0 - 3, 0.045, z0 + w * 0.75); b.box(WH, w / 2 - 0.5, 0.01, 0.45, x0 + w * 0.25, 0.045, z0 - 3);   // stop bars at the crossing
+  for (const [a, c, zl] of drives) {
+    b.box(D, c - a, 0.04, z0 - zl, (a + c) / 2, 0, (zl + z0) / 2);
+    for (const x of [a, c]) b.box(K, 0.25, 0.15, z0 - zl, x, 0, (zl + z0) / 2);
+    b.box(WH, (c - a) / 2 - 0.5, 0.01, 0.45, a + (c - a) * 0.75, 0.045, z0 - 1.2);                          // the way out stops at the street
+  }
+  for (const [a, c, xl] of lanes) {
+    b.box(D, x0 - xl, 0.04, c - a, (xl + x0) / 2, 0, (a + c) / 2);
+    for (const z of [a, c]) b.box(K, x0 - xl, 0.15, 0.25, (xl + x0) / 2, 0, z);
+  }
+  return { z0, x0, w };
 }
 /** A flat roof slab (single-ply membrane) on a ghost box, so its top is not a wall texture. */
 export function roofCap(b, cx, cz, w, d, y) {

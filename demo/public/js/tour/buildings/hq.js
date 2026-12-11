@@ -42,8 +42,8 @@ export const config = {
   rig: {
     sky: 'clear',
     env: { light: 0.9, dark: 0.75 },
-    hemi: { light: ['#d4e4f4', '#7d8a58', 1.0], dark: ['#6a84b4', '#3d4a2a', 1.1] },
-    sun: { light: ['#ffe6c2', 2.4], dark: ['#dcc6ae', 1.6] },
+    hemi: { light: ['#cfe3f8', '#7d8f55', 1.0], dark: ['#6a88c0', '#3d4a2a', 1.1] },
+    sun: { light: ['#ffe0b0', 2.65], dark: ['#e2c8a8', 1.7] },
     amb: { light: 0.03, dark: 0.15 },
     exposure: { light: 1.08, dark: 1.42 },
     shadowR: 3,
@@ -575,8 +575,14 @@ export function build(b) {
   // ===== ground: streets, lot, walks, curbs (the lawn is the stage's ground plane) =====
   const slab = (m, x0, z0, x1, z1, h = 0.04) => b.box({ p, m, s: false, e: false, a: 'fade' }, x1 - x0, h, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2);
   const RX0 = 70.4, RX1 = 80.3, RZ0 = 57, RZ1 = 66, CR = 11;   // east and south streets, curved corner
-  slab('r_asphR', -62, RZ0, RX1, RZ1);
-  slab('r_asphR', RX0, -70, RX1, RZ0);
+  // r10 (owner: "a seamless map with a road leading into it"): both streets run on to the horizon (700 m, where the fog closes) and cross at
+  // the corner; they used to stop at the lot's edge
+  slab('r_asphR', -700, RZ0, 700, RZ1);
+  slab('r_asphR', RX0, -700, RX1, RZ0); slab('r_asphR', RX0, RZ1, RX1, 700);
+  for (const [x0, z0, x1, z1] of [[-700, RZ1, RX0, RZ1 + 0.25], [RX1, RZ1, 700, RZ1 + 0.25], [RX1, RZ0 - 0.25, 700, RZ0], [RX1, -700, RX1 + 0.25, RZ0], [RX1, RZ1, RX1 + 0.25, 700], [RX0 - 0.25, RZ1, RX0, 700]])
+    b.box({ p, m: 'r_conc', s: false, e: false }, x1 - x0, 0.15, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2);   // kerbs on the far sides
+  for (const [x0, x1] of [[-260, RX0 - 5], [RX1 + 5, 260]]) b.box({ p, m: 'r_yel2', s: false, e: false }, x1 - x0, 0.02, 0.3, (x0 + x1) / 2, 0.05, (RZ0 + RZ1) / 2);   // centre lines
+  for (const [z0, z1] of [[-260, RZ0 - 5], [RZ1 + 5, 260]]) b.box({ p, m: 'r_yel2', s: false, e: false }, 0.3, 0.02, z1 - z0, (RX0 + RX1) / 2, 0.05, (z0 + z1) / 2);
   slab('r_asphR', RX0 - CR, RZ0 - CR, RX0, RZ0);
   b.push({ p, m: 'r_grass', s: false, a: 'fade' }, new THREE.CylinderGeometry(CR, CR, 0.06, 18, 1, false, 0, Math.PI / 2).deleteAttribute('uv').translate(RX0 - CR, 0.03, RZ0 - CR));
   // visitor lot: angled stalls either side of a one-way aisle (in from the east street, out by the west drive)
@@ -600,7 +606,7 @@ export function build(b) {
   const run = (x0, z0, x1, z1) => b.wall(curb, x0, z0, x1, z1, 0.15, 0.25);
   run(L0, NZ, L1, NZ); run(-34.4, SZ, L1, SZ); run(L0, NZ, L0, RZ0); run(-34.4, SZ, -34.4, RZ0);
   run(L1, NZ, L1, 29.5); run(L1, AZ1, L1, SZ); run(L1, 29.5, RX0, 29.5); run(L1, AZ1, RX0, AZ1);
-  run(-62, RZ0, L0, RZ0); run(-34.4, RZ0, RX0 - CR, RZ0); run(RX0, -70, RX0, -47); run(RX0, -38, RX0, 29.5); run(RX0, AZ1, RX0, RZ0 - CR);
+  run(-700, RZ0, L0, RZ0); run(-34.4, RZ0, RX0 - CR, RZ0); run(RX0, -700, RX0, -47); run(RX0, -38, RX0, 29.5); run(RX0, AZ1, RX0, RZ0 - CR);
   // kerb foot AO on the asphalt side (the lot's two kerbs and the street kerbs)
   const kao = (x0, z0, x1, z1, nx, nz) => aoStrip(b, p, x0 + nx * 0.125, z0 + nz * 0.125, x1 + nx * 0.125, z1 + nz * 0.125, 0.052, nx * 0.55, 0, nz * 0.55);
   kao(L0, NZ, L1, NZ, 0, 1); kao(-34.4, SZ, L1, SZ, 0, -1); kao(-62, RZ0, L0, RZ0, 0, 1); kao(-34.4, RZ0, RX0 - CR, RZ0, 0, 1); kao(RX0, -70, RX0, RZ0 - CR, 1, 0);
@@ -874,13 +880,14 @@ export function build(b) {
 
   // ===== context beyond the lot: farmland, a dark tree line, neighbouring warehouses (the model is not on an endless carpet) =====
   const cx0 = 10, cz0 = 0;
-  b.push({ p, m: 'r_farm', s: false, a: 'fade' }, new THREE.RingGeometry(100, 700, 72, 4).rotateX(-Math.PI / 2).translate(cx0, 0.05, cz0));
+  // r10: no farmland ring any more (a round change of ground 100 m out): the lawn is one piece of land to the horizon (stage ground plane)
   const ts = rng(5);
   const FAR = { p, m: 'r_crown', e: false, s: false, a: 'fade', vcol: true };
   for (let i = 0; i < 230; i++) {   // tree line 250 to 400 m out, in clumps with gaps
     const a = ts() * Math.PI * 2, d = 250 + ts() * 150;
     if (Math.sin(a * 5 + 1) + Math.sin(a * 11) * 0.5 < -0.6) continue;   // gaps
     const tx = cx0 + Math.cos(a) * d, tz = cz0 + Math.sin(a) * d, th = 8 + ts() * 6, conifer = ts() < 0.34;
+    if (Math.abs(tz - 61.5) < 13 || Math.abs(tx - 75.35) < 13) continue;   // r10: not on the two streets
     if (conifer) spruce({ p, m: 'r_tline', e: false, s: false, a: 'fade' }, tx, tz, th * 1.25, 3, 5, 1.1, 1.45);   // r9 M26: the near spruces' bough tiers, three of them and fuller (was a cone on a darker ring)
     else {   // a broadleaf tree as four lumps (r9: was three or four flat discs over a dark one): two for the crown, a small one on its shoulder, a shaded one to the ground
       const a2 = ts() * 6.2832, cen = [tx, th * 0.55, tz], hex = ts() < 0.5 ? '#44592f' : '#4c6133';
@@ -890,7 +897,7 @@ export function build(b) {
       lump(FAR, tx, th * 0.2, tz, th * 0.24, th * 0.22, cen, th * 0.5, hex, true);
     }
   }
-  for (const [x, z, w, d] of [[225, -5, 40, 60], [235, 80, 36, 50], [30, -175, 60, 40], [-75, -190, 60, 40]]) {   // light-grey warehouses, 6 m tall
+  for (const [x, z, w, d] of [[225, -5, 40, 60], [235, 112, 36, 50], [30, -175, 60, 40], [-75, -190, 60, 40]]) {   // light-grey warehouses, 6 m tall
     b.box({ p, m: 'r_neigh', e: false, s: false, a: 'fade' }, w, 6, d, x, 0, z);
     b.box({ p, m: 'r_neighR', e: false, s: false, a: 'fade' }, w - 1, 0.3, d - 1, x, 6, z);
     for (let k = 0; k < 3; k++) b.box({ p, m: 'r_neighR', e: false, s: false, a: 'fade' }, 3, 1.2, 2, x - w / 3 + k * (w / 3), 6.3, z + d / 5);

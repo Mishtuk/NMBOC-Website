@@ -15,7 +15,7 @@ const FLAT = new Set(['ground', 'earth', 'asphalt', 'concrete', 'floor']);
 // the paints follow the light, dark and colour schemes (US shares: white, grey and silver, black, blue, red)
 const PAINT = { wall: '#ffffff', carSilver: '#c3c7cc', carDark: '#5e646c', carBlue: '#6f87a7', carRed: '#ad6259', tail: '#c23a30',
   // realistic mix (US lot, owner photo 100711): used by buildings that set b.remap
-  rBlack: '#1a1b1e', rGrey: '#6b6f74', rWhite: '#d9dadb', rSilver: '#a9adb2', rRed: '#8e1f1f', rNavy: '#1f2d4a', rSlate: '#4a5a6e', rTail: '#7a1212' };
+  rBlack: '#1a1b1e', rGrey: '#6b6f74', rWhite: '#d9dadb', rSilver: '#a9adb2', rRed: '#a81f1f', rNavy: '#1d3a74', rSlate: '#3f6088', rTail: '#7a1212' };
 const LEGACY = { steel: 'carDark', concrete: 'carSilver' };   // old car bodies -> car paints
 const SNOWY = ['snow', 'christmas'];
 
@@ -495,7 +495,7 @@ export class Builder {
   leafCrown(o, cx, cy, cz, Rh, Rv, h, seed) {
     let a = Math.floor(seed * 4e6 + cx * 131 + cz * 17) >>> 0;
     const rnd = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const base = new THREE.Color('#4f6b38'), col = new THREE.Color(), fine = this.near(cx, cz, 45);   // near a hero camera: finer lobes (a round outline at eye level)
+    const base = new THREE.Color('#4a7a34'), col = new THREE.Color(), fine = this.near(cx, cz, 45);   // near a hero camera: finer lobes (a round outline at eye level)
     const lobe = (detail, rx, ry, rz, px, py, pz) => {
       const g = proto(`lobe|${detail}`, () => { const i = new THREE.IcosahedronGeometry(1, detail); i.deleteAttribute('uv'); i.deleteAttribute('normal'); return mergeVertices(i); });
       const P = g.attributes.position, n = P.count, cc = new Float32Array(n * 3), nn = new Float32Array(n * 3), ph = rnd() * 6.2832, hue = (rnd() - 0.5) * 0.04, lum = 0.92 + rnd() * 0.16;

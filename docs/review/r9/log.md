@@ -1819,3 +1819,104 @@ no "The" headings, only small target the hidden honeypot input. Moved to `.work/
 
 Files: `demo/public/css/site.css`, `demo/src/pages/index.html`, `demo/tests/{r9-a5,news-filter}.test.mjs`, tour stills +
 `tools/tour-stills.json` hash, built pages. No git run beyond read-only.
+
+## Round 10: Projects, About, Careers, News
+
+Owner: "review projects, about, careers, and news pages to see if anything can or needs to be done". Read-only evidence: shots
+`.work/shots/r9-after2/{proj,about,careers,news}-*` (1280/390, light/dark), `.work/shots/r9-fix/{job,newsitem,newsphoto}-*`, the built
+HTML and CSS. No browser launched (owner on this PC, another agent on headless Chrome). No git.
+
+**Shared (all four pages and 6 more).** Biggest fault found: Fix D (R6) named the About-this-concept feature lists `.flist`, the footer's
+own list class, and put the numbering rules in `pages.css`. Every page that links `pages.css` (About, Careers, the four service pages,
+Request a bid, Privacy, 404, About this concept) showed a numbered footer: 1-12 beside the page links, 1-4 beside the phone and emails,
+which squeezed the emails until they broke mid-address at 390 (the open "footer emails break at 390" item; Projects and News, on
+`seo-pages.css`, were fine). Built: the feature lists are `.feat-list` (features.html + pages.css). Test: no page CSS styles `.flist`.
+
+**Projects.** Findings: strong page now (job wall, filters, compact phone rows, photo grid). Nothing broken in the shots. Built: nothing
+page-specific (footer fix is not needed here). Left: none.
+
+**About.** Findings: numbered footer (fixed above). The page never says what NMBOC is beyond the slogan; the "Leadership team" rail is
+empty under its heading at 1280 (about 250 px of dead space). Both "Where to meet us" events are past (9-10 Dec, 18 Nov), so both say
+"Recently". Map box is the known O3. Built: NMBOC's own about-page words, word for word from nmboc.com/about-nmboc
+(`.work/html/about-nmboc.html`), as the `.sec-lede` under "Leadership team" ("Family-owned and leadership-driven, ... quality and
+safety standards."). The "Founded in 2001" sentence was left out (2001 vs 1991 conflict, `docs/research/trust-facts.md`). Left for the
+owner: next events to list (the section will read stale until a new date is added); founding year.
+
+**Careers.** Findings: numbered footer and broken footer emails at 390 (fixed above). Rest holds: Apply in the head, Field/Office
+roles with Apply buttons, steps, form, closer. Built: nothing else. Left: the roles list is "as posted in December 2026" and needs the
+owner to confirm it is current before anyone sees it.
+
+**News.** Findings: two photos shown bigger than their files: `news-dy2istzfht7` (Somers Point, 152 px source, was plain-resized into
+its 480/640 files) and `news-ddmv3wzo_ac` (9/11, 640 px). Real-ESRGAN masters for both were already in
+`downloads/media/upscaled/` (made 2026-12-05, never applied). Card titles repeat their date ("Ross project in Somers Point, NJ, May 27,
+2026" under "May 27, 2026"); the type chips wrap "Hiring" alone at 390. Built: `node demo/tools/media-upscaled.mjs news-dy2istzfht7
+news-ddmv3wzo_ac` (now 608 px and 1100 px masters, `upscaled: true` in media.json; stale `news-dy2istzfht7-640.webp` deleted). Left:
+the date-suffixed titles (they are the unique page titles; dropping the suffix on cards would give two links with the same text to
+different pages, a check-site list fault), the chip wrap (needs a browser to size safely).
+
+**News item.** Findings: a photo post with a job showed the same picture twice (head photo, then the "See this job" card cover:
+Sierra, Bridgeville is the clearest case, back to back on phones). A hiring post ("We're hiring: Construction Coordinator") ended on
+"All news / All projects": no way to Careers. Built: `jobCard({ avoid })` (fill-photos.mjs) picks the job's next latest-phase photo
+when the cover is the post's own picture; the news item page passes its picture. Hiring posts close on `.btn` "See open roles"
+(`/careers.html#roles-h`) + `.btn-2` "All news". Left: one-sentence posts with no job and no picture (graphic posts) still get a thin
+page; whether they need a page at all is a designer/owner call (review-1 section 4).
+
+**Job page.** Findings: R8/R9/R10 hold in `r9-fix/job-*`. The "In 3D" still is still a daylight picture on the dark page (H19 alpha,
+waiting on the ground colour pick). Built: nothing.
+
+**Dead code removed (grep first: no page, tool, script or test uses them).** `src/partials/form-call-bid.html`; `site.css`
+`.form-call-bid`, all 10 `.features` rules (old About-this-concept list), `.sales-line` (3 rules + 1 selector in the h2-mark
+exclusion list).
+
+Checks: `node tools/build.mjs` exit 0 (96 indexable pages). `node --test`: **400 tests, 400 pass** (396 + 4 new in
+`tests/r10-pages.test.mjs`; `tests/r9-e3.test.mjs` H2 closer assertion now expects the hiring pair). `tools/contrast.mjs`: 0 FAIL.
+Kit check-site NOT run: it starts its own headless Chrome (check-site.mjs lines 2-5), and no browser was allowed this round.
+Note: one read-only `git check-ignore` ran by mistake while checking whether media files are tracked; nothing else touched git.
+
+Files: `demo/src/pages/{features,about}.html`, `demo/src/partials/form-call-bid.html` (deleted), `demo/public/css/{pages,site}.css`,
+`demo/tools/{fill-photos,seo-pages}.mjs`, `demo/data/media.json`, `demo/public/media/news-{dy2istzfht7,ddmv3wzo_ac}-*.webp`,
+`demo/tests/{r10-pages,r9-e3}.test.mjs`, built pages.
+Needs a browser pass next time: re-shoot About, Careers, a service page, Features (footer and the new lede), the Sierra news item, and
+run check-site on those pages.
+
+## Round 10: misplaced models
+
+Owner, looking at `/tour.html`: the models "look misplaced", then: "It looks like the model was placed on a concrete circle, and
+there's like circular things. It should be a seamless map with like a road leading into it. Should be a little bit more vibrant".
+One modeler, all 7 buildings, every phase, 1280 and 390, light and dark. Shots: `.work/shots/r10/{before,after,after-page}/`;
+tools: `.work/r10/frame.mjs` (every phase on the real page), `.work/r10/wide.mjs` (max-distance orbit).
+
+### Defects found and fixed
+
+| # | Building, phase | What | Fix | File |
+|---|---|---|---|---|
+| 1 | A, B, C, all phases | "Concrete circle": the farmland ring (`RingGeometry` 90 to 700 m) turned opaque once it had landed (the r9 M27 bug, fixed then for HQ only), so the lawn stopped in a hard circle 90 m out; on A the circle cut the ring road into dark arcs round the site | Ring removed. The lawn is the stage's one ground plane to the horizon (fog closes at 700 m, where the plane ends) | `buildings/retail.js` `farContext` |
+| 2 | A, B, C, all phases | `roadRing`: a closed road round the parcel that led nowhere and joined nothing | New `streets()`: the parcel is a street corner. One street along the front and one down the east side, both to the horizon, kerbed sidewalk on the parcel side, far kerbs, yellow centre lines, stop bars. A: the spine aisle runs out to the front street, a lot aisle and the rear service lane to the side street. B: lot aisle, fire lane and rear lane open onto the side street. C: its own road now runs to the horizon and a driveway by the drive-thru exit cuts the sidewalk | `retail.js` `streets`; `anchor.js`, `inline.js`, `pad.js` |
+| 3 | A, B, C | "Circular things": nine hedgerows set in a circle 215 to 300 m out | Hedgerows stand on straight field lines parallel to the streets (215 to 380 m); a run that would cross a street is left out | `retail.js` `farContext` |
+| 4 | D HQ | Both streets stopped at the lot's edge (an L of road on a lawn); a soft farmland ring 100 m out; a far warehouse would have sat on the extended street | Streets run to the horizon and cross at the corner, far kerbs and centre lines added; ring removed; far trees kept off the two streets; warehouse moved 32 m | `buildings/hq.js` |
+| 5 | E Sunnyside | The city's streets ended at the edge of its asphalt base (370 m out), lawn beyond | Every grid street continues to the horizon | `buildings/sunnyside.js` |
+| 6 | F Ocean City, G Staten Island | The avenue (F), the road in front (G) and every town street ended at the town's edge | All run to the horizon (`town()` cross streets and east-west streets, F's avenue, G's road and its centre line) | `buildings/oceancity.js`, `buildings/statenisland.js` |
+| 7 | All realistic scenes | With no far ring the 20 m lawn tile would read as a carpet | Broad world-space tone drift (60 to 300 m) on the ground plane, off for the drawn look and for snow | `stage.js` (ground material, `applyRig`) |
+| 8 | All, light and dark | "More vibrant": low sky read white (70 cumulus from 4 degrees up), olive lawn, grey-brown cars | Bluer dome and horizon, 34 clouds a little higher; richer summer lawn with softer patches and near-invisible bare spots; warmer, slightly stronger sun; fresher lot paint (0.8 to 0.92) on darker asphalt; red, navy and slate car paints and tree, shrub and hedgerow greens one step richer; dusk sky one step bluer | `real.js` `makeSky`, `grassTex`; `retail.js` and `hq.js` `RIG`; `retail.js` materials; `kit.js` `PAINT`, `leafCrown` |
+| 9 | A, phase 6, 1280 | The first view: store small in the upper half, lot filling the bottom | Camera `dist` 80 to 66, target `[0, 4.5, -2]`: the storefront is the subject, clear of the phase rail and the control bar | `data/tour.json` |
+| 10 | A, B, C, phases 5 to 7, 390 | Phone cameras aimed into the lot, the store in the top third | Phone targets moved back to the storefront (9 cameras) | `data/tour.json` |
+| 11 | E, F, G stills (`model-{e,f,g}-6-*.webp`: Project models cards, job pages) | A blank strip along the bottom of each still: the as-built note pushed the stage's foot below the viewport | The stage is scrolled into view before the shot | `tools/shoot-models.mjs` |
+
+### Numbers
+
+- Draw calls at maximum distance (1280, pixel ratio 1): A6 112 to 113, B6 89 to 90, C6 86, HQ 98, E 63, F 66, G 58. All under 150.
+- Orbit flicker (`.work/r9/ma/flick.mjs`, `.work/r9/mb-flick.mjs`; mean px per frame, against the per-phase views in M-A and M-B):
+  A2 34 to 33, A4 107 to 108, A6 444 to 306 (closer camera), B4 43 to 43, B6 215 to 190, C2 35 to 34, C4 19 to 19, C6 178 to 190,
+  HQ 282 to 272, E 301 to 297, F 349 to 349, G 182 to 188. C6 and G are up a few percent (brighter stall paint; longer streets), the rest level or down.
+- Regenerated through the tools only: `shoot-models.mjs` (24 model stills), `shoot-models.mjs tour` (loading stills), `blueprint.mjs`,
+  `elevation.mjs`; then `build.mjs`. `node --test` from `demo/`: 401 pass, 0 fail (400 before, plus `tests/tour-r10.test.mjs`).
+- Reduced motion, hotspots, walk mode and the snow seasons use the same code paths as before; nothing new moves.
+
+### Looked at and not changed
+
+- HQ and the three real jobs show the phase rail with no phase selected (pressing one opens the typical store). By design (r9 C3); it does cover the top-left of those scenes.
+- HQ on a phone is cropped left and right: the fit is already capped by the orbit's maximum distance (215 m). Raising the limit is an owner call.
+- G's default view is the low front view of its photo (r9 M35, a taste call); B phases 1 to 4 look down through the roof by design.
+- `r_farm` (hq.js) and `r_farmX` (retail.js) materials are now unused; left in place so nothing that imports the tables changes.
+- Home hero flicker meter not re-run: the drawn (non-photo) build's geometry is unchanged; only three car paints and the crown green moved.
+- Colour of buildings, signs and the page palette untouched. No lettering added anywhere.

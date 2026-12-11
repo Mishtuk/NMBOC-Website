@@ -2,7 +2,7 @@
 // Units are metres. The storefront faces +z; the box spans x -25..25, z -46..0.
 import { rng, bay, park, reserve, regulars, lightPole } from './common.js';
 import { excavator, crane, pickup, boxTruck, toilet, crew, pallet, fence, hung, mullions, signBand, pile, board } from './site.js';
-import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, aoStrip, footRect, person, bed, farContext, roadRing, roofCap } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, aoStrip, footRect, person, bed, farContext, streets, roofCap } from './retail.js';
 
 export const config = {
   target: [0, 1, -12],
@@ -517,8 +517,8 @@ export function build(b) {
     pallet(b, [4, 4], -10, -14, Math.PI / 2, 'drywall'); pallet(b, [4, 4], 9, -24, 0.3, 'drywall'); pallet(b, [4, 4], 18, -12, -0.2, 'drywall');
     crew(b, [5, 5], [[-6, 7, 0.2], [5, 7.5, 3.1], [12, 4, 2], [-12, 5, 1], [-9, -10, 0.5, 0.2]]);
     pallet(b, [5, 5], -14, 9, 0.2, 'glass'); pallet(b, [5, 5], 14, 9.5, -0.3, 'glass');
-    roadRing(b, -92, 92, -74, 84);
-    farContext(b, 0, -10, rng);
+    // r10: the centre stands on a street corner: its spine aisle runs out to the street in front, a lot aisle and the rear service lane to the side street
+    farContext(b, 0, -10, rng, streets(b, { z0: 73, x0: 81, drives: [[-5, 5, 61]], lanes: [[23.3, 30.3, 68], [-59, -49, 68]] }));
   }
 
   // contact shadows: store (from the frame), entry tower, dimmed neighbours

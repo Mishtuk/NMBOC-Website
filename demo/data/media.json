@@ -2692,10 +2692,12 @@
     "slug": "news-ddmv3wzo_ac",
     "sizes": [
       480,
-      640
+      640,
+      960,
+      1100
     ],
-    "width": 640,
-    "height": 640,
+    "width": 1100,
+    "height": 1100,
     "source": "instagram",
     "sourcePage": "DdMv3wzo_AC",
     "category": "news",
@@ -2704,7 +2706,8 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Crowd seated outside a brick building at a 9/11 remembrance event, with a fire engine and uniformed officers behind"
+    "alt": "Crowd seated outside a brick building at a 9/11 remembrance event, with a fire engine and uniformed officers behind",
+    "upscaled": true
   },
   {
     "slug": "news-ddfgcxtpa7m",
@@ -2751,10 +2754,10 @@
     "slug": "news-dy2istzfht7",
     "sizes": [
       480,
-      640
+      608
     ],
-    "width": 152,
-    "height": 151,
+    "width": 608,
+    "height": 604,
     "source": "instagram",
     "sourcePage": "DY2iStZFht7",
     "category": "news",
@@ -2763,7 +2766,8 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Steel studs, conduit and a ceiling cassette unit inside an unfinished store, Somers Point NJ"
+    "alt": "Steel studs, conduit and a ceiling cassette unit inside an unfinished store, Somers Point NJ",
+    "upscaled": true
   },
   {
     "slug": "news-dwwobeledz",

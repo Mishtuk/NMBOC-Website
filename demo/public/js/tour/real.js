@@ -209,11 +209,11 @@ export function asphaltTex({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks
  *  fine per-pixel noise (+-7 %) and 1 px vertical streaks. Tile 20 x 20 m. */
 export function grassTex(seed = 6, S = 1024, lush = false) {   // lush: summer turf for the retail buildings (the HQ shows late autumn)
   const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), ppm = S / 20;
-  x.fillStyle = lush ? '#5e8438' : '#707245'; x.fillRect(0, 0, S, S);
-  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(78,124,48,A)' : 'rgba(99,111,61,A)', 0.9, S, S);    // green patches #6c7a42 (rendered)
-  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(122,138,66,A)' : 'rgba(122,108,73,A)', 0.85, S, S);   // straw / brown #867650
+  x.fillStyle = lush ? '#55893a' : '#707245'; x.fillRect(0, 0, S, S);   // r10: a richer summer green
+  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(70,128,46,A)' : 'rgba(99,111,61,A)', lush ? 0.6 : 0.9, S, S);    // green patches #6c7a42 (rendered)
+  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(112,142,62,A)' : 'rgba(122,108,73,A)', lush ? 0.45 : 0.85, S, S);   // straw / brown #867650
   for (let i = 0; i < 24; i++) blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? (lush ? 'rgba(74,112,44,A)' : 'rgba(96,110,60,A)') : (lush ? 'rgba(108,138,64,A)' : 'rgba(124,116,80,A)'), 0.1 + rand() * 0.12, S, S);
-  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, 22 + rand() * 36, 'rgba(100,84,56,A)', 0.4, S, S);   // a few worn bare spots
+  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, 22 + rand() * 36, 'rgba(100,84,56,A)', lush ? 0.12 : 0.4, S, S);   // a few worn bare spots
   const blades = lush ? ['#5a8236', '#6c9042', '#4f7430', '#7a9a4c', '#628a3c'] : ['#6a7040', '#79784a', '#5f6a38', '#82774d', '#6e7243'];
   for (let i = 0; i < 18000; i++) {
     const px = rand() * S, py = rand() * S, a = -Math.PI / 2 + (rand() - 0.5) * 1.6, l = 3 + rand() * 6;
@@ -394,8 +394,8 @@ const sph = (r, fn) => {
  *  blue-hour dusk in the dark theme; without it the HQ keeps the overcast of its own photos. */
 export function makeSky(renderer, sunDir, dark = false, clear = false) {
   const stops = clear
-    ? (dark ? [[-1, '#1c1f22'], [-0.02, '#2c323a'], [0, '#6a7896'], [0.2, '#34507e'], [1, '#162a55']]
-      : [[-1, '#8f9478'], [-0.02, '#b8bea6'], [0, '#e2ecf3'], [0.1, '#bcd7ef'], [0.4, '#8fbbe6'], [1, '#5f98d4']])
+    ? (dark ? [[-1, '#1c1f22'], [-0.02, '#2c323a'], [0, '#6e7fa6'], [0.2, '#33548c'], [1, '#152c60']]
+      : [[-1, '#8f9478'], [-0.02, '#b8bea6'], [0, '#cfe4f6'], [0.1, '#a4cef3'], [0.4, '#76b0ea'], [1, '#4a8cd8']])   // r10: a bluer dome
     : dark
       ? [[-1, '#1a1c20'], [-0.02, '#2a2d34'], [0, '#46506a'], [0.25, '#26324f'], [1, '#0f1730']]
       : [[-1, '#c9ccce'], [-0.02, '#d6d9dc'], [0, '#dfe3e6'], [0.12, '#d3d6dc'], [0.45, '#c9ced5'], [1, '#bcc3cc']];   // overcast, as in the photos
@@ -429,8 +429,8 @@ export function makeSky(renderer, sunDir, dark = false, clear = false) {
   if (clear && !dark) {
     // fair-weather cumulus: sparse flat-based puffs low over the horizon (white tops, a soft blue-grey base), blue sky between
     const layer = cv(W, H), lx = layer.getContext('2d');
-    for (let i = 0; i < 70; i++) {
-      const el = 4 + Math.pow(rand(), 1.6) * 30, cx = rand() * W, cy = H * (0.5 - el / 180), sc = (0.5 + rand()) * (1.2 - el / 60) * K;
+    for (let i = 0; i < 34; i++) {   // r10: fewer and a little higher (was 70 from 4 degrees up: the low sky read white, not blue)
+      const el = 7 + Math.pow(rand(), 1.3) * 30, cx = rand() * W, cy = H * (0.5 - el / 180), sc = (0.5 + rand()) * (1.2 - el / 60) * K;
       for (let j = 0; j < 7; j++) {
         const dx = (rand() - 0.5) * 220 * sc, dy = -rand() * 30 * sc, r = (26 + rand() * 34) * sc;
         for (const ox of [-W, 0, W]) {

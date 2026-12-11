@@ -2,7 +2,7 @@
 // front faces +z toward the road; the drive-thru lane wraps the rear and right side to a pickup window.
 import { rng, bay, park, reserve, lightPole } from './common.js';
 import { excavator, pickup, toilet, crew, pallet, hung, joist, signBand, pile } from './site.js';
-import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, roadRing, roofCap } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, streets, roofCap } from './retail.js';
 
 export const config = {
   target: [1, 1.5, -1],
@@ -27,8 +27,10 @@ export function build(b) {
   const C1 = R('concrete', 'r_cast'), FR = R('line', 'r_frame'), KIT = R('steel', 'r_duct');   // formed concrete, bronze storefront, stainless kitchen
 
   // ---- context (p 0): road and two dimmed neighbour pads ----
-  b.box({ p: 0, m: R('asphalt', 'r_asphR'), e: false, s: false, a: 'fade' }, 140, 0.04, 10, 0, 0, 38.5);
-  b.box({ p: 0, m: 'concrete', s: false }, 140, 0.15, 2.5, 0, 0, 32.7);
+  if (!b.photo) {   // the realistic build's street and sidewalk run to the horizon (retail.streets, below)
+    b.box({ p: 0, m: 'asphalt', e: false, s: false, a: 'fade' }, 140, 0.04, 10, 0, 0, 38.5);
+    b.box({ p: 0, m: 'concrete', s: false }, 140, 0.15, 2.5, 0, 0, 32.7);
+  }
   b.box({ p: 0, m: 'ghost' }, 18, 5.5, 14, -52, 0, -2);
   b.box({ p: 0, m: 'ghost' }, 24, 6.5, 16, 54, 0, -6);
   b.box({ p: 0, m: 'asphalt', e: false, s: false, a: 'fade' }, 30, 0.04, 26, -52, 0, 16);
@@ -254,8 +256,8 @@ export function build(b) {
     pallet(b, [4, 4], -14, 6.6, 0.2, 'drywall'); pallet(b, [4, 4], 14, 9, 0.1, 'studs');
     crew(b, [5, 5], [[-4, 8, 0.4], [3, 8, 2.2], [14, 3, 3.4], [-8, 11, 1.2], [9, 2, 2]]);
     pallet(b, [5, 5], 5, 10, 0.3, 'glass');
-    roadRing(b, -80, 80, -62, 43.5);
-    farContext(b, 0, 2, rng);
+    // r10: the pad's road runs on to the horizon, a side street crosses it to the east, and a driveway by the drive-thru exit leads in
+    farContext(b, 0, 2, rng, streets(b, { z0: 33.5, x0: 70, drives: [[13, 22, 31]] }));
   }
 
   // contact shadows: the pad building (from the frame) and the neighbour pads

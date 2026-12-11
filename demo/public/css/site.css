@@ -83,7 +83,7 @@ a[href^="tel:"] { letter-spacing: .01em; }
    accessibility tree). :where keeps it weak, so layout.css's rail-head copy (with its reveal) still wins there. Never on an h2 in a
    card, panel, form, closer or month label (h2.label); Request service stays as it is (r9 change 4.2: only the still and the FAQ width). */
 main :where(h2)::before { content: ""; display: block; width: 4.5rem; height: 12px; margin-bottom: var(--s-2); border-inline: 2px solid var(--signal, var(--accent)); background: linear-gradient(var(--signal, var(--accent)), var(--signal, var(--accent))) left center / 100% 2px no-repeat; }
-:root main :is(article, aside, li, dialog, form, .closer, .next2, .next-pair, .sales-line, .line-end, .closer-quote) h2::before, :root main :has(> form) > h2::before, :root main h2.label::before, :root body.req main h2::before { content: none; }
+:root main :is(article, aside, li, dialog, form, .closer, .next2, .next-pair, .line-end, .closer-quote) h2::before, :root main :has(> form) > h2::before, :root main h2.label::before, :root body.req main h2::before { content: none; }
 .rs > h2 + .sec-lede { margin-top: 0; }
 .sec-lede { margin-top: var(--s-2); color: var(--muted); max-width: var(--measure); text-wrap: balance; }
 .sec > .wrap > h2 + .sec-lede { margin-top: 0; }
@@ -627,11 +627,10 @@ main section > h2 { margin-bottom: var(--s-2); }
 .care-list h3 { font-size: var(--step-0); }
 .care-list p { margin: 2px 0 var(--s-1); color: var(--muted); max-width: 46ch; }
 .pull-quote { margin: 0; }
-.line-end .row, .sales-line .row { margin-top: var(--s-3); display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
-.line-end a, .sales-line .row a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
+.line-end .row { margin-top: var(--s-3); display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
+.line-end a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
 .line-end .row a { color: var(--band-text); }
 .line-end .row a.btn { color: var(--accent-ink); }
-.sales-line p + p { margin-top: var(--s-2); }
 /* national accounts: facts in a crop-mark frame, ruled sections with a label column */
 .frame.fit { aspect-ratio: auto; padding: var(--s-4); background: var(--surface); }
 .frame.fit::before { display: none; }   /* brackets are for images only (round 3 N3-2) */
@@ -855,12 +854,6 @@ details.faq p { padding: 0 0 var(--s-3); max-width: 52ch; }
 .dated .tag { display: inline-block; margin-bottom: 2px; font: 600 var(--step--1)/1.3 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--accent); }
 .hq-strip { margin: var(--s-4) 0 0; }
 .hq-strip img { display: block; width: 100%; max-width: 1128px; height: auto; margin-inline: auto; }
-.features { counter-reset: f; margin-top: var(--s-4); border-top: 2px solid var(--text); }
-.features > li { counter-increment: f; display: grid; gap: var(--s-1) var(--s-4); grid-template-columns: minmax(0, 1fr); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
-.features h3::before { content: counter(f) ". "; color: var(--accent); }
-.features dt { font: 600 var(--step--1)/1.3 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); margin-top: var(--s-2); }
-.features dd { margin: 0; max-width: 52ch; }
-@media (min-width: 820px) { .features > li { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
 .priv { padding-bottom: var(--s-4); }
 .priv > section { max-width: var(--measure); padding-block: var(--s-4); border-top: 2px solid var(--text); }
 .priv dl { margin: var(--s-2) 0 0; }
@@ -1016,9 +1009,6 @@ html:not(.js) .filters2 { display: none; }
 .form-wrap .note { margin-top: var(--s-3); color: var(--muted); }
 .choice.check::before { border-radius: 4px; }
 .choice.check:has(input:checked)::before { border-color: var(--accent); background: linear-gradient(var(--accent), var(--accent)) center / 60% 60% no-repeat var(--surface); }
-.features > li > div { min-width: 0; }
-.features .where { color: var(--muted); }
-.features p { margin-top: var(--s-2); }
 .gallery > li { min-width: 0; }
 .gallery figcaption { overflow-wrap: anywhere; }
 .head-ledger dd { overflow-wrap: anywhere; }
@@ -1117,8 +1107,6 @@ dialog.lb.pv[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto
 @media (max-width: 639px) { .facts-band .facts { grid-template-columns: 1fr 1fr; } .facts-band .facts dd, .facts-band .facts dt { overflow-wrap: anywhere; } }   /* N10 */
 @media (min-width: 1100px) { .statement { font-size: var(--step-3); max-width: 34ch; } }   /* S10 */
 .rs-photo { max-width: 62ch; margin-top: var(--s-4); padding-inline: 6px; }   /* S11: room for the crop marks */
-/* N5: the 16 feature rows read as two columns on wide screens */
-@media (min-width: 1100px) { .features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); } .features > li { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- no-break (refine-2 5.3): short labels and phrases never split across lines; tools/nobr.mjs wraps the phrases in page text ---------- */
 .nav a, .sub-btn, .hbtns .btn, .filter span, .label, .tag, .phase-tag, .when, .colors-btn, .menu-dialog a, .menu-dialog .btn, .nobr { white-space: nowrap; }
@@ -1146,7 +1134,6 @@ html:not(.js) .theme-fab { display: none; }
 
 /* ---------- phone by the forms (refine-2 2.8): the number sits wherever an emergency could be typed into a form ---------- */
 .form-call { display: flex; flex-wrap: wrap; align-items: center; column-gap: .4em; margin: 0 0 var(--s-2); padding: var(--s-2) var(--s-3); background: var(--bg2); border-left: 3px solid var(--error); }
-.form-call-bid { border-left-color: var(--accent); }
 .form-call > span:first-child { flex-basis: 100%; }
 .form-call .fc-num { display: inline; }
 .form-call a { display: inline-block; padding-block: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -209,9 +209,9 @@ export function build(b) {
   for (let k = 0; k < 7; k++) b.box(o('r_white', S), 0.4, 0.012, 5.4, -1.5 + k * 0.5, 0.046, 6.4);         // crosswalk over the fire lane to the store
   for (const x of [-3.875, 3.875]) b.box(o('r_bluepaint', S), 1.2, 0.012, 1.2, x, 0.046, 11.2);           // ADA stall markings (plain blue squares)
   // road round the lot, grass beyond
-  b.box(o('r_asphR', S), 343, 0.04, 11, 0, 0, LZ1 + 6.5);
+  b.box(o('r_asphR', S), 1400, 0.04, 11, 0, 0, LZ1 + 6.5);   // r10: on to the horizon
   b.box(o('r_cast', S), 170, 0.17, 0.25, 0, 0, LZ1 + 0.5);
-  b.box(o('r_white', S), 343, 0.01, 0.12, 0, 0.05, LZ1 + 6.5);
+  b.box(o('r_white', S), 520, 0.02, 0.15, 0, 0.05, LZ1 + 6.5);
   b.box(o('r_lotN', S), 12, 0.04, 50, -64, 0, -20); b.box(o('r_lotN', S), 12, 0.04, 50, 64, 0, -20);       // drives along the ends
   b.box(o('r_lotN', S), 140, 0.04, 10, 0, 0, Z0 - 5);                                                       // service drive behind
   for (const x of [-60, 60]) b.box(o('r_lotN', S), 10, 0.04, 44, x, 0, 25);

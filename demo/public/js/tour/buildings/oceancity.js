@@ -118,11 +118,11 @@ export function town(b, p, r, { sides, doors, cross, blocks, streets, eye, far =
     b.box(C, 1.1, 0.06, Math.abs(zk - zf) - 1.5, x, 0, (zk + face * 1.5 + zf) / 2);                                    // front walk to the sidewalk
     b.box(C, 2.6, 0.06, Math.abs(zk - z), x + w / 2 + 1.7, 0, (zk + z) / 2);                                           // the drive
   };
-  for (const x of cross) b.box(ASPH, 8, 0.035, zs[1], x, 0, zs[0]);
+  for (const x of cross) b.box(ASPH, 8, 0.035, 1400, x, 0, 0);   // r10: every street runs on to the horizon (700 m, where the fog closes); they stopped at the town's edge
   const X0 = blocks[0][0], X1 = blocks[blocks.length - 1][1];
   for (const [zc, w, faces = [-1, 1], only, noRoad] of streets) {
     const bl = only ? only.map((i) => blocks[i]) : blocks;
-    if (!noRoad) for (const [x0, x1] of only ? bl : [[X0 + 5.5, X1 - 5.5]]) b.box(ASPH, x1 - x0 + 11, 0.04, w, (x0 + x1) / 2, 0, zc);
+    if (!noRoad) for (const [x0, x1] of only ? bl : [[-705.5, 705.5]]) b.box(ASPH, x1 - x0 + 11, 0.04, w, (x0 + x1) / 2, 0, zc);
     for (const face of faces) for (const [x0, x1] of bl) {
       b.box(C, x1 - x0 + 3, 0.15, 1.5, (x0 + x1) / 2, 0, zc - face * (w / 2 + 0.75));                                   // sidewalk and kerb
       b.box(o('r_cast'), x1 - x0 + 3, 0.18, 0.2, (x0 + x1) / 2, 0, zc - face * (w / 2 + 0.1));
@@ -269,7 +269,7 @@ export function build(b) {
   };
   dune(-15.1, -8.6, -15.1, -0.6); dune(-14.8, -0.4, -9.6, -0.4);
   dune(-8.4, 0.35, -2.6, 0.35); dune(2.6, 0.35, 8.4, 0.35);
-  b.box(o('r_asphR', S), 356, 0.04, 10, 2, 0, 7.4);                                                              // the avenue, out to the haze
+  b.box(o('r_asphR', S), 1400, 0.04, 10, 0, 0, 7.4);                                                             // the avenue, out to the haze
   for (const [x0, x1] of [[-176, -137.5], [-126.5, -47.5], [-38, 44], [53.5, 132.5], [143.5, 180]]) for (const sg of [-1, 1]) {   // a 2.4 m sidewalk and a kerb each side, block by block
     b.box(o('r_conc', S), x1 - x0, 0.15, 2.4, (x0 + x1) / 2, 0, 7.4 + sg * 6.2);
     b.box(o('r_cast', S), x1 - x0, 0.18, 0.25, (x0 + x1) / 2, 0, 7.4 + sg * 5.0);
