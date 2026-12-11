@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { brandKey, stateKey, parseHash, serialiseHash, matchesFilters } from '../public/js/projects-core.js';
+import { brandKey, stateKey, parseHash, serialiseHash, matchesFilters, matchesJob } from '../public/js/projects-core.js';
 import { renderFilters, renderGallery } from '../tools/fill-photos.mjs';
 
 const slugs = ['ross-dress-for-less', 'dds-discounts', 'burlington', 'tj-maxx'];
@@ -34,13 +34,22 @@ test('filters combine with the type; empty brand or state matches all', () => {
   assert.ok(!matchesFilters(card, { type: 'all', brand: 'ross-dress-for-less', state: '' }));
   assert.ok(!matchesFilters(card, { type: 'all', brand: '', state: 'nj' }));
 });
+test('a wall job stays when brand and state match and one of its photos is of the chosen kind (r9 H12: wall and grid filter together)', () => {
+  const job = { cats: ['construction', 'buildout'], brand: 'burlington', state: 'md' };
+  assert.ok(matchesJob(job, { type: 'all', brand: '', state: '' }));
+  assert.ok(matchesJob(job, { type: 'groundup', brand: 'burlington', state: 'md' }));
+  assert.ok(!matchesJob(job, { type: 'maintenance', brand: '', state: '' }));
+  assert.ok(!matchesJob(job, { type: 'all', brand: 'ross-dress-for-less', state: '' }));
+  assert.ok(!matchesJob(job, { type: 'all', brand: '', state: 'nj' }));
+});
 test('filter selects are built from the gallery only, default to everything, and escape', () => {
   const g = '<li data-brand="a&quot;b" data-state="nj"></li><li data-state="nj" hidden></li>';
   const html = renderFilters(g, { brands: [{ slug: 'a&quot;b', name: '<b>X</b>' }, { slug: 'none', name: 'Unused' }], states: { nj: { name: 'New "Jersey"' } } });
   assert.ok(!html.includes('<b>') && !html.includes('Unused') && !html.includes('selected'));
   assert.match(html, /<select data-f="brand"><option value="">All<\/option><option value="a&#38;quot;b">&#60;b&#62;X/);
   assert.match(html, /<option value="nj">New &#34;Jersey&#34;<\/option>/);
-  assert.match(html, /Showing 1 of 2 photos/);
+  assert.match(html, /aria-live="polite">Showing 2 photos</);
+  assert.match(renderFilters(g, { jobs: 1 }), /Showing 1 job and 2 photos</);
   assert.equal((html.match(/<label class="pf">/g) || []).length, 3);
 });
 test('gallery cards carry brand and state from a job', () => {

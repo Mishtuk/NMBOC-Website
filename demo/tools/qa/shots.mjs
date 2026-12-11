@@ -1,4 +1,5 @@
 // QA shots: chunked full-page screenshots at 1280 and TRUE 390 (CDP device metrics), light/dark, optional palette.
+// content-visibility: auto is switched off for the capture (off-screen parts would shoot blank); waiting hidden="until-found" items stay hidden.
 // From repo root: node demo/tools/qa/shots.mjs [scheme] [page,keys] [1280-light,390-dark,...]   (server on 127.0.0.1:4321)
 import { launch } from './cdp.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -19,7 +20,7 @@ for (const m of modes) {
     await b.ev(`localStorage.setItem('nmboc-theme','${sc}'); ${scheme ? `localStorage.setItem('nmboc-scheme','${scheme}')` : `localStorage.removeItem('nmboc-scheme')`}; true`);
     await b.goto('http://127.0.0.1:4321' + p, { width: W, height: W === 1280 ? 900 : 844, dark: sc === 'dark' });
     await b.sleep(2500);
-    const H = await b.ev('(async()=>{document.querySelectorAll("img[loading=lazy]").forEach(i=>i.loading="eager");for(let y=0;y<document.documentElement.scrollHeight;y+=700){scrollTo(0,y);await new Promise(r=>setTimeout(r,60));} scrollTo(0,0); await Promise.all([...document.images].filter(i=>i.offsetParent).map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)}))); await new Promise(r=>setTimeout(r,400)); return document.documentElement.scrollHeight})()');
+    const H = await b.ev('(async()=>{const cv=document.createElement("style");cv.textContent="*:not([hidden]){content-visibility:visible!important}";document.head.append(cv);document.querySelectorAll("img[loading=lazy]").forEach(i=>i.loading="eager");for(let y=0;y<document.documentElement.scrollHeight;y+=700){scrollTo(0,y);await new Promise(r=>setTimeout(r,60));} scrollTo(0,0); await Promise.all([...document.images].filter(i=>i.offsetParent).map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)}))); await new Promise(r=>setTimeout(r,400)); return document.documentElement.scrollHeight})()');
     writeFileSync(`${dir}/${k}-${m}.txt`, await b.ev(probe));
     const ch = W === 1280 ? 2000 : 1500; const scale = W === 1280 ? 0.55 : 0.8;
     for (let y = 0, i = 0; y < H && i < 8; y += ch, i++) {

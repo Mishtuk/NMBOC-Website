@@ -15,30 +15,28 @@ test('projects: ?type= is one of four or ignored; old links map over; nothing is
   assert.ok(TYPES.length === 4 && TYPES.every((t) => matchesType(t, t === 'groundup' ? 'construction' : t)) && matchesType('all', 'team') && !matchesType('buildout', 'completed') && !matchesType('groundup', 'completed'));
 });
 test('projects: count line, lightbox position and ring', () => {
-  assert.equal(countLine(1), 'Showing 1 photo'); assert.equal(countLine(24), 'Showing 24 photos'); assert.equal(countLine(0), 'Showing 0 photos');
+  assert.equal(countLine(17, 148), 'Showing 17 jobs and 148 photos'); assert.equal(countLine(1, 1), 'Showing 1 job and 1 photo');
+  assert.equal(countLine(0, 3), 'Showing 3 photos'); assert.equal(countLine(0, 0), 'Showing 0 photos');
   assert.equal(position(0, 24), '1 of 24');
   assert.equal(step(0, 5, -1), 4); assert.equal(step(4, 5, 1), 0);
-  assert.equal(countLine(17, 56), 'Showing 17 of 56 photos'); assert.equal(moreLabel(56), 'Show all 56 photos'); assert.equal(INITIAL, 17);
+  assert.equal(moreLabel(56), 'Show all 56 photos'); assert.equal(INITIAL, 8);
 });
-test('projects page: every media photo once (one card per job as its cover) is in the grid, the Job log lists every job, no source comments', () => {
+test('projects page (r9 H12): every media photo once in the grid, every job a card on the wall, no source comments', () => {
   const html = read('public/projects.html');
-  const media = JSON.parse(read('data/media.json')).filter((m) => m.category !== 'news');   // news covers belong to the reels only
-  const jobs = JSON.parse(read('public/data/jobs.json'));
-  assert.equal((html.match(/<li data-cat=/g) || []).length, media.length);   // a job's cover photo is its card, never also a loose photo (art review r1-1 #2)
+  const media = JSON.parse(read('data/media.json')).filter((m) => m.category !== 'news');   // news covers belong to the news cards only
+  assert.equal((html.match(/<li data-cat=/g) || []).length, media.length);
   const slugs = [...html.matchAll(/<li data-cat="[^"]*" data-slug="([^"]*)"/g)].map((m) => m[1]);
   assert.equal(new Set(slugs).size, slugs.length, 'no photo appears twice');
-  assert.equal((html.match(/<li data-cat="[^"]*" data-slug="[^"]*" data-phase="\d" data-job=/g) || []).length, jobs.length);
   assert.ok(!/<!--\s*source:/i.test(html) && !/<!--[\s\S]*?(Middletown|Bridgeville|Brick|Cheektowaga|HomeGoods|Marshalls|Sierra)/.test(html));
-  const log = html.match(/<section class="sec tint" id="job-log"[\s\S]*?<\/section>/)[0];
   const rows = JSON.parse(read('public/data/joblog.json')).rows;
-  assert.equal((log.match(/<tr role="row"><td/g) || []).length, rows.length, 'every job is a row');
-  assert.ok(log.includes('<h2 id="joblog-h">Job log</h2>') && !html.includes('recent-band'));
+  const wall = html.match(/<section class="sec pj-jobs" id="jobs"[\s\S]*?<\/section>/)[0];
+  assert.equal((wall.match(/<li class="jobcard/g) || []).length, rows.length, 'every job is a card');
+  assert.ok(wall.includes('<h2 id="jobs-h">Jobs</h2>') && !html.includes('recent-band') && !html.includes('joblog'));
   const types = html.match(/<select data-f="type">([\s\S]*?)<\/select>/)[1];
-  assert.deepEqual([...types.matchAll(/<option value="([a-z]+)"/g)].map((m) => m[1]), ['all', 'buildout', 'groundup', 'maintenance'], 'four kinds; "Completed" is a card tag, not a filter');
+  assert.deepEqual([...types.matchAll(/<option value="([a-z]+)"/g)].map((m) => m[1]), ['all', 'buildout', 'groundup', 'maintenance'], 'four kinds; "Completed" is not a filter');
   assert.ok(/<select data-f="brand">/.test(html) && /<select data-f="state">/.test(html) && !/name="type"|class="chip"/.test(html), 'r8 G15: native selects, no chips or radios');
   assert.match(html, /<p class="fcount" data-count role="status" aria-live="polite">/);
-  assert.ok(/<span class="cap-name">[^<]* · Finished/.test(html) && /<span class="cap-name">[^<]*In progress/.test(html), 'line 2 carries the stage');
-  assert.ok(!html.includes('cap-n">Retail interior') && !html.includes('hv-hint'));
+  assert.ok(!html.includes('hv-hint'));
   assert.ok(html.includes('<h1>Projects</h1>') && !/<dialog class="lb"/.test(html), 'the shared viewer builds its own dialog');
 });
 test('careers: ?team=, role cleaning, filter, count, ids', () => {

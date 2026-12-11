@@ -5,3 +5,5 @@ export const parseHash = (hash) => { const v = new URLSearchParams(String(hash |
 export const serialiseHash = (type) => (TYPES.includes(type) ? `#type=${type}` : '');
 export const matches = (postType, type) => !type || postType === type;
 export const countLine = (n, total) => (n === total ? `Showing ${n} ${n === 1 ? 'post' : 'posts'}` : `Showing ${n} of ${total} posts`);
+/** Home news row (r8 G9): which arrow buttons have somewhere to go. 1 px slack for fractional scroll positions. */
+export const rowEnds = (left, view, full) => ({ prev: left > 1, next: left + view < full - 1 });

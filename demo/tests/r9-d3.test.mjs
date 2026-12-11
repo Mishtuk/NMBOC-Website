@@ -52,7 +52,8 @@ test('H11: "2 minutes" twice (head ledger, form heading); no "What happens next"
   assert.match(careers, /<dd>About 2 minutes<\/dd>/);
   assert.match(careers, /<h2 id="apply-h" tabindex="-1">Apply in about 2 minutes<\/h2>/);
   assert.ok(!/What happens next|next-steps/.test(careers));
-  assert.ok(!/>Apply now<|>Email us</.test(careers));
+  assert.ok(!/>Email us</.test(careers));
+  assert.equal((careers.match(/>Apply now</g) || []).length, 1, 'only the head button (r9 D2-device), not the old pair above the form');
   assert.match(careers, /Prefer email\? Write to <a href="mailto:employment@nmboc\.com">/);
   assert.match(careers, /<section id="apply" /);
   assert.match(careers, /href="\/careers\.html#apply"/, 'the header Apply link still lands on the form');

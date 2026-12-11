@@ -52,7 +52,7 @@ test('G8: five sections after the hero, in order; facts band, career row and clo
   assert.equal(after.length, 5, after.join(' | '));
   assert.equal(after[0], 'services');
   assert.equal(after[1], 'job-log');
-  assert.ok(/\[\[brands|class="logos|logo-/.test(main.slice(main.indexOf('<section class="sec">'), main.indexOf('id="news-h"'))), 'brand wall third');
+  assert.ok(/\[\[brands|class="logos|logo-/.test(main.slice(main.indexOf('<section class="sec wall"'), main.indexOf('id="news-h"'))), 'brand wall third');
   assert.ok(main.indexOf('id="news-h"') > main.indexOf('facts-line'), 'news row fourth');
   assert.match(after[4], /closer/);
   assert.ok(!/facts-band|home-career|need-links|rail-phone|Nationwide project capabilities|NMBOC in four facts/.test(main));

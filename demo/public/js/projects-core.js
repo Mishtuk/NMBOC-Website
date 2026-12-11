@@ -1,5 +1,5 @@
 // Projects page rules with no DOM, so tests can run them.
-// Four filters by the kind of work (photo category): "Completed" is not a filter, it is each card's Finished / In progress tag (refine-2 call 1, owner item 22).
+// Four filters by the kind of work (photo category); "Completed" is not a filter (refine-2 call 1, owner item 22).
 export const TYPES = Object.freeze(['all', 'buildout', 'groundup', 'maintenance']);
 const OLD = Object.freeze({ construction: 'groundup', completed: 'all' });   // old links keep working
 const CAT = Object.freeze({ groundup: 'construction' });   // a filter value -> the photo category it shows
@@ -15,10 +15,12 @@ export const queryForType = (t) => (t === 'all' || !TYPES.includes(t) ? '' : `?t
 
 export const matchesType = (type, cat) => type === 'all' || (CAT[type] || type) === cat;
 
-export const INITIAL = 17;   // photos shown before "Show all" (17 + a 2x2 lead card = five full rows of four)
-/** Four-up grids with no short last row (round 3 N-R2, B-R2): n % 4 == 1 gives the first card 2x2, 2 gives cards 1 and 4 two columns, 3 gives card 1 two columns. */
+export const INITIAL = 8;   // photos shown before "Show all" (r9 H12: the job wall comes first, the grid opens on two rows of four)
+/** Four-up grids with no short last row on brand pages (round 3 N-R2, B-R2): n % 4 == 1 gives the first card 2x2, 2 gives cards 1 and 4 two columns, 3 gives card 1 two columns. */
 export const gridLead = (i, n) => { if (n < 5) return ''; const r = n % 4; return r === 1 && i === 0 ? 'g-2x2' : (r === 2 && (i === 0 || i === 3)) || (r === 3 && i === 0) ? 'g-w2' : ''; };
-export const countLine = (n, total = n) => (n === total ? `Showing ${n} ${n === 1 ? 'photo' : 'photos'}` : `Showing ${n} of ${total} photos`);
+const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+/** The announced result of the filters: "Showing 17 jobs and 148 photos"; with no job in the result, "Showing 3 photos". */
+export const countLine = (jobs, photos) => `Showing ${jobs ? `${many(jobs, 'job')} and ` : ''}${many(photos, 'photo')}`;
 export const moreLabel = (total) => `Show all ${total} photos`;
 
 /** "i of n" for the lightbox (i is 0-based). */
@@ -63,3 +65,5 @@ export function parseHash(hash, known) {
 export const serialiseHash = ({ brand, state }) => { const p = new URLSearchParams(); if (brand) p.set('brand', brand); if (state) p.set('state', state); const s = p.toString(); return s ? `#${s}` : ''; };
 /** card { cat, brand, state } against filters { type, brand, state }; an empty brand or state matches everything. */
 export const matchesFilters = (card, f) => matchesType(f.type, card.cat) && (!f.brand || card.brand === f.brand) && (!f.state || card.state === f.state);
+/** A job wall card { cats: [photo categories], brand, state }: it stays when the brand and state match and one of its photos is of the chosen kind. */
+export const matchesJob = (job, f) => (!f.brand || job.brand === f.brand) && (!f.state || job.state === f.state) && job.cats.some((c) => matchesType(f.type, c));

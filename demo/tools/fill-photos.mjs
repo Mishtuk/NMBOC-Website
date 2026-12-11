@@ -16,9 +16,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { jobLine, coverOf, placeName, makeIndex } from '../public/js/viewer-core.js';
+import { makeIndex } from '../public/js/viewer-core.js';
 import { scopeIndex, panelPhotoHTML } from '../public/js/tour/photos.js';
-import { INITIAL, gridLead, brandKey, stateKey, countLine } from '../public/js/projects-core.js';
+import { INITIAL, brandKey, stateKey, countLine, moreLabel } from '../public/js/projects-core.js';
 import { staticTourUI } from '../public/js/tour/ui.js';
 import { newsEntries, NEWS_TAG, shortMonth, longDate, ownImage } from './seo-lib.mjs';
 
@@ -47,7 +47,17 @@ const focus = (e) => {   // {x,y} / [x,y] / fx,fy as 0-1 or 0-100
   const p = Array.isArray(f) ? { x: f[0], y: f[1] } : f;
   if (!p || !Number.isFinite(+p.x) || !Number.isFinite(+p.y)) return '';
   const pc = (v) => Math.min(100, Math.max(0, +v <= 1 ? +v * 100 : +v));
-  return `;--fx:${pc(p.x).toFixed(1)}%;--fy:${pc(p.y).toFixed(1)}%`;
+  const x = pc(p.x).toFixed(1), y = pc(p.y).toFixed(1);
+  return x === '50.0' && y === '50.0' ? '' : `;--fx:${x}%;--fy:${y}%`;   // the centre is the CSS default (var(--fx, 50%)): not written (r9 H12, scan S24)
+};
+/**
+ * `sizes` for a photo that is cover-cropped into a box (device review D8, D13). A photo wider than its box is scaled up until it fills
+ * the box's height, so the browser needs a file k times the box width: k = photo ratio / box ratio (never under 1). Each length that
+ * ends a `sizes` entry is multiplied; the media conditions are left alone. box = the box's width / height.
+ */
+export const coverSizes = (sizes, e, box) => {
+  const k = e?.width > 0 && e?.height > 0 ? (e.width / e.height) / box : 1;
+  return k < 1.05 ? sizes : sizes.split(',').map((s) => s.trim().replace(/(\d+(?:\.\d+)?)(vw|px|rem)$/, (m, n, u) => `${+(n * k).toFixed(u === 'px' ? 0 : 1)}${u}`)).join(', ');
 };
 
 // every <base>-<width>.webp on disk, ascending (480/640/960/1600, plus the larger sizes of upscaled photos)
@@ -104,61 +114,71 @@ export function renderMarker(body, { root = ROOT, media = loadMedia(root), tour 
   return wrap('', 'Photo to come', '', ' is-empty');
 }
 
-// [[gallery]] -> the Projects grid: every media.json photo as <li data-cat> with a link to the largest size (the lightbox opens it).
-// Order: finished stores first, then build-outs, construction, maintenance, facility, team.
+// Photo categories (media.json): the caption fallback and the order of photos with no known job.
 const CAT_LABEL = { completed: 'Finished store', buildout: 'Build-out', construction: 'Construction', maintenance: 'Maintenance', facility: 'Facility', team: 'Team' };
 const CAT_ORDER = Object.keys(CAT_LABEL);
 const CAT_STATUS = { maintenance: 'Maintenance', facility: 'Facility', team: 'Team' };
-// jobs (public/data/jobs.json): one extra card per job, its latest-phase photo as the cover, ahead of the plain photos of its group.
-// data/store-names.json {slug: {name, town, how}}: a loose photo's caption names its store (or describes the work) instead of the category.
+// data/store-names.json {slug: {name, town, how}}: a photo's caption names its store (or describes the work) instead of the category.
 export function loadStoreNames(root = ROOT) {
   try { return JSON.parse(fs.readFileSync(path.join(root, '..', 'data', 'store-names.json'), 'utf8')); } catch { return {}; }
 }
 const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return d; } };
 const loadBrands = (root) => readJson(path.join(root, 'data', 'brands.json'), []);   // [{ name, slug }]
-export function renderGallery({ root, media, tour, jobs = [], names = loadStoreNames(root), brands = loadBrands(root) }) {
+const jobRows = (root) => readJson(path.join(root, 'data', 'joblog.json'), {}).rows || [];   // newest first (seo-pages.mjs writeJobLog)
+/** A job's photos that exist on disk and its cover: jobs.json "cover" wins, else the first photo of the latest phase. One rule for every job card and the grid. */
+function jobPhotos(job, by, root) {
+  const ps = (job?.photos || []).filter((p) => by.has(p.slug) && have(root, p.slug).length);
+  const top = Math.max(...ps.map((p) => +p.phase || 0));
+  return { ps, cover: ps.find((p) => p.slug === job.cover) || ps.find((p) => (+p.phase || 0) === top) };
+}
+// [[gallery]] -> the Projects photo grid (r9 H12, the page's second section): every media.json photo once, as <li data-cat> with a link to
+// the largest size (the viewer opens it). The first INITIAL photos are one from each of the newest jobs, newest first, never a job's wall
+// cover (the wall above shows those) and never a no-lead photo; then the jobs' other photos, newest job first, latest phase first; then
+// the photos with no known job (finished stores first). All but the first INITIAL wait with hidden="until-found" (find-in-page reaches them).
+// Caption: who and where on line 1, "Phase N" on line 2, the same phase words as the job pages.
+const GRID_SIZES = '(min-width: 1100px) 292px, (min-width: 640px) 31vw, 46vw';
+export function renderGallery({ root, media, tour, jobs = [], names = loadStoreNames(root), brands = loadBrands(root), rows = jobRows(root) }) {
   const slugs = brands.map((b) => b.slug);
-  const sizes = '(min-width: 1100px) 25vw, (min-width: 640px) 33vw, 50vw';
   const rank = (e) => (CAT_ORDER.includes(e.category) ? CAT_ORDER.indexOf(e.category) : CAT_ORDER.length);
-  const bySlug = new Map(media.map((e) => [e.slug, e]));
-  const cards = media.filter((e) => have(root, e.slug).length).map((e, i) => ({ e, i, job: null }));
-  const covers = new Set();   // a job card's cover photo is not also listed as a loose photo (art review r1-1 #2)
-  for (const [k, j] of jobs.entries()) {
-    const mine = (j.photos || []).map((p) => ({ phase: p.phase, e: bySlug.get(p.slug) })).filter((p) => p.e && have(root, p.e.slug).length);
-    const cover = mine.find((p) => p.e.slug === j.cover) || coverOf(mine);   // jobs.json "cover" (a photo slug of the job) wins over the latest-phase rule
-    if (cover) { cards.push({ e: cover.e, i: -jobs.length + k, job: { ...j, count: mine.length } }); covers.add(cover.e.slug); }
+  const by = new Map(media.filter((e) => have(root, e.slug).length).map((e) => [e.slug, e]));
+  const noLead = new Set(readJson(path.join(root, '..', 'data', 'photo-flags.json'), {}).noLead || []);
+  const at = (j) => { const i = rows.findIndex((r) => r.id === j.id); return i < 0 ? rows.length : i; };
+  const jobOf = new Map(), groups = [];
+  for (const j of [...jobs].sort((a, b) => at(a) - at(b))) {
+    const { ps, cover } = jobPhotos(j, by, root);
+    if (!cover) continue;
+    for (const p of ps) jobOf.set(p.slug, j);
+    groups.push({ cover: cover.slug, list: [...ps].sort((a, b) => (+b.phase || 0) - (+a.phase || 0)).map((p) => p.slug) });
   }
-  for (let n = cards.length - 1; n >= 0; n--) if (!cards[n].job && covers.has(cards[n].e.slug)) cards.splice(n, 1);
-  const list = cards.sort((a, b) => rank(a.e) - rank(b.e) || (a.job ? 0 : 1) - (b.job ? 0 : 1) || (a.e.later ? 1 : 0) - (b.e.later ? 1 : 0) || a.i - b.i);   // e.later: a near-duplicate of a job cover, listed after the rest of its group (art review r1-2 N2)
-  const shown = Math.min(INITIAL, list.length);   // first paint = what projects.js settles on (17 cards, lead card, the rest hidden): no layout shift when the script runs
-  return list.map(({ e, job }, i) => {
+  const first = groups.map((g) => g.list.find((s) => s !== g.cover && !noLead.has(s))).filter(Boolean).slice(0, INITIAL);
+  const loose = [...by.values()].filter((e) => !jobOf.has(e.slug)).map((e, i) => ({ e, i })).sort((a, b) => rank(a.e) - rank(b.e) || (a.e.later ? 1 : 0) - (b.e.later ? 1 : 0) || a.i - b.i).map((x) => x.e.slug);
+  const list = [...new Set([...first, ...groups.flatMap((g) => g.list), ...loose])].map((s) => by.get(s));
+  return list.map((e, i) => {
     const ws = variants(root, e);
     const ph = Number(e.phase) >= 1 ? Number(e.phase) : 0;
     const name = ph ? tour?.phases?.[ph - 1]?.short : '';
-    // one short caption line per card (art review r1-1 #13): the town and photo count for a job, the category for a loose photo; the full text is the title
-    const sn = !job && Object.hasOwn(names, e.slug) && typeof names[e.slug]?.name === 'string' ? names[e.slug] : null;
-    const capText = job ? `${placeName(job.town)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : sn ? `${sn.name}${sn.town ? `, ${sn.town.replace(/,\s*([A-Z]{2})$/, ' $1')}` : ''}` : (CAT_LABEL[e.category] || 'Project');
-    const stage = e.category === 'completed' || ph === 6 ? 'Finished' : ph >= 1 && ph <= 5 ? 'In progress' : (CAT_STATUS[e.category] || '');   // where the job stands, folded into line 2 (round 3 review 3, S3-4)
-    const town = job ? placeName(job.town).replace(/ ([A-Z]{2})$/, ', $1') : sn?.town ? sn.town : '';
-    const line2 = [town, stage, job ? `${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : ''].filter(Boolean).join(' · ');
-    // line 1: the store (a job) or the phase (a loose photo); a loose photo with no phase falls back to its named work, then the category
-    const line1 = job ? (job.client || job.storeType) : ph ? `Phase ${ph}${name ? ` · ${name}` : ''}` : sn ? sn.name : (CAT_LABEL[e.category] || 'Project');
-    const capHtml = `<span class="cap-n">${esc(nbh(line1))}</span><span class="cap-name">${esc(nbh(line2))}</span>`;
-    const capTitle = job ? `${jobLine(job)} · ${job.count} ${job.count === 1 ? 'photo' : 'photos'}` : ph ? `${capText}, phase ${ph}${name ? `: ${name}` : ''}` : capText;
+    const job = jobOf.get(e.slug);
+    const sn = Object.hasOwn(names, e.slug) && typeof names[e.slug]?.name === 'string' ? names[e.slug] : null;
+    const town = job ? job.town : sn?.town || '';
+    // line 1: the job (brand and town, as the post names them), else the named store or work, else the category. Line 2: the phase, as on the job pages.
+    const line1 = job && job.client ? `${job.client}, ${job.town}` : sn ? `${sn.name}${sn.town ? `, ${sn.town}` : ''}` : (CAT_LABEL[e.category] || 'Project');
+    const line2 = ph ? `Phase ${ph}` : CAT_STATUS[e.category] && CAT_STATUS[e.category] !== line1 ? CAT_STATUS[e.category] : '';
+    const capHtml = `<span class="cap-n">${esc(nbh(line1))}</span><span class="cap-name">${esc(line2)}</span>`;
+    const capTitle = ph ? `${line1}, phase ${ph}${name ? `: ${name}` : ''}` : line1;
     const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
-    const lead = i < shown ? gridLead(i, shown) : '';
-    const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes: lead ? '(min-width: 1100px) 50vw, (min-width: 640px) 33vw, 50vw' : sizes, first: i === 0, eager: i < 4 });   // the first row (4 across) is above the fold: not lazy
-    const jobAttrs = job ? ` data-job="${esc(job.id)}"` : '';
-    const aria = job ? ` aria-label="${esc(`${jobLine(job)}, ${job.count} ${job.count === 1 ? 'photo' : 'photos'}: open the photo viewer`)}"` : '';
+    const pic = picture(e.slug, ws, e.alt || '', { w, h, sizes: coverSizes(GRID_SIZES, { width: w, height: h }, 1) });   // every tile is lazy: the grid starts below the job wall
     const brand = brandKey(job ? job.client : (typeof e.brand === 'string' && slugs.includes(e.brand) ? e.brand : sn?.name), slugs), st = stateKey(town);   // N9: the brand and state filters read these
     const fAttrs = `${brand ? ` data-brand="${esc(brand)}"` : ''}${st ? ` data-state="${esc(st)}"` : ''}`;
-    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${jobAttrs}${fAttrs}${lead ? ` class="${lead}"` : ''}${i < shown ? '' : ' hidden'}><figure class="fig"><a class="thumb"${aria} href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption title="${esc(capTitle)}"><span class="tag">${capHtml}</span></figcaption></figure></li>`;
+    return `<li data-cat="${esc(e.category || '')}" data-slug="${esc(e.slug)}" data-phase="${ph}"${fAttrs}${i < INITIAL ? '' : ' hidden="until-found"'}><figure class="fig"><a class="thumb" href="/media/${e.slug}-${ws[ws.length - 1]}.webp"><div class="frame" style="--ratio:1/1${focus(e)}">${pic}</div></a><figcaption title="${esc(capTitle)}"><span class="tag">${capHtml}</span></figcaption></figure></li>`;
   }).join('\n');
 }
+/** [[gallery-more]] -> the "Show all N photos" button, in the page from the start (no shift when the script runs); nothing when every photo already shows. */
+export const renderGalleryMore = (galleryHtml) => { const n = (galleryHtml.match(/<li /g) || []).length; return n > INITIAL ? `<button type="button" class="btn btn-2" data-more>${esc(moreLabel(n))}</button>` : ''; };
 
 // [[gallery-filters]] -> one row of native selects (r8 G15): Show (the ?type= kind of work), Brand, State, built from the rendered gallery:
-// only brands and states that have a card. Default: everything. The count is announced (aria-live polite).
-export function renderFilters(galleryHtml, { brands = [], states = {} } = {}) {
+// only brands and states that have a photo. Default: everything. They filter the job wall and the photo grid together; the count of both is
+// announced (aria-live polite).
+export function renderFilters(galleryHtml, { brands = [], states = {}, jobs = 0 } = {}) {
   const seen = (attr) => new Set([...galleryHtml.matchAll(new RegExp(`<li [^>]*data-${attr}="([^"]+)"`, 'g'))].map((m) => m[1]));
   const hasB = seen('brand'), hasS = seen('state');
   const opt = (v, label) => `<option value="${esc(v)}">${esc(label)}</option>`;
@@ -167,8 +187,7 @@ export function renderFilters(galleryHtml, { brands = [], states = {} } = {}) {
   const bs = [opt('', 'All'), ...brands.filter((b) => hasB.has(b.slug)).map((b) => opt(b.slug, b.name))];
   const ss = [opt('', 'All'), ...[...hasS].sort().map((k) => opt(k, Object.hasOwn(states, k) && states[k]?.name ? states[k].name : k.toUpperCase()))];
   const total = (galleryHtml.match(/<li /g) || []).length;
-  const shown = (galleryHtml.match(/<li (?![^>]*\bhidden\b)/g) || []).length;
-  return `<div class="wrap filters2 pfilt" data-filters>${sel('type', 'Show', types)}${sel('brand', 'Brand', bs)}${sel('state', 'State', ss)}<p class="fcount" data-count role="status" aria-live="polite">${esc(countLine(shown, total))}</p><button type="button" class="btn-link" data-clear hidden>Clear filters</button></div>`;
+  return `<div class="wrap filters2 pfilt" data-filters>${sel('type', 'Show', types)}${sel('brand', 'Brand', bs)}${sel('state', 'State', ss)}<p class="fcount" data-count role="status" aria-live="polite">${esc(countLine(jobs, total))}</p><button type="button" class="btn-link" data-clear hidden>Clear filters</button></div>`;
 }
 
 // [[slides ...]] -> a photo slideshow (D19). The first slide ships as an <img>; the rest ship inside <template> so nothing loads until slides.js asks.
@@ -299,18 +318,11 @@ export function renderBrands(body, { root, warn }) {
   return `<ul class="logos">${lis.join('')}</ul>`;
 }
 
-// [[joblog n=6]] -> the Job log table (refine-2 7.7), rows from data/joblog.json (written by seo-pages.mjs writeJobLog). n omitted = every job.
-// One component for Home (6), Projects (all) and brand/state pages. Real <table>: caption, th scope, <time>; stacks to labelled rows under 640px (css .joblog).
-export function renderJobLog(body, { root, warn }) {
-  const a = parseMarker(body);
-  let rows = [];
-  try { rows = JSON.parse(fs.readFileSync(path.join(root, 'data', 'joblog.json'), 'utf8')).rows || []; } catch { warn('joblog: data/joblog.json missing'); return ''; }
-  const n = parseInt(a.n, 10);
-  if (n > 0) rows = rows.slice(0, n);
-  return jobLogTable(rows);
-}
 // Phase line (r8 G5, markup contract in docs/review/r9/log.md A2): seven dots, filled = the job has photos from that phase. Never progress, never a store type.
+// Card image `sizes`: the grid's own column widths (76rem wrap). The lead card spans two columns (Home: hero.css; Projects wall: .jw-lead).
 const JOB_SIZES = '(min-width: 1100px) 380px, (min-width: 640px) 46vw, 100vw';
+const JOB_LEAD = '(min-width: 1100px) 806px, 100vw';
+const WALL_SIZES = '(min-width: 1100px) 395px, (min-width: 640px) 46vw, 96px';   // below 640 the wall is compact rows with a 96 px cover
 /** [1,1,2,3,5] -> "phases 1 to 3 and 5"; [5] -> "phase 5"; [2,3] -> "phases 2 and 3". */
 export function phaseSpan(nums) {
   const s = [...new Set(nums.map(Number).filter((n) => n >= 1 && n <= 7))].sort((a, b) => a - b);
@@ -327,38 +339,46 @@ export function phaseRow(nums) {
   const words = span ? `${count} from ${span}` : count;
   return `<p class="pl-row"><span class="pl" role="img" aria-label="${esc(words)}">${dots(nums)}</span>\n<span><b>${esc(count)}</b>${span ? ` from ${esc(span)}` : ''}</span></p>`;
 }
-/** Job log cell: dots hidden, the same words as visually hidden text (no count: the Job link names the job). */
-export const phaseCell = (nums) => `<td role="cell" class="jl-ph"><span class="pl" aria-hidden="true">${dots(nums)}</span><span class="vh">${phaseSpan(nums) ? `Photos from ${esc(phaseSpan(nums))}` : 'No photos'}</span></td>`;
-// [[jobcards n=6]] -> a 2-up grid of large photo cards for the newest jobs (Home). Cover = the job's latest-phase photo (same rule as the gallery).
+const jobRowsOr = (root, warn, what) => { const rows = jobRows(root); if (!rows.length) warn(`${what}: data/joblog.json missing`); return rows; };
+// [[jobcards n=6]] -> a grid of large photo cards for the newest jobs (Home, Tour). Cover = jobs.json "cover", else the job's latest-phase photo.
 export function renderJobCards(body, { root, warn, media, jobs }) {
   const a = parseMarker(body);
-  let rows = [];
-  try { rows = JSON.parse(fs.readFileSync(path.join(root, 'data', 'joblog.json'), 'utf8')).rows || []; } catch { warn('jobcards: data/joblog.json missing'); return ''; }
+  let rows = jobRowsOr(root, warn, 'jobcards');
+  if (!rows.length) return '';
   const n = parseInt(a.n, 10);
   if (n > 0) rows = rows.slice(0, n);
   const by = new Map(media.map((e) => [e.slug, e]));
-  return `<ul class="jobcards">${rows.map((r) => jobCard(r, { root, warn, by, jobs, desc: a.desc === true })).join('\n')}</ul>`;
+  const desc = a.desc === true;
+  return `<ul class="jobcards">${rows.map((r, i) => jobCard(r, { root, warn, by, jobs, sizes: !desc ? '(min-width: 820px) 40vw, 100vw' : i ? JOB_SIZES : JOB_LEAD, box: desc && !i ? 16 / 9 : 4 / 3 })).join('\n')}</ul>`;   // Home's first card is the two-column lead (r9 B3 note: it loaded the 480 w file)
 }
-/** One r8 G5 job card from a joblog.json row (Home, Tour, and a news post's "See this job"). */
-export function jobCard(r, { root, warn = () => {}, by, jobs, desc = false }) {
-  const job = jobs.find((j) => j.id === r.id);
-  const ps = (job?.photos || []).filter((p) => by.has(p.slug) && have(root, p.slug).length);
-  if (!ps.length) { warn(`jobcards: no photo for ${r.id}`); return ''; }
-  const top = Math.max(...ps.map((p) => +p.phase || 0));
-  const e = by.get((ps.find((p) => p.slug === job.cover) || ps.find((p) => (+p.phase || 0) === top)).slug);   // jobs.json "cover" wins over the latest-phase rule
+// [[jobwall]] -> the Projects job wall (r9 H12): every job in joblog.json as the shared job card, newest first. The first card is the lead
+// (.jw-lead: two columns from 640 px, cover left and words right, so 17 jobs fill the wall with no short row). Each card carries its
+// brand, state and photo categories, which js/projects.js filters on. The first three covers load at once; the rest are lazy.
+export function renderJobWall({ root, warn, media, jobs, brands = loadBrands(root) }) {
+  const rows = jobRowsOr(root, warn, 'jobwall');
+  const by = new Map(media.map((e) => [e.slug, e])), slugs = brands.map((b) => b.slug);
+  const cards = rows.map((r, i) => {
+    const job = jobs.find((j) => j.id === r.id);
+    const cats = [...new Set(jobPhotos(job, by, root).ps.map((p) => by.get(p.slug).category).filter(Boolean))].join(' ');
+    const brand = brandKey(job?.client, slugs), st = stateKey(job?.town);
+    return jobCard(r, { root, warn, by, jobs, sizes: WALL_SIZES, box: i ? 3 / 2 : 8 / 7, eager: i < 3, first: !i, cls: i ? '' : ' jw-lead sig',   // the lead's cover is as tall as its row: about 8:7; .sig = the page head's one marked object (r8 G4)
+      attrs: `${brand ? ` data-brand="${esc(brand)}"` : ''}${st ? ` data-state="${esc(st)}"` : ''} data-cats="${esc(cats)}"` })
+      .replace('<time ', '<time class="status" ').replace('<span><b>', '<span class="status"><b>');   // a date or a photo count is a value that several jobs share (kit check-site list rule; the job log table marked its cells the same way)
+  }).filter(Boolean);
+  return cards.length ? `<ul class="jobcards jobwall">${cards.join('\n')}</ul>` : '';
+}
+/**
+ * One r8 G5 job card from a joblog.json row (Home, Tour, the Projects wall and a news post's "See this job"): cover, date, the status only
+ * where the post states one, brand and town as the link, the phase line. sizes / box: the image's `sizes` and the box ratio it is cropped to.
+ */
+export function jobCard(r, { root, warn = () => {}, by, jobs, sizes = JOB_SIZES, box = 4 / 3, eager = false, first = false, cls = '', attrs = '' }) {
+  const { ps, cover } = jobPhotos(jobs.find((j) => j.id === r.id), by, root);
+  if (!cover) { warn(`jobcards: no photo for ${r.id}`); return ''; }
+  const e = by.get(cover.slug);
   const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
-  const pic = picture(e.slug, variants(root, e), e.alt || '', { w, h, sizes: desc ? JOB_SIZES : '(min-width: 820px) 40vw, 100vw' });
-  const d = phaseRow(r.phases || ps.map((p) => +p.phase || 0));   // the job page's own photo list (joblog.json), so card, log and rail agree
-  return `<li class="jobcard"><div class="frame" style="--ratio:4/3${focus(e)}">${pic}</div><div class="jobcard-b"><p class="label"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time> &middot; ${esc(r.status)}</p><h3><a href="/${esc(r.path)}">${esc(r.client)}, ${esc(r.town)},&nbsp;${esc(r.state)}<span class="vh">: photos</span></a></h3>${d}</div></li>`;
-}
-const placeCell = (r) => `${esc(r.town)},&nbsp;${esc(r.state)}`;
-export function jobLogTable(rows) {
-  // r8 G15: Date, Client, Town, Phases, Status, Job. No store type or 'Work' column (confirmed for 0 of 13 jobs).
-  const th = ['Date', 'Client', 'Town', 'Phases', 'Status', 'Job'].map((h) => `<th scope="col" role="columnheader">${h}</th>`).join('');
-  const tr = rows.map((r) => `<tr role="row"><td role="cell"><time class="status" datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time></td><td role="cell"><span class="status">${r.clientPage ? `<a href="/${esc(r.clientPage)}">${esc(r.client)}</a>` : esc(r.client)}</span></td><td role="cell">${placeCell(r)}</td>${phaseCell(r.phases || [])}<td role="cell"><span class="status jl-status">${esc(r.status)}</span></td><td role="cell"><a class="arrow-link" href="/${esc(r.path)}">Photos<span class="vh"> for ${esc(r.name)}</span></a></td></tr>`).join('\n');
-  return `<div class="joblog-wrap"><table class="joblog" role="table"><caption>Jobs with photos on this site.</caption><thead role="rowgroup"><tr role="row">${th}</tr></thead><tbody role="rowgroup">
-${tr}
-</tbody></table></div>`;
+  const pic = picture(e.slug, variants(root, e), e.alt || '', { w, h, sizes: coverSizes(sizes, { width: w, height: h }, box), first, eager });
+  const d = phaseRow(r.phases || ps.map((p) => +p.phase || 0));   // the job page's own photo list (joblog.json), so card and rail agree
+  return `<li class="jobcard${cls}"${attrs}><div class="frame" style="--ratio:4/3${focus(e)}">${pic}</div><div class="jobcard-b"><p class="label"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time>${r.status ? ` &middot; ${esc(r.status)}` : ''}</p><h3><a href="/${esc(r.path)}">${esc(r.client)}, ${esc(r.town)},&nbsp;${esc(r.state)}<span class="vh">: photos</span></a></h3>${d}</div></li>`;
 }
 
 // [[examples service=retail-build-outs.html]] -> a compact "Examples" row: 3 job pages from joblog.json (that service first, one per brand first), so it never links a missing page.
@@ -394,11 +414,12 @@ export const isSquare = (e) => e.width > 0 && e.height > 0 && Math.abs(e.width /
 /** Shown whole, never cropped or bled: a square picture, or a downloaded post cover (category news: often a graphic, a logo or a collage). */
 export const isGraphic = (e) => isSquare(e) || e.category === 'news';
 export const NEWS_SIZES = '(min-width: 1100px) 24rem, (min-width: 640px) 46vw, 100vw';
+export const NEWS_PAGE_SIZES = '(min-width: 1100px) 24rem, (min-width: 640px) 46vw, 96px';   // News page: compact rows with a 96 px picture below 640 (css/seo-pages.css)
 export function newsCard(p, ctx, { sizes = NEWS_SIZES, eager = false, more = false } = {}) {
   const e = ownImage(p, ctx.newsMedia ||= loadMedia(ctx.root, true));
   const ws = e ? variants(ctx.root, e) : [];
   if (!ws.length) return '';
-  const pic = picture(e.slug, ws, e.alt || '', { w: e.width || 480, h: e.height || 360, sizes, eager });
+  const pic = picture(e.slug, ws, e.alt || '', { w: e.width || 480, h: e.height || 360, sizes: isGraphic(e) ? sizes : coverSizes(sizes, e, 4 / 3), eager });   // a photo is cover-cropped to 4:3 (D8); a graphic is shown whole
   const fx = focus(e).slice(1);
   return `<li class="ncard${isGraphic(e) ? ' ncard--sq' : ''}" data-type="${esc(p.type)}"${more ? ' data-more hidden="until-found"' : ''}><div class="ncard-img"${fx ? ` style="${fx}"` : ''}>${pic}</div>`
     + `<p class="ncard-meta"><time datetime="${esc(p.date)}">${esc(longDate(p.date))}</time> · ${esc(NEWS_KIND(p.type))}</p><h3 class="ncard-t"><a href="/${esc(p.path)}">${esc(p.pageTitle || p.title)}</a></h3></li>`;
@@ -446,9 +467,11 @@ export function fillBuildValues(html, opts = {}) {
 export function fillPhotos(html, opts = {}) {
   const root = opts.root || ROOT;
   const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root), jobs: opts.jobs ?? readJobs(root), warn: opts.warn || ((m) => console.warn(m)) };
-  return fillBuildValues(html, opts).replace(/\[\[gallery-filters\]\]/g, () => renderFilters(renderGallery(ctx), { brands: loadBrands(root), states: readJson(path.join(root, '..', 'data', 'states.json'), {}) })).replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx))
+  let g, w;   // Projects: the grid and the wall are rendered once and shared by their markers
+  const gal = () => (g ??= renderGallery(ctx)), wall = () => (w ??= renderJobWall(ctx));
+  return fillBuildValues(html, opts).replace(/\[\[gallery-filters\]\]/g, () => renderFilters(gal(), { brands: loadBrands(root), states: readJson(path.join(root, '..', 'data', 'states.json'), {}), jobs: (wall().match(/<li /g) || []).length })).replace(/\[\[gallery\]\]/g, gal).replace(/\[\[gallery-more\]\]/g, () => renderGalleryMore(gal())).replace(/\[\[jobwall\]\]/g, wall).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx))
     .replace(/\[\[tourui part=(\w+)\]\]/g, (m, part) => (ctx.tour ? staticTourUI(ctx.tour, part) : '')).replace(/\[\[tourphoto\b([^\]]*)\]\]/g, (m, body) => renderTourPhoto(body, ctx))
-    .replace(/\[\[jobcards\b([^\]]*)\]\]/g, (m, body) => renderJobCards(body, ctx)).replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[examples\b([^\]]*)\]\]/g, (m, body) => renderExamples(body, ctx)).replace(/\[\[areas\]\]/g, () => renderAreas(ctx))
+    .replace(/\[\[jobcards\b([^\]]*)\]\]/g, (m, body) => renderJobCards(body, ctx)).replace(/\[\[examples\b([^\]]*)\]\]/g, (m, body) => renderExamples(body, ctx)).replace(/\[\[areas\]\]/g, () => renderAreas(ctx))
     .replace(/\[\[news\b([^\]]*)\]\]/g, (m, body, at, page) => renderNews(body, { ...ctx, used: new Set([...page.matchAll(/\/media\/([\w.-]+?)-\d+\.webp/g)].map((x) => x[1])) }));   // last: the news row never repeats a photo already on the page
 }
 

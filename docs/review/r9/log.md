@@ -1450,3 +1450,84 @@ is in r9-c3), **outside the order's list:** `demo/tests/a11y-c4.test.mjs` (one t
 Not done / for others: Project models at 390 is 683 px, not 600 (designer); S12 LCP 3.08 s, not 2.5 (right-sized still for Final; first paint is
 the rest); check-site 200% overflow from the action bar (track A); tour stills and their hash (Final: tour sources changed); `still.css` not
 touched (the stage rules C4 moved there needed no change: every G13 rule is Tour-scoped in `tour.css`).
+
+## E4 (track E: r9 H12 Projects job wall and photo grid, H6 Projects closer; add-ons News phone height, D8 cover sizes, B3 Home lead card, Burlington, 48 px targets)
+
+Done-when (tests in `demo/tests/r9-e4.test.mjs`, 16; numbers from one headless probe before and one after, `demo/.work/r9/e4/probe-{before,after}.txt`):
+- [x] **Job wall is the first section; the job log table is gone.** `[[jobwall]]` (`fill-photos.mjs` `renderJobWall`): all 17 jobs of
+  `joblog.json` as the shared job card (`jobCard()`, site.css `.jobcards/.jobcard`, A2 phase line word for word), newest first
+  (test: months sorted), one link per card = the title (`h3 a::after` covers the card). Cover = jobs.json `cover`, else first photo
+  of the latest phase; date; status printed only when `job-meta.json` states one (test; all 17 state one today). Phase dots on the
+  page: 17 lines of 7 (the table's second set is gone). The newest job is the lead card (`.jw-lead`: 2 columns, cover left, words
+  right at step-2), so 17 cards fill 3 and 2 columns with no short row. Probe 1280: 3 columns, lead 803x344, next card 394x344.
+- [x] **3 columns at 1100+, 2 from 640, compact rows below.** Below 640: `96px | text` rows, square cover, ruled, row 358x121, the
+  title link is `position: absolute` over the row (probe 390: cover 96x96, 0 targets under 48 px at 320, 360, 390).
+- [x] **No "Store project", no store type** in the page's words or in `projects*.js` (test: 0). The grid's old job tiles
+  (`data-job`, "N photos", inferred "Finished" / "In progress") are gone.
+- [x] **Filters.** Native Show, Brand, State `<select>`s, one row at every width (208x48 at 1280, 111x48 at 390), count in
+  `role="status" aria-live="polite"`: "Showing 17 jobs and 148 photos". They filter the wall and the grid together (`projects.js`,
+  `projects-core.js` `matchesJob`): Brand = Ross -> "Showing 5 jobs and 31 photos", 5 Ross cards, Ross photos only; Clear returns
+  focus to the first select; `?type=maintenance` (service-page links) -> no job matches, the Jobs section is hidden, "Showing 7
+  photos". Show is kept because the service pages link `?type=`. Fake-DOM test drives the selects as a keyboard change event.
+- [x] **Photo grid second.** First 8 photos = one from each of the 8 newest jobs, newest first, never a wall cover and never a
+  no-lead photo (test). The other 140 are in the DOM with `hidden="until-found"` (`position: absolute`, no empty cells) behind a
+  real `<button>` "Show all 148 photos" (198x48): click -> 0 hidden, focus on the first new photo's link (probe and test);
+  `beforematch` reveals all (test and probe by dispatching the event; the browser's own Ctrl+F box cannot be driven headless and
+  was not). No-script: every photo shows, the button is hidden. Every photo exactly once (148 = media count).
+- [x] **Images.** Only the first 3 wall covers are eager (first `fetchpriority="high"`); the other 14 covers and all 148 grid
+  images are lazy, each with width and height (test). `sizes` go through the new `coverSizes()` so a wide photo in a square or 3:2
+  box asks for a wide enough file: after, 0 of 165 Projects images above 1.3x at 390 dpr 3 or at 1536 at 125%.
+- [x] **content-visibility.** `auto` + `contain-intrinsic-size` on wall cards below the first row (`li:nth-child(n+4)`) and on the
+  grid; 15 elements, none with an id (probe `cvIds 0`, test). Jump targets are the sections `#jobs` and `#photos`; "Skip to all
+  photos" lands with the heading at top 96 under the sticky header. `overflow-clip-margin` keeps focus rings whole (shots
+  `verify-focus-*.jpg`). `shots.mjs` now switches c-v off for a capture (off-screen parts shot blank).
+- [x] **One caption pattern.** Line 1 the job as the post names it ("Ross, Sunnyside, NY") or the store-names.json name; line 2
+  "Phase N", the job pages' own caption words (test). Markup is the grid's existing `.tag/.cap-n/.cap-name`; no new caption CSS.
+- [x] **Page no taller, no heavier.** 1280: 5,065 -> 4,842 px. 390: 6,442 -> 5,131 px. Bytes at load at 390 (`perf.mjs`, 4x CPU,
+  4g, dpr 2): 847 KB, 35 requests, CLS 0; "today" = 996 KB from the device review, same tool (I did not re-measure before).
+- [x] **No default focal point inline.** `focus()` writes nothing at 50/50: 0 left in projects, index and news (test).
+- [x] **H6 closer.** A3 markup exactly; h2 "Planning a build-out or a new store?", button "Request a bid", link "Open the virtual
+  tour"; the self-quote is gone (test). 1 line at 1280, 2 at 390.
+- [ ] **Viewer strip ("More from this job" first, then "Related work"): not done, for track A.** It is built in `js/viewer.js`
+  (`paintRelated`) and `viewer-core.js` (`viewModel`), track A files. Needed: list the job's other photos under "More from this
+  job" before the related list.
+- [ ] **Feature tile: changed, not built as written.** The grid has no feature tile (8 equal tiles); the soft 2x2 tile is gone
+  and the page's one large picture is the lead job card's own cover (not a storefront: the newest job has none yet).
+
+Add-ons:
+1. **News at 390: 8,792 -> 5,711 px (cap 6,300).** Phones get 96 px cover rows for the 12 cards (`.n-sec` only, seo-pages.css);
+   no card removed. 1280 unchanged (4,404).
+2. **D8 soft news photos.** `newsCard` uses `coverSizes()`; News page cards use `NEWS_PAGE_SIZES`. After (real file pixels against
+   the box): nothing above 1.3x at 390 dpr 3 or 1536 at 125% except `news-dy2istzfht7` (152 px source: 1.89x in the phone row,
+   3.2x on a laptop) and, on Home at phones, `news-ddmv3wzo_ac` (640 px source, 1.68x): both need the photo editor's upscale,
+   not `sizes`. My before-probe overstated softness (it read the density-corrected size); real before cases were about 1.35x.
+3. **B3 Home lead card.** `sizes="(min-width: 1100px) 806px, 100vw"`: the 960 w file in the 803x452 box (was the 480 w file,
+   2.1x at 125%).
+4. **Burlington.** Not reproducible now, no CSS added: 320 -> scrollWidth 320, 200% text at 390 -> 390, 0 small targets (probe
+   before and after; check-site passes the page). The jobs table scrolls inside `.sp-table-wrap` at 200% text.
+5. **48 px targets.** Already there, nothing changed: Home has no news dots, News chips are 63 to 75 x 48, Projects has selects.
+
+Checks: `node --test` 368, 366 pass. Red: tour-still staleness (expected) and `seo.test.mjs:288` "related jobs ... service pages"
+(`retail-build-outs.html` has no `class="examples"` row: track D's page, changed 08:16). check-site on `/projects.html /news.html
+/ /brands/burlington.html`: 6 problems, all Projects (date and count text repeated in the list; no `.sig` in the first screen;
+grid 10 px outside the gutter). Fixed (`class="status"` on the wall's `<time>` and count words, as the old table did; `.sig` moved
+from the grid to the lead card; clip margin instead of a negative margin) and re-run on `/projects.html`: PASS
+(`demo/.work/r9/e4/check-site{,-2}.txt`). `contrast.mjs`: 0 FAIL. Shots, one pass, 1280 and true 390, light and dark, Projects,
+News, Home: `.work/shots/r9-e4/`; the head row was fixed after the pass and checked with 4 small captures (`verify-*.jpg`).
+Judged: wall reads calm, lead card is the one large object, phone rows are tight; phone grid captions over 22 characters end in
+an ellipsis (full text in `title`).
+
+Words: "Jobs", "All photos", "Skip to all photos", "Show all N photos" and the count line are UI labels. Lede "Dated from our own
+project posts, newest first." kept word for word. Closer h2 from the bid page lede ("Planning a retail build-out, a new store or
+a maintenance program?"); "Open the virtual tour" is the job pages' link text.
+
+Files touched: `demo/src/pages/projects.html`, `demo/tools/fill-photos.mjs`, `demo/tools/seo-pages.mjs`,
+`demo/tools/qa/shots.mjs`, `demo/public/css/seo-pages.css`, `demo/public/js/projects.js`, `demo/public/js/projects-core.js`,
+`demo/tests/r9-e4.test.mjs` (new), `demo/tests/{fill-photos,phase-line,pages5,projects-filter}.test.mjs`, built pages from
+`node tools/build.mjs`, this log. Scratch: `demo/.work/r9/e4/`. `jobs-build.mjs` not changed or run.
+
+For others: A: viewer strip (above); site.css `.joblog` table rules have no user left (0 built pages). C: `js/tour/photos.js`
+still writes `--fx:50%;--fy:50%` on tour slides. E5: `seo-pages.mjs` `focus()` writes the default on job and news pages; a job
+page `span` reaches 337 px at 320 (clipped, no scroll). Final: Projects LCP is now the lede text, 3.25 s on 4x CPU and 4g.
+Test edit to judge: `pages5.test.mjs` no longer forbids a "Retail interior" caption headline. Two loose photos
+(`build-closing-in`, `comp-floor-glass`) carry that store-names.json name (from their alt text) and now show it on caption line 1.

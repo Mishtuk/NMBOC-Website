@@ -1,4 +1,4 @@
-// r8 G5, G12, G15: the phase line on job cards and the job log, the job page phase index. Reads the built pages (node tools/build.mjs).
+// r8 G5, G12, r9 H12: the phase line on job cards (Home, Tour, the Projects wall), the job page phase index. Reads the built pages (node tools/build.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -41,14 +41,18 @@ test('job cards on Home and Tour: seven dots, label = visible words, no store ty
   assert.deepEqual(dotsFor('anchor-sunnyside-ny'), [1, 2, 3, 5]);
 });
 
-test('Projects job log: Phases column on every row, dots hidden, text carries it, matches the job page', () => {
+test('Projects job wall (r9 H12): the job cards carry the phase line (the log table is gone), dots match the job page', () => {
   const html = read('projects.html');
-  const ths = [...html.match(/<table class="joblog"[\s\S]*?<\/thead>/)[0].matchAll(/<th scope="col"[^>]*>([^<]+)</g)].map((m) => m[1]);
-  assert.deepEqual(ths, ['Date', 'Client', 'Town', 'Phases', 'Status', 'Job']);
-  const cells = [...html.matchAll(/<td role="cell" class="jl-ph"><span class="pl" aria-hidden="true">((?:<i[^>]*><\/i>){7})<\/span><span class="vh">(.*?)<\/span><\/td>/g)];
-  assert.equal(cells.length, rows.length);
-  cells.forEach((c, i) => { assert.deepEqual(onOf(c[1]), [...new Set(rows[i].phases)].sort((a, b) => a - b)); assert.equal(txt(c[2]), `Photos from ${phaseSpan(rows[i].phases)}`); });
-  assert.ok(!/<th[^>]*>(Work|Store type)</.test(html));
+  assert.ok(!/<table class="joblog"|jl-ph/.test(html));
+  const cards = [...html.matchAll(/<li class="jobcard[^>]*>[\s\S]*?<\/li>/g)].map((m) => m[0]);
+  assert.equal(cards.length, rows.length);
+  cards.forEach((c, i) => {
+    const pl = c.match(/<span class="pl" role="img" aria-label="([^"]+)">((?:<i[^>]*><\/i>){7})<\/span>\n<span class="status">(.*?)<\/span><\/p>/s);   // class="status": a value several jobs share (kit list rule)
+    assert.ok(pl, rows[i].id);
+    assert.equal(txt(pl[3]), pl[1], 'aria-label is the visible words');
+    assert.deepEqual(onOf(pl[2]), [...new Set(rows[i].phases)].sort((a, b) => a - b));
+    assert.ok(c.includes(`href="/${rows[i].path}"`));
+  });
 });
 
 test('job pages: rail of 7 rows, counts add up to the photo total, each link lands on a photo whose caption names that phase', () => {

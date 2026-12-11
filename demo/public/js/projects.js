@@ -1,10 +1,14 @@
-// Projects: filters (native selects: Show ?type=, Brand and State #brand=&state=), photo count, hover phases. A click on a card opens the shared photo viewer (viewer.js).
-// Text comes from the page's own markup; nothing from the URL is ever shown.
-import { typeFromQuery, queryForType, matchesFilters, parseHash, serialiseHash, countLine, INITIAL, gridLead, moreLabel, phaseSequence, HOVER_START_MS, HOVER_FIRST_MS, HOVER_STEP_MS } from './projects-core.js';
+// Projects (r9 H12): native selects (Show ?type=, Brand and State #brand=&state=) filter the job wall and the photo grid together; the count of
+// both is announced; "Show all N photos" reveals the grid's waiting photos (hidden="until-found": find-in-page reaches them and opens them all);
+// hover phases on the grid. A click on a photo opens the shared photo viewer (viewer.js). Text comes from the page's own markup; nothing from
+// the URL is ever shown.
+import { typeFromQuery, queryForType, matchesFilters, matchesJob, parseHash, serialiseHash, countLine, INITIAL, moreLabel, phaseSequence, HOVER_START_MS, HOVER_FIRST_MS, HOVER_STEP_MS } from './projects-core.js';
 import { loadJobData } from './job-data.js';
 import { hoverPlan, jobOf, phaseLine } from './viewer-core.js';
 
 const items = [...document.querySelectorAll('.gallery > li[data-cat]')];
+const jobs = [...document.querySelectorAll('.jobwall > li')];
+const jobsSec = document.querySelector('#jobs');
 const countEl = document.querySelector('[data-count]');
 const empty = document.querySelector('[data-empty]');
 const grid = document.querySelector('.gallery');
@@ -16,22 +20,21 @@ const clear = document.querySelector('[data-clear]');
 const vals = (s) => [...(s?.options || [])].map((o) => o.value).filter(Boolean);
 const known = { brands: vals(sel.brand), states: vals(sel.state) };
 const meta = new Map(items.map((li) => [li, { cat: li.dataset.cat, brand: li.dataset.brand || '', state: li.dataset.state || '' }]));
+const jobMeta = new Map(jobs.map((li) => [li, { cats: (li.dataset.cats || '').split(' ').filter(Boolean), brand: li.dataset.brand || '', state: li.dataset.state || '' }]));
 let brand = '', state = '';   // from the hash (#brand=ross-dress-for-less&state=nj); the type is the ?type= query
 const typeNow = () => sel.type?.value || 'all';
 
 function apply(type, push) {
-  const match = items.filter((li) => matchesFilters(meta.get(li), { type, brand, state }));
+  const f = { type, brand, state };
+  const match = items.filter((li) => matchesFilters(meta.get(li), f));
   const n = expanded ? match.length : Math.min(INITIAL, match.length);
-  const show = new Set(match.slice(0, n));
-  for (const li of items) li.hidden = !show.has(li);
-  match.slice(0, n).forEach((li, i) => {   // lead cards so the last row is never short (1100px and up, css .g-2x2 / .g-w2)
-    const c = gridLead(i, n);
-    li.classList.toggle('g-2x2', c === 'g-2x2'); li.classList.toggle('g-w2', c === 'g-w2');
-    for (const src of li.querySelectorAll('source')) src.sizes = c ? '(min-width: 1100px) 50vw, (min-width: 640px) 33vw, 50vw' : '(min-width: 1100px) 25vw, (min-width: 640px) 33vw, 50vw';
-  });
-  if (countEl) countEl.textContent = countLine(n, match.length);   // the count sits in the generated filter row; a page loaded mid-build has none
-  more.hidden = n >= match.length;
-  more.textContent = moreLabel(match.length);
+  const show = new Set(match.slice(0, n)), wait = new Set(match.slice(n));
+  for (const li of items) { if (wait.has(li)) li.setAttribute('hidden', 'until-found'); else li.hidden = !show.has(li); }   // waiting photos stay findable; filtered-out ones do not
+  const jm = jobs.filter((li) => matchesJob(jobMeta.get(li), f));
+  for (const li of jobs) { li.hidden = !jm.includes(li); li.classList.toggle('jw-lead', li === jobs[0] && jm.length === jobs.length); }   // the lead card only on the full wall
+  if (jobsSec) jobsSec.hidden = jm.length === 0;
+  if (countEl) countEl.textContent = countLine(jm.length, match.length);   // the count sits in the generated filter row; a page loaded mid-build has none
+  if (more) { more.hidden = n >= match.length; more.textContent = moreLabel(match.length); }
   empty.hidden = match.length > 0;
   grid.hidden = match.length === 0;
   if (sel.type) sel.type.value = type;
@@ -48,11 +51,12 @@ for (const s of Object.values(sel)) s.addEventListener('change', () => {   // on
 const reset = () => { brand = state = ''; expanded = false; apply('all', 'push'); };
 clear?.addEventListener('click', () => { reset(); sel.type?.focus(); });   // the button hides itself, so focus moves to the first select
 addEventListener('popstate', fromUrl);   // Back and Forward step through the filter views
-more.addEventListener('click', () => {   // reveal the rest; focus moves to the first new photo so keyboard and screen reader users land there
-  const first = items.find((li) => li.hidden && matchesFilters(meta.get(li), { type: typeNow(), brand, state }));
+more?.addEventListener('click', () => {   // reveal the rest; focus moves to the first new photo so keyboard and screen reader users land there
+  const first = items.find((li) => li.getAttribute('hidden') === 'until-found');
   expanded = true; apply(typeNow(), false);
   first?.querySelector('a.thumb').focus();
 });
+grid?.addEventListener('beforematch', () => { if (!expanded) { expanded = true; apply(typeNow(), false); } });   // find-in-page opened a waiting photo: show them all
 document.querySelector('[data-show-all]')?.addEventListener('click', () => { reset(); sel.type?.focus(); });
 fromUrl();
 
@@ -60,8 +64,7 @@ fromUrl();
 // A card whose photo belongs to a job steps through that job's own photos in phase order (a job with one photo only zooms). A loose photo
 // shows one photo per phase 1 to 5 from other jobs. Touch has no hover, so a tap only opens the viewer. Reduced motion: no zoom, no cycling.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const plainItems = items.filter((li) => !li.dataset.job);   // the job cards repeat a photo that already has its own card
-const bank = plainItems.map((li) => ({ slug: li.dataset.slug, phase: Number(li.dataset.phase) || 0, li }));
+const bank = items.map((li) => ({ slug: li.dataset.slug, phase: Number(li.dataset.phase) || 0, li }));
 const liBySlug = new Map(bank.map((b) => [b.slug, b.li]));
 const cards = new WeakMap();
 const loadData = () => loadJobData().catch(() => ({ index: null, phases: [] }));   // without the job data every card keeps the mixed behaviour

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fillPhotos, loadMedia, parseMarker, jobLogTable, areasTable } from '../tools/fill-photos.mjs';
+import { fillPhotos, loadMedia, parseMarker, areasTable, coverSizes } from '../tools/fill-photos.mjs';
 
 function site(files, media) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'fp-'));
@@ -160,18 +160,27 @@ test('brands: colour logo tiles on brands.json, names escaped, missing files ski
 });
 
 
-test('[[joblog]] is a real table (caption, th scope, time) and escapes every cell; n limits the rows', () => {
-  const root = site([], []);
+test('[[jobwall]] (r9 H12): every joblog.json row as a job card, the first one the lead; brand, state and photo categories on each; cells escaped', () => {
+  const root = site([...all('a1'), ...all('a2'), ...all('b1')], [
+    { slug: 'a1', category: 'construction', phase: 1, width: 2000, height: 1500, alt: 'Demo' }, { slug: 'a2', category: 'completed', phase: 6, width: 2000, height: 1500, alt: 'Open' },
+    { slug: 'b1', category: 'buildout', phase: 3, width: 1500, height: 2000, alt: 'Framing' }]);
   fs.mkdirSync(path.join(root, 'data'));
-  const row = (i, client) => ({ id: 'j' + i, month: `2026-0${i}`, client, clientPage: i === 1 ? 'brands/a.html' : null, town: 'Ivyland', state: 'PA', work: 'Store project', status: 'Open', path: `projects/j${i}.html`, name: client });
-  fs.writeFileSync(path.join(root, 'data', 'joblog.json'), JSON.stringify({ rows: [row(3, '<img src=x onerror=1>'), row(2, 'B'), row(1, 'A')], pages: {} }));
-  const out = fillPhotos('<p>[[joblog n=2]]</p>', { root, warn() {} });
-  assert.match(out, /<table class="joblog[^"]*"[^>]*><caption>Jobs with photos on this site\.<\/caption>/);
-  assert.equal((out.match(/<th scope="col"/g) || []).length, 6);
-  assert.equal((out.match(/<tr role="row"><td/g) || []).length, 2);
+  const row = (id, client, status) => ({ id, month: '2026-03', client, town: 'Ivyland', state: 'PA', status, phases: [1, 6], path: `projects/${id}.html`, name: client });
+  fs.writeFileSync(path.join(root, 'data', 'joblog.json'), JSON.stringify({ rows: [row('ja', '<img src=x onerror=1>', 'Open'), row('jb', 'Ross', ''), row('none', 'No photos', 'Open')] }));
+  fs.writeFileSync(path.join(root, 'data', 'brands.json'), JSON.stringify([{ slug: 'ross-dress-for-less', name: 'Ross' }]));
+  const jobs = [{ id: 'ja', town: 'Ivyland, PA', client: 'X', photos: [{ slug: 'a1', phase: 1 }, { slug: 'a2', phase: 6 }] }, { id: 'jb', town: 'Howell, NJ', client: 'Ross', photos: [{ slug: 'b1', phase: 3 }] }];
+  const out = fillPhotos('[[jobwall]]', { root, jobs, warn() {} });
+  const cards = out.match(/<li class="jobcard[\s\S]*?<\/li>/g);
+  assert.equal(cards.length, 2, 'a job with no photo on disk gets no card');
+  assert.match(out, /^<ul class="jobcards jobwall"><li class="jobcard jw-lead sig" data-state="pa" data-cats="construction completed">/);
+  assert.match(cards[1], /^<li class="jobcard" data-brand="ross-dress-for-less" data-state="nj" data-cats="buildout">/);
+  assert.match(cards[0], /src="\/media\/a2-960\.webp"/, 'cover = the latest-phase photo');
+  assert.match(cards[0], /fetchpriority="high"/); assert.doesNotMatch(cards[0], /loading="lazy"/);
   assert.ok(!out.includes('<img src=x') && out.includes('&#60;img'));
-  assert.match(out, /<time class="status" datetime="2026-03">Mar 2026<\/time>/);
-  assert.equal((fillPhotos('[[joblog]]', { root, warn() {} }).match(/<tr role="row"><td/g) || []).length, 3);
+  assert.match(cards[0], /<time class="status" datetime="2026-03">Mar 2026<\/time> &middot; Open<\/p>/);
+  assert.match(cards[1], /<time class="status" datetime="2026-03">Mar 2026<\/time><\/p>/, 'no status stated: the date alone');
+  assert.match(cards[1], /<h3><a href="\/projects\/jb\.html">Ross, Ivyland,&nbsp;PA/);
+  assert.doesNotMatch(out, /--fx:50\.0%/);
 });
 
 test('[[news]] (r9 H1 card): newest posts with their OWN picture, escaped, title links to the post page; no stand-in, no View post', () => {
@@ -206,15 +215,6 @@ test('[[news n=8 row]] (H1 markup for B4): the same cards; a post whose picture 
   assert.doesNotMatch(row, /data-reels|aria-roledescription|reel/);
 });
 
-test('job log (r8 G15): Date, Client, Town, Phases, Status, Job; the Phases cell hides its dots and says the phases in text', () => {
-  const row = (phases) => ({ month: '2026-01', client: 'A', town: 'T', state: 'PA', phases, status: 'Open', path: 'p.html', name: 'N' });
-  const t = jobLogTable([row([1, 1, 2, 3]), row([5])]);
-  assert.deepEqual([...t.matchAll(/<th scope="col"[^>]*>([^<]+)</g)].map((m) => m[1]), ['Date', 'Client', 'Town', 'Phases', 'Status', 'Job']);
-  assert.match(t, /<td role="cell" class="jl-ph"><span class="pl" aria-hidden="true">(<i class="on"><\/i>){3}(<i><\/i>){4}<\/span><span class="vh">Photos from phases 1 to 3<\/span><\/td>/);
-  assert.match(t, /<span class="vh">Photos from phase 5<\/span>/);
-  assert.ok(!/Store project|Anchor store|jl-work/.test(t));
-});
-
 test('[[areas]] table: state link only where a page exists, every cell escaped', () => {
   const out = areasTable([{ abbr: 'NJ', name: 'New Jersey', path: 'where-we-build/new-jersey.html', count: 5, towns: ['Howell', '<b>x</b>'] }, { abbr: 'DE', name: '', path: null, count: 1, towns: ['Dover'] }]);
   assert.match(out, /<a href="\/where-we-build\/new-jersey\.html">New Jersey<span class="vh"> jobs<\/span><\/a>/);
@@ -223,15 +223,50 @@ test('[[areas]] table: state link only where a page exists, every cell escaped',
   assert.match(out, /<th scope="col">State<\/th><th scope="col">Jobs<\/th><th scope="col">Towns<\/th>/);
 });
 
-test('[[gallery]] status tags: every card opens with where it stands (Maintenance, Finished, In progress)', () => {
+test('[[gallery]] (r9 H12): one caption pattern, the name on line 1 and "Phase N" on line 2 as on job pages; no inferred stage; every tile lazy with its size', () => {
   const root = site([...all('m1'), ...all('c1'), ...all('b1')], [
-    { slug: 'm1', category: 'maintenance', phase: 7, width: 2000, height: 1500, alt: 'Repair' },
+    { slug: 'm1', category: 'maintenance', width: 2000, height: 1500, alt: 'Repair' },
     { slug: 'c1', category: 'completed', phase: 6, width: 2000, height: 1500, alt: 'Store' },
     { slug: 'b1', category: 'buildout', phase: 3, width: 2000, height: 1500, alt: 'Framing' },
   ]);
-  const html = fillPhotos('[[gallery]]', { root, tour, jobs: [] });
+  const html = fillPhotos('[[gallery]]', { root, tour, jobs: [{ id: 'j', town: 'Howell, NJ', client: 'Ross', photos: [{ slug: 'b1', phase: 3 }] }] });
   const card = (s) => html.split('</li>').find((c) => c.includes(`data-slug="${s}"`));
-  assert.match(card('m1'), />Maintenance</);
-  assert.match(card('c1'), />Finished</);
-  assert.match(card('b1'), />In progress</);
+  assert.match(card('b1'), /<span class="cap-n">Ross, Howell, NJ<\/span><span class="cap-name">Phase 3<\/span>/);
+  assert.match(card('c1'), /<span class="cap-n">Finished store<\/span><span class="cap-name">Phase 6<\/span>/);
+  assert.match(card('m1'), /<span class="cap-n">Maintenance<\/span><span class="cap-name"><\/span>/, 'the kind of work is not said twice');
+  assert.doesNotMatch(html, /In progress|· Finished|\d photos?</);
+  assert.equal((html.match(/<img /g) || []).length, 3);
+  assert.equal((html.match(/<img [^>]*width="2000" height="1500"[^>]*loading="lazy"/g) || []).length, 3);
+  assert.match(card('b1'), /sizes="\(min-width: 1100px\) 389px, \(min-width: 640px\) 41\.3vw, 61\.3vw"/, 'a 4:3 photo in a square tile asks for 4/3 of the tile width (D13)');
+});
+test('[[gallery]] order and Show all: one photo from each of the newest jobs first (never a cover or a no-lead photo), then the jobs, then loose photos; the rest wait', () => {
+  const ph = (slug, phase) => ({ slug, category: 'buildout', phase, width: 1000, height: 1000, alt: slug });
+  const media = [ph('loose', 0)], files = [...all('loose')], jobs = [], rows = [];
+  for (let k = 9; k >= 1; k--) {   // job j1 is the newest; listed oldest first to prove the order comes from joblog.json
+    const id = `j${k}`, photos = [{ slug: `${id}-a`, phase: 2 }, { slug: `${id}-b`, phase: 5 }, { slug: `${id}-c`, phase: 4 }];
+    for (const p of photos) { media.push(ph(p.slug, p.phase)); files.push(...all(p.slug)); }
+    jobs.push({ id, town: 'Howell, NJ', client: 'Ross', photos });
+  }
+  for (let k = 1; k <= 9; k++) rows.push({ id: `j${k}`, month: '2026-01', client: 'Ross', town: 'Howell', state: 'NJ', status: '', phases: [2, 4, 5], path: `projects/j${k}.html` });
+  const root = site(files, media);
+  fs.mkdirSync(path.join(root, 'data'));
+  fs.writeFileSync(path.join(root, 'data', 'joblog.json'), JSON.stringify({ rows }));
+  fs.writeFileSync(path.join(root, '..', 'data', 'photo-flags.json'), JSON.stringify({ noLead: ['j2-c'] }));
+  const html = fillPhotos('[[gallery]]|[[gallery-more]]|[[gallery-filters]]', { root, tour, jobs, warn() {} });
+  const lis = [...html.matchAll(/<li data-cat="[^"]*" data-slug="([^"]+)"[^>]*?( hidden="until-found")?>/g)];
+  assert.equal(lis.length, 28); assert.equal(new Set(lis.map((m) => m[1])).size, 28, 'every photo once');
+  assert.deepEqual(lis.slice(0, 8).map((m) => m[1]), ['j1-c', 'j2-a', 'j3-c', 'j4-c', 'j5-c', 'j6-c', 'j7-c', 'j8-c'], 'covers (-b, phase 5) and the no-lead photo are skipped');
+  assert.ok(lis.slice(0, 8).every((m) => !m[2]) && lis.slice(8).every((m) => m[2]), 'first 8 shown, the rest hidden="until-found"');
+  assert.deepEqual(lis.slice(8, 11).map((m) => m[1]), ['j1-b', 'j1-a', 'j2-b'], 'then each job, newest first, latest phase first');
+  assert.equal(lis[27][1], 'loose');
+  assert.match(html, /<button type="button" class="btn btn-2" data-more>Show all 28 photos<\/button>/);
+  assert.match(html, /aria-live="polite">Showing 9 jobs and 28 photos<\/p>/);
+});
+test('coverSizes (D8): a photo wider than its box asks for a wider file; conditions are left alone; a narrower photo changes nothing', () => {
+  const S = '(min-width: 1100px) 24rem, (min-width: 640px) 46vw, 100vw';
+  assert.equal(coverSizes(S, { width: 1600, height: 900 }, 4 / 3), '(min-width: 1100px) 32rem, (min-width: 640px) 61.3vw, 133.3vw');
+  assert.equal(coverSizes(S, { width: 900, height: 1600 }, 4 / 3), S);
+  assert.equal(coverSizes(S, { width: 1200, height: 900 }, 4 / 3), S);
+  assert.equal(coverSizes('96px', { width: 1600, height: 900 }, 9 / 16), '303px');
+  assert.equal(coverSizes(S, {}, 1), S);
 });

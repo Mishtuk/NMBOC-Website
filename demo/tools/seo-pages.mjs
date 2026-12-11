@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, urlOf, readData, DEFAULT_OG_IMAGE, NEWS_TAG, newsEntries, shortDate, slugify, sourceOf, ownImage } from './seo-lib.mjs';
 import { gridLead } from '../public/js/projects-core.js';
-import { brandTile, loadMedia, variants, newsCard, isGraphic, jobCard, NEWS_KIND } from './fill-photos.mjs';
+import { brandTile, loadMedia, variants, newsCard, isGraphic, jobCard, NEWS_KIND, NEWS_PAGE_SIZES } from './fill-photos.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const PUBLIC = path.resolve(here, '..', 'public');
@@ -456,7 +456,7 @@ export function renderNewsPage(n, all) {
   const ctx = { root: all.root || PUBLIC };
   const proj = rows.filter((p) => p.type === 'project');
   const cards = [], plain = [];
-  for (const p of proj) { const c = newsCard(p, ctx, { eager: cards.length < 3, more: cards.length >= NEWS_FIRST }); (c ? cards : plain).push(c || p); }
+  for (const p of proj) { const c = newsCard(p, ctx, { sizes: NEWS_PAGE_SIZES, eager: cards.length < 3, more: cards.length >= NEWS_FIRST }); (c ? cards : plain).push(c || p); }
   const company = rows.filter((p) => p.type !== 'project');
   const more = cards.length > NEWS_FIRST;
   const projSec = proj.length ? `<section class="sec n-sec" aria-labelledby="n-proj" data-news-sec>
@@ -505,7 +505,7 @@ export function renderNewsItemPage(m, all = null) {
   let job = '';
   if (m.job && all) {
     const row = jobLogData(all).rows.find((r) => r.id === m.job.id);
-    const card = row ? jobCard(row, { root: all.root || PUBLIC, by: new Map(loadMedia(all.root || PUBLIC).map((e) => [e.slug, e])), jobs: readPublic('jobs.json'), desc: true }) : '';
+    const card = row ? jobCard(row, { root: all.root || PUBLIC, by: new Map(loadMedia(all.root || PUBLIC).map((e) => [e.slug, e])), jobs: readPublic('jobs.json') }) : '';
     if (card) job = `<section class="sec" aria-labelledby="ni-job">
 <div class="wrap">
 <h2 id="ni-job">See this job<span class="vh"> at ${esc(m.job.name)}</span></h2>

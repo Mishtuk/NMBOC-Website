@@ -219,6 +219,7 @@ ul.link-row > li > a { min-height: var(--tap); }
 /* N-R7: the panel floats 8px under the header rule ((64px row - 48px button) / 2 + 1px rule + 8px) and its thumbnails line up with the word Services (button padding .75rem - panel padding .375rem - row padding .625rem - 1px border) */
 .svc-panel { position: absolute; left: calc(.75rem - .375rem - .625rem - 1px); top: calc(100% + (64px - var(--tap)) / 2 + 9px); z-index: 40; width: 40rem; max-width: calc(100vw - 2 * var(--gutter)); padding: .75rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-pop); }
 .svc-panel { border-color: color-mix(in srgb, var(--text) 24%, var(--surface)); }
+.svc-panel { max-height: calc(100dvh - 7rem); overflow-y: auto; overscroll-behavior: contain; }   /* r9 D4: never runs off a short window */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .svc-panel { background: color-mix(in srgb, var(--text) 6%, var(--surface)); box-shadow: 0 0 0 1px rgb(0 0 0 / .6), 0 24px 48px -12px rgb(0 0 0 / .9); } }
 :root[data-theme="dark"] .svc-panel { background: color-mix(in srgb, var(--text) 6%, var(--surface)); box-shadow: 0 0 0 1px rgb(0 0 0 / .6), 0 24px 48px -12px rgb(0 0 0 / .9); }
 @media (prefers-reduced-motion: no-preference) {   /* r8 G18: the panel enters from its @starting-style (4px up, transparent); it closes at once */
@@ -230,6 +231,7 @@ ul.link-row > li > a { min-height: var(--tap); }
 .svc-panel ul { display: grid; gap: 2px; }
 .nav .svc-panel a { white-space: normal; display: grid; gap: .5rem; align-content: start; min-height: var(--tap); padding: .5rem; border-radius: 6px; font-weight: 400; text-decoration: none; }
 .svc-panel img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; background: var(--ph, var(--bg2)); }
+@media (max-height: 760px) { .svc-panel img { aspect-ratio: 3 / 1; } }   /* r9 D4: flatter photos so the whole panel fits a 620 px high window */
 .svc-panel a strong { display: block; color: var(--text); font: 600 var(--step-0)/1.25 var(--font-body); }
 .svc-t > span { display: block; margin-top: 2px; color: var(--muted); font-size: var(--step--1); line-height: 1.4; }
 .svc-foot { display: flex; justify-content: space-between; gap: var(--s-2); margin: .5rem .5rem 0; padding-top: .5rem; border-top: 1px solid var(--line); }
@@ -251,7 +253,7 @@ ul.link-row > li > a { min-height: var(--tap); }
 .menu-dialog { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0 var(--gutter) var(--s-5); border: 0; background: var(--surface); color: var(--text); overflow-y: auto; }
 .menu-dialog::backdrop { background: var(--band); }
 .menu-dialog[open] { display: block; }
-.menu-top { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: .5rem; min-height: 64px; max-width: 36rem; margin-inline: auto; }
+.menu-top { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: .5rem; min-height: 64px; max-width: 36rem; margin-inline: auto; position: sticky; top: 0; z-index: 1; background: var(--surface); }   /* r9 D7: Close stays in view while the menu scrolls (phones, landscape) */
 .menu-brand { flex: 0 1 auto; min-width: 0; }
 .menu-close { flex: none; }
 .menu-close::before { content: ""; flex: none; width: .95em; height: .95em; background: currentColor; -webkit-mask: var(--i-x) center/contain no-repeat; mask: var(--i-x) center/contain no-repeat; }
@@ -421,7 +423,8 @@ main > .dark:last-child { padding-bottom: var(--s-5); }   /* a band closer sits 
 .logo-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; width: 100%; height: 4.5rem; padding: .625rem 1rem; border: 1px solid var(--logo-line, var(--line)); border-radius: 4px; background: var(--logo-tile); color: #1A1A1A; font: 600 .875rem/1.15 var(--font-body); text-align: center; text-decoration: none; cursor: pointer; }
 .logo-btn img { display: block; max-width: 100%; max-height: 100%; width: var(--lw, auto); height: auto; object-fit: contain; min-height: 0; }
 .logo-btn:has(.logo-name) img { max-height: 2.25rem; }
-.logo-name { overflow-wrap: anywhere; }
+.logo-name { overflow-wrap: break-word; }
+.logo-btn:has(.logo-name) { padding-inline: .375rem; }   /* r9 D6: a name breaks between words only ("Metro Commercial" fits at 360) */
 .logo-btn:hover { border-color: var(--text); }
 .logo-plain, .logo-plain:hover { cursor: default; border-color: var(--logo-line, var(--line)); }
 .logo-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
@@ -452,6 +455,7 @@ main > .head + .sec, main > .head-split + .sec, main > .head-ledger + .sec, main
 .photo-band .frame { --ratio: 4 / 3; }
 .photo-band .panel { padding: var(--s-4) var(--gutter); background: var(--surface); }
 @media (min-width: 820px) { .photo-band .frame { --ratio: 3 / 1; } .photo-band .panel { position: relative; width: min(100% - 2 * var(--gutter), 46rem); margin: calc(-1 * var(--s-5) - 4rem) auto var(--s-5) max(var(--gutter), calc((100% - var(--max)) / 2)); padding: var(--s-4); } }
+@media (min-width: 820px) and (max-height: 820px) { .photo-band .frame { width: 100%; max-height: max(14rem, calc(100svh - 26rem)); } }   /* r9 D3: on a short laptop window the head photo leaves room for the headline and buttons */
 .photo-band .frame::before { display: none; }   /* service and careers head bands: no marks (as before r8) */
 .head-alert .btn-call { min-height: 72px; padding-inline: var(--s-5); font-size: var(--step-1); margin-top: var(--s-4); }
 .head-alert .below { margin-top: var(--s-2); }
@@ -769,6 +773,8 @@ dialog.lb::backdrop { background: var(--band); opacity: .92; }
 /* r9 H22: the cluster shows at rest; a loop too narrow for all three (under 11rem, e.g. Home's phone thumbnails) keeps only Pause, in the corner */
 .slides-vp { container: slides / inline-size; }
 @container slides (max-width: 11rem) { .slides-ctl { right: 4px; bottom: 4px; } .slides-ctl :is(.slides-prev, .slides-next) { display: none; } .slides-ctl button.slides-play:not([hidden]) { border-left: 0; } }
+/* r9 D5: on touch screens and phones a loop too small for the 48 px cluster (Home's service thumbnails) shows as a still: first photo, no controls, nothing moves */
+@media (hover: none), (max-width: 819px) { @container slides (max-width: 13rem) { .slides-ctl { display: none; } .slide, .slide.is-peek { opacity: 0; transition: none; } .slide:first-child { opacity: 1; transform: none !important; } } }
 .slides-bare { position: absolute; inset: 0; }
 @media (prefers-reduced-motion: reduce) { .slide, .slides.is-snapping .slide { transition: none; } }
 
@@ -956,7 +962,7 @@ html:not(.js) .filters2 { display: none; }
 .filters2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); margin-block: var(--s-2) var(--s-3); min-height: 2.5rem; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .chips-l { font: 600 var(--step--1)/1.3 var(--font-body); color: var(--muted); margin-right: var(--s-1); }
-.chip { min-height: var(--tap); padding: 0 .75rem; border: 1px solid var(--field); border-radius: var(--radius); background: transparent; color: var(--text); font: 600 var(--step--1)/1.2 var(--font-body); white-space: nowrap; cursor: pointer; }
+.chip { min-height: var(--tap); min-width: var(--tap); padding: 0 .75rem; border: 1px solid var(--field); border-radius: var(--radius); background: transparent; color: var(--text); font: 600 var(--step--1)/1.2 var(--font-body); white-space: nowrap; cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .chip:focus-visible, .btn-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .fcount { margin: 0; color: var(--muted); font: 600 var(--step--1)/1.3 var(--font-body); }
@@ -1416,7 +1422,8 @@ body.careers .owner-ph::before { content: "Owner to fill"; display: block; margi
 .careers-band .head-photo .frame { width: 100%; }
 .careers-band .head-photo .frame::before { display: none; }
 @media (min-width: 820px) { .careers-band .head-photo .frame { aspect-ratio: 21 / 9; max-height: 460px; } .careers-band .panel { width: min(100% - 2 * var(--gutter), 52rem); } }
-@media (min-width: 1100px) { .careers-band .head-photo .frame { aspect-ratio: auto; max-height: none; height: min(64svh, 580px); } }   /* S-R1: the photo is over 55% of the first view */
+@media (min-width: 1100px) { .careers-band .head-photo .frame { aspect-ratio: auto; max-height: none; height: min(64svh, 580px); } }
+@media (min-width: 820px) and (max-height: 820px) { .careers-band .head-photo .frame { max-height: max(14rem, calc(100svh - 26rem)); } }   /* r9 D3: same short-window cap as the other head photos */   /* S-R1: the photo is over 55% of the first view */
 .careers-band .panel { z-index: 3; }
 .careers-band .panel .lede { margin-top: var(--s-2); }
 .careers-band .panel dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-4); margin-top: var(--s-3); }

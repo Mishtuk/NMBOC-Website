@@ -37,3 +37,23 @@
 .where-build .joblog-wrap { overflow-x: auto; }
 /* Careers: with the Apply / Email pair gone, the "Prefer email?" address still breaks at 200% text */
 .hire .sec-lede a { overflow-wrap: anywhere; }
+
+/* r9 D2 service pages (Retail build-outs, Ground-up, Facility maintenance, National accounts) */
+/* r8 G16 photo band: 3 photos at 3:2, one column below 820; a linked photo opens its job page. No marks (not .sig). */
+.pband { list-style: none; margin: var(--s-4) 0; padding: 0; display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 820px) { .pband { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pband > li { margin: 0; padding: 0; }
+.pband a { display: block; color: inherit; text-decoration: none; }
+.pband a figcaption { text-decoration: underline; text-underline-offset: .2em; }
+/* the "Turn on 3D view" button is unhidden by script: hold its row so nothing below shifts (A4 found CLS 0.0134 on Build-outs at 1280) */
+.js [data-still] .still-actions:has(> [data-3d-toggle]) { min-height: var(--tap); }
+/* r9 H3 Facility maintenance: the still and "What we look after" sit right under the head row */
+main > .head-call + .sec.fm-look { padding-top: var(--s-5); }
+.fm-look h2 { margin-top: 0; }
+.care-list h3 a { min-height: var(--tap); }
+.care-say { margin-top: var(--s-3); color: var(--muted); }
+/* r9 H3 call block on service pages only (Request service keeps its own): 1 px line, 3 px accent top rule, both themes */
+.service .head-call > .callblock { border-top: 3px solid var(--accent); }
+@media (min-width: 820px) { .service .head-call > .callblock { border: 1px solid var(--line); border-top: 3px solid var(--accent); } }
+/* r9 H4 National accounts: facts as one sentence under the logo strip */
+.na-facts { margin-top: var(--s-3); max-width: var(--measure); }

@@ -102,7 +102,8 @@ test('reduced motion disables the scroll mapping: tap mode, no pin, no scroll-li
     if (m[1] === 'bp-lift') continue;   // scroll-timeline offset of the timeline strip, scroll mode only (never under reduce)
     assert.ok(noPref.includes(m[0]), `${m[1]} sits under no-preference`);
   }
-  assert.ok(!/scroll-snap|preventDefault\(\)[^;]*wheel|addEventListener\('wheel'/.test(js + css), 'no scroll-jacking');
+  // the Home news row (B4) snaps inside its own sideways scroller; it never takes over the page scroll
+  assert.ok(!/scroll-snap|preventDefault\(\)[^;]*wheel|addEventListener\('wheel'/.test(js + css.replace(/^\.nrow[^\n]*$/gm, '')), 'no scroll-jacking');
 });
 
 test('phiFromScroll: 0 before the section, k at card k, linear between, clamped at 7', () => {
