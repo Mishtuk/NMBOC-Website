@@ -211,7 +211,8 @@ function init(root) {
       canvas.hidden = false;
       // MSAA on phones too (was desktop only): without it every 1 px edge crawled as the camera moved (flicker meter at
       // 390x844: p90 2497 -> 991); the phone canvas is small, so it cost about nothing (hero-perf 390, 4x CPU: 87 -> 82 fps)
-      // pixel budget: at most 1.8 MP drawn (and 1.5x the CSS size), chosen once at the first size (Stage.resize)
+      // pixel budget: 1.8 MP drawn (and 1.5x the CSS size), chosen once at the first size (Stage.resize); from 1100 px
+      // Stage.sharpen then raises it to up to 2.6 MP, only if this GPU still draws the heaviest phase within 12 ms (r8 G14)
       const s = new Stage(canvas, { reduced: reduced(), compact: true, antialias: true, pixelBudget: 1.8e6, maxRatio: 1.5, shift: () => shift, onFail: dropGL,
         onFrame: (cam) => { if (gl) care.frame(cam, gl.s.ringAt); } });
       s.applyPalette(readPalette());

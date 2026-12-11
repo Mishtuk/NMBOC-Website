@@ -1,12 +1,13 @@
 // Pure helpers for the Home phase panel and the Virtual tour panel (tested in tests/home-core.test.mjs).
 
-/** "Covered by" links for a phase: 1-2 Ground-up retail, 3-6 Retail build-outs and Ground-up retail, 7 Facility maintenance. */
+/** "Covered by" links for a phase (r8 ruling section 5, the one source of truth): 1 and 3-6 Retail build-outs and
+    Ground-up retail, 2 Ground-up retail only (a build-out's structure is already there), 7 Facility maintenance. */
 export function coveredBy(n) {
   const retail = { href: '/retail-build-outs.html', text: 'Retail build-outs' };
   const construction = { href: '/commercial-construction.html', text: 'Ground-up retail' };
   const maintenance = { href: '/facility-maintenance.html', text: 'Facility maintenance' };
   if (n === 7) return [maintenance];
-  return n <= 2 ? [construction] : [retail, construction];
+  return n === 2 ? [construction] : [retail, construction];
 }
 
 /** Request service link for a phase-7 hotspot; the form re-checks the id against its own fixed list. */

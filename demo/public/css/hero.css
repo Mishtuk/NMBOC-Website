@@ -123,15 +123,11 @@ html.build-scroll .build__cue-s, html.build-tap .build__cue-t { display: inline;
 .build__card .frame::before, .build__card .frame::after { content: none; }
 .build__card .fig figcaption { margin: 0; padding: var(--s-1) var(--s-4) 0; }
 .build__body { padding: var(--s-3) var(--s-4) var(--s-4); }
-@media (max-width: 1099px) { html.build-scroll .build__body { padding: var(--s-2) var(--s-3) var(--s-2); } html.build-scroll .build__body > p:not(.label) { font-size: .9375rem; line-height: 1.5; } html.build-scroll .build__of { display: none; } }
+@media (max-width: 1099px) { html.build-scroll .build__body { padding: var(--s-2) var(--s-3) var(--s-2); } html.build-scroll .build__body > p:not(.label) { font-size: .9375rem; line-height: 1.5; } }
 .build__body > p { max-width: 52ch; }
-.build__of { color: var(--muted); }
 .build .build__card h2 { display: flex; align-items: center; text-wrap: balance; gap: var(--s-3); margin: var(--s-1) 0 var(--s-2); font: 600 clamp(1.5rem, 1.1rem + .9vw, 1.875rem)/1.1 var(--font-display); font-stretch: 100%; letter-spacing: -.012em; }
 .build .build__card h2::before { content: none; }
 .build__num { flex: none; font: 600 clamp(2.75rem, 1.8rem + 2.6vw, 4rem)/.9 var(--font-display); font-stretch: 75%; letter-spacing: -.02em; color: var(--accent); font-variant-numeric: tabular-nums lining-nums; }
-.build__card .covered { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1rem; margin-top: var(--s-2); }
-.build__card .covered .sep { display: none; }
-.build__card .covered a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
 .build__care-l { margin-top: var(--s-3); color: var(--muted); }
 .build__care { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
 .build__care a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .875rem; border: 1px solid var(--field); border-radius: var(--radius); color: var(--text); font-weight: 600; font-size: var(--step--1); text-decoration: none; }
@@ -210,7 +206,6 @@ html.build-scroll .build__inset:not([hidden]) { display: block; }
   html.build-scroll .build__card { border: 0; border-radius: 0; background: none; overflow: visible; }
   html.build-scroll .build__body { max-width: 40rem; padding: var(--s-2) 0 var(--s-1); }
   html.build-scroll .build .build__card h2 { margin-top: 0; }
-  html.build-scroll .build__body .covered { margin-top: var(--s-1); }
   html:not(.build-scroll) .build { display: flex; flex-direction: column; }
   html:not(.build-scroll) .build__frame { order: -1; }
   html:not(.build-scroll) .build__stage { aspect-ratio: auto; height: var(--stage-h); }
@@ -298,3 +293,34 @@ html.build-scroll .build__inset:not([hidden]) { display: block; }
 .build__timeline .build__cue[hidden] { display: none; }
 /* P-home-3: the first section after the hero starts closer (with the 14svh tail above) */
 .build + .sec { padding-top: var(--s-5); }
+
+/* B3: Home below the hero (r8 G6, G8; r9 H15 jobs part) */
+/* r8 G6 services chart (#services): each service row gains its phase line (A2 .pl contract; the only place dots mean coverage).
+   From 1100 the three tracks share seven columns under a numbered header row (aria-hidden). No column guides, no motion, no hover. */
+.chart { --pitch: 2.25rem; }
+.chart > .chart-h { display: none; }
+.chart > li > :first-child { grid-row: span 2; }   /* the photo; the phase line sits under the link, beside it */
+.chart .pl-row { grid-column: 2; }
+.chart .pl { --d: 10px; --gap: 14px; }
+@media (min-width: 1100px) {
+  .chart > li { grid-template-columns: 11rem minmax(0, 1fr) calc(7 * var(--pitch)); }
+  .chart > li > :first-child { grid-row: 1; }
+  .chart .pl-row { grid-column: 3; grid-row: 1; display: block; padding-top: .5rem; }
+  .chart .pl { --d: 12px; --gap: calc(var(--pitch) - var(--d)); display: grid; width: max-content; margin-left: calc((var(--pitch) - var(--d)) / 2); }
+  .chart .pl-row > span:last-child { display: block; margin-top: var(--s-1); text-align: center; }
+  .chart > .chart-h { display: grid; padding-block: var(--s-1); font: 600 var(--step--1)/1.3 var(--font-body); color: var(--muted); }
+  .chart-h > :first-child { grid-column: 1 / 3; }
+  .chart-h .chart-n { grid-column: 3; display: grid; grid-template-columns: repeat(7, var(--pitch)); text-align: center; }
+}
+/* r9 H15: Latest jobs, the newest card leads (two columns, 16:9, bigger title); one column under 640 with a 16:10 cover */
+#job-log .jobcard:first-child h3 { font-size: var(--step-1); }
+@media (min-width: 640px) { #job-log .jobcard:first-child { grid-column: span 2; } #job-log .jobcard:first-child .frame { aspect-ratio: 16 / 9; } }
+@media (max-width: 639px) { #job-log .jobcard:first-child .frame { aspect-ratio: 16 / 10; } }
+/* r8 G8: one facts line under the brand wall (years and as-of filled at build time) */
+.facts-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); margin: var(--s-4) 0 0; padding-top: var(--s-2); border-top: 1px solid var(--line); font-size: var(--step--1); line-height: 1.5; }
+.facts-line > span + span::before { content: "\00B7" / ""; margin-right: var(--s-3); color: var(--muted); }
+.facts-line a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
+@media (max-width: 639px) { .facts-line { flex-direction: column; align-items: flex-start; } .facts-line > span + span::before { content: none; } }   /* phones: one fact a line, no dot at a line start */
+/* C2 swap first -> 000: at 1280 the WebGL frame carried about 1.25x (light) / 1.12x (dark) the ink of the SVG first paint, so the
+   drawing thickened when the canvas took over. From 1100 the other lines match it at 1.3 px; .bp-1 keeps 1.35; phones are already identical. */
+@media (min-width: 1100px) { .bp-l:not(.bp-1) { stroke-width: 1.3; } }

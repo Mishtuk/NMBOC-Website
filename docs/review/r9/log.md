@@ -766,3 +766,90 @@ unstyled stage until D2 makes this switch.** The simulated switch above is that 
 **For the lead:** `tools/shoot-models.mjs:33` hashes `public/css/tour.css` for the tour stills; add `public/css/still.css` to that list
 in the Final order (the stage rules that shape the shot now live there). Both are already part of the red `tour-still` staleness.
 
+
+## B3 (track B, Home: r8 section 5 fact, r8 G6 chart, r8 G8 Home cuts and cards, r9 H15 jobs part)
+
+Numbers from `.work/r9/b3/measure.mjs` (one Chrome, light, 1280x900 and true 390x844; before `.work/r9/b3/before.txt`, after
+`after.txt`; visible text counted with display/visibility/`.vh` checked). Shots: `node demo/tools/qa/shots.mjs '' home` ->
+`.work/shots/qa/home-{1280,390}-{light,dark}-*.jpg` (header: scrollW = width at both, no small targets, no "The" headings).
+- [x] **Fact (r8 section 5).** `coveredBy()`: 1 and 3-6 Retail build-outs + Ground-up retail, 2 Ground-up only, 7 Facility
+  maintenance (`n === 2` instead of `n <= 2`). Test `r9-b3` "one fact": chart dots and label, `coveredBy()` and
+  `retail-build-outs.html` `.phase-links` all give [1, 3, 4, 5, 6]; ground-up row = `coveredBy()` (1-6), maintenance 7.
+  `home-core.test.mjs` covered-by test now checks phase 1 too. The tour panel's "Covered by" reads `coveredBy()` (`panel.js`), so
+  phase 1 there now shows both services (not shot; lead verifies).
+- [x] **G6 services chart** (`#services`, replaces the "Three ways" ledger in place; h2 words kept). Three rows keep photo, title,
+  text, link and gain the A2 contract line verbatim: `role="img"` labels "Retail build-outs: phases 1 and 3 to 6 of 7",
+  "Ground-up retail: phases 1 to 6 of 7", "Facility maintenance: phase 7 of 7"; visible words "Phases 1 and 3 to 6 of 7" etc.
+  (test: label = service + visible words). Phase 2 hollow on the build-outs row. From 1100: columns `11rem | 1fr | 7 x 2.25rem`,
+  12 px dots on the 2.25rem pitch, offset half a pitch so they sit under the numbers, words centred under; header row
+  `li.chart-h aria-hidden` "Service" + 1-7 (14 px, 600, `--muted`). Below 1100: no header, 10 px dots / 14 px gap and the
+  words under the link (390: 10 px, `home-390-light-2/3.jpg`). No column guides, no hover, no motion (test greps the chart
+  rules). Dot CSS only via `--d`/`--gap` in `hero.css`. Lede: "A store's life in seven phases, and which of our services takes
+  each one." (r8 ruling section 5 word for word). Ground-up line: "...from planning through completion, built on schedule, built
+  well and ready to open." (plain words for nmboc.com's "schedule accountability, quality execution and operational readiness",
+  as the ruling asks). Muted words: `node tools/contrast.mjs` 0 FAIL (muted/bg >= 6.09 in every scheme).
+- [x] **G8 five sections after the hero, in order:** services chart, Latest jobs, brand wall + facts line, news row, closer (test).
+  Gone: "NMBOC in four facts" dark band, "Build a career with us" row (folded into the Apply card: its two sentences, word for
+  word), the closer's phone block (rail label, phone, 911 line) and the two `need-links`.
+  - Facts line under `[[brands]]`: "`[[years]]` years in business since 2001, as of `[[asof]]` · 24/7 emergency response ·
+    13-month warranty on qualifying projects · Nationwide" (built: "25 years ... as of `<time datetime="2026">2026</time>`");
+    "Nationwide" links `/about.html#where-h` (About "Where we work", whose "Where we build" table links the four
+    `where-we-build/` state pages; there is no where-we-build index page). Dots are CSS `content: "\00B7" / ""`; below 640 one fact
+    a line, no dots (this phone rule landed after the shot pass, not re-shot: `home-390-light-4.jpg` shows the line before it).
+    Words: nmboc.com (25 years, 24/7, 13-month warranty on qualifying projects, nationwide), CONTEXT (founded 2001).
+  - **No photo twice on Home:** 32 `<img>` in `main`, all unique (test, slideshow slides included; the header Services menu is
+    outside `main`, not counted per H9). Re-picks from the existing set, existing variants: phase 5 card `sunnyside-ny-p5-3` ->
+    `job-anchor-sunnyside-ny-p5-9` (glass entry doors; p5-3 is the Ross job card cover), phase 6 `bridgeville-pa-p6-1` ->
+    `-p6-2` (finished checkout; p6-1 is the Sierra card cover), both lighter files, captions unchanged and true (same jobs, named
+    in NMBOC's posts: `data/job-meta.json` quotes). Slideshows: build-outs `build-open-shell` -> `build-storefront-glass` (news row
+    has it), ground-up `cons-site-wood-frame`, `cons-site-gravel-facade` -> `cons-steel-frame-two-story`, `cons-roof-parapet` (news
+    row / phase 1 card), maintenance `maint-ceiling-lift` -> `maint-stair-rail` (phase 7 card).
+  - **Closer photos removed (my call, for the lead/designer):** the three `need-card` slideshows (12 slides, all repeats of the
+    services, career and phase photos; only 7 maintenance photos exist, so they could not all be made unique). The cards are now
+    heading, sentence, button. This is most of the height saved at 390.
+  - **Phase cards:** numeral, title, one sentence, caption; "Phase N of 7", "Covered by" and the phase 7 card's second "Open the
+    full tour" gone (the tour link stays in the stepper box / hero foot). Accessible name: `<span class="vh">Phase N: </span>`
+    before the title, numeral stays `aria-hidden` (name "Phase 1: Site and demolition"). Phase 1: "On a remodel we strip out the
+    old interior; on a new pad we clear the site and set footings." (r8 section 5 example word for word; writer has not
+    confirmed). Phase 6 cut to its first sentence. Phase 7 keeps the H24 "Request service for" chips. Dead `.build__of` /
+    `.covered` rules removed from `hero.css`.
+  - **Repeats at 1280** (browser, visible text): phone **4 -> 3** (header, hero emergency line, footer); "Request service" **4**
+    (header button, hero button, closer card, footer page list; the 12 in the scan counted the closed menu, the phone bar and
+    hidden text). Static test does the same count on the built HTML (scripts, closed `<dialog>`, `.actionbar`, `.vh` removed) and
+    requires exactly 4 links with those words. Note: the phase 7 label "Request service for" (visible, 1) is a different phrase,
+    kept for H24.
+  - **Page shorter** (doc / `main`): 1280 **10,859 / 10,067 -> 10,146 / 9,354** (-713); 390 **12,376 / 10,433 -> 10,938 / 8,995**
+    (-1,438). Sections at 1280: services 681 -> 846 (narrower text column beside the tracks), jobs 1,091 -> 1,253 (lead card),
+    wall 448 -> 533 (+ facts line), closer 801 -> 440, facts band 250 and career row 373 gone. The later shot pass reads 10,298 at
+    1280 and 10,458 at 390: the footer changed in between (A4), `main` is the B3 number.
+- [x] **H15 Latest jobs:** `[[jobcards n=5 desc]]`; from 640 the newest card spans two columns at 16:9 with an `--step-1` title,
+  four normal cards (1280: lead + 1, then 3); under 640 one column, first cover 16:10 (390 still shows 3 cards, the existing
+  site.css rule). Same card markup, no extra mark (test).
+- [x] **Closer (boss call):** three-card closer kept, h2 "What do you need today?" kept, no cite/blockquote, no links under it (test).
+
+**Coordinator add-on (C2 "swap first to 000"):** compared `.work/shots/r9-c2/c2-home-1280-light-first.png` / `-000.png` (WebGL
+lines visibly heavier). `hero.css`: from 1100 `.bp-l:not(.bp-1) { stroke-width: 1.3 }`, `.bp-1` stays 1.35, phones unchanged.
+After pair (`.work/r9/b3/pair.mjs`, real GPU, 1280x800): ink WebGL/SVG light **1.11** (C2: 1.25), dark **0.99** (C2: 1.12); shots
+`.work/shots/r9-b3/b3-home-1280-{light,dark}-{first,000}.png`, crops `b3-pairs2.jpg` (now a close match; light "strong" pixels
+still 1.86x: the WebGL steel lines are darker, not wider). `hero.js` comment fixed: 1.8 MP budget, then up to 2.6 MP from
+1100 px behind the 12 ms guard (Stage.sharpen).
+
+Checks:
+- `node --test`: 292 tests, 291 pass, 1 fail: `tour-still` staleness (expected). Earlier run also had `tour-phone` "walk pad under
+  1100px" red while track C was editing `tour.css`/`tour.html` (07:28-07:30); green on the last run. New `tests/r9-b3.test.mjs`
+  (9 tests); `home-core.test.mjs` (covered-by and card-words tests updated).
+- check-site `/`: **PASS** (`.work/r9/b3/check-site.txt`). `node tools/contrast.mjs`: 0 FAIL (`.work/r9/b3/contrast.txt`).
+- `node tools/build.mjs`: clean (the 4-slide "wanted 5+" warnings are the same as before).
+
+Files: `demo/src/pages/index.html` (phase cards, everything below the hero), `demo/public/css/hero.css` (dead card rules out,
+"B3" block, C2 add-on rule), `demo/public/js/home-core.js` (`coveredBy`), `demo/public/js/hero.js` (one comment),
+`demo/tests/home-core.test.mjs`, `demo/tests/r9-b3.test.mjs` (new). Scratch `.work/r9/b3/`.
+
+For other tracks / the lead:
+- **Track E:** the lead job card renders ~790 px wide at 1280 but `JOB_SIZES` says 380 px, so it loads the 480 w file (soft).
+  A `[[jobcards]]` option for a first-card `sizes` would fix it. Also `nobr.mjs` wraps "Phase 1" inside the card `.vh` span
+  (harmless, two extra spans).
+- **Track C:** `tour.json` phase 1 text (tour figures, building A) is still ground-up only ("We clear the old pad ...").
+- **Lead:** `COPY.md` lede/phase lines not updated (not my file); writer has not confirmed the phase 1 sentence, the ground-up
+  line or the facts line wording. Brand wall heading "Trusted by leading brands" is B4's.
+Not done: no second shot pass after the phone facts-line rule (owner: one pass).

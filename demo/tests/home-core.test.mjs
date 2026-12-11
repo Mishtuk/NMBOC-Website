@@ -6,7 +6,8 @@ import { coveredBy, hotspotHref, careHotspots, phaseFromQuery, phaseFromHash, ph
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const tour = JSON.parse(read('public/data/tour.json'));
 
-test('covered by: 1-2 construction, 3-6 retail and construction, 7 maintenance', () => {
+test('covered by (r8 section 5): 1 and 3-6 retail and construction, 2 construction only, 7 maintenance', () => {
+  assert.deepEqual(coveredBy(1).map((c) => c.text), ['Retail build-outs', 'Ground-up retail']);
   assert.deepEqual(coveredBy(2).map((c) => c.text), ['Ground-up retail']);
   assert.deepEqual(coveredBy(4).map((c) => c.text), ['Retail build-outs', 'Ground-up retail']);
   assert.deepEqual(coveredBy(7).map((c) => c.text), ['Facility maintenance']);
@@ -32,8 +33,10 @@ test('no-JS words in the pages match tour.json (7 phase cards in the Home hero, 
   const A = tour.buildings[0];
   const home = read('src/pages/index.html');
   for (const p of tour.phases) {   // D20: the hero is the phases section; every card is plain HTML
-    assert.ok(home.includes(`<p>${A.phases[p.n]}</p>`), `Home phase ${p.n} text`);
-    assert.ok(home.includes(`<span class="build__num" aria-hidden="true">0${p.n}</span> <span>${p.title}</span></h2>`), `Home phase ${p.n} title`);
+    // r8 G8: one sentence per card; phase 1 covers a remodel and a new pad (r8 section 5), the rest are tour.json's first sentence
+    const say = p.n === 1 ? 'On a remodel we strip out the old interior; on a new pad we clear the site and set footings.' : firstSentence(A.phases[p.n]);
+    assert.ok(home.includes(`<p>${say}</p>`), `Home phase ${p.n} text`);
+    assert.ok(home.includes(`<span class="build__num" aria-hidden="true">0${p.n}</span> <span><span class="vh">Phase ${p.n}: </span>${p.title}</span></h2>`), `Home phase ${p.n} title`);
   }
   const page = read('src/pages/tour.html');
   assert.equal((page.match(/<figure data-phase="[1-7]">/g) || []).length, 7);
