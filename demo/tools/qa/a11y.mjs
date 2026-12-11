@@ -188,11 +188,11 @@ sections.tour = async () => {
     await b.goto(U + '/tour.html', { width: W, height: H, reduce });
     await b.sleep(4500);
     const info = await b.ev(`(()=>{const q=s=>[...document.querySelectorAll(s)];const sz=e=>{const r=e.getBoundingClientRect();return Math.round(r.width)+'x'+Math.round(r.height)};return {mode:document.querySelector('[data-tour-mode]')?.dataset.tourMode,
-      bld:q('.tour-seg input[name$="-b"]').map(i=>i.value+':'+sz(i.closest('label'))),phase:q('.tour-step').map(l=>sz(l)),views:q('.tour-views .tour-seg').map(sz),tools:q('.tour-tools button, .tour-pause').map(e=>(e.getAttribute('aria-label')||e.textContent.trim())+':'+sz(e)+(e.hidden?'(hidden)':'')),pn:q('.tour-prevnext button').map(e=>e.textContent.trim()+':'+sz(e)+':'+e.getAttribute('aria-disabled')),pressed:q('[aria-pressed]').map(e=>e.textContent.trim()+'='+e.getAttribute('aria-pressed'))}})()`);
+      bld:q('.tour-seg input[name$="-b"]').map(i=>i.value+':'+sz(i.closest('label'))),phase:q('[data-tour-root] .tour-step').map(l=>sz(l)),views:q('[data-tour-root] .tour-views .tour-seg').map(sz),tools:q('[data-tour-root] .tour-tools button, [data-tour-root] .tour-pause').map(e=>(e.getAttribute('aria-label')||e.textContent.trim())+':'+sz(e)+(e.hidden?'(hidden)':'')),pn:q('[data-tour-root] .tour-prevnext button').map(e=>e.textContent.trim()+':'+sz(e)+':'+e.getAttribute('aria-disabled')),pressed:q('[aria-pressed]').map(e=>e.textContent.trim()+'='+e.getAttribute('aria-pressed'))}})()`);
     console.log(JSON.stringify(info, null, 0));
     // Tab sweep from top of page through the tour
-    await b.ev(`document.querySelector('.tour').scrollIntoView();true`);
-    await b.ev(`document.activeElement.blur();document.querySelector('.tour').previousElementSibling&&0;true`);
+    await b.ev(`document.querySelector('[data-tour-root]').scrollIntoView();true`);
+    await b.ev(`document.activeElement.blur();document.querySelector('[data-tour-root]').previousElementSibling&&0;true`);
     await focusSel('.tour-buildings input:checked');
     const seq = [];
     for (let k = 0; k < 22; k++) { await tab(); const a = await active(); if (!a) break; seq.push((a.cls || a.tag).slice(0, 16) + '|' + a.name.slice(0, 22) + `|${a.w}x${a.h}` + (a.ol.startsWith('none') ? '|NOOUTLINE' : '')); }
@@ -204,41 +204,41 @@ sections.tour = async () => {
     console.log('building radio', before, '->', JSON.stringify(afterB));
     ok(afterB.v !== before, 'ArrowRight changes building');
     // phase radios
-    await focusSel('.tour-step input:checked, .tour-step input'); 
-    const p0 = await b.ev(`document.querySelector('.tour-step input:checked')?.value`);
+    await focusSel('[data-tour-root] .tour-step input:checked, [data-tour-root] .tour-step input'); 
+    const p0 = await b.ev(`document.querySelector('[data-tour-root] .tour-step input:checked')?.value`);
     await key('ArrowRight'); await b.sleep(1200);
-    const p1 = await b.ev(`({v:document.querySelector('.tour-step input:checked')?.value,live:document.querySelector('.tour-live').textContent,card:!document.querySelector('.tour-card').hidden})`);
+    const p1 = await b.ev(`({v:document.querySelector('[data-tour-root] .tour-step input:checked')?.value,live:document.querySelector('.tour-live').textContent,card:!document.querySelector('.tour-card').hidden})`);
     console.log('phase radio', p0, '->', JSON.stringify(p1));
     // orbit / walk
-    const hasViews = await b.ev(`!!document.querySelector('.tour-views')`);
+    const hasViews = await b.ev(`!!document.querySelector('[data-tour-root] .tour-views')`);
     if (hasViews) {
-      await focusSel('.tour-views input:checked'); await key('ArrowRight'); await b.sleep(1200);
-      const v = await b.ev(`({v:document.querySelector('.tour-views input:checked').value,padHidden:document.querySelector('.tour-pad').hidden,live:document.querySelector('.tour-live').textContent,hint:document.querySelector('.tour-hint').textContent})`);
+      await focusSel('[data-tour-root] .tour-views input:checked'); await key('ArrowRight'); await b.sleep(1200);
+      const v = await b.ev(`({v:document.querySelector('[data-tour-root] .tour-views input:checked').value,padHidden:document.querySelector('.tour-pad').hidden,live:document.querySelector('.tour-live').textContent,hint:document.querySelector('.tour-hint').textContent})`);
       console.log('walk', JSON.stringify(v));
       ok(v.v === 'walk' && !v.padHidden, 'ArrowRight on view radios -> walk, pad shown');
       // pad button keyboard
       await focusSel('.tour-pad [data-move="f"]'); 
-      const pos0 = await b.ev(`JSON.stringify(document.querySelector('.tour').__tour._stage().camera.position)`);
+      const pos0 = await b.ev(`JSON.stringify(document.querySelector('[data-tour-root]').__tour._stage().camera.position)`);
       await key('Enter'); await key(' '); await b.sleep(500);
-      const pos1 = await b.ev(`JSON.stringify(document.querySelector('.tour').__tour._stage().camera.position)`);
+      const pos1 = await b.ev(`JSON.stringify(document.querySelector('[data-tour-root]').__tour._stage().camera.position)`);
       ok(pos0 !== pos1, 'pad Forward works with Enter/Space (camera moved)');
       // canvas keyboard
       await focusSel('.tour-canvas'); await key('ArrowUp'); await key('w'); await b.sleep(500);
-      const pos2 = await b.ev(`JSON.stringify(document.querySelector('.tour').__tour._stage().camera.position)`);
+      const pos2 = await b.ev(`JSON.stringify(document.querySelector('[data-tour-root]').__tour._stage().camera.position)`);
       ok(pos1 !== pos2, 'canvas arrow/W keys move camera in walk');
-      await focusSel('.tour-views input[value=orbit]'); await b.ev(`document.querySelector('.tour-views input[value=orbit]').click();true`); await b.sleep(800);
+      await focusSel('[data-tour-root] .tour-views input[value=orbit]'); await b.ev(`document.querySelector('[data-tour-root] .tour-views input[value=orbit]').click();true`); await b.sleep(800);
       // orbit canvas keys
-      await focusSel('.tour-canvas'); const o0 = await b.ev(`JSON.stringify(document.querySelector('.tour').__tour._stage().camera.position)`);
+      await focusSel('.tour-canvas'); const o0 = await b.ev(`JSON.stringify(document.querySelector('[data-tour-root]').__tour._stage().camera.position)`);
       await key('ArrowLeft'); await b.sleep(800);
-      const o1 = await b.ev(`JSON.stringify(document.querySelector('.tour').__tour._stage().camera.position)`); ok(o0 !== o1, 'orbit: ArrowLeft turns model');
+      const o1 = await b.ev(`JSON.stringify(document.querySelector('[data-tour-root]').__tour._stage().camera.position)`); ok(o0 !== o1, 'orbit: ArrowLeft turns model');
       // zoom + reset + pause
-      for (const act of ['zoomin', 'zoomout', 'reset']) { await focusSel(`[data-act="${act}"]`); const z0 = await b.ev(`document.querySelector('.tour').__tour._stage().camera.position.length()`); await key('Enter'); await b.sleep(900); const z1 = await b.ev(`document.querySelector('.tour').__tour._stage().camera.position.length()`); console.log(act, z0, '->', z1); }
+      for (const act of ['zoomin', 'zoomout', 'reset']) { await focusSel(`[data-tour-root] [data-act="${act}"]`); const z0 = await b.ev(`document.querySelector('[data-tour-root]').__tour._stage().camera.position.length()`); await key('Enter'); await b.sleep(900); const z1 = await b.ev(`document.querySelector('[data-tour-root]').__tour._stage().camera.position.length()`); console.log(act, z0, '->', z1); }
     }
-    const pauseVis = await b.ev(`(()=>{const p=document.querySelector('.tour-pause');return p&&!p.hidden})()`);
+    const pauseVis = await b.ev(`(()=>{const p=document.querySelector('[data-tour-root] .tour-pause');return p&&!p.hidden})()`);
     console.log('pause visible', pauseVis);
     if (pauseVis) {
-      await focusSel('.tour-pause'); await key('Enter'); await b.sleep(300);
-      console.log('pause after', await b.ev(`document.querySelector('.tour-pause').outerHTML.replace(/<svg.*?<[/]svg>/,'').slice(0,200)`), 'focus kept', await b.ev(`document.activeElement.classList.contains('tour-pause')`));
+      await focusSel('[data-tour-root] .tour-pause'); await key('Enter'); await b.sleep(300);
+      console.log('pause after', await b.ev(`document.querySelector('[data-tour-root] .tour-pause').outerHTML.replace(/<svg.*?<[/]svg>/,'').slice(0,200)`), 'focus kept', await b.ev(`document.activeElement.classList.contains('tour-pause')`));
     }
     const tree = await ax((n) => ['radiogroup', 'group', 'button', 'radio', 'img'].includes(n.role?.value) && /tour|Phase|Building|View|Zoom|Pause|Resume|Reset|Orbit|Walk|3D model|Play|Previous|Next/i.test(n.name?.value || ''));
     console.log(tree.slice(0, 40).map((n) => `${n.role}:${n.name}${n.props.checked ? '[checked]' : ''}${n.props.pressed ? '[pressed=' + n.props.pressed + ']' : ''}${n.props.disabled ? '[disabled]' : ''}`).join('\n'));
@@ -251,8 +251,8 @@ sections.hot = async () => {
   await b.sleep(4500);
   const radios = await ax((n) => n.role?.value === 'radio');
   console.log(radios.map((r) => r.name).join(' | '));
-  await b.ev(`document.querySelector('.tour-step input[value="7"]').click();true`); await b.sleep(16000);
-  console.log(await b.ev(`JSON.stringify([document.querySelector('.tour').__tour.getState(), document.querySelector('.tour-hotspots').children.length, document.querySelector('.tour-hotspots').outerHTML.slice(0,300)])`));
+  await b.ev(`document.querySelector('[data-tour-root]').scrollIntoView();document.querySelector('[data-tour-root] .tour-step input[value="7"]').click();true`); await b.sleep(16000);
+  console.log(await b.ev(`JSON.stringify([document.querySelector('[data-tour-root]').__tour.getState(), document.querySelector('.tour-hotspots').children.length, document.querySelector('.tour-hotspots').outerHTML.slice(0,300)])`));
   const hs = await b.ev(`[...document.querySelectorAll('.tour-hotspots button')].map(h=>{const r=h.getBoundingClientRect();return {t:h.textContent.trim()||h.getAttribute('aria-label'),hid:h.hidden,sz:Math.round(r.width)+'x'+Math.round(r.height),exp:h.getAttribute('aria-expanded')}})`);
   console.log(JSON.stringify(hs));
   const idx = hs.findIndex((h) => !h.hid);

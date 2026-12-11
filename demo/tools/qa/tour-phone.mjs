@@ -92,14 +92,14 @@ async function interact(name, width, height) {
   log('pinch in: dist', s1.dist, '->', s2.dist);
   // 5 buttons
   s0 = await state();
-  await tapSel('[data-act=zoomin]', 'zoomin'); await b.sleep(900); s1 = await state(); log('+: dist', s0.dist, '->', s1.dist);
-  await tapSel('[data-act=zoomout]', 'zoomout'); await tapSel('[data-act=zoomout]', 'zoomout'); await b.sleep(900); const s3 = await state(); log('-x2: dist', s1.dist, '->', s3.dist);
-  await tapSel('[data-act=reset]', 'reset'); await b.sleep(2500); const s4 = await state(); log('reset: dist', s3.dist, '->', s4.dist, 'az', s4.az, 'pol', s4.pol);
+  await tapSel('[data-tour-root] [data-act=zoomin]', 'zoomin'); await b.sleep(900); s1 = await state(); log('+: dist', s0.dist, '->', s1.dist);
+  await tapSel('[data-tour-root] [data-act=zoomout]', 'zoomout'); await tapSel('[data-tour-root] [data-act=zoomout]', 'zoomout'); await b.sleep(900); const s3 = await state(); log('-x2: dist', s1.dist, '->', s3.dist);
+  await tapSel('[data-tour-root] [data-act=reset]', 'reset'); await b.sleep(2500); const s4 = await state(); log('reset: dist', s3.dist, '->', s4.dist, 'az', s4.az, 'pol', s4.pol);
   // 6 phase band taps
   await b.ev(`document.querySelector('.tour-stage').scrollIntoView({block:'start'});scrollBy(0,-70)`); await b.sleep(300);
   const res = [];
   for (let n = 1; n <= 7; n++) {
-    const sel = `.tour-band .tour-step:nth-child(${n})`;
+    const sel = `[data-tour-root] .tour-band .tour-step:nth-child(${n})`;
     const r = await tapSel(sel, 'phase ' + n, false);
     await b.sleep(250);
     const st = (await state()).st;
@@ -115,11 +115,11 @@ async function interact(name, width, height) {
   }
   log('building taps', bres.join(' '));
   // 8 prev / next / play
-  await tapSel('[data-act=prev]', 'prev'); await tapSel('[data-act=next]', 'next');
-  log('prev/next phase now', (await state()).st.phase, 'play button shown?', await shown('[data-act=play]'));
+  await tapSel('[data-tour-root] [data-act=prev]', 'prev'); await tapSel('[data-tour-root] [data-act=next]', 'next');
+  log('prev/next phase now', (await state()).st.phase, 'play button shown?', await shown('[data-tour-root] [data-act=play]'));
   // 9 phase 7 care hotspots
   await b.ev(`document.querySelector('[data-stage]').scrollIntoView({block:'start'});scrollBy(0,-70)`); await b.sleep(300);
-  await tapSel('.tour-band .tour-step:nth-child(7)', 'phase 7', false);
+  await tapSel('[data-tour-root] .tour-band .tour-step:nth-child(7)', 'phase 7', false);
   await b.sleep(14000);
   const hs = await b.ev(`[...document.querySelectorAll('.tour-hot')].map(e=>{const r=e.getBoundingClientRect();return [e.getAttribute('aria-label')||e.textContent.trim(),Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]})`);
   log('hotspots', JSON.stringify(hs));
@@ -134,7 +134,7 @@ async function interact(name, width, height) {
   }
   // 10 walk mode
   await b.ev(`document.querySelector('[data-stage]').scrollIntoView({block:'start'});scrollBy(0,-70)`); await b.sleep(300);
-  await tapSel('.tour-views .tour-seg:nth-of-type(2)', 'walk');
+  await tapSel('[data-tour-root] .tour-views .tour-seg:nth-of-type(2)', 'walk');
   await b.sleep(1500);
   log('walk: mode', (await state()).mode, 'pad shown', await shown('.tour-pad'), JSON.stringify(await rect('.tour-pad')));
   await b.ev(`document.querySelector('.tour-pad').scrollIntoView({block:'center'})`); await b.sleep(300);
@@ -162,7 +162,7 @@ async function interact(name, width, height) {
   log('walk vswipe scrollY', (await state()).sy);
   // back to orbit
   await b.ev(`document.querySelector('[data-stage]').scrollIntoView({block:'start'});scrollBy(0,-70)`); await b.sleep(300);
-  await tapSel('.tour-views .tour-seg:nth-of-type(1)', 'orbit');
+  await tapSel('[data-tour-root] .tour-views .tour-seg:nth-of-type(1)', 'orbit');
   // 11 season switch (Colors panel)
   const opener = '[data-colors-open]';
   const inView = () => b.ev(`(()=>{const e=[...document.querySelectorAll('[data-colors-open]')].find(e=>e.offsetParent);const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})()`);
