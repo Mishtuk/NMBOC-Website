@@ -434,3 +434,75 @@ Built before the stop, left in place because it builds, passes and reads correct
 
 Checks: `node --test` 249, pass 247, fail 2 (the two staleness tests). `node tools/contrast.mjs` 0 FAIL. check-site on
 `/projects.html`, `/projects/ross-sunnyside-ny.html`, `/projects/ross-lake-grove-ny.html`: **PASS** (`.work/shots/r9-e2/check-site.txt`).
+
+## B1 (track B, Home: r8 G7 hero part + r9 P-home-1)
+
+Done-when (r8 G7, direction 4.3, P-home-1). Numbers from `.work/r9/b1/measure.mjs` (before `.work/r9/b1/before.txt`, after
+`after2`), viewport shots `.work/shots/r9-b1/{before,after2}-{1280,390,1100,1440}-{light,dark}.png`.
+- [x] **Five things in the panel at 1100 and up:** eyebrow and rule, h1, lede, the two buttons with Apply, one emergency line.
+  `.build__foot` is `display: none` from 1100; the phone strip already showed only below 700.
+- [x] **Lede, two lines at 1280:** "Retail build-outs, ground-up stores and 24/7 maintenance for national brands and landlords."
+  (the ruling's example, word for word; 4 to 2 lines at 1280 and at 390). Writer has not confirmed it. **For the lead:**
+  `COPY.md` line 50 still has the old lede (not my file).
+- [x] **Emergency line:** same words, no fill, `border-left: 2px solid var(--error)`, `padding-left: var(--s-3)`, every width
+  (computed background `rgba(0,0,0,0)` at 1280 and 390, light and dark); `margin-top: var(--s-4)` from 1100.
+- [x] **Tour and skip links in the stepper box** from 1100, right of "Scroll to watch it go up" (timeline is a 2-column grid
+  there; `margin-left: auto` done by the `auto` column, gap `--s-4`, both links weight 600 already). Each link shows once at any
+  width: the foot copy is `display: none` from 1100, the box copy (`.build__go`) is `display: none` below 1100 (checked in the
+  browser: one visible copy each at 1280, 1100, 1440 and 390). The off-screen `.build__skip` skip link is the separate keyboard
+  skip and stays first. The phase 7 card's own "Open the full tour" is untouched (B2 trims the cards).
+- [x] **Tab order** (Tab from the h1, real key presses, 1280, 1100, 1440 and 390): Request service, Request a bid, Apply for a
+  job, 888-340-6900, Open the full tour, Skip the build, phase dots.
+- [x] **Panel ends at least 60 px higher at 1280 x 800:** bottom 720 -> **633 (87 px higher)**, height 611 -> 524, with the
+  bigger h1. 1440 x 900: 789 -> 694. 1100 x 800: 752 -> 633.
+- [x] **P-home-1 h1:** from 1280 `font-size: clamp(3.25rem, 2.2rem + 1.9vw, 4rem); line-height: 1` (critique's value): 48 ->
+  **59.5 px** at 1280, 52 -> 62.6 px at 1440, three lines (check-site "h1 at most 3 lines" passes). Three lines need a text
+  column of about 7.75 x the font size, so from 1280 `--col-w: calc(var(--h1) * 7.75 + 4rem)`: panel 480 -> 525 px at 1280,
+  549 at 1440 (the model shift and `--cx` follow the panel's right edge, so the drawing re-centres by itself). **Not done at
+  1100-1279** (critique asked from 1100): a column wide enough for a 56 px h1 there leaves the stepper box under the 33rem the
+  seven labels need, so that band keeps today's 43.5-48 px. 390 h1 unchanged (38 px); 390 first screen (headline, buttons,
+  strip) unchanged, only the text below the strip is shorter.
+- [x] **Line strengths** (`hero.css`): `.bp-grid` .12 -> .09, `.bp-c` .7 -> .34, `.bp-0` .9 -> .5, `.bp-1` .9 -> 1 with
+  `stroke-width: 1.35`, `.bp-2`/`.bp-3` .9 -> .55, new `.bp-s` (storefront, G10) .34 with `.bp-c`. At 390 the strip's structure
+  lines read strongest (`after2-390-{light,dark}.png`).
+- [x] **Framing re-check:** the panel is 87 px shorter and the stepper box now sits 16 px from the bottom (was 76 px): the
+  `max-width: 1375px` rule that lifted it over the floating theme button is gone, because A1 removed that button at every width.
+  At 1280 the whole store and its lot read clear of both boxes (`after2-1280-light.png` against `before-1280-light.png`).
+  The stepper box is 29 px taller (the two links are 48 px targets).
+- [x] **`home.js` auto-rotation off:** `autoRotate: false` (was true, line 87). Note: `home.js` is not loaded by any built page
+  today (grep); the live Home hero (`hero.js`) never calls auto-rotation (test).
+- [x] **hero.css:88 note from A2:** the phase 7 care ring's hover `box-shadow` ring is now `outline: 2px solid var(--accent);
+  outline-offset: 2px` over the ring's existing static 2 px surface shadow (same look); the no-WebGL chip list sets `outline:
+  none` as it had `box-shadow: none`. Test: no `box-shadow` in any `:hover` rule of `hero.css`.
+- [ ] **No visible change between `first` and `000`, and the 1.35 px width:** not judged yet. My after run of `hero-shots.mjs`
+  (`.work/shots/r9-b1/hero-after/`) overlapped C2's edit of `stage.js` (file time 07:08, during the run): in `000` the walls and
+  edges still draw at one strength while `first` has them faint, so the GL side was not yet matching. Re-judge on C2's final
+  shots; if the structure lines thin visibly at the swap, set `.bp-1` `stroke-width` back to 1 (one value in `hero.css`).
+
+**Values C2 must match (WebGL, `tour/stage.js`):** drawing (phi 0) line opacity by class, the same numbers as the SVG:
+grid .09, context (neighbours, lot) .34, storefront face (G10) .34, rank 0 or less .5, rank 1 (structure) 1, rank 2 and up .55.
+Lines in WebGL are 1 px; the SVG structure is 1.35 px (see the open item above). Read-only check: `stage.js` line 145 now has
+`DRAW_LINE = { grid: 0.09, c: 0.34, s: 0.34, 0: 0.5, 1: 1, 2: 0.55 }`, which matches. The drawing's grid in dark is .16 in GL
+today against one .09 in the SVG (light and dark); C2 decides whether the dark grid scales too. The SVG has no `bp-s` path until
+`blueprint.mjs` is rerun (C2 / Final).
+
+Checks:
+- `node --test`: 249 tests, 247 pass, 2 fail (`hero-model`, `tour-still` staleness, expected). New `tests/home-b1.test.mjs`
+  (7 tests: five things, emergency line, links once each and tab order, line strengths, h1, no auto-rotation, no hover shadow);
+  `hero.test.mjs` timeline regex allows the new `.build__go` row.
+- check-site `/`: **PASS** (`.work/r9/b1/check-site.txt`). `node tools/contrast.mjs`: 0 FAIL. No sideways scroll (scrollW = width
+  at 390, 1100, 1280, 1440).
+- `flicker.mjs` (mean / blink mean), one run before and one after, while C2 was editing `stage.js` and `anchor.js`: 1440 light
+  459.8 / 69.7 -> 572.9 / 91.4 (worst phi 2.8 -> 5.6; 1617 -> 1325 frames sampled, the machine was busy); 1440 dark 360.1 / 47.3
+  -> 354.9 / 45.8; 390 light 553.7 / 64.8 -> 509.1 / 60.5. B1 changes no WebGL code (only the model's horizontal centre at 1280+
+  moves with the wider panel), so the light rise is most likely C2's in-progress stage edits plus noise: **C2 to re-measure** on
+  its final build. Owner asked for one before and one after run per tool, so I did not repeat it.
+- `hero-perf.mjs` (real GPU): 1280 render p90 phi3/6/7 1.2/1.6/1.3 -> 0.9/0.9/1.0 ms, draw calls 51/74/93 unchanged; 390
+  1.0/1.0/1.2 -> 0.9/0.9/0.9 ms. LCP (h1) 380 -> 488 ms at 1280 (bigger h1, one run each), 360 -> 372 ms at 390.
+
+Files: `demo/src/pages/index.html` (hero lede, `.build__go`), `demo/public/css/hero.css`, `demo/public/js/home.js`,
+`demo/tests/home-b1.test.mjs` (new), `demo/tests/hero.test.mjs` (one regex). Scratch: `.work/r9/b1/`.
+
+Not done: writer sign-off on the lede; `COPY.md` lede line (lead); the h1 at 1100-1279 (above); the `first`/`000` judgement
+(above). Full-page `shots.mjs` not run (owner asked for less Chrome); the first-screen pass at 1280 and 390, light and dark, is
+in `.work/shots/r9-b1/after2-*`.

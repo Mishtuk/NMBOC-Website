@@ -30,7 +30,7 @@ test('hero: h1 is real text, first; skip link is the first focusable and lands a
 });
 
 test('hero: timeline dots are real links in a labelled nav, one per phase card, 48 px targets', () => {
-  assert.match(hero, /<nav class="build__timeline" aria-label="Build phases">\s*<p class="build__cue"[^>]*>.*?<\/p>\s*<div class="build__rail">\s*<ol class="build__dots">/);
+  assert.match(hero, /<nav class="build__timeline" aria-label="Build phases">\s*<p class="build__cue"[^>]*>.*?<\/p>(<p class="build__go">.*?<\/p>)?\s*<div class="build__rail">\s*<ol class="build__dots">/);
   const dots = [...hero.matchAll(/<a class="build__dot" href="#phase-(\d)" aria-label="Phase \1: [^"]+"( aria-current="step")?>/g)].map((m) => Number(m[1]));
   assert.deepEqual(dots, [1, 2, 3, 4, 5, 6, 7]);
   for (let k = 1; k <= 7; k++) assert.match(hero, new RegExp(`<article class="build__step" id="phase-${k}" data-phase="${k}" aria-labelledby="phase-${k}-h">`));
