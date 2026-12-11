@@ -29,7 +29,7 @@ function apply(type, push) {
     li.classList.toggle('g-2x2', c === 'g-2x2'); li.classList.toggle('g-w2', c === 'g-w2');
     for (const src of li.querySelectorAll('source')) src.sizes = c ? '(min-width: 1100px) 50vw, (min-width: 640px) 33vw, 50vw' : '(min-width: 1100px) 25vw, (min-width: 640px) 33vw, 50vw';
   });
-  countEl.textContent = countLine(n, match.length);
+  if (countEl) countEl.textContent = countLine(n, match.length);   // the count sits in the generated filter row; a page loaded mid-build has none
   more.hidden = n >= match.length;
   more.textContent = moreLabel(match.length);
   empty.hidden = match.length > 0;

@@ -138,6 +138,19 @@ export const cleanNews = (items) => (Array.isArray(items) ? items : [])
   .filter((n) => n && /^\d{4}-\d\d-\d\d$/.test(n.date) && NEWS_HOSTS.test(n.url || '') && NEWS_TAG[n.type] && typeof n.title === 'string' && n.title)
   .sort((a, b) => b.date.localeCompare(a.date));
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "2026-11-02" -> "November 2, 2026" (the news card date) */
+export const longDate = (d) => { const [y, m, day] = String(d).split('-'); return `${MONTH[+m - 1]} ${+day}, ${y}`; };
+/** The post's shortcode from its URL (".../p/DgLGJ1Pm9fr/" -> "DgLGJ1Pm9fr"), "" when there is none. */
+export const postCode = (url) => (String(url).match(/\/p\/([\w-]+)/) || [])[1] || '';
+/**
+ * The post's OWN picture: the media.json entry named by news.json "image" whose sourcePage is this post's shortcode.
+ * Anything else (a stand-in, a photo from another post of the same job) is null: the post then shows no picture (r9 H1).
+ */
+export const ownImage = (n, media) => {
+  const code = postCode(n && n.url), e = code && n.image ? media.find((m) => m.slug === n.image) : null;
+  return e && e.sourcePage === code ? e : null;
+};
 /** "2026-11-25" -> "Nov 25, 2026" */
 export const shortDate = (d) => { const [y, m, day] = String(d).split('-'); return `${MON[+m - 1]} ${+day}, ${y}`; };
 /** "2026-11" -> "Nov 2026" */

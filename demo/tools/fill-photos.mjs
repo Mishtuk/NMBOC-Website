@@ -20,7 +20,7 @@ import { jobLine, coverOf, placeName, makeIndex } from '../public/js/viewer-core
 import { scopeIndex, panelPhotoHTML } from '../public/js/tour/photos.js';
 import { INITIAL, gridLead, brandKey, stateKey, countLine } from '../public/js/projects-core.js';
 import { staticTourUI } from '../public/js/tour/ui.js';
-import { newsEntries, NEWS_TAG, shortDate, shortMonth } from './seo-lib.mjs';
+import { newsEntries, NEWS_TAG, shortMonth, longDate, ownImage } from './seo-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -337,18 +337,19 @@ export function renderJobCards(body, { root, warn, media, jobs }) {
   const n = parseInt(a.n, 10);
   if (n > 0) rows = rows.slice(0, n);
   const by = new Map(media.map((e) => [e.slug, e]));
-  const cards = rows.map((r) => {
-    const job = jobs.find((j) => j.id === r.id);
-    const ps = (job?.photos || []).filter((p) => by.has(p.slug) && have(root, p.slug).length);
-    if (!ps.length) { warn(`jobcards: no photo for ${r.id}`); return ''; }
-    const top = Math.max(...ps.map((p) => +p.phase || 0));
-    const e = by.get((ps.find((p) => p.slug === job.cover) || ps.find((p) => (+p.phase || 0) === top)).slug);   // jobs.json "cover" wins over the latest-phase rule
-    const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
-    const pic = picture(e.slug, variants(root, e), e.alt || '', { w, h, sizes: a.desc === true ? JOB_SIZES : '(min-width: 820px) 40vw, 100vw' });
-    const d = phaseRow(r.phases || ps.map((p) => +p.phase || 0));   // the job page's own photo list (joblog.json), so card, log and rail agree
-    return `<li class="jobcard"><div class="frame" style="--ratio:4/3${focus(e)}">${pic}</div><div class="jobcard-b"><p class="label"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time> &middot; ${esc(r.status)}</p><h3><a href="/${esc(r.path)}">${esc(r.client)}, ${esc(r.town)},&nbsp;${esc(r.state)}<span class="vh">: photos</span></a></h3>${d}</div></li>`;
-  }).join('\n');
-  return `<ul class="jobcards">${cards}</ul>`;
+  return `<ul class="jobcards">${rows.map((r) => jobCard(r, { root, warn, by, jobs, desc: a.desc === true })).join('\n')}</ul>`;
+}
+/** One r8 G5 job card from a joblog.json row (Home, Tour, and a news post's "See this job"). */
+export function jobCard(r, { root, warn = () => {}, by, jobs, desc = false }) {
+  const job = jobs.find((j) => j.id === r.id);
+  const ps = (job?.photos || []).filter((p) => by.has(p.slug) && have(root, p.slug).length);
+  if (!ps.length) { warn(`jobcards: no photo for ${r.id}`); return ''; }
+  const top = Math.max(...ps.map((p) => +p.phase || 0));
+  const e = by.get((ps.find((p) => p.slug === job.cover) || ps.find((p) => (+p.phase || 0) === top)).slug);   // jobs.json "cover" wins over the latest-phase rule
+  const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
+  const pic = picture(e.slug, variants(root, e), e.alt || '', { w, h, sizes: desc ? JOB_SIZES : '(min-width: 820px) 40vw, 100vw' });
+  const d = phaseRow(r.phases || ps.map((p) => +p.phase || 0));   // the job page's own photo list (joblog.json), so card, log and rail agree
+  return `<li class="jobcard"><div class="frame" style="--ratio:4/3${focus(e)}">${pic}</div><div class="jobcard-b"><p class="label"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time> &middot; ${esc(r.status)}</p><h3><a href="/${esc(r.path)}">${esc(r.client)}, ${esc(r.town)},&nbsp;${esc(r.state)}<span class="vh">: photos</span></a></h3>${d}</div></li>`;
 }
 const placeCell = (r) => `${esc(r.town)},&nbsp;${esc(r.state)}`;
 export function jobLogTable(rows) {
@@ -385,47 +386,34 @@ ${tr}
 </tbody></table></div>`;
 }
 
-// News reels (round 3 #8): each post is a vertical 9:16 card like an Instagram Reel, a still photo (news.json "image" = a media.json slug) under a
-// dark scrim, the date and type on top, the title and one line at the bottom, and a "View post" link out to the Instagram post. Every value escaped;
-// only allowlisted https social links render (cleanNews). A post with no usable image gets a plain dark card, never an invented photo.
-const ARROW_OUT = '<svg class="reel-ext" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 3h7v7M13 3 4 12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
-export function renderReels(posts, ctx, { sizes = '50vw', eagerFirst = 0, slide = false } = {}) {
-  const tag = slide ? 'div' : 'li';   // the Home slider: group-role slides ("n of 8"), not list items
-  const all = ctx.newsMedia || loadMedia(ctx.root, true);
-  const lis = posts.map((p, i) => {
-    const e = all.find((m) => m.slug === p.image);
-    const ws = e ? variants(ctx.root, e) : [];
-    const pic = ws.length ? picture(e.slug, ws, e.alt || '', { w: e.width || 480, h: e.height || 640, sizes, eager: i < eagerFirst }) : '';
-    const fx = e ? focus(e).slice(1) : '';
-    const sl = slide ? ` role="group" aria-roledescription="slide" aria-label="${i + 1} of ${posts.length}"` : '';
-    return `<${tag} class="reel${pic ? '' : ' reel-ph'}" data-type="${esc(p.type)}"${sl}${fx ? ` style="${fx}"` : ''}><article><div class="reel-img">${pic}</div>`
-      + `<p class="reel-top"><time datetime="${esc(p.date)}">${esc(shortDate(p.date))}</time><span class="reel-chip">${esc(NEWS_TAG[p.type])}</span></p>`
-      + `<div class="reel-bot"><h3>${esc(p.title)}</h3>${p.text ? `<p>${esc(p.text)}</p>` : ''}`
-      + (p.path ? `<a class="reel-link" href="/${esc(p.path)}">View post<span class="vh">: ${esc(p.title)}, ${esc(shortDate(p.date))}</span></a>`
-        : `<a class="reel-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View post<span class="vh">: ${esc(p.title)} (opens in a new tab)</span>${ARROW_OUT}</a>`) + `</div></article></${tag}>`;
-  });
-  return lis.join('\n');
+// News card (r9 H1, markup contract in docs/review/r9/log.md A3): picture, then the date and kind, then the title as the link to the post's
+// page. Only the post's OWN picture (seo-lib ownImage): a post without one gets no card here (the News page lists it as a text row).
+// A square graphic (or square photo) is li.ncard--sq: whole in a 1:1 frame, never cropped. No text on the photo, no description line.
+export const NEWS_KIND = (t) => (t === 'project' ? 'Project update' : NEWS_TAG[t]);
+export const isSquare = (e) => e.width > 0 && e.height > 0 && Math.abs(e.width / e.height - 1) < 0.05;
+/** Shown whole, never cropped or bled: a square picture, or a downloaded post cover (category news: often a graphic, a logo or a collage). */
+export const isGraphic = (e) => isSquare(e) || e.category === 'news';
+export const NEWS_SIZES = '(min-width: 1100px) 24rem, (min-width: 640px) 46vw, 100vw';
+export function newsCard(p, ctx, { sizes = NEWS_SIZES, eager = false, more = false } = {}) {
+  const e = ownImage(p, ctx.newsMedia ||= loadMedia(ctx.root, true));
+  const ws = e ? variants(ctx.root, e) : [];
+  if (!ws.length) return '';
+  const pic = picture(e.slug, ws, e.alt || '', { w: e.width || 480, h: e.height || 360, sizes, eager });
+  const fx = focus(e).slice(1);
+  return `<li class="ncard${isGraphic(e) ? ' ncard--sq' : ''}" data-type="${esc(p.type)}"${more ? ' data-more hidden="until-found"' : ''}><div class="ncard-img"${fx ? ` style="${fx}"` : ''}>${pic}</div>`
+    + `<p class="ncard-meta"><time datetime="${esc(p.date)}">${esc(longDate(p.date))}</time> · ${esc(NEWS_KIND(p.type))}</p><h3 class="ncard-t"><a href="/${esc(p.path)}">${esc(p.pageTitle || p.title)}</a></h3></li>`;
 }
 
-// [[news n=8 row]] -> the Home news slider: the newest n reels as a draggable looping slider with one dot per slide (js/reels.js wires it; without
-// script it is a plain scrollable row and the dots stay hidden).
-// [[news month=2026-11]] -> the reels of one month as a grid (the News page); a bare [[news n=3]] is the same grid, newest n.
+// [[news n=8 row]] -> the Home news row: the newest n posts that have their own picture, as news cards (track B lays out the row and its buttons).
+// A post whose picture is already on the page (a Latest jobs cover, a slideshow) is left out, never given another picture.
 export function renderNews(body, ctx) {
   const a = parseMarker(body);
   let items = [];
   try { items = JSON.parse(fs.readFileSync(path.join(ctx.root, '..', 'data', 'news.json'), 'utf8')); } catch { ctx.warn('news: data/news.json missing'); return ''; }
   const n = parseInt(a.n, 10) > 0 ? parseInt(a.n, 10) : 6;
-  let posts = newsEntries(items);
-  if (typeof a.month === 'string') posts = posts.filter((p) => p.date.startsWith(a.month));
-  else posts = posts.slice(0, n);
-  if (!posts.length) return '<p class="pg-empty">No posts to show yet.</p>';
-  if (a.row) {
-    const dots = posts.map((p, i) => `<button type="button" aria-label="Go to news post ${i + 1} of ${posts.length}"></button>`).join('');
-    return `<div class="reels-row" data-reels><div class="reels-view" role="region" aria-roledescription="carousel" aria-label="Recent news posts" tabindex="0">`
-      + `<div class="reels reels-scroll" aria-live="off">${renderReels(posts, ctx, { sizes: '(min-width: 820px) 17rem, 78vw', slide: true })}</div></div>`
-      + `<div class="reels-dots" hidden>${dots}</div></div>`;
-  }
-  return `<ul class="reels reels-grid">${renderReels(posts, ctx, { sizes: '(min-width: 1100px) 20vw, (min-width: 820px) 25vw, 50vw', eagerFirst: a.first ? 4 : 0 })}</ul>`;
+  const used = ctx.used || new Set();
+  const cards = newsEntries(items).filter((p) => !used.has(p.image)).map((p) => newsCard(p, ctx)).filter(Boolean).slice(0, n);
+  return cards.length ? `<ul class="ncards">${cards.join('\n')}</ul>` : '<p class="pg-empty">No posts to show yet.</p>';
 }
 
 // [[tourphoto b=A p=6]] -> the tour panel's photo figure for that store type + phase (r7 K12): the default view's photo is in the page
@@ -460,7 +448,8 @@ export function fillPhotos(html, opts = {}) {
   const ctx = { root, media: opts.media || loadMedia(root), tour: opts.tour ?? readTour(root), jobs: opts.jobs ?? readJobs(root), warn: opts.warn || ((m) => console.warn(m)) };
   return fillBuildValues(html, opts).replace(/\[\[gallery-filters\]\]/g, () => renderFilters(renderGallery(ctx), { brands: loadBrands(root), states: readJson(path.join(root, '..', 'data', 'states.json'), {}) })).replace(/\[\[gallery\]\]/g, () => renderGallery(ctx)).replace(/\[\[photo\b([^\]]*)\]\]/g, (m, body) => renderMarker(body, ctx)).replace(/\[\[slides\b([^\]]*)\]\]/g, (m, body) => renderSlides(body, ctx)).replace(/\[\[brands\b([^\]]*)\]\]/g, (m, body) => renderBrands(body, ctx))
     .replace(/\[\[tourui part=(\w+)\]\]/g, (m, part) => (ctx.tour ? staticTourUI(ctx.tour, part) : '')).replace(/\[\[tourphoto\b([^\]]*)\]\]/g, (m, body) => renderTourPhoto(body, ctx))
-    .replace(/\[\[jobcards\b([^\]]*)\]\]/g, (m, body) => renderJobCards(body, ctx)).replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[examples\b([^\]]*)\]\]/g, (m, body) => renderExamples(body, ctx)).replace(/\[\[areas\]\]/g, () => renderAreas(ctx)).replace(/\[\[news\b([^\]]*)\]\]/g, (m, body) => renderNews(body, ctx));
+    .replace(/\[\[jobcards\b([^\]]*)\]\]/g, (m, body) => renderJobCards(body, ctx)).replace(/\[\[joblog\b([^\]]*)\]\]/g, (m, body) => renderJobLog(body, ctx)).replace(/\[\[examples\b([^\]]*)\]\]/g, (m, body) => renderExamples(body, ctx)).replace(/\[\[areas\]\]/g, () => renderAreas(ctx))
+    .replace(/\[\[news\b([^\]]*)\]\]/g, (m, body, at, page) => renderNews(body, { ...ctx, used: new Set([...page.matchAll(/\/media\/([\w.-]+?)-\d+\.webp/g)].map((x) => x[1])) }));   // last: the news row never repeats a photo already on the page
 }
 
 function readJobs(root) {

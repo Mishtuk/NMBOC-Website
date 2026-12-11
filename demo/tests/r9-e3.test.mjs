@@ -1,0 +1,184 @@
+// r9 order E3 (track E): H1 News page, Home news row markup, H2 news post pages, H22 slideshows (E part), and the Projects
+// console TypeError found by check-site (projects.js ran on a page whose filter row was not filled in yet).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { newsEntries, readData, ownImage } from '../tools/seo-lib.mjs';
+import { buildModels, renderNewsItemPage, renderNewsPage, NEWS_FIRST, PUBLIC } from '../tools/seo-pages.mjs';
+
+const read = (f) => fs.readFileSync(path.join(PUBLIC, f), 'utf8');
+const media = readData('media.json');
+const rows = newsEntries(readData('news.json'));
+const news = read('news.html');
+const main = (h) => h.slice(h.indexOf('<main'), h.indexOf('</main>'));
+
+test('H1: News opens on "Project updates" cards, then "Company news" text rows; every post exactly once, none added', () => {
+  const m = main(news);
+  const h2 = [...m.matchAll(/<h2 id="([^"]+)"[^>]*>([^<]*)</g)].map((x) => x[2]);
+  assert.deepEqual(h2.slice(0, 2), ['Project updates', 'Company news']);
+  const cards = [...m.matchAll(/<li class="ncard[^"]*" data-type="(\w+)"/g)].map((x) => x[1]);
+  const text = [...m.matchAll(/<li data-type="(\w+)"><time/g)].map((x) => x[1]);
+  assert.equal(cards.length + text.length, rows.length, 'count equals the news data');
+  assert.ok(cards.every((t) => t === 'project'), 'cards are Project posts');
+  assert.equal(cards.length, rows.filter((r) => r.type === 'project' && ownImage(r, media)).length);
+  assert.equal(text.filter((t) => t !== 'project').length, rows.filter((r) => r.type !== 'project').length);
+  const links = [...m.matchAll(/<a href="\/(news\/[^"]+)">/g)].map((x) => x[1]);
+  assert.deepEqual([...links].sort(), rows.map((r) => r.path).sort(), 'each post links its own page once');
+  assert.ok(m.indexOf('id="n-proj"') < m.indexOf('id="n-co"'));
+});
+
+test('H1: first 12 cards shown, the rest hidden="until-found" behind a real 48 px "Show all N project updates" button and a polite count', () => {
+  const cards = [...news.matchAll(/<li class="ncard[^"]*"[^>]*>/g)].map((x) => x[0]);
+  assert.ok(cards.length > NEWS_FIRST && NEWS_FIRST === 12);
+  cards.forEach((c, i) => assert.equal(c.includes('hidden="until-found"'), i >= 12, `card ${i + 1}`));
+  assert.match(news, new RegExp(`<button type="button" class="btn btn-2" data-show-more>Show all ${cards.length} project updates</button>`));
+  assert.match(news, new RegExp(`<p class="fcount" data-more-count aria-live="polite">Showing 12 of ${cards.length} project updates</p>`));
+  const js = fs.readFileSync(path.join(PUBLIC, 'js', 'news.js'), 'utf8');
+  assert.match(js, /querySelector\('a'\)\?\.focus\(\)/, 'focus moves to the first new card');
+  assert.match(js, /beforematch/, 'find-in-page reveals them all');
+  assert.match(fs.readFileSync(path.join(PUBLIC, 'css', 'site.css'), 'utf8'), /\.btn\s*\{[^}]*min-height:\s*(48px|var\(--tap\))/, '.btn is 48 px');
+});
+
+test('H1: a card shows only its own post\'s picture; a square one is .ncard--sq; no play glyph, View post, description, gradient', () => {
+  for (const [, slug, href] of news.matchAll(/<li class="ncard[^"]*"[^>]*><div class="ncard-img"[^>]*><picture><source[^>]*><img src="\/media\/([\w-]+?)-\d+\.webp"[\s\S]*?<a href="\/([^"]+)">/g)) {
+    const post = rows.find((r) => r.path === href);
+    assert.equal(ownImage(post, media)?.slug, slug, `${href}: own picture`);
+  }
+  for (const [, cls, slug] of news.matchAll(/<li class="(ncard[^"]*)"[^>]*><div class="ncard-img"[^>]*><picture><source[^>]*><img src="\/media\/([\w-]+?)-\d+\.webp"/g)) {
+    const e = media.find((x) => x.slug === slug);
+    assert.equal(cls.includes('ncard--sq'), Math.abs(e.width / e.height - 1) < 0.05 || e.category === 'news', slug);   // square, or a post cover (often a graphic): whole
+  }
+  const m = main(news);
+  for (const bad of [/View post/, /play/i, /reel/, /gradient/, /class="ncard-d/]) assert.doesNotMatch(m, bad);
+  assert.equal((m.match(/<p class="ncard-meta"><time datetime="\d{4}-\d\d-\d\d">[A-Z][a-z]+ \d{1,2}, \d{4}<\/time> · Project update<\/p>/g) || []).length,
+    (m.match(/class="ncard[ "]/g) || []).length);
+});
+
+test('H1: a Project post with no own picture becomes a text row (fixture); company rows carry date, type and title link only', () => {
+  const models = buildModels();
+  const items = [{ date: '2026-11-02', type: 'project', title: 'No picture job', text: 't', url: 'https://www.instagram.com/nmboc_/p/QQ/', job: null, image: 'comp-floor-glass' },
+    { date: '2026-11-01', type: 'team', title: 'Team <b>day</b>', text: 't', url: 'https://www.instagram.com/nmboc_/p/QR/', job: null, image: null }];
+  const html = renderNewsPage({ ...models.news, items }, models);
+  assert.doesNotMatch(html, /class="ncard/);
+  assert.match(html, /<li data-type="project"><time datetime="2026-11-02">Nov 2<\/time><span class="nl-type">Project update<\/span><a href="\/news\/no-picture-job.html">No picture job<\/a><\/li>/);
+  assert.match(html, /<h3 class="nl-m">November 2026<\/h3>/);
+  assert.ok(html.includes('Team &#60;b&#62;day') && !html.includes('<b>day'));
+});
+
+test('Home row: [[news n=8 row]] emits the H1 card markup (B4 lays it out)', () => {
+  const home = read('index.html');
+  const at = home.indexOf('<ul class="ncards">');
+  assert.ok(at > 0 && home.indexOf('id="news-h"') < at);
+  const row = home.slice(at, home.indexOf('</ul>', at));
+  assert.equal((row.match(/<li class="ncard/g) || []).length, 8);
+  assert.doesNotMatch(row, /View post|reel/);
+});
+
+test('H2: news post pages: "More news" with Newer / Older, same-type links, no facts row, no "Before and after", A3 pair; square graphic whole', () => {
+  const models = buildModels();
+  for (const m of models.newsItems) {
+    const html = read(m.path);
+    assert.doesNotMatch(html, /<h2[^>]*>Before and after/, m.path);
+    assert.doesNotMatch(html, /class="facts/, m.path);
+    assert.match(html, /<h2 id="ni-more">More news<span class="vh">/);
+    if (m.newer) assert.ok(html.includes(`<span class="label">Newer</span> <a class="arrow-link" href="/${m.newer.path}">`), m.path);
+    if (m.older) assert.ok(html.includes(`<span class="label">Older</span> <a class="arrow-link" href="/${m.older.path}">`), m.path);
+    assert.match(html, /<nav class="next2" aria-labelledby="ni-next"><div class="wrap"><h2 id="ni-next">Where to next\?<\/h2><ul class="link-row"><li><a class="arrow-link" href="\/news.html">All news<\/a><\/li><li><a class="arrow-link" href="\/projects.html">All projects<\/a><\/li><\/ul><\/div><\/nav>/);
+    assert.doesNotMatch(html, /class="wrap next-pair/);
+    if (m.photo) assert.equal(m.photo.slug, ownImage(rows.find((r) => r.path === m.path), media).slug, 'own picture only');
+    if (m.photo?.square) assert.match(html, /<div class="offset-fig ni-sq"><div class="frame" style="--ratio:1\/1;/);
+    if (m.photo && !m.photo.square) assert.doesNotMatch(html, /ni-sq/);
+    const same = rows.filter((r) => r.type === m.type && r.path !== m.path).slice(0, 3).filter((r) => r.path !== m.newer?.path && r.path !== m.older?.path);
+    for (const r of same) assert.ok(html.includes(`<li><a class="arrow-link" href="/${r.path}">`), `${m.path} -> ${r.path}`);
+  }
+  const sq = models.newsItems.filter((m) => m.photo?.square);
+  assert.ok(sq.length >= 3, 'square graphics exist to test');
+  assert.match(fs.readFileSync(path.join(PUBLIC, 'css', 'seo-pages.css'), 'utf8'), /\.offset > \.offset-fig\.ni-sq \{ margin-inline: 0; \}[\s\S]*\.ni-sq \.frame img \{ object-fit: contain; \}/);
+});
+
+test('H2: a post that names a job with a page shows the G5 job card under "See this job"', () => {
+  const models = buildModels();
+  const withJob = models.newsItems.filter((m) => m.job);
+  assert.ok(withJob.length >= 3);
+  for (const m of withJob) {
+    const html = read(m.path);
+    assert.match(html, /<h2 id="ni-job">See this job<span class="vh">/, m.path);
+    const sec = html.slice(html.indexOf('id="ni-job"'), html.indexOf('id="ni-more"'));
+    assert.match(sec, /<li class="jobcard">[\s\S]*<p class="pl-row"><span class="pl" role="img"/);
+    assert.ok(sec.includes(`href="/${m.job.path}"`));
+  }
+  const none = models.newsItems.find((m) => !m.job);
+  assert.doesNotMatch(renderNewsItemPage(none, models), /ni-job/);
+});
+
+test('H2: below 640 the current crumb and its separator are hidden on pages with 3+ crumbs (news post, job, brand, state)', () => {
+  const css = fs.readFileSync(path.join(PUBLIC, 'css', 'seo-pages.css'), 'utf8');
+  assert.match(css, /@media \(max-width: 639px\) \{ \.crumbs li:nth-child\(n\+3\)\[aria-current\] \{ display: none; \} \}/);
+  assert.match(css, /\.crumbs li \+ li::before/, 'the separator is drawn by the current li itself, so it goes with it');
+  for (const dir of ['news', 'projects', 'brands', 'where-we-build']) {
+    const f = fs.readdirSync(path.join(PUBLIC, dir)).find((x) => x.endsWith('.html'));
+    assert.match(read(`${dir}/${f}`), /<nav class="crumbs" aria-label="Breadcrumb"><ol><li>.*?<\/li><li>.*?<\/li><li aria-current="page">/, dir);
+  }
+});
+
+test('news.json image ties: the post\'s own picture or null; never a stand-in', () => {
+  for (const n of readData('news.json')) if (n.image !== null) assert.ok(ownImage(n, media), `${n.title}: ${n.image}`);
+  for (const code of ['DaN5iXKDlX6', 'DVtm3BHDlON']) assert.equal(readData('news.json').find((n) => n.url.includes(code)).image, null, 'a video still with a play glyph is no picture');
+  const proj = news.slice(news.indexOf('id="n-proj"'), news.indexOf('id="n-co"'));
+  assert.match(proj, /<li data-type="project"><time datetime="2026-03-10">Mar 10<\/time><span class="nl-type">Project update<\/span><a href="\/news\/new-ross-store-opens-in-lake-grove-ny.html">/, 'a Project post with no own picture is a text row under the cards');
+});
+
+// ---- H22 slides (E part): drive slides.js with a tiny fake DOM; record every timer it sets ----
+async function slideshow(reduce) {
+  const timers = [], obs = [];
+  const el = (extra = {}) => ({ hidden: false, dataset: {}, style: { setProperty() {}, transform: '' }, classList: { add() {}, remove() {}, toggle() {} },
+    addEventListener() {}, setAttribute() {}, toggleAttribute() {}, querySelector: () => null, querySelectorAll: () => [], ...extra });
+  const slides = [el({ dataset: { slug: 'a' } }), el({ dataset: { slug: 'b' } })];
+  const root = el({ dataset: { play: 'loop' }, closest: () => null, matches: () => false, getClientRects: () => [1],
+    querySelector: (q) => (q === '.slides-vp' || q === '.slides-track' ? el() : null), querySelectorAll: (q) => (q.includes('.slide') ? slides : []) });
+  const g = globalThis, saved = { document: g.document, matchMedia: g.matchMedia, IntersectionObserver: g.IntersectionObserver, setTimeout: g.setTimeout, clearTimeout: g.clearTimeout };
+  g.document = { hidden: false, addEventListener() {}, querySelectorAll: (q) => (q === '[data-slides]' ? [root] : []) };
+  g.matchMedia = () => ({ matches: reduce, addEventListener() {} });
+  g.IntersectionObserver = class { constructor(cb) { obs.push(cb); } observe() {} };
+  g.setTimeout = (fn, ms) => { timers.push(ms); return timers.length; };
+  g.clearTimeout = () => {};
+  await import(`../public/js/slides.js?${reduce}-${Math.random()}`);
+  // obs[0] = "near" (warms the next photos), obs[1] = "seen" (on screen, threshold 0.5)
+  return { timers, seen: (v) => obs[1]([{ target: root, isIntersecting: v }]), restore: () => Object.assign(g, saved) };
+}
+
+test('H22: a loop never advances under reduced motion, even on screen', async () => {
+  const s = await slideshow(true);
+  try { s.seen(true); assert.deepEqual(s.timers, []); } finally { s.restore(); }
+});
+
+test('H22: a loop runs only while on screen; first change after 6.5 s; crossfade unchanged', async () => {
+  const s = await slideshow(false);
+  try {
+    assert.deepEqual(s.timers, [], 'nothing scheduled before it is seen');
+    s.seen(false); assert.deepEqual(s.timers, [], 'off screen: no timer');
+    s.seen(true); assert.deepEqual(s.timers, [6500], 'on screen: one change in 6.5 s');
+  } finally { s.restore(); }
+  assert.match(fs.readFileSync(path.join(PUBLIC, 'js', 'slides-core.js'), 'utf8'), /LOOP_MS = 6500;[\s\S]*LOOP_FADE_MS = 1200;/);
+});
+
+test('H22: no slideshow in the Home hero', () => {
+  const home = read('index.html');
+  const hero = home.slice(home.indexOf('<main'), home.indexOf('</section>', home.indexOf('<main')));
+  assert.doesNotMatch(hero, /data-slides|data-play/);
+});
+
+// ---- Projects: check-site saw "TypeError: Cannot set properties of null (setting 'textContent')" ----
+// Cause: since E2 the photo count lives in the generated filter row ([[gallery-filters]]). build.mjs writes projects.html first with
+// the marker unfilled (stamp, then fill-photos), so a page load during a build had no [data-count] and projects.js threw at load.
+test('Projects: projects.js loads without error when the filter row is not on the page (no [data-count])', async () => {
+  const el = () => ({ hidden: false, textContent: '', dataset: {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] });
+  const g = globalThis, saved = { document: g.document, matchMedia: g.matchMedia, addEventListener: g.addEventListener, history: g.history, location: g.location };
+  g.document = { querySelector: (s) => (s === '[data-count]' || s === '[data-clear]' ? null : el()), querySelectorAll: () => [] };
+  g.matchMedia = () => ({ matches: false, addEventListener() {} });
+  g.addEventListener = () => {};
+  g.history = { pushState() {}, replaceState() {} };
+  g.location = { hash: '', search: '', pathname: '/projects.html' };
+  try { await assert.doesNotReject(import(`../public/js/projects.js?nocount-${Math.random()}`)); } finally { Object.assign(g, saved); }
+});

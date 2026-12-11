@@ -5,9 +5,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { esc, urlOf, readData, DEFAULT_OG_IMAGE, NEWS_TAG, newsEntries, shortDate, slugify, sourceOf } from './seo-lib.mjs';
+import { esc, urlOf, readData, DEFAULT_OG_IMAGE, NEWS_TAG, newsEntries, shortDate, slugify, sourceOf, ownImage } from './seo-lib.mjs';
 import { gridLead } from '../public/js/projects-core.js';
-import { brandTile, renderReels, loadMedia, variants } from './fill-photos.mjs';
+import { brandTile, loadMedia, variants, newsCard, isGraphic, jobCard, NEWS_KIND } from './fill-photos.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const PUBLIC = path.resolve(here, '..', 'public');
@@ -110,19 +110,19 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
   return { photos, jobs: jobModels, states: stateModels, brands: brandModels, news: newsModel, newsItems, tour, all: [...jobModels, ...stateModels, ...brandModels, newsModel, ...newsItems] };
 }
 
-/** One page per news post (/news/<slug>.html): unique title (newsEntries), cover photo from media.json, link to the job page when the post is about a job. */
+/** One page per news post (/news/<slug>.html): unique title (newsEntries), the post's OWN picture or none (r9 H1), the job when the post is about one. */
 export function newsItemModels(news, jobModels, root = PUBLIC) {
   const media = loadMedia(root, true), rows = newsEntries(news);
   return rows.map((n, i) => {
-    const e = media.find((m) => m.slug === n.image), ws = e ? variants(root, e) : [];
-    const photo = ws.length ? { slug: e.slug, w: ws, width: e.width, height: e.height, alt: e.alt || '', fx: e.focal ? e.focal.x * 100 : 50, fy: e.focal ? e.focal.y * 100 : 50 } : null;
+    const e = ownImage(n, media), ws = e ? variants(root, e) : [];
+    const photo = ws.length ? { slug: e.slug, w: ws, width: e.width, height: e.height, alt: e.alt || '', square: isGraphic(e), fx: e.focal ? e.focal.x * 100 : 50, fy: e.focal ? e.focal.y * 100 : 50 } : null;
     const big = photo && bigVariant(photo, root);
     const job = n.job ? jobModels.find((j) => j.id === n.job) || null : null;
     const src = sourceOf(n.url), ref = (x) => (x ? { path: x.path, title: x.pageTitle } : null);
     const base = `${n.text} From NMBOC's ${src} post of ${shortDate(n.date)}.`, desc = base.length + 52 <= 155 ? `${base} NMBOC builds retail stores from Ivyland, PA.` : base;
     return {
       kind: 'newsitem', id: n.slug, slug: n.slug, path: n.path, name: n.pageTitle, pageTitle: n.pageTitle, date: n.date, type: n.type, text: n.text, url: n.url, source: src, job, photo, image: big,
-      newer: ref(rows[i - 1]), older: ref(rows[i + 1]), title: `${n.pageTitle} | NMBOC`, desc,
+      newer: ref(rows[i - 1]), older: ref(rows[i + 1]), same: rows.filter((x) => x !== n && x.type === n.type).slice(0, 3).map(ref), title: `${n.pageTitle} | NMBOC`, desc,
       ogImage: big ? big.path : DEFAULT_OG_IMAGE, images: big ? [big] : [], lastmodFiles: ['data/news.json'],
       trail: [{ name: 'Home', path: '' }, { name: 'News', path: 'news.html' }, { name: n.pageTitle }],
     };
@@ -418,16 +418,17 @@ ${foot}`;
 }
 
 /** Month groups, newest first. Rows come from cleanNews (allowlisted links only); a Project post with a job on this site links to the job page. */
-export function newsGroups(items, jobs = []) {
+export function newsGroups(items, jobs = []) { return byMonth(newsEntries(items), jobs); }
+const byMonth = (rows, jobs = []) => {
   const groups = new Map();
-  for (const n of newsEntries(items)) {
+  for (const n of rows) {
     const ym = n.date.slice(0, 7);
     if (!groups.has(ym)) groups.set(ym, []);
     const job = n.job && jobs.find((j) => j.id === n.job);
     groups.get(ym).push({ ...n, jobPath: job ? job.path : null });
   }
-  return [...groups].map(([ym, rows]) => ({ ym, label: monthName(ym), rows }));
-}
+  return [...groups].map(([ym, list]) => ({ ym, label: monthName(ym), rows: list }));
+};
 
 /** Type chips for the News page: only types that have a post, in NEWS_TAG order. Default state: nothing pressed, every post shown. */
 export function renderNewsFilters(rows) {
@@ -436,61 +437,105 @@ export function renderNewsFilters(rows) {
   return `<div class="wrap filters2" data-filters><div class="chips" role="group" aria-labelledby="f-type"><span class="chips-l" id="f-type">Type</span>${chips}</div><p class="fcount" data-count role="status">Showing ${rows.length} ${rows.length === 1 ? 'post' : 'posts'}</p><button type="button" class="btn-link" data-clear hidden>Clear filters</button></div>`;
 }
 
+export const NEWS_FIRST = 12;   // project cards shown before "Show all"
+const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** A ruled text row: date, type, title as the link (no image, no "View post"). */
+const newsRow = (p) => `<li data-type="${esc(p.type)}"><time datetime="${esc(p.date)}">${MON3[+p.date.slice(5, 7) - 1]} ${+p.date.slice(8, 10)}</time><span class="nl-type">${esc(NEWS_KIND(p.type))}</span><a href="/${esc(p.path)}">${esc(p.pageTitle)}</a></li>`;
+/** Text rows grouped by month (h3 month labels). */
+const newsList = (rows) => byMonth(rows).map((g) => `<div class="nl-month"><h3 class="nl-m">${esc(g.label)}</h3><ul class="nlist">
+${g.rows.map(newsRow).join('\n')}
+</ul></div>`).join('\n');
+
+/**
+ * r9 H1 News page. "Project updates" first: Project posts with their own picture as news cards (A3 markup), the first 12 shown, the rest in
+ * the DOM with hidden="until-found" (Ctrl+F finds them) behind a real "Show all" button (js/news.js). A Project post with no own picture is a
+ * text row under the cards. Then "Company news": every other post as a ruled text list by month. Every post appears exactly once.
+ */
 export function renderNewsPage(n, all) {
-  const groups = newsGroups(n.items, all.jobs);
-  let seen = 0;   // the first row of reels loads at once, the rest lazily
-  const body = groups.map((g) => {
-    const lis = renderReels(g.rows, { root: all.root || PUBLIC }, { sizes: '(min-width: 1100px) 20vw, (min-width: 820px) 25vw, 50vw', eagerFirst: Math.max(0, 4 - seen) });
-    seen += g.rows.length;
-    return `<section class="sec" aria-labelledby="n-${g.ym}">
+  const rows = newsEntries(n.items);
+  const ctx = { root: all.root || PUBLIC };
+  const proj = rows.filter((p) => p.type === 'project');
+  const cards = [], plain = [];
+  for (const p of proj) { const c = newsCard(p, ctx, { eager: cards.length < 3, more: cards.length >= NEWS_FIRST }); (c ? cards : plain).push(c || p); }
+  const company = rows.filter((p) => p.type !== 'project');
+  const more = cards.length > NEWS_FIRST;
+  const projSec = proj.length ? `<section class="sec n-sec" aria-labelledby="n-proj" data-news-sec>
 <div class="wrap">
-<h2 id="n-${g.ym}" class="label">${esc(g.label)}</h2>
-<ul class="reels reels-grid">
-${lis}
-</ul>
+<h2 id="n-proj">Project updates</h2>
+${cards.length ? `<ul class="ncards">
+${cards.join('\n')}
+</ul>` : ''}${more ? `
+<div class="n-more"><button type="button" class="btn btn-2" data-show-more>Show all ${cards.length} project updates</button><p class="fcount" data-more-count aria-live="polite">Showing ${NEWS_FIRST} of ${cards.length} project updates</p></div>` : ''}${plain.length ? `
+<div class="nl">${newsList(plain)}</div>` : ''}
 </div>
-</section>`;
-  }).join('\n');
+</section>` : '';
+  const coSec = company.length ? `<section class="sec n-sec" aria-labelledby="n-co" data-news-sec>
+<div class="wrap">
+<h2 id="n-co">Company news</h2>
+<div class="nl">${newsList(company)}</div>
+</div>
+</section>` : '';
   return `${head(n)}<div class="wrap sp-head head-plain sig">
 ${crumbs(n.trail)}
 <h1>News</h1>
 <p class="lede">Project updates, events and team news, from NMBOC's own Instagram posts.</p>
 </div>
-${groups.length ? renderNewsFilters(groups.flatMap((g) => g.rows)) + body : '<div class="wrap"><p class="pg-empty">No posts to show yet.</p></div>'}
+${rows.length ? renderNewsFilters(rows) + projSec + coSec : '<div class="wrap"><p class="pg-empty">No posts to show yet.</p></div>'}
 ${nextPair}
 <script type="module" src="/js/news.js"></script>
 ${foot}`;
 }
 
-/** News post page: the post in our words, its cover photo, the original public post, the job page when it is about a job, newer / older post. */
-export function renderNewsItemPage(m) {
-  const ratio = m.photo ? Math.min(1.6, Math.max(0.8, (m.photo.width || 4) / (m.photo.height || 3))).toFixed(3) : '1.333';
-  const jobLink = m.job ? `<p class="sp-links"><a class="arrow-link" href="/${esc(m.job.path)}">See the project: ${esc(m.job.name)}</a></p>` : '';
-  const facts = [['Posted', shortDate(m.date)], ['Type', NEWS_TAG[m.type]], ['Source', m.source]].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="word">${esc(v)}</dd></div>`).join('');
+/** A3 "Where to next?" pair (contract in docs/review/r9/log.md A3). */
+const next2 = (id, links) => `<nav class="next2" aria-labelledby="${id}"><div class="wrap"><h2 id="${id}">Where to next?</h2><ul class="link-row">${links.map(([href, t]) => `<li><a class="arrow-link" href="${esc(href)}">${esc(t)}</a></li>`).join('')}</ul></div></nav>`;
+
+/**
+ * r9 H2 news post page: the post in our words, its own picture (a square graphic sits whole in a square frame inside the grid; only a photo
+ * bleeds), the original post, the job's card under "See this job" when the post names a job with a page, then "More news": Newer, Older and
+ * up to 3 more posts of the same type.
+ */
+export function renderNewsItemPage(m, all = null) {
+  const ph = m.photo, sq = ph && ph.square;
+  const ratio = ph ? (sq ? '1/1' : Math.min(1.6, Math.max(0.8, (ph.width || 4) / (ph.height || 3))).toFixed(3)) : '1.333';
   const text = `${crumbs(m.trail)}
 <p class="label"><time datetime="${esc(m.date)}">${esc(shortDate(m.date))}</time> ${SEP} ${esc(NEWS_TAG[m.type])}</p>
 <h1>${esc(m.pageTitle)}</h1>
 <p class="lede">${esc(m.text)}</p>
-<dl class="facts job-facts">${facts}</dl>
-<p>${ext(m.url, `View the original post on ${m.source}`, m.pageTitle)}</p>${jobLink}`;
-  const nav = [['Newer post', m.newer], ['Older post', m.older]].filter(([, x]) => x)
-    .map(([k, x]) => `<li><span class="label">${k}</span><a class="arrow-link" href="/${esc(x.path)}">${esc(x.title)}</a></li>`).join('\n');
+<p>${ext(m.url, `View the original post on ${m.source}`, m.pageTitle)}</p>`;
+  let job = '';
+  if (m.job && all) {
+    const row = jobLogData(all).rows.find((r) => r.id === m.job.id);
+    const card = row ? jobCard(row, { root: all.root || PUBLIC, by: new Map(loadMedia(all.root || PUBLIC).map((e) => [e.slug, e])), jobs: readPublic('jobs.json'), desc: true }) : '';
+    if (card) job = `<section class="sec" aria-labelledby="ni-job">
+<div class="wrap">
+<h2 id="ni-job">See this job<span class="vh"> at ${esc(m.job.name)}</span></h2>
+<ul class="jobcards ni-job">${card}</ul>
+</div>
+</section>
+`;
+  } else if (m.job) job = `<p class="wrap sp-links"><a class="arrow-link" href="/${esc(m.job.path)}">See this job: ${esc(m.job.name)}</a></p>\n`;
+  const nav = [['Newer', m.newer], ['Older', m.older]].filter(([, x]) => x)
+    .map(([k, x]) => `<li><span class="label">${k}</span> <a class="arrow-link" href="/${esc(x.path)}">${esc(x.title)}</a></li>`).join('\n');
+  const same = (m.same || []).filter((x) => x.path !== m.newer?.path && x.path !== m.older?.path);
   return `${head(m)}<div class="wrap g12 offset offset--r offset--wide sp-head sp-hero sig">
 <div class="offset-text">
 ${text}
-</div>${m.photo ? `
-<div class="offset-fig"><div class="frame" style="--ratio:${ratio};${focus(m.photo)}">${pic(m.photo, HERO, m.photo.alt, { eager: true, big: true })}</div></div>` : ''}
+</div>${ph ? `
+<div class="offset-fig${sq ? ' ni-sq' : ''}"><div class="frame" style="--ratio:${ratio};${focus(ph)}">${pic(ph, HERO, ph.alt, { eager: true, big: true })}</div></div>` : ''}
 </div>
-<section class="sec tint" aria-labelledby="ni-more">
+${job}<section class="sec tint" aria-labelledby="ni-more">
 <div class="wrap">
-<h2 id="ni-more">Before and after: ${esc(m.pageTitle)}</h2>
+<h2 id="ni-more">More news<span class="vh"> after ${esc(m.pageTitle)}</span></h2>
 <ul class="ni-pn">
 ${nav}
-</ul>
-<p class="sp-links"><a class="arrow-link" href="/news.html">All news</a></p>
+</ul>${same.length ? `
+<h3 class="ni-same">More ${esc(NEWS_TAG[m.type].toLowerCase())} posts</h3>
+<ul class="ni-pn">
+${same.map((x) => `<li><a class="arrow-link" href="/${esc(x.path)}">${esc(x.title)}</a></li>`).join('\n')}
+</ul>` : ''}
 </div>
 </section>
-${nextPair}
+${next2('ni-next', [['/news.html', 'All news'], ['/projects.html', 'All projects']])}
 ${foot}`;
 }
 
@@ -506,7 +551,7 @@ export function generate({ stamp, models = buildModels(), out = PUBLIC, work = W
   for (const j of models.jobs) writeSrc(j, renderJobPage(j, models));
   for (const s of models.states) writeSrc(s, renderStatePage(s, models));
   for (const b of models.brands) writeSrc(b, renderBrandPage(b, models));
-  for (const n of models.newsItems) writeSrc(n, renderNewsItemPage(n));
+  for (const n of models.newsItems) writeSrc(n, renderNewsItemPage(n, models));
   if (!hasOwnNews) writeSrc(models.news, renderNewsPage(models.news, models));
   const done = stamp({ pages: work, out });
   console.log(`generated ${done.length} search pages (${models.jobs.length} jobs, ${models.states.length} states, ${models.brands.length} brands${hasOwnNews ? '' : ', news'}, ${models.newsItems.length} news posts)`);

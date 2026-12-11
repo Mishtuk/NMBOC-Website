@@ -174,32 +174,36 @@ test('[[joblog]] is a real table (caption, th scope, time) and escapes every cel
   assert.equal((fillPhotos('[[joblog]]', { root, warn() {} }).match(/<tr role="row"><td/g) || []).length, 3);
 });
 
-test('[[news]] shows the newest valid posts, escaped; cards link to each post page; bad links are dropped', () => {
-  const root = site([], []);
+test('[[news]] (r9 H1 card): newest posts with their OWN picture, escaped, title links to the post page; no stand-in, no View post', () => {
+  const own = (slug, code, w = 1440, h = 1080) => ({ slug, width: w, height: h, sourcePage: code, alt: 'Alt ' + slug, focal: { x: 0.5, y: 0.5 } });
+  const root = site([...all('p-a'), ...all('p-b'), ...all('sq-c'), ...all('stand-in')], [own('p-a', 'A'), own('p-b', 'B'), own('sq-c', 'C', 1100, 1100), own('stand-in', 'ZZ')]);
   fs.writeFileSync(path.join(root, '..', 'data', 'news.json'), JSON.stringify([
-    { date: '2026-11-01', type: 'event', title: 'Old <script>', text: 'x', url: 'https://www.instagram.com/nmboc_/p/A/', job: null },
-    { date: '2026-11-30', type: 'event', title: 'New', text: 'y', url: 'https://www.instagram.com/nmboc_/p/B/', job: null },
-    { date: '2026-12-01', type: 'event', title: 'Evil', text: 'z', url: 'javascript:alert(1)', job: null },
+    { date: '2026-11-01', type: 'project', title: 'Old <script>', text: 'x', url: 'https://www.instagram.com/nmboc_/p/A/', job: null, image: 'p-a' },
+    { date: '2026-11-30', type: 'event', title: 'New', text: 'y', url: 'https://www.instagram.com/nmboc_/p/B/', job: null, image: 'p-b' },
+    { date: '2026-11-20', type: 'event', title: 'Square', text: 'y', url: 'https://www.instagram.com/nmboc_/p/C/', job: null, image: 'sq-c' },
+    { date: '2026-11-25', type: 'team', title: 'Stand-in', text: 'y', url: 'https://www.instagram.com/nmboc_/p/D/', job: null, image: 'stand-in' },
+    { date: '2026-11-26', type: 'team', title: 'No image', text: 'y', url: 'https://www.instagram.com/nmboc_/p/E/', job: null, image: null },
+    { date: '2026-12-01', type: 'event', title: 'Evil', text: 'z', url: 'javascript:alert(1)', job: null, image: 'p-b' },
   ]));
-  const out = fillPhotos('[[news n=2]]', { root, warn() {} });
-  assert.deepEqual([...out.matchAll(/<h3>([^<]*)<\/h3>/g)].map((m) => m[1]), ['New', 'Old &#60;script&#62;']);
-  assert.ok(!out.includes('<script>') && !/Evil|javascript:/.test(out));
-  assert.deepEqual([...out.matchAll(/class="reel-link" href="([^"]*)"/g)].map((m) => m[1]), ['/news/new.html', '/news/old-script.html']);
-  assert.ok(!/target="_blank"|instagram\.com/.test(out), 'the original post is linked from the post page');
-  assert.equal((out.match(/class="reel reel-ph"/g) || []).length, 2);   // no image: a plain dark card, never an invented photo
+  const out = fillPhotos('[[news n=3]]', { root, warn() {} });
+  assert.match(out, /^<ul class="ncards"><li class="ncard" data-type="event"><div class="ncard-img"/);
+  assert.deepEqual([...out.matchAll(/<h3 class="ncard-t"><a href="([^"]*)">([^<]*)<\/a><\/h3>/g)].map((m) => [m[1], m[2]]),
+    [['/news/new.html', 'New'], ['/news/square.html', 'Square'], ['/news/old-script.html', 'Old &#60;script&#62;']]);
+  assert.match(out, /<p class="ncard-meta"><time datetime="2026-11-01">November 1, 2026<\/time> · Project update<\/p>/);
+  assert.equal((out.match(/class="ncard ncard--sq"/g) || []).length, 1, 'a square picture is never cropped');
+  assert.ok(!/stand-in|Stand-in|No image|Evil|javascript:|<script>|View post|reel/.test(out), 'no stand-in picture, no post without its own picture, no bad link');
 });
 
-test('[[news n=8 row]] is a slider: 8 "n of 8" slides, 8 dot buttons, no Pause / Previous / Next, no clones', () => {
-  const root = site([], []);
-  fs.writeFileSync(path.join(root, '..', 'data', 'news.json'), JSON.stringify(Array.from({ length: 10 }, (_, i) => (
-    { date: `2026-11-${String(i + 1).padStart(2, '0')}`, type: 'event', title: i === 3 ? '<b>x</b>' : `Post ${i}`, text: 'y', url: `https://www.instagram.com/nmboc_/p/${i}/`, job: null }))));
-  const out = fillPhotos('[[news n=8 row]]', { root, warn() {} });
-  assert.match(out, /role="region" aria-roledescription="carousel" aria-label="[^"]+" tabindex="0"/);
-  assert.equal((out.match(/role="group" aria-roledescription="slide" aria-label="\d of 8"/g) || []).length, 8);
-  assert.ok(out.includes('aria-label="8 of 8"') && !out.includes('9 of'));
-  assert.deepEqual([...out.matchAll(/<button type="button" aria-label="([^"]+)"><\/button>/g)].map((m) => m[1]), Array.from({ length: 8 }, (_, i) => `Go to news post ${i + 1} of 8`));
-  assert.doesNotMatch(out, /Pause|Previous|Next|data-reels-(play|prev|next)|inert|aria-hidden="true" tabindex/);
-  assert.ok(!out.includes('<b>x') && out.includes('&#60;b&#62;'));
+test('[[news n=8 row]] (H1 markup for B4): the same cards; a post whose picture is already on the page is left out, never given another', () => {
+  const own = (slug, code) => ({ slug, width: 1440, height: 1080, sourcePage: code, alt: 'Alt ' + slug });
+  const root = site([...all('p-0'), ...all('p-1'), ...all('p-2')], [own('p-0', 'P0'), own('p-1', 'P1'), own('p-2', 'P2')]);
+  fs.writeFileSync(path.join(root, '..', 'data', 'news.json'), JSON.stringify([0, 1, 2].map((i) => (
+    { date: `2026-11-0${i + 1}`, type: 'project', title: i === 2 ? '<b>x</b>' : `Post ${i}`, text: 'y', url: `https://www.instagram.com/nmboc_/p/P${i}/`, job: null, image: `p-${i}` }))));
+  const out = fillPhotos('[[photo slug=p-1]]\n[[news n=8 row]]', { root, warn() {} });
+  const row = out.slice(out.indexOf('<ul class="ncards">'));
+  assert.deepEqual([...row.matchAll(/data-type="project"><div class="ncard-img"[^>]*><picture><source[^>]*><img src="\/media\/([\w-]+)-960/g)].map((m) => m[1]), ['p-2', 'p-0']);
+  assert.ok(!row.includes('<b>x') && row.includes('&#60;b&#62;'));
+  assert.doesNotMatch(row, /data-reels|aria-roledescription|reel/);
 });
 
 test('job log (r8 G15): Date, Client, Town, Phases, Status, Job; the Phases cell hides its dots and says the phases in text', () => {

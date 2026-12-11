@@ -37,7 +37,7 @@ test('built site: every page file exists, news.html and Home link to the pages, 
   for (const m of items) assert.ok(fs.existsSync(path.join(PUBLIC, m.path)), m.path);
   for (const f of ['news.html', 'index.html']) {
     const html = fs.readFileSync(path.join(PUBLIC, f), 'utf8');
-    const links = [...html.matchAll(/class="reel-link" href="([^"]*)"/g)].map((x) => x[1]);
+    const links = [...html.matchAll(/<a href="(\/news\/[^"]*)">/g)].map((x) => x[1]);
     assert.ok(links.length >= 8 && links.every((l) => /^\/news\/[a-z0-9-]+\.html$/.test(l) && items.some((m) => `/${m.path}` === l)), f);
   }
 });
@@ -45,9 +45,10 @@ test('built site: every page file exists, news.html and Home link to the pages, 
 test('hostile title and text are escaped; duplicate hostile titles get unique pages; NewsArticle JSON-LD passes', () => {
   const t = 'A <img src=x onerror=alert(1)> {{x}}';
   const evil = [{ date: '2026-01-02', type: 'event', title: t, text: 'T <script>alert(1)</script>', url: 'https://www.instagram.com/nmboc_/p/Z/', job: null, image: 'comp-floor-glass' },
-    { date: '2026-01-03', type: 'event', title: t, text: 'dup', url: 'https://www.instagram.com/nmboc_/p/Y/', job: null, image: 'comp-floor-glass' }];
+    { date: '2026-01-03', type: 'event', title: t, text: 'dup', url: 'https://www.instagram.com/nmboc_/p/DgF7LO3JeL7/', job: null, image: 'news-dgf7lo3jel7' }];
   const em = buildModels({ news: evil }).newsItems;
   assert.equal(new Set(em.map((m) => m.path)).size, 2);
+  assert.ok(em[0].photo && em[1].photo === null, 'own post picture kept; a stand-in (another post\'s photo) is dropped, never shown');
   const html = renderNewsItemPage(em[0]);
   assert.ok(!/<img src=x|<script>alert|\{\{x\}\}/.test(html.replace(/<!--@[^\n]*-->/g, '')));   // the title/desc fields are escaped later by the kit stamp tool
   const page = seoPage(em[0].path, '<!doctype html><html><head><title>t</title><meta name="description" content="d"></head><body><h1>h</h1></body></html>', { models: { all: em }, org: readData('org.json'), homeDesc: 'x' });
