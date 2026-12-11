@@ -33,8 +33,10 @@ test('projects page: every media photo once (one card per job as its cover) is i
   const rows = JSON.parse(read('public/data/joblog.json')).rows;
   assert.equal((log.match(/<tr role="row"><td/g) || []).length, rows.length, 'every job is a row');
   assert.ok(log.includes('<h2 id="joblog-h">Job log</h2>') && !html.includes('recent-band'));
-  const filters = [...html.matchAll(/<input type="radio" name="type" value="([a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(filters, ['all', 'buildout', 'groundup', 'maintenance'], 'four filters; "Completed" is a card tag, not a filter');
+  const types = html.match(/<select data-f="type">([\s\S]*?)<\/select>/)[1];
+  assert.deepEqual([...types.matchAll(/<option value="([a-z]+)"/g)].map((m) => m[1]), ['all', 'buildout', 'groundup', 'maintenance'], 'four kinds; "Completed" is a card tag, not a filter');
+  assert.ok(/<select data-f="brand">/.test(html) && /<select data-f="state">/.test(html) && !/name="type"|class="chip"/.test(html), 'r8 G15: native selects, no chips or radios');
+  assert.match(html, /<p class="fcount" data-count role="status" aria-live="polite">/);
   assert.ok(/<span class="cap-name">[^<]* · Finished/.test(html) && /<span class="cap-name">[^<]*In progress/.test(html), 'line 2 carries the stage');
   assert.ok(!html.includes('cap-n">Retail interior') && !html.includes('hv-hint'));
   assert.ok(html.includes('<h1>Projects</h1>') && !/<dialog class="lb"/.test(html), 'the shared viewer builds its own dialog');
@@ -83,11 +85,8 @@ test('new scripts never write text as HTML', () => {
 
 test('about + careers (refine-2 7.3, 7.4): stand-ins are labelled, safety has no numbers, areas table is from jobs, careers aside', () => {
   const about = read('public/about.html');
-  assert.equal((about.match(/Photo to come/g) || []).length, 8);
-  assert.equal((about.match(/<div class="tm-frame" aria-hidden="true">/g) || []).length, 8);
-  assert.equal((about.match(/once NMBOC confirms them/g) || []).length, 1);
-  const safety = about.match(/<div class="split-head"><h2 id="safe-h">[\s\S]*?<\/ul><\/div><\/div>/)[0];
-  assert.ok(!/\d/.test(safety.replace(/<[^>]*>/g, '')), 'no numbers, badges or logos in Safety');
+  const safety = about.match(/<li class="count-card is-ph" data-note hidden>[\s\S]*?Safety record[\s\S]*?<\/li>/)[0];
+  assert.ok(!/\d/.test(safety.replace(/<[^>]*>/g, '')), 'no numbers, badges or logos in the safety note');
   assert.equal((about.match(/<ol class="serve[ "]/g) || []).length, 1);
   const areas = JSON.parse(read('public/data/joblog.json')).areas;
   assert.equal(areas.reduce((n, a) => n + a.count, 0), JSON.parse(read('public/data/joblog.json')).rows.length);

@@ -18,7 +18,7 @@ for (const r of roles) {   // the form's Role list: General interest + every rol
 }
 
 // a photo per role from the media library: keyword first, else by team
-const PHOTO = [[/carpenter/i, 'cons-framing-crew'], [/electric/i, 'build-ceiling-conduit'], [/superintendent/i, 'team-field-measure'], [/weld/i, 'cons-steel-frame-lift'], [/warehouse|driver/i, 'build-shell-materials'], [/facility/i, 'maint-cabinet-repair'], [/coordinator/i, 'maint-ceiling-lift'], [/account/i, 'build-fixtures-white'], [/project manager/i, 'comp-strip-center']];
+const PHOTO = [[/carpenter/i, 'cons-framing-crew'], [/electric/i, 'build-ceiling-conduit'], [/superintendent/i, 'team-field-measure'], [/weld/i, 'cons-steel-frame-lift'], [/warehouse|driver/i, 'build-shell-materials'], [/facility/i, 'maint-cabinet-repair'], [/coordinator/i, 'maint-ceiling-lift'], [/administrative|accounting/i, 'facility-nmboc-building'], [/project manager/i, 'comp-strip-center']];
 const photoFor = (r) => (PHOTO.find(([re]) => re.test(r.title)) || [0, r.team === 'field' ? 'cons-framing-crew' : 'comp-floor-glass'])[1];
 
 function apply(team, push) {

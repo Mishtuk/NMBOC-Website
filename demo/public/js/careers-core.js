@@ -17,5 +17,10 @@ export const cleanRoles = (data) => (Array.isArray(data) ? data : [])
 export const filterRoles = (roles, team) => (team === 'all' ? roles : roles.filter((r) => r.team === team));
 export const countLine = (n) => `Showing ${n} ${n === 1 ? 'role' : 'roles'}`;
 export const teamLabel = (t) => (t === 'field' ? 'Field' : 'Office');
+/** Owner notes on About and Careers: ?notes=1 / ?notes=0 win, else the saved choice; off by default. */
+export const notesOn = (search, saved) => {
+  const q = new URLSearchParams(search).get('notes');
+  return q === '1' || q === '0' ? q === '1' : saved === '1';
+};
 /** A stable option value for a role title. */
 export const roleId = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

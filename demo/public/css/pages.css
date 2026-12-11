@@ -1,0 +1,22 @@
+/* Track D page rules (r8 G17): About, Careers, About this concept. Never added to site.css. */
+
+/* Owner notes: hidden unless the switch on About this concept is on (careers-notes.js) */
+[data-note][hidden] { display: none; }
+.note-tag { color: var(--muted); font: 600 .875rem/1.4 var(--font-body); }
+
+/* About: leadership as names and titles, no tiles */
+.team--text li { grid-template-columns: minmax(0, 1fr); }
+/* About: the head photo is not a full phone screen */
+@media (max-width: 819px) { .about-hero .offset-fig .frame { aspect-ratio: 16 / 10; } }
+
+/* Careers: "Kinds of work" cards share one top line */
+.kinds-grid > .kind:nth-child(2) { margin-top: 0; }
+
+/* Careers: "A day in the field" is 3 + 2, no stagger; the quote (owner note) takes its own row */
+@media (min-width: 640px) {
+  .field-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .field-strip .fs-row > li[class] { grid-column: auto / span 2; grid-row: auto; margin-top: 0; }
+  .field-strip .fs-row > li.fs4, .field-strip .fs-row > li.fs5 { grid-column: auto / span 3; }
+  .field-strip .fs-row > li .frame { aspect-ratio: 4 / 3; }
+  .field-strip .fs-quote { grid-column: 1 / -1; grid-row: auto; }
+}

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-tier="flagship">
-<head>{{> head}}</head>
+<head>{{> head}}<link rel="stylesheet" href="/css/pages.css"></head>
 <body class="careers">
 <!--@ title: Retail construction jobs in PA, NJ, MD, DE | NMBOC -->
 <!--@ desc: Field and office jobs in retail construction and maintenance across PA, NJ, MD and DE. Apply in about 2 minutes on a phone. -->
@@ -36,7 +36,6 @@
 <p class="count" data-count role="status"></p>
 </div>
 <div class="rail-body">
-<p class="ph-tag">Placeholder photos: stand-ins until real crew photos are supplied</p>
 <ul class="role-list" data-roles></ul>
 <div class="pg-empty" data-empty hidden>
 <h3>No roles listed right now</h3>
@@ -50,7 +49,7 @@
 <section class="wrap sec-tight g12 rail" aria-labelledby="why-h">
 <div class="rail-head"><h2 id="why-h">Why work here</h2></div>
 <ul class="rules wide cols rail-body"><li>A family-owned company with 25 years in business</li><li>Work for national retail brands, from new stores to day-to-day maintenance</li><li>Crews across Eastern Pennsylvania, New Jersey, Maryland and Delaware</li><li>Benefits named in our past job posts: 401(k) match, health, dental, vision, life insurance and paid time off</li></ul>
-<p class="rail-body"><span class="owner-ph">Confirm this benefits list is current before anything goes public</span></p>
+<p class="rail-body" data-note hidden><span class="owner-ph">Confirm this benefits list is current before anything goes public</span></p>
 </section>
 <section class="wrap sec-tight g12 rail kinds" aria-labelledby="kinds-h">
 <div class="rail-head"><h2 id="kinds-h">Kinds of work</h2><p class="sec-lede">Every job is in a retail store.</p></div>
@@ -63,7 +62,6 @@
 <section class="sec tint field-sec" aria-labelledby="field-h">
 <div class="wrap">
 <h2 id="field-h">A day in the field</h2>
-<p class="ph-tag">Placeholder photos: stand-ins until real crew photos are supplied</p>
 <div class="field-strip">
 <ul class="fs-row" role="region" aria-label="Photos from the field" tabindex="0">
 <li class="fs1">[[photo slug=team-field-measure ratio=4/5 caption="Marking a metal track in the field" sizes="(min-width: 1100px) 30vw, (min-width: 640px) 46vw, 78vw"]]</li>
@@ -72,7 +70,7 @@
 <li class="fs4">[[photo slug=build-shelving-install ratio=4/3 caption="Installing fixtures above shelves" sizes="(min-width: 1100px) 22vw, (min-width: 640px) 46vw, 78vw"]]</li>
 <li class="fs5">[[photo slug=maint-scaffold-repair ratio=4/3 caption="Repairing a wall from scaffolding" sizes="(min-width: 1100px) 22vw, (min-width: 640px) 46vw, 78vw"]]</li>
 </ul>
-<p class="fs-quote"><span class="owner-ph">A short quote from a crew member, first name and role, used with their OK</span></p>
+<p class="fs-quote" data-note hidden><span class="owner-ph">A short quote from a crew member, first name and role, used with their OK</span></p>
 </div>
 </div>
 </section>
@@ -81,7 +79,7 @@
 <ol class="hire-steps">
 <li><h3>Apply</h3><p>About 2 minutes on a phone. A resume is optional.</p></li>
 <li><h3>We read it</h3><p>We read every application.</p></li>
-<li><h3>We call you</h3><p>We call you to talk it through.</p><p><span class="owner-ph">Usual time from applying to a first call</span></p></li>
+<li><h3>We call you</h3><p>We call you to talk it through.</p><p data-note hidden><span class="owner-ph">Usual time from applying to a first call</span></p></li>
 <li><h3>Role and pay</h3><p>We go over the role and pay with you.</p></li>
 </ol>
 <p class="actions"><a class="btn" href="#apply">Apply now</a><a class="btn btn-2" href="mailto:employment@nmboc.com" aria-label="Email us at employment@nmboc.com">Email us</a></p>
@@ -174,5 +172,6 @@
 <!-- footer -->
 <script type="module" src="/js/forms.js"></script>
 <script type="module" src="/js/careers.js"></script>
+<script type="module" src="/js/careers-notes.js"></script>
 </body>
 </html>
