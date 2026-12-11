@@ -45,8 +45,8 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
 ## Home (`index.html`)
 - Title: Retail contractor for build-outs, new stores and 24/7 maintenance | NMBOC
 - Description: Retail contractor for build-outs, ground-up retail construction and 24/7 facility maintenance for national retail brands. Ivyland, PA, 25 years.
-- Eyebrow: Celebrating 25 years · Ivyland, PA
-- h1: Retail contractor for national brands
+- Eyebrow: Retail contractor for national brands · Ivyland, PA · 25 years
+- h1: We build your stores. Then we keep them open.
 - Lede: Retail build-outs, ground-up stores and 24/7 maintenance for national brands and landlords.
 - Emergency line (after the three actions, at the panel foot): Fire, gas smell or someone hurt? Call 911 first. Store emergency? Call 888-340-6900, answered 24/7. (only the 888 number is a link)
 - Buttons: Request service · Request a bid · link: Apply for a job
@@ -62,15 +62,17 @@ anywhere; **no pay figures**; no headcount or revenue. Project-photo captions ma
   phase 7 "Facility maintenance" · phase 7 only: label "What we look after" + the building's phase-7 hotspot labels, each with
   "Request service for this" · link "See this phase in the full tour" (tour.html?phase={n}) · photo caption "Phase {n} · {short name}"
   or "3D model" for a model still
-- h2 **Three ways we work with you**
+- h2 **Three ways we work with you** · line: A store's life in seven phases, and which of our services takes each one.
   - Retail build-outs: Remodels, tenant improvements and interior build-outs for national brands, done with as little disruption to the store as we can. → "Retail build-outs"
   - Ground-up retail construction: New stores and pad buildings in shopping centers, from planning through completion, built around schedule accountability, quality execution and operational readiness. → "Retail construction"
   - Facility maintenance, 24/7: Proactive maintenance programs that keep multi-site portfolios open, compliant and performing, from small cosmetic repairs to large plumbing jobs, with 24/7 emergency response. → "Facility maintenance"
-- h2 **Your big box retail specialist** facts: 25 · years in business | 24/7 · emergency response | 13-month · warranty on qualifying projects | Nationwide · project capabilities
-- h2 **Trusted by leading brands** · line: Some of the retail brands and landlords we work for.
+- h2 **Latest jobs** · line: Dated from our own project posts, newest first. · link "See every job"
+- Facts line (no heading, under the brand wall since r9 B3): {years} years in business since 2001, as of {date} | 24/7 emergency response | 13-month warranty on qualifying projects | Nationwide (link to About, Where we build)
+- h2 **Some of the brands we work for** (r8 G9, B4; no line under it)
   Names (text, alphabetical, from the current site's client wall): Advance Auto Parts · Allied · Burlington · CAVA · Chipotle · Club Champion · dd's DISCOUNTS · Federal Realty · Five Below · Hallmark · Harbor Freight · HomeGoods · HomeSense · Kimco Realty · Marshalls · Metro Commercial · Michaels · Paramount Realty · Petco · Pretium · Ross Dress for Less · Sierra · Starbucks · TJ Maxx · Ulta Beauty · Verizon · Wilder
   (Owner confirmed 2026-12-02: "Allied", "Pretium", "Wilder", "Sierra" are the full names as used.)
-- h2 **Build a career with us** · We welcome people starting or growing a career in retail construction and field operations. Applying takes about 2 minutes on a phone. → "See careers" · "Apply now" (careers.html#apply)
+- h2 **News from NMBOC** · link "All news" · row buttons "Previous news" / "Next news" (r9 B4)
+- (Cut in r9: the "Build a career with us" band; its sentence lives on in the closer's "Looking for work" card.)
 - Closer band h2 **What do you need today?** · Something needs fixing → Request service · Planning a project → Request a bid · Looking for work → Apply · line: Or call 888-340-6900, answered 24/7 for emergencies.
 
 ## Retail build-outs (`retail-build-outs.html`)

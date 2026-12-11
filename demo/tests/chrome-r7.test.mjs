@@ -46,6 +46,5 @@ test('K25: the label token is 14 px and no small-label rule or monospace date is
   assert.ok(/--label:\.875rem;/.test(css));
   assert.ok(!/font(-size)?: [^;]*\.8125rem/.test(css), 'no 13 px text size left');
   assert.ok(/\.dated \.when \{ font: 400 var\(--label\)\/1\.3 var\(--font-body\); font-variant-numeric: tabular-nums;/.test(css));
-  assert.ok(/\.joblog td:first-child \{ font: 400 var\(--label\)\/1\.3 var\(--font-body\); font-variant-numeric: tabular-nums;/.test(css));
   assert.ok(!/font: [^;]*var\(--font-mono\)/.test(css), 'no monospace dates');
 });

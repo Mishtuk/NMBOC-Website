@@ -37,38 +37,28 @@ sections.home = async () => {
   console.log('no outline', noring.map((a) => `${a.tag}.${a.cls} ${a.name}`));
 };
 
-sections.reels = async () => {
+sections.reels = async () => {   // Home news row (B4): scroll-snap .nrow with Previous / Next; Tab walks the card links and leaves the row
   for (const reduce of [false, true]) {
     console.log('-- reduce', reduce);
     await b.goto(U + '/', { width: 1280, height: 900, reduce });
     await b.sleep(1500);
-    await b.ev(`document.querySelector('[data-reels]').scrollIntoView({block:'center'});true`);
+    await b.ev(`document.querySelector('.nrow').scrollIntoView({block:'center'});true`);
     await b.sleep(800);
-    const st = () => b.ev(`(()=>{const v=document.querySelector('.reels-view'),t=v.querySelector('.reels-scroll');const sl=[...t.children];return {live:t.getAttribute('aria-live'),cur:[...document.querySelectorAll('.reels-dots button')].findIndex(d=>d.getAttribute('aria-current')==='true'),vis:sl.map(s=>s.style.visibility==='hidden'?0:1).join(''),dotsHidden:document.querySelector('.reels-dots').hidden,focus:document.activeElement.className||document.activeElement.tagName,sl:v.scrollLeft}})()`);
-    console.log(JSON.stringify(await st()));
-    // Tab onto region
-    await focusSel('.reels-view'); await key('ArrowRight'); await b.sleep(900);
-    let s = await st(); console.log('after ArrowRight', JSON.stringify(s));
-    ok(s.cur === 1, 'ArrowRight moves to slide 2 (cur=' + s.cur + ')');
-    await key('ArrowLeft'); await b.sleep(900); s = await st(); ok(s.cur === 0, 'ArrowLeft back to slide 1');
-    await key('ArrowLeft'); await b.sleep(900); s = await st(); ok(s.cur === 7, 'ArrowLeft wraps to last (cur=' + s.cur + ')');
-    // dots via keyboard
-    await focusSel('.reels-dots button:nth-child(4)'); await key('Enter'); await b.sleep(1000); s = await st(); ok(s.cur === 3, 'Enter on dot 4 -> slide 4 (' + s.cur + ')');
-    await key(' '); await b.sleep(300);
-    const sz = await b.ev(`[...document.querySelectorAll('.reels-dots button')].map(b=>{const r=b.getBoundingClientRect();return Math.round(r.width)+'x'+Math.round(r.height)})`);
-    console.log('dot sizes', sz.join(' '));
-    // Tab sequence from region start: what stops?
-    await focusSel('.reels-view'); const stops = [];
-    for (let i = 0; i < 7; i++) { await tab(); const a = await active(); stops.push(a && (a.cls || a.tag) + '|' + a.name.slice(0, 22)); }
-    console.log('tab from region', stops);
-    // hidden slides must not be tabbable
-    const hidTab = await b.ev(`[...document.querySelectorAll('.reel')].filter(r=>getComputedStyle(r).visibility==='hidden').filter(r=>r.querySelector('a')).length`);
-    console.log('hidden slides with link', hidTab);
-    // dot focus ring + contrast
-    await focusSel('.reels-dots button:nth-child(2)');
-    console.log('dot focus', JSON.stringify(await active()));
-    const tree = await ax((n) => n.role?.value === 'region' && /news/i.test(n.name?.value || ''));
-    console.log('region', JSON.stringify(tree));
+    const st = () => b.ev(`(()=>{const l=document.querySelector('.nrow .ncards'),bs=[...document.querySelectorAll('.nrow-ctl button')];return {sl:Math.round(l.scrollLeft),max:l.scrollWidth-l.clientWidth,ctlHidden:document.querySelector('.nrow-ctl').hidden,dis:bs.map(b=>b.getAttribute('aria-disabled')).join(',')}})()`);
+    let s = await st(); console.log(JSON.stringify(s));
+    ok(!s.ctlHidden, 'buttons shown with script');
+    ok(s.dis.startsWith('true'), 'Previous disabled at start (' + s.dis + ')');
+    await focusSel('.nrow-ctl button[data-dir="1"]'); await key('Enter'); await b.sleep(1000);
+    s = await st(); ok(s.max <= 0 || s.sl > 0, 'Next scrolls the row (' + s.sl + ')');
+    const sz = await b.ev(`[...document.querySelectorAll('.nrow-ctl button')].map(b=>{const r=b.getBoundingClientRect();return Math.round(r.width)+'x'+Math.round(r.height)})`);
+    ok(sz.every((x) => x.split('x').every((n) => +n >= 48)), 'button sizes ' + sz.join(' '));
+    // Tab from the first card link walks the card links in order, then leaves the row
+    await focusSel('.nrow .ncards a'); const stops = [];
+    const n = await b.ev(`document.querySelectorAll('.nrow .ncards a').length`);
+    for (let i = 0; i < n + 1; i++) { await tab(); const a = await active(); stops.push(a && a.name.slice(0, 22)); }
+    const left = await b.ev(`!document.querySelector('.nrow .ncards').contains(document.activeElement)`);
+    ok(left, 'Tab leaves the row after ' + n + ' card links');
+    console.log('focus ring', JSON.stringify(await active()));
   }
 };
 

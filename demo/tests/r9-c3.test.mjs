@@ -116,7 +116,7 @@ test('H14: Project models: own-model cards first, the rest once as "brand, town"
   const rows = new Map(JSON.parse(read('public/data/joblog.json')).rows.map((r) => [r.id, r]));
   for (const j of jobs.filter((x) => !x.model)) assert.ok(rows.get(j.id)?.path, j.id);
   assert.match(css, /\.models-links \{ grid-column: 2; display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-  assert.match(css, /\.models-links a \{ display: flex; align-items: center; min-height: var\(--tap, 48px\); \}/);
+  assert.match(css, /\.models-links a \{ display: flex; align-items: center; min-height: var\(--tap, 48px\); overflow-wrap: anywhere; \}/);
   assert.match(css, /\.model-group \{ display: grid; grid-template-columns: 12rem minmax\(0, 1fr\);/);
   assert.doesNotMatch(src, /the rest open the model of their store type/, 'the old lede (no longer true) is cut');
 });
@@ -132,7 +132,7 @@ test('H6: Tour closes with the A3 action band: one h2, one .btn, one text link',
 
 test('H14 S12: the 390 loading still is preloaded at high priority (light and dark, phones only)', () => {
   for (const th of ['light', 'dark']) {
-    assert.match(src, new RegExp(`<link rel="preload" as="image" href="/media/tour-first-${th}-tall\\.webp" media="\\(max-width: 699px\\) and \\(prefers-color-scheme: ${th}\\)" fetchpriority="high">`));
+    assert.match(src, new RegExp(`<link rel="preload" as="image" href="/media/tour-first-${th}-tall\\.webp" imagesrcset="/media/tour-first-${th}-tall-780\\.webp 2x, /media/tour-first-${th}-tall\\.webp 3x" media="\\(max-width: 699px\\) and \\(prefers-color-scheme: ${th}\\)" fetchpriority="high">`));
   }
 });
 

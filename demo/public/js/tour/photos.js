@@ -24,7 +24,7 @@ export const PHOTO_HINT = 'Select a photo to see the rest of that job and relate
 const ICON = { prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', pause: 'M8 5v14M16 5v14' };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"></path></svg>`;
-const focusVars = (p) => `--fx:${p.fx ?? 50}%;--fy:${p.fy ?? 50}%`;
+const focusVars = (p) => (+(p.fx ?? 50) === 50 && +(p.fy ?? 50) === 50 ? '' : ` style="--fx:${p.fx ?? 50}%;--fy:${p.fy ?? 50}%"`);   // the centre is the CSS default: not written
 const picture = (p, eager) => `<picture><source type="image/webp" srcset="${esc(srcsetOf(p))}" sizes="${SIZES}"><img src="${esc(midSrc(p))}" alt="${esc(p.alt || '')}" decoding="async" draggable="false"${eager ? '' : ' loading="lazy"'}${p.width && p.height ? ` width="${p.width}" height="${p.height}"` : ''}></picture>`;
 
 /**
@@ -38,10 +38,10 @@ export function panelPhotoHTML(index, building, phase) {
   let inner;
   if (list.length === 1) {
     const p = list[0];
-    inner = `<button class="photo-open" type="button" data-slug="${esc(p.slug)}" aria-label="${esc(`Open the photo viewer: ${capOf(p)}`)}" style="${focusVars(p)}">${picture(p, true)}</button>`;
+    inner = `<button class="photo-open" type="button" data-slug="${esc(p.slug)}" aria-label="${esc(`Open the photo viewer: ${capOf(p)}`)}"${focusVars(p)}>${picture(p, true)}</button>`;
   } else {
     const lis = list.map((p, i) => {
-      const a = `class="${i ? 'slide' : 'slide is-on'}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${list.length}" data-slug="${esc(p.slug)}" data-cap="${esc(capOf(p))}" style="${focusVars(p)}"`;
+      const a = `class="${i ? 'slide' : 'slide is-on'}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${list.length}" data-slug="${esc(p.slug)}" data-cap="${esc(capOf(p))}"${focusVars(p)}`;
       return i ? `<li ${a} aria-hidden="true" inert><template>${picture(p, false)}</template></li>` : `<li ${a}>${picture(p, true)}</li>`;
     }).join('');
     const btn = (dir) => `<button class="slides-${dir}" type="button" hidden aria-label="${dir === 'prev' ? 'Previous photo' : 'Next photo'}">${svg(ICON[dir])}</button>`;

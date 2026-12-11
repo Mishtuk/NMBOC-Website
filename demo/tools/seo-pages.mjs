@@ -165,14 +165,15 @@ function pic(p, sizes, alt, { eager = false, big = false } = {}) {
   const w = Math.min(mid, p.width || mid), h = Math.round(w * (p.height || w * 0.75) / (p.width || w));
   return `<picture><source type="image/webp" srcset="${ws.map((x) => `/media/${esc(p.slug)}-${x}.webp ${x}w`).join(', ')}" sizes="${esc(sizes)}"><img src="/media/${esc(p.slug)}-${mid}.webp" alt="${esc(alt)}" width="${w}" height="${h}" ${eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" fetchpriority="low"'} decoding="async"></picture>`;
 }
-const focus = (p) => `--fx:${p.fx ?? 50}%;--fy:${p.fy ?? 50}%`;
+const focus = (p) => (+(p.fx ?? 50) === 50 && +(p.fy ?? 50) === 50 ? '' : `--fx:${p.fx ?? 50}%;--fy:${p.fy ?? 50}%`);   // the centre is the CSS default: not written
+const focusAttr = (p) => (focus(p) ? ` style="${focus(p)}"` : '');
 /** Round 3 B-R2: page head as a P2 pair, text cols 1-7 and the job's best photo (eager, bleeding right) in cols 8-12. */
 const HERO = '(min-width: 1100px) 45vw, (min-width: 820px) 50vw, 100vw';
 const splitHead = (text, p, vt = '') => `<div class="wrap g12 offset offset--r offset--wide sp-head sp-hero sig">
 <div class="offset-text">
 ${text}
 </div>
-<div class="offset-fig"><div class="frame" style="--ratio:4/3;${focus(p)}${vt ? `;view-transition-name:p-${esc(vt)}` : ''}">${pic(p, HERO, p.alt, { eager: true, big: true })}</div></div>
+<div class="offset-fig"><div class="frame" style="--ratio:4/3${focus(p) && `;${focus(p)}`}${vt ? `;view-transition-name:p-${esc(vt)}` : ''}">${pic(p, HERO, p.alt, { eager: true, big: true })}</div></div>
 </div>`;
 /** Four-up gallery, no short last row: 5 = first photo 2x2, 6 = photos 1 and 4 two wide, 7 = first two wide, 9 = first 2x2 (n % 4). Fewer than 4 photos fill the row. */
 export const lead = (i, n) => { const c = gridLead(i, n); return c ? ` ${c}` : ''; };
@@ -180,7 +181,7 @@ const nob = (t) => `<span class="nobr">${esc(t)}</span>`;
 /** Every photo is named: "Brand · Town, ST · Phase n" (round 3 S-R6). */
 const photoCap = (j, p) => (p.phase ? `Phase ${p.phase}` : '');   // the page or heading already names the job; repeating it per photo trips the kit's repeated-list-text check
 const gallery = (j, list) => `<ul class="sp-grid sp-gal" style="--c:${list.length < 2 ? 2 : Math.min(list.length, 4)}">
-${list.map((p, i) => `<li class="${lead(i, list.length).trim()}"><figure class="fig"><button type="button" class="photo-open" data-slug="${esc(p.slug)}" style="${focus(p)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button>${photoCap(j, p) ? `<figcaption>${photoCap(j, p)}</figcaption>` : ''}</figure></li>`).join('\n')}
+${list.map((p, i) => `<li class="${lead(i, list.length).trim()}"><figure class="fig"><button type="button" class="photo-open" data-slug="${esc(p.slug)}"${focusAttr(p)} aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button>${photoCap(j, p) ? `<figcaption>${photoCap(j, p)}</figcaption>` : ''}</figure></li>`).join('\n')}
 </ul>`;
 const extraGallery = (list, name) => gallery({ brand: name }, list);
 /** r8 G12 job page: every photo in phase order, no lead tile. First photo of a phase: id="ph-N", caption "05 Fixtures and storefront"; the rest "Phase 5". */
@@ -188,7 +189,7 @@ const two = (n) => String(n).padStart(2, '0');
 export const phaseGallery = (list, phases) => `<ul class="sp-grid sp-gal sp-ph" style="--c:${list.length < 2 ? 2 : Math.min(list.length, 4)}">
 ${list.map((p, i) => { const first = p.phase && list.findIndex((x) => x.phase === p.phase) === i;
   const cap = !p.phase ? '' : first ? `<figcaption class="ph-first"><span class="num">${two(p.phase)}</span> ${esc(phases[p.phase - 1]?.title || `Phase ${p.phase}`)}</figcaption>` : `<figcaption>Phase ${p.phase}</figcaption>`;
-  return `<li${first ? ` id="ph-${p.phase}"` : ''}><figure class="fig"><button type="button" class="photo-open" data-slug="${esc(p.slug)}" style="${focus(p)}" aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button>${cap}</figure></li>`; }).join('\n')}
+  return `<li${first ? ` id="ph-${p.phase}"` : ''}><figure class="fig"><button type="button" class="photo-open" data-slug="${esc(p.slug)}"${focusAttr(p)} aria-label="Open photo: ${esc(p.alt)}">${pic(p, GRID, p.alt)}</button>${cap}</figure></li>`; }).join('\n')}
 </ul>`;
 /** The rail: seven rows; a row with photos is a link to its first photo, a row without is plain text "no photos posted" (contract: r9 log A2). */
 export const phaseIndex = (list, phases) => `<nav class="sp-idx" aria-label="Photos by build phase"><ol class="plx">

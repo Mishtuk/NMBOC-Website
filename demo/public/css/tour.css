@@ -195,7 +195,7 @@
    phase band (a fixed 50px; 52.5px under 700px, where the band carries the r7 phase caption) while the still was shot at the tallest stage (736px wide, 874px tall), so the
    still moves down by band/2 * (1 - h/h0): --tf-k = band/2 / h0 in cqh. ---------- */
 .tour-page { --tf-l: url(/media/tour-first-light-wide.webp); --tf-d: url(/media/tour-first-dark-wide.webp); --tf-b: 50px; --tf-k: 6.7935cqh; }
-@media (max-width: 699px) { .tour-page { --tf-l: url(/media/tour-first-light-tall.webp); --tf-d: url(/media/tour-first-dark-tall.webp); --tf-b: 52.5px; --tf-k: 6.0069cqh; } }
+@media (max-width: 699px) { .tour-page { --tf-l: image-set(url(/media/tour-first-light-tall-780.webp) 2x, url(/media/tour-first-light-tall.webp) 3x); --tf-d: image-set(url(/media/tour-first-dark-tall-780.webp) 2x, url(/media/tour-first-dark-tall.webp) 3x); --tf-b: 52.5px; --tf-k: 6.0069cqh; } }
 .tour-page { --tour-first: var(--tf-l); }
 :root[data-theme="dark"] .tour-page { --tour-first: var(--tf-d); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tour-page { --tour-first: var(--tf-d); } }
@@ -351,7 +351,7 @@ html:not(.js) .tour-picker { display: none; }   /* no script: the picker does no
 .model-group > h3 { grid-column: 1 / -1; margin: 0 0 var(--s-2); }
 .model-group > .model-still { grid-column: 1; grid-row: 2 / span 2; }
 .models-links { grid-column: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
-.models-links a { display: flex; align-items: center; min-height: var(--tap, 48px); }
+.models-links a { display: flex; align-items: center; min-height: var(--tap, 48px); overflow-wrap: anywhere; }   /* r9 Final: "Cheektowaga," at 200% text is wider than its column */
 .model-group > .model-act { grid-column: 2; margin: var(--s-2) 0 0; }
 @media (max-width: 639px) {   /* the section at most about 600 px at 390: the 14 links alone are 7 rows of 48 px */
   .models { padding-block: var(--s-3); }

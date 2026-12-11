@@ -1,7 +1,7 @@
 // 3D stills for photo slots nmboc.com can't fill (D16): headless Chrome shoots tour-dev.html, sharp writes WebP.
 //   node tools/shoot-models.mjs [baseUrl=http://127.0.0.1:4321] [a-4 b-6 ...]   (needs `npm run serve`)
 // Output: public/media/model-<a|b|c>-<1-7>-{480,960,1600}.webp; e-6 f-6 g-6: the real jobs' own models (as built, no phase; r6 ad-2 item 4), each at most MAX_KB, 4:3, no hotspots, reduced motion (no fly-to).
-//   node tools/shoot-models.mjs [baseUrl] tour  -> /tour.html's loading still (r6 T3b): tour-first-{light,dark}-{wide,tall}.webp, the
+//   node tools/shoot-models.mjs [baseUrl] tour  -> /tour.html's loading still (r6 T3b): tour-first-{light,dark}-{wide,tall}.webp (+ tall-780), the
 // page's own first 3D frame (Anchor, phase 6) with the UI hidden. wide: the tallest desktop stage (736 px) shot 2800 px wide, cropped
 // to 2.6:1; tall: the tallest 4:5 phone stage (699 px wide). The camera keeps its vertical field and is posed before the stage has a
 // size, so the still drawn at the stage's height equals the canvas (tour.css "Round 6 T3b" corrects the phase band's fixed offset).
@@ -30,7 +30,7 @@ export function heroHash() {   // the drawing takes its colours from CSS (--tour
 // The sources /tour.html's loading still is made from (r6 T4): the Anchor at phase 6 in the realistic look, the tour's rig and
 // framing, its layout CSS and every --tour-* colour. tests/tour-still.test.mjs fails when these change and the stills do not.
 const TOUR_SRC = [...['stage', 'kit', 'real', 'transition', 'theme', 'index', 'ui', 'first'].map((f) => `public/js/tour/${f}.js`),
-  ...['anchor', 'common', 'site', 'retail', 'hq'].map((f) => `public/js/tour/buildings/${f}.js`), 'public/css/tour.css'];
+  ...['anchor', 'common', 'site', 'retail', 'hq'].map((f) => `public/js/tour/buildings/${f}.js`), 'public/css/still.css', 'public/css/tour.css'];
 export function tourHash() {
   const h = createHash('sha256');
   for (const f of TOUR_SRC) h.update(read(f));
@@ -105,6 +105,11 @@ async function tourFirst(base) {
       const name = `tour-first-${theme}-${kind}.webp`;
       fs.writeFileSync(path.join(OUT, name), buf);
       report.push(`${name} ${Math.round(r.width)}x${Math.round(r.height)} ${Math.round(buf.length / 1024)}KB`);
+      if (kind === 'tall') {   // r9 Final (S12): a 780 px wide copy for 2x phones (tour.html preload imagesrcset + tour.css image-set, both 2x / 3x)
+        const small = await sharp(buf).resize(780).webp({ quality: 72, effort: 6 }).toBuffer();
+        fs.writeFileSync(path.join(OUT, `tour-first-${theme}-tall-780.webp`), small);
+        report.push(`tour-first-${theme}-tall-780.webp ${Math.round(small.length / 1024)}KB`);
+      }
       if (b.logs.length) report.push('page errors: ' + b.logs.join(' | '));
     } finally {
       await b.close();

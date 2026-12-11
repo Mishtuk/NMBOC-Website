@@ -1531,3 +1531,68 @@ still writes `--fx:50%;--fy:50%` on tour slides. E5: `seo-pages.mjs` `focus()` w
 page `span` reaches 337 px at 320 (clipped, no scroll). Final: Projects LCP is now the lede text, 3.25 s on 4x CPU and 4g.
 Test edit to judge: `pages5.test.mjs` no longer forbids a "Retail interior" caption headline. Two loose photos
 (`build-closing-in`, `comp-floor-glass`) carry that store-names.json name (from their alt text) and now show it on caption line 1.
+
+## Final (one coder: leftovers, regeneration, verification, shots)
+
+### 1. Leftover fixes
+- [x] (a) `tests/seo.test.mjs` related-jobs test reads the D2 Examples row (`aria-labelledby="ex-h"` ... `</section>`), same check: 3 job links on
+  Build-outs and National accounts, each a built page. Green.
+- [x] (b) `tools/qa/a11y.mjs` "reels" section now tests the B4 `.nrow` row (buttons shown with script, Previous disabled at start, Next scrolls,
+  48x48 buttons, Tab walks the 8 card links and leaves the row, ring on the buttons), motion on and reduced. Run: 84 ok, 0 FAIL, "all ok".
+- [x] (c) `tools/shoot-models.mjs` `TOUR_SRC` hashes `public/css/still.css` too.
+- [x] (d) `site.css` `.joblog` / `.jl-status` table rules removed (grep of built pages: 0 users); `.joblog-wrap` kept (About "Where we build"
+  table wrapper, tested by r9-d3). `tests/chrome-r7.test.mjs` K25 lost its one assert on the removed `.joblog td:first-child` rule.
+- [x] (e) Centre focal point no longer written: `js/tour/photos.js` `focusVars()` and `seo-pages.mjs` `focus()`/new `focusAttr()` skip the
+  style when fx = fy = 50 (CSS default `var(--fx, 50%)`). Built job and news pages: 0 `--fx:50%;--fy:50%`.
+- [x] (f) Job page phase index at 320: the `nobr` wrappers inside the clipped `.plx .nm` drew a box to x 337. `site.css`:
+  `@media not all and (min-width: 1100px) { .plx .nm span { display: contents; } }`. Probe: nothing past 320 but the footer drawing (clipped SVG).
+- [x] (g) Tour 2 px overflow at 200% text: not the action bar. Cause: `.models-links a` ("Marshalls, Cheektowaga, NY" 185/167 px etc.) at 200%
+  text in the 2-column job links. `tour.css` `overflow-wrap: anywhere` on that link (r9-c3 test regex updated). check-site `/tour.html`: PASS.
+- [x] (h) `COPY.md` Home: eyebrow and h1 as shipped, wall h2 "Some of the brands we work for", "Three ways" line, "Latest jobs", facts line,
+  "News from NMBOC" row and buttons; "Build a career with us" marked cut (sentence lives in the closer card). Lede was already B2's.
+- [x] (i) `public/fonts/ibm-plex-mono-latin-500-normal.woff2` deleted (no reference); `@fontsource/ibm-plex-mono` removed from `package.json`
+  and its entries from `package-lock.json` (`node_modules` copy left; harmless).
+
+### 2. Tour first paint (S12)
+- [x] `shoot-models.mjs tour` also writes `tour-first-{light,dark}-tall-780.webp` (33 / 26 KB; the tall ones are 52 / 42 KB). `tour.html`
+  preloads get `imagesrcset="...-tall-780.webp 2x, ...-tall.webp 3x"`; `tour.css` phone vars use the same `image-set(... 2x, ... 3x)`, so the
+  preload and the CSS pick the same file (density descriptors on both; `imagesizes` not needed). Checked: 390@2x fetches only the 780 file,
+  390@3x only the tall one, 1280 only the wide one (one fetch each).
+
+### 3. Regeneration
+- `node tools/build.mjs` (exit 0, 96 indexable pages), `blueprint.mjs` (1015 segments, 15 KB), `elevation.mjs` (207 segments), build again.
+- `shoot-models.mjs ... tour` (run twice: again after the tour.css fix in 1g, so the hash matches), then a-1..7, b-1..7, c-1..7 (21) + e-6, f-6,
+  g-6 (real stores) in one Chrome: all 1600 px files 59-112 KB. `shoot-stills.mjs` not run: its posters (`model-hq*`) and line drawings
+  (`model-line-*`) have no reference in any page, JS or CSS; the hero flipbook uses `model-a-*` (re-shot above).
+- H19 alpha stills: not done (P2; not in this brief).
+- Looked at: contact sheet `demo/.work/r9/final/stills-sheet.jpg` (a-7, a-1, b-3, c-6, e-6, g-6) and `tour-first-dark-tall-780.webp`: new look
+  (solid round trees, dark cars in the lot at phase 7, ghost/open roof at b-3), none blank.
+
+### 4. Verification
+- `node --test`: **371 tests, 371 pass**, both staleness tests (`hero-model`, `tour-still`) and `elev-model` green. New `tests/r9-final.test.mjs` (3).
+- Kit check-site, 19 pages (15 top-level incl. 404, plus `/projects/ross-sunnyside-ny.html`, `/brands/burlington.html`,
+  `/news/tj-maxx-remodel-in-langhorne-pa.html`, `/where-we-build/new-jersey.html`): first run 1 problem (tour 200% text, fixed in 1g), then
+  `/tour.html` alone **PASS**; the other 18 passed in the first run and nothing they load changed after it. (`demo/.work/r9/final/check-site*.txt`)
+- `contrast.mjs`: 0 FAIL. `jsonld-check.mjs`: 96 pages, 153 blocks, no error. `a11y.mjs all`: all ok. `tour-phone.mjs`: errors [] (frames in
+  `demo/.work/r9/final/tour-phone/`). `overflow.mjs` at 390 with 200% text on /, tour, request-service, projects, a job page, about: scrollWidth
+  390 on all (hits listed are inside clipped SVGs, the About table's own scroller, and the tour stepper's "Ongoing care, 24/7" label, r=651,
+  inside its row: designer to judge whether that label is clipped).
+- `hero-perf.mjs` 1280 (RTX 5070): LCP 388 ms (h1), scroll p90 4.2 ms, phase 3/6/7 draw calls 43/74/93, triangles 20k/49k/50k, errors none.
+- `perf.mjs` 390, 4G, CPU 4x, 3 runs: **Home LCP 2468/2468/2468 ms** (h1; was 2.46-2.49), **CLS 0** (scan 0.041), TBT 487-502 ms (scan 566).
+  **Tour LCP 2912/2908/2912 ms** (the 780 still; C3 had 3.08 s, scan 3.45 s), CLS 0; FCP = LCP, so the 2.5 s target is held by first paint
+  (CSS and head script), not the picture. Tour TBT at 4x is 2.9 s (two long tasks after load). 1280 unthrottled, 1 run: Home LCP 356 ms, CLS 0,
+  TBT 713 ms (scan 590), 4.1 MB, 105 req; Tour LCP 408 ms, CLS 0, TBT 1131 ms (scan 1007). TBT is H21 S10 (second loop).
+- `git diff --stat`: 146 files, +285 / -316 before shots (no mass line-ending change; CRLF warnings are the working copies, LF on commit).
+
+### 5. Shots
+- `node demo/tools/qa/shots.mjs` (all pages, 1280 and 390, light and dark): 282 files, errors none, moved to `.work/shots/r9-after/`. The old
+  `.work/shots/qa` was renamed `.work/shots/qa-before-final` first, so no stale files mix in. `shots.mjs` chunk limit 8 -> 12 (Home 390 now
+  7 chunks, footer reached). Extra: `.work/shots/r9-after/extra/` job, brand, where, news item at 1280/390 light (7 PNG).
+
+Files touched: `demo/tests/{seo,chrome-r7,r9-c3}.test.mjs`, new `demo/tests/r9-final.test.mjs`, `demo/tools/qa/{a11y,shots}.mjs`,
+`demo/tools/{shoot-models,seo-pages}.mjs`, `demo/public/css/{site,tour}.css`, `demo/public/js/tour/photos.js`, `demo/src/pages/tour.html`,
+`demo/package.json`, `demo/package-lock.json`, deleted `demo/public/fonts/ibm-plex-mono-latin-500-normal.woff2`, `COPY.md`, tool output
+(built pages, partials, `data/placeholders.json`, stills, `tools/tour-stills.json`), this log. Scratch: `demo/.work/r9/final/`.
+
+Still red / not done: Tour LCP 2.91 s > 2.5 s (first paint, not the still); TBT at 1280 above the scan (single run, noisy; H21); H19 alpha
+stills not attempted; `.reel*` rules in site.css still unused (B4/E3 note, not in this brief). No git run beyond read-only.

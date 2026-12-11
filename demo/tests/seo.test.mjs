@@ -297,7 +297,7 @@ test('related jobs: never itself, no duplicates, every link resolves to a built 
   }
   for (const f of ['retail-build-outs', 'national-accounts']) {   // no job maps to construction or maintenance yet: no Examples row there rather than unrelated jobs
     const html = fs.readFileSync(path.join(PUBLIC, `${f}.html`), 'utf8');
-    const links = [...(html.match(/class="examples".*?<\/div>/s)?.[0] || '').matchAll(/href="\/([^"]+)"/g)].map((m) => m[1]);
+    const links = [...(html.match(/aria-labelledby="ex-h".*?<\/section>/s)?.[0] || '').matchAll(/href="\/([^"]+)"/g)].map((m) => m[1]);
     assert.equal(links.length, 3, f);
     for (const l of links) assert.ok(fs.existsSync(path.join(PUBLIC, l)), l);
   }

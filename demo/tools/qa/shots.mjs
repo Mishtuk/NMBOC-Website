@@ -23,7 +23,7 @@ for (const m of modes) {
     const H = await b.ev('(async()=>{const cv=document.createElement("style");cv.textContent="*:not([hidden]){content-visibility:visible!important}";document.head.append(cv);document.querySelectorAll("img[loading=lazy]").forEach(i=>i.loading="eager");for(let y=0;y<document.documentElement.scrollHeight;y+=700){scrollTo(0,y);await new Promise(r=>setTimeout(r,60));} scrollTo(0,0); await Promise.all([...document.images].filter(i=>i.offsetParent).map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,4000)}))); await new Promise(r=>setTimeout(r,400)); return document.documentElement.scrollHeight})()');
     writeFileSync(`${dir}/${k}-${m}.txt`, await b.ev(probe));
     const ch = W === 1280 ? 2000 : 1500; const scale = W === 1280 ? 0.55 : 0.8;
-    for (let y = 0, i = 0; y < H && i < 8; y += ch, i++) {
+    for (let y = 0, i = 0; y < H && i < 12; y += ch, i++) {
       const r = await b.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 70, captureBeyondViewport: true, clip: { x: 0, y, width: W, height: Math.min(ch, H - y), scale } });
       writeFileSync(`${dir}/${k}-${m}-${i}.jpg`, Buffer.from(r.data, 'base64'));
     }
