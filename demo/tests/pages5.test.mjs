@@ -85,8 +85,7 @@ test('new scripts never write text as HTML', () => {
 
 test('about + careers (refine-2 7.3, 7.4): stand-ins are labelled, safety has no numbers, areas table is from jobs, careers aside', () => {
   const about = read('public/about.html');
-  const safety = about.match(/<li class="count-card is-ph" data-note hidden>[\s\S]*?Safety record[\s\S]*?<\/li>/)[0];
-  assert.ok(!/\d/.test(safety.replace(/<[^>]*>/g, '')), 'no numbers, badges or logos in the safety note');
+  assert.ok(!/Safety record/.test(about), 'r9 H10: the safety note went with "What you can count on"');
   assert.equal((about.match(/<ol class="serve[ "]/g) || []).length, 1);
   const areas = JSON.parse(read('public/data/joblog.json')).areas;
   assert.equal(areas.reduce((n, a) => n + a.count, 0), JSON.parse(read('public/data/joblog.json')).rows.length);
@@ -94,6 +93,6 @@ test('about + careers (refine-2 7.3, 7.4): stand-ins are labelled, safety has no
   assert.ok(areas.every((a, i) => i === 0 || areas[i - 1].count > a.count || (areas[i - 1].count === a.count && areas[i - 1].abbr < a.abbr)), 'sorted by count then name');
   const careers = read('public/careers.html');
   assert.ok(careers.indexOf('class="head-photo"') < careers.indexOf('<h1>Careers</h1>'), 'top image comes before the h1');
-  assert.ok(/<aside class="apply-aside"[\s\S]*What happens next[\s\S]*We read every application/.test(careers));
+  assert.ok(/<aside class="apply-aside"/.test(careers) && !/What happens next/.test(careers), 'r9 H11: aside keeps its photos, the box is gone');
   assert.ok(read('public/features.html').includes('Safety record (EMR)'));
 });

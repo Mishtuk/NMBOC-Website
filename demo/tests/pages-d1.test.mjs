@@ -16,7 +16,7 @@ test('D1: no "Placeholder" or owner-to-fill text visible on built About and Care
     assert.ok(!/ph-tag/.test(html), `${f}: no .ph-tag pills`);
     // every owner note is hidden in the markup, so the page is finished before any JS runs
     for (const m of html.match(/<[^>]*\bdata-note\b[^>]*>/g) || []) assert.ok(/\bhidden\b/.test(m), `${f}: ${m}`);  }
-  assert.equal((read('public/about.html').match(/data-note hidden/g) || []).length, 3, 'About: 3 notes');
+  assert.equal((read('public/about.html').match(/data-note hidden/g) || []).length, 0, 'About: its 3 notes went with "What you can count on" (r9 H10)');
   assert.equal((read('public/careers.html').match(/data-note hidden/g) || []).length, 3, 'Careers: 3 notes');
   assert.ok(!/Placeholder photos/.test(read('public/careers.html')), 'false "Placeholder photos" line deleted');
 });
@@ -44,7 +44,7 @@ test('D1: notes switch is a real button, off by default; ?notes= wins over the s
   const feat = read('public/features.html');
   assert.ok(/<button type="button"[^>]*aria-pressed="false"[^>]*data-notes-switch>/.test(feat));
   assert.ok(feat.includes('They are not a published NMBOC process.'), 'r8 section 5 phase sentence');
-  for (const f of ['about', 'careers', 'features']) assert.ok(read(`public/${f}.html`).includes('src="/js/careers-notes.js"'), f);
+  for (const f of ['careers', 'features']) assert.ok(read(`public/${f}.html`).includes('src="/js/careers-notes.js"'), f);
   assert.equal(notesOn('', null), false);
   assert.equal(notesOn('', '1'), true);
   assert.equal(notesOn('?notes=1', null), true);
@@ -53,8 +53,7 @@ test('D1: notes switch is a real button, off by default; ?notes= wins over the s
 });
 
 test('D1: Careers layout: Admin and Accounting show the HQ photo; kinds share a top line; field grid 3 + 2', () => {
-  const js = read('public/js/careers.js');
-  assert.ok(/\[\/administrative\|accounting\/i, 'facility-nmboc-building'\]/.test(js));
+  assert.ok(!/new Image|role-img/.test(read('public/js/careers.js')), 'r9 H11: no role thumbnails (was: Admin and Accounting show the HQ photo)');
   const css = read('public/css/pages.css');
   assert.ok(/\.kinds-grid > \.kind:nth-child\(2\) \{ margin-top: 0; \}/.test(css));
   assert.ok(/li\.fs4, \.field-strip \.fs-row > li\.fs5 \{ grid-column: auto \/ span 3; \}/.test(css));
