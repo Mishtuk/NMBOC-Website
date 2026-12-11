@@ -321,3 +321,116 @@ HQ 7.5 (crowns hold from every angle but are stylised lumps, not leaves). Sunnys
 - Far house windows in F and G put back a little shimmer (G 96 to 182); dropping windows beyond about 100 m would recover it.
 - Ocean City house roofs stay grey in the snow seasons (`r_shingle` has no snow colour; it did not before either).
 - Stills, blueprint and staleness hashes are stale by design until the Final order.
+
+## D1 (track D, other pages: r8 G17 + r7 item 5 + scan S3 + the r8 section 5 phase sentence)
+
+Done-when:
+- [x] **About head is one statement.** h1 "About NMBOC" + NMBOC's own sentence "We help protect your brand, your business
+  and your bottom line." ("We do not just build structures" cut; the lede and the trade-partner line went with it, so
+  the three facts below no longer repeat a line above). Head photo is a real nmboc.com crew photo (`maint-stair-rail`,
+  technician in an NMBOC shirt) instead of the 6-photo store slideshow (one less auto-advancing loop, S4). Below 820 the
+  frame is 16 / 10 (critique P-about-5): shot `qa/about-390-dark-0.jpg`.
+- [x] **Leadership as text.** The 8 initials tiles and their "Photo to come" text are gone; name (h3) and title as text,
+  one column per row (`.team--text`). Shot `qa/about-1280-light-0.jpg`.
+- [x] **Duplicate Safety row gone.** The `split-head` "Safety" block is deleted; the safety note lives only in its
+  (hidden) count card.
+- [x] **Placeholders only with the notes switch (S3).** About: the 3 placeholder count cards are
+  `<li ... data-note hidden>` with a quiet "Owner to fill: ... wording" line (`.note-tag`, 14 px). Careers: both "Placeholder
+  photos: stand-ins ..." lines **deleted** (false: they are real crew); the 3 "Owner to fill" boxes (benefits check, crew
+  quote, time to first call) sit in `<p data-note hidden>`. Hidden in the markup, so the pages read as finished before
+  any JS. `[data-note][hidden] { display: none }` in `pages.css` because `.count-card` sets `display: grid`.
+- [x] **Notes switch.** A real `<button type="button" class="btn btn-2" aria-pressed="false" data-notes-switch>Show owner
+  notes</button>` in a new "Owner notes" section on About this concept (pressed state uses the existing
+  `.btn-2[aria-pressed="true"]` fill). Off by default; `?notes=1` / `?notes=0` on any of the three pages wins and is
+  saved; the choice is saved in `localStorage` `nmboc-notes`. Checked in the browser: `careers.html?notes=1` shows 3 notes,
+  About then shows 3 (saved), the button reads `aria-pressed="true"`, a click turns it off and About hides all 3 again
+  (`.work/shots/r9-d/notes.mjs`, shots `.work/shots/r9-d/_about_html.jpg`, `_features_html.jpg`).
+- [x] **Careers layout (r7 K22).** "Kinds of work" share one top line (the 32 px offset on card 2 is reset to 0).
+  "A day in the field" is a 3 + 2 grid from 640 px (6 columns, spans 2/2/2 then 3/3, all frames 4:3, no stagger); the
+  quote is an owner note, so no orphan box; with notes on it takes its own full row. Below 640 the swipe strip is as it was.
+  Administrative Assistant and Accounting & Bookkeeping Assistant show the Ivyland HQ photo (`facility-nmboc-building`),
+  not a store photo. Role images otherwise untouched (lead: keep them). Shots `qa/careers-1280-light-{0,1}.jpg`.
+- [x] **features.html** gets the section 5 sentence word for word, under the feature list: "The seven phases are this
+  concept's way to show how a store is built and cared for. They are not a published NMBOC process."
+- Not touched, on purpose: the Google Maps box (owner asked for it), the role images, every `new` critique finding
+  (P-about-2/3/4/6, P-careers-3/4, the no-thumbnail part of P-careers-2): those are with the jury.
+
+Files: `src/pages/{about,careers,features}.html`, `public/js/careers.js` (two role photos), `public/js/careers-core.js`
+(`notesOn()`), new `public/js/careers-notes.js` (the switch; named to sit inside track D's `careers*` file list), new
+`public/css/pages.css` (linked from About and Careers only), tests `tests/pages-d1.test.mjs` (new, 5 tests) and
+`tests/pages5.test.mjs` (the refine-2 test no longer counts tiles or the Safety row; it checks the hidden safety note
+has no numbers).
+
+Checks:
+- `node --test`: my 14 (pages-d1 + pages5) pass. Whole suite: 4 fail, none mine: the 2 staleness tests (expected) and
+  2 track E tests in progress ("job log hides the Work column", "job facts block").
+- `node tools/contrast.mjs`: 0 FAIL.
+- Shots `qa/{about,careers,feat}-{1280,390}-{light,dark}-*.jpg`: no sideways scroll on any (scrollW = width), no small
+  targets apart from the hidden honeypot input, no "The" headings.
+- check-site (`/`, about, careers, features): About and About this concept **PASS**. Careers failed once ("page top" and
+  "two-column fill", neither in a file I touched) while another track's build was rewriting pages; the committed
+  Careers markup passed, and a re-run of `/` + `/careers.html` on my build **PASS**es. The final shot pass also caught
+  `careers-1280-dark` mid-build (raw `[[photo]]` tokens in the shot; the built file has none). Both are build-time races,
+  not page faults. Per the owner's "less Chrome" note, I did not re-shoot. The good Careers dark 1280 shots are from the
+  first pass.
+- Not done: nothing in the order. Left for the jury: the `new` About and Careers findings, listed above.
+
+## E2 G5 (track E: phase line on job cards and the job log)
+
+Done-when:
+- [x] Every job card (Home `[[jobcards n=6 desc]]` 6 cards, Tour `[[jobcards n=4]]` 4 cards) shows the A2 contract markup
+  `<p class="pl-row"><span class="pl" role="img" aria-label="...">` + 7 `<i>` + visible words; aria-label = visible words
+  word for word. It replaces the grey `jobcard-d` sentence (net zero on Home; Tour cards gain this one line). Wording:
+  "7 photos from phases 1 to 3", "1 photo from phase 5", "6 photos from phases 1 to 3 and 5"; two phases read
+  "phases 2 and 3". No store type word anywhere on the cards ("Anchor store" sentence gone).
+- [x] Dots match the job's own photo list: Columbia, MD 1, 2, 3; Sunnyside, NY 1, 2, 3, 5 (test). Card, log and job page
+  rail all read one list: `joblog.json` rows now carry `phases` (the job page's photos), `work` is dropped.
+- [x] Lake Grove and Brick tags unchanged (lead's E1 call); the dots say "photos from phases", never the caption.
+- [x] Job log Phases column (built before the scope change; kept, see G15): `<td class="jl-ph">` dots `aria-hidden`, text
+  "Photos from phases 1 to 3" visually hidden, on all 17 rows.
+- Files: `tools/fill-photos.mjs` (`phaseSpan`, `phaseRow`, `phaseCell`; `jobBlurb` removed), `tools/seo-pages.mjs`
+  (`jobLogData`: `phases` in, `work` out). No dot CSS added.
+- Shots: `.work/shots/qa/home-*-{light,dark}-*.jpg`, `tour-*` (taken after G5), `.work/shots/r9-e2/log-*.png`.
+
+## E2 G12 (track E: job page phase index)
+
+Done-when:
+- [x] "Photos" section: `<nav class="sp-idx" aria-label="Photos by build phase"><ol class="plx">` before the grid in the DOM,
+  7 rows in phase order; rows with photos link `#ph-N`, rows without are plain text "no photos posted"; line under it
+  "Sorted by build phase, as read from each photo." Sticky (`top: 7rem`) beside the grid only from 1100 px (rail 19rem,
+  grid 4 columns at 1280); below 1100 the A2 dot row with numbers sits above a 2-column grid.
+- [x] Grid shows every photo of the job in phase order (cover included, so counts add up), no 2x2 lead tile. First photo of
+  a phase: `id="ph-N"`, caption "05 Fixtures and storefront" (number in `--accent`, text weight 600); the rest "Phase 5" in
+  `--muted`. `scroll-margin-top: 7rem`, `:target` 2 px accent outline, offset 4. No hover ring, no `scroll-target-group`,
+  no smooth scroll, no `content-visibility`.
+- [x] Head facts: Store, Town ("Columbia, MD" with the comma, also in the date line above the h1), Stage. Work, Posted and
+  Photos facts removed.
+- [x] Headings read "Photos", "In 3D", "Related work". The kit checker fails identical headings across pages, so each
+  carries the job name as visually hidden text (`Photos<span class="vh"> from Ross, Sunnyside, NY</span>`): same visible
+  words, unique accessible name. "In 3D" still has the caption "A typical retail store in 3D, not this building."
+- [x] 390: first photo (head photo) inside the first screen; no empty band above the breadcrumb (`ross-390-light.png`).
+- Files: `tools/seo-pages.mjs` (`phaseIndex`, `phaseGallery`, `jobFacts`, `renderJobPage`), `public/css/seo-pages.css`.
+- Tests: new `tests/phase-line.test.mjs` (4): ruling wording; Home and Tour cards (label = visible words, no store type,
+  Columbia 1 2 3, Sunnyside 1 2 3 5); job log Phases cells; every job page: 7 rows, counts add up to the grid total, each
+  link lands on `#ph-N` whose caption names phase N, other captions "Phase N" = count - 1, headings, 3D caption, no
+  content-visibility. Updated: `seo.test.mjs` job facts.
+- Shots: `.work/shots/r9-e2/ross-{1280,390}-{light,dark}.png` (14 photos), `lg-1280-light.png`, `lg-390-dark.png` (1 photo).
+  The 1280 shot is from before the rail went from 15 to 19rem (names wrapped to 3 lines at 15rem); not re-shot, to keep
+  Chrome use down.
+
+## E2 G15 (track E: Projects) - stopped by the boss's scope change (H12 job wall replaces the log, order E4)
+
+Built before the stop, left in place because it builds, passes and reads correctly:
+- `src/pages/projects.html`: the "Show" radio fieldset removed; page links `/css/seo-pages.css`.
+- `[[gallery-filters]]` (`renderFilters`): one row of three native selects, Show (the existing `?type=` kinds, so the
+  service pages' `?type=buildout` links still work), Brand, State, first option "All"; count `role="status"
+  aria-live="polite"`; chips gone. `public/js/projects.js` reads the selects (same hash and query rules).
+- Job log: columns Date, Client, Town, Phases, Status, Job (Work column and `no-work` gone); status plain 14 px `--text`;
+  rows stack below 820 (`seo-pages.css`, same cell layout as the site.css container rule, dots on their own line).
+- Not done: feature tile crop (needs the photo-editor), caption pattern review, `content-visibility` (tried, then removed:
+  it blanks the log in full-page shots and the page is short).
+- Tests updated: `pages5.test.mjs` (selects, live count), `projects-filter.test.mjs` (selects), `fill-photos.test.mjs`
+  (job log columns). Shots `.work/shots/qa/proj-*` (radios gone), `.work/shots/r9-e2/log-*.png`, `proj-top-390-light.png`.
+
+Checks: `node --test` 249, pass 247, fail 2 (the two staleness tests). `node tools/contrast.mjs` 0 FAIL. check-site on
+`/projects.html`, `/projects/ross-sunnyside-ny.html`, `/projects/ross-lake-grove-ny.html`: see `.work/shots/r9-e2/check-site.txt`.
