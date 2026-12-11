@@ -6,10 +6,10 @@ import fs from 'node:fs';
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const css = read('public/css/site.css');
 
-test('K17: from 1100px the floating theme button is gone and the header one shows beside the phone number', () => {
-  assert.ok(/\.theme-fab\.hdr-theme \{ display: none; position: static;/.test(css), 'header button hidden below 1100px');
-  assert.ok(/@media \(min-width: 68\.75em\) \{[^@]*\.theme-fab\.hdr-theme \{ display: grid;[^@]*\.theme-fab:not\(\.hdr-theme\) \{ display: none; \}/.test(css), 'swapped at 68.75em (1100px)');
-  assert.ok(/\.theme-fab\.hdr-theme \{ display: none/.test(css) && /html:not\(\.js\) \.theme-fab \{ display: none; \}/.test(css), 'no JS, no button');
+test('K17 (r8 G1): the header theme button shows from 820px, where the action bar is gone; no JS, no button', () => {
+  assert.ok(/\.theme-fab\.hdr-theme \{ display: none; flex: none;/.test(css), 'header button hidden below 820px');
+  assert.ok(/@media \(min-width: 51\.25em\) \{ \.theme-fab\.hdr-theme \{ display: grid; \}/.test(css), 'shown at 51.25em (820px), the same em breakpoint that hides the bar');
+  assert.ok(/html:not\(\.js\) \.theme-fab \{ display: none; \}/.test(css), 'no JS, no button');
 });
 
 test('K17: both theme buttons follow one pref in site.js', () => {

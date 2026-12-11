@@ -21,17 +21,18 @@ test('every page: one header row, the emergency tel link in it once, no strip, n
   }
 });
 
-test('two theme buttons per page (header from 1100px up, round one below that), the round one last in the body, with both icons and a label', () => {
+test('two theme buttons per page (header from 820px up, fifth action bar cell below that), with both icons and a label', () => {
   for (const f of pages) {
     const html = read(`public/${f}`);
-    assert.equal((html.match(/data-theme-fab/g) || []).length, 2, `${f}: a header button and the round one`);
+    assert.equal((html.match(/data-theme-fab/g) || []).length, 2, `${f}: a header button and the bar cell`);
     const head = /<header class="site-head">[\s\S]*?<\/header>/.exec(html)[0];
     assert.equal((head.match(/data-theme-fab/g) || []).length, 1, `${f}: one theme button in the header`);
     assert.ok(head.indexOf('class="hdr-emerg"') < head.indexOf('data-theme-fab') && head.indexOf('data-theme-fab') < head.indexOf('class="hbtns"'), `${f}: right after the phone number`);
     const fab = /<button type="button" class="theme-fab" data-theme-fab aria-label="Switch to dark theme">[\s\S]*?<\/button>/.exec(html);
     assert.ok(fab, `${f}: theme button markup`);
     assert.ok(fab[0].includes('class="i-moon"') && fab[0].includes('class="i-sun"'), `${f}: both icons`);
-    assert.ok(html.lastIndexOf('data-theme-fab') > html.indexOf('class="actionbar"'), `${f}: the round one is after the action bar (last in tab order)`);
+    const bar = /<nav class="actionbar"[\s\S]*?<\/nav>/.exec(html)[0];
+    assert.ok(bar.includes('data-theme-fab'), `${f}: the bar one is inside the action bar (r8 G1), last in its tab order`);
     assert.ok(!/aria-pressed/.test(fab[0]), `${f}: no aria-pressed (the label carries the state)`);
   }
 });
@@ -58,20 +59,20 @@ test('site.js: a sentinel observer toggles the header shadow; the theme button u
 
 test('css: theme button spec and no text arrows in the header', () => {
   const css = read('public/css/site.css');
-  assert.ok(/\.theme-fab \{[^}]*width: 48px; height: 48px[^}]*border-radius: 50%/.test(css));
+  assert.ok(/\.theme-fab\.hdr-theme \{[^}]*width: 48px; height: 48px[^}]*border-radius: 50%/.test(css));
   assert.ok(/html:not\(\.js\) \.theme-fab \{ display: none; \}/.test(css));
   assert.ok(/@media print \{ \.theme-fab \{ display: none; \} \}/.test(css));
   assert.ok(!/\.util-/.test(css), 'no util rules left');
 });
 
-test('fix 1: Colors trigger in the footer on every page; theme button docked into the action bar column; logo sized in px', () => {
+test('fix 1: Colors trigger in the footer on every page; theme button is an action bar cell; logo sized in px', () => {
   for (const f of pages) {
     const html = read(`public/${f}`);
     assert.ok(/<button type="button" class="colors-btn foot-colors" data-colors-open aria-expanded="false" aria-controls="colors-panel">/.test(html), `${f}: footer Colors`);
   }
   const css = read('public/css/site.css');
-  assert.ok(/\.actionbar \{[^}]*padding-right: calc\(56px/.test(css), 'reserved 56px column');
-  assert.ok(/\.theme-fab \{[^}]*right: calc\(4px[^}]*bottom: calc\(4px/.test(css), 'docked in the bar below 51.25em');
+  assert.ok(/\.actionbar \.theme-fab \{ flex: 0 0 56px; min-height: var\(--bar-h\);/.test(css), 'a 56px bar cell, as tall as the others');
+  assert.ok(!/\.theme-fab[^{]*\{[^}]*position: fixed/.test(css), 'nothing floats');
   assert.ok(/\.brand \.logo \{ display: block; width: auto; height: 52px; \}/.test(css) && /min-width: 68\.75em\) \{ \.brand \.logo \{ height: 60px/.test(css), 'logo px heights');
   assert.ok(!/.concept-bar { display: none; }/.test(css), 'the concept bar shows at every width');
   assert.ok(/@media \(max-height: 34em\) \{ \.site-head \{ position: static; \} \}/.test(css));

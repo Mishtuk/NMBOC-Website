@@ -58,9 +58,9 @@ main .rail-head > h2::before { content: ""; display: block; width: 4.5rem; heigh
 .bleed { width: 100vw; margin-left: calc(50% - 50vw); }
 
 /* round 3 B-R4: reveal on scroll (js/reveal.js adds .rv below the fold, .in when seen; absent under reduced motion, so nothing is hidden) */
-.rv.rail-head > h2::before { background-size: 0 2px; transition: background-size 700ms cubic-bezier(.2, .7, .2, 1); }
+.rv.rail-head > h2::before { background-size: 0 2px; transition: background-size var(--t-reveal) var(--ease-pen); }
 .rv.in.rail-head > h2::before { background-size: 100% 2px; }
-.rv:not(.rail-head) { opacity: 0; clip-path: inset(8% 0 0 0); transition: opacity 600ms ease-out, clip-path 700ms cubic-bezier(.2, .7, .2, 1); }
+.rv:not(.rail-head) { opacity: 0; clip-path: inset(8% 0 0 0); transition: opacity var(--t-reveal) ease-out, clip-path var(--t-reveal) var(--ease-pen); }
 .rv.in:not(.rail-head) { opacity: 1; clip-path: inset(-1rem); }   /* negative inset: focus rings and brackets are never clipped once shown */
 @media (prefers-reduced-motion: reduce) { .rv.rail-head > h2::before, .rv:not(.rail-head) { transition: none; background-size: 100% 2px; opacity: 1; clip-path: none; } }
 

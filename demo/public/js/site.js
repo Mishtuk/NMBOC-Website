@@ -7,7 +7,7 @@ import './reveal.js';   // rule draw-on and photo clip-in on scroll (round 3 B-R
 const root = document.documentElement;
 const dark = matchMedia('(prefers-color-scheme: dark)');
 
-const fabs = [...document.querySelectorAll('[data-theme-fab]')];   // the header button (1100px up) and the round one in the footer partial (below that)
+const fabs = [...document.querySelectorAll('[data-theme-fab]')];   // the header button (820px up) and the fifth cell of the phone action bar (below that)
 function paintTheme() {
   const saved = readPref(localStorage, 'nmboc-theme');
   const now = effectiveTheme(saved, dark.matches);
