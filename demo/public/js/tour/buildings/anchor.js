@@ -73,7 +73,7 @@ export function build(b) {
   const r = rng(11);
   for (const [x, z, s] of [[-14, -31, 3.2], [9, -13, 2.4], [17, -36, 2.8], [-6, -7, 1.6], [2, -40, 2]]) {
     if (b.photo) pile(b, { p: [1, 1], m: 'r_pile' }, x, z, s, s * 0.7, x);
-    else b.cyl({ p: [1, 1], m: R('concrete', 'r_gravel'), e: false }, s, s * 0.7, x, 0, z, 'y', 7, s * 0.25);
+    else pile(b, { p: [1, 1], m: 'earth' }, x, z, s, s * 0.7, x, { RG: 2, SG: 9, gain: 1.4 });   // r9 H16: a soil heap, the pad's own soil colour at its foot and lighter up the slope (was a near-white concrete cone: "white blobs"); one triangle fewer than the cone
     b.box({ p: [1, 1], m: 'steel', e: false }, 1.4 + r() * 2, 0.4, 0.5, x + s * 0.6, 0, z + 1, r() * 3);
   }
   // excavator: 20 t, digging out the east side (drawn build: tracks, house, boom, stick, bucket)

@@ -138,7 +138,11 @@ function unToneMap(col) {
   for (let i = 0; i < 40; i++) { const o = neutral(c); c = c.map((v, j) => Math.max(0, v + (t[j] - o[j]))); }
   return new THREE.Color(c[0], c[1], c[2]);
 }
-const PROG_GHOST = { day: 0.12 };   // hero: line strength of the finished-store drawing once the daylight is up
+// r9 H16: once the daylight is up (phi 1 on) the finished-store drawing keeps only its shell, the phase 2 walls' own edges, at the context
+// weight until the walls stand; every other group's drawing is gone by phi 1 (was: all of them at .12, and the interior's lines over the
+// pad read as a see-through box). The storefront face (G10) stays at its weight until the real glazing of phase FRONT_UNTIL.from is in.
+const SHELL = (g) => g.mat === 'wall' && g.from === 2;
+const FRONT_UNTIL = { from: 5, to: 7, mat: 'glass' };
 // r8 G7: the drawing's line strengths (phi 0), the same numbers as the SVG first paint (.bp-* in hero.css), so nothing changes when
 // the canvas takes over. grid: 5 m grid; c: context (neighbours, lot); then the finished store by build rank, 0: site,
 // 1: structure (reads first), 2: systems and finishes. s (r8 G10): the storefront's front face, at the context weight.
@@ -668,11 +672,12 @@ export class Stage {
         g.ghost = new THREE.LineSegments(g.lines.geometry, new THREE.LineBasicMaterial({ transparent: true }));   // writes depth, as the edges do
         g.ghost.renderOrder = ORDER.ghost;
         g.ghostK = DRAW_LINE[Math.min(2, Math.max(0, rank(g.mat)))];   // r8 G7: its strength in the drawing
+        g.ghostDay = SHELL(g) ? DRAW_LINE.c : 0;   // r9 H16: its strength in daylight
         cur.root.add(g.ghost);
       }
     }
     // r8 G10: the finished storefront's front face (glazing and entry outlines) in the first drawing only, at the context weight,
-    // so the first frame reads as a store. Gone with the drawing (by phi 1): the phases build the real one.
+    // so the first frame reads as a store. r9 H16: it stays, at the same weight, until phase 5 builds the real one.
     const front = BUILDINGS[cur.id].storefront;
     if (front) {
       this.front = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(front(), 3)), new THREE.LineBasicMaterial({ transparent: true }));
@@ -754,12 +759,12 @@ export class Stage {
         if (g.lines) g.lines.material.opacity = (base + ((g.from === 0 ? DRAW_LINE.c : 0.85) - base) * draw) * pose(g.anim, t, g.dir).opacity;   // r8 G7: context falls back
       }
       if (g.ghost) {
-        const o = (PROG_GHOST.day + (g.ghostK - PROG_GHOST.day) * draw) * (1 - t);   // drawing: by rank (G7); daylight: one faint weight
+        const o = (g.ghostDay + (g.ghostK - g.ghostDay) * draw) * (1 - t);   // drawing: by rank (G7); daylight: the shell only (H16)
         g.ghost.material.opacity = o;
         g.ghost.visible = o > 0.004;
       }
     }
-    if (this.front) { this.front.material.opacity = DRAW_LINE.s * draw; this.front.visible = draw > 0.004; }
+    if (this.front) { const o = DRAW_LINE.s * (1 - groupT(FRONT_UNTIL, phi)); this.front.material.opacity = o; this.front.visible = o > 0.004; }
     if (this.cur.curves.van) this.placeCare(this.cur, { ...care, vanIn: 1, manIn: 1 });   // t already carries the appearing
     this.groundMat.color.copy(pal.ground).multiplyScalar(1 - draw);
     if (this.scene.background && this.scene.background.isColor) {   // the drawing's paper (page colour) clears to the day sky as the store goes up

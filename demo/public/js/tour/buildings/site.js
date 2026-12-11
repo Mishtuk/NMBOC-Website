@@ -149,11 +149,11 @@ export function boxTruck(b, p, x, z, ry = 0) {
 
 /** A heap of spoil or rubble: a lumpy cone on a polar grid (about 30 deg slopes, round top, edge at ground level, smooth noise on the outline and the
  *  height), world XZ planar UVs so it carries the same soil tile as the ground (no box-projection bands), vertex colours darker toward the base. s: radius, h: height. */
-export function pile(b, o, x, z, s, h = s * 0.7, seed = 1) {
-  const RG = 6, SG = 20, P = new Float32Array((1 + RG * SG) * 3), C = new Float32Array((1 + RG * SG) * 3), U = new Float32Array((1 + RG * SG) * 2), ix = [];
+export function pile(b, o, x, z, s, h = s * 0.7, seed = 1, { RG = 6, SG = 20, gain = 1 } = {}) {   // RG rings x SG sides; gain: colour multiplier (the Home hero's drawn heaps: 2 x 9 = 27 triangles, lighter than the pad they sit on)
+  const P = new Float32Array((1 + RG * SG) * 3), C = new Float32Array((1 + RG * SG) * 3), U = new Float32Array((1 + RG * SG) * 2), ix = [];
   const put = (k, px, py, pz, dark) => {
     P.set([px, py, pz], k * 3); U.set([x + px, z + pz], k * 2);
-    const c = dark * (0.93 + 0.14 * Math.sin(5.3 * px + 3.1 * pz + seed));
+    const c = gain * dark * (0.93 + 0.14 * Math.sin(5.3 * px + 3.1 * pz + seed));
     C.set([c, c, c], k * 3);
   };
   const top = h / 1.3;

@@ -54,7 +54,9 @@ export function readPalette() {
     line: base.line,
     concrete: mix(base.wall, base.ground, 0.55),
     asphalt: dark ? mix(base.ground, base.sky, 0.45) : mix(base.ground, base.line, 0.38),
-    earth: mix(mix(base.ground, base.accent, 0.2), base.line, 0.14),
+    // r9 H16: bare soil is a solid brown mid-tone pulled a little toward the theme's ground (was ground + accent: a blue pad that read
+    // as glass). Only the drawn model uses it (the Home hero's phase 1 pad and heaps); the realistic look maps earth to its own material.
+    earth: mix(new THREE.Color(dark ? '#52473c' : '#917b65'), base.ground, dark ? 0.3 : 0.2),
     ghost: mix(base.wall, base.ground, 0.62),
     ghostGlass: mix(base.glass, base.ground, 0.55),
     floor: mix(base.wall, base.ground, 0.25),

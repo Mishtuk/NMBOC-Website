@@ -853,3 +853,133 @@ For other tracks / the lead:
 - **Lead:** `COPY.md` lede/phase lines not updated (not my file); writer has not confirmed the phase 1 sentence, the ground-up
   line or the facts line wording. Brand wall heading "Trusted by leading brands" is B4's.
 Not done: no second shot pass after the phone facts-line rule (owner: one pass).
+
+## D3 (track D, other pages: r9 H10 About, H11 Careers, H6 closers on About and Careers)
+
+Done-when (static checks in `demo/tests/r9-d3.test.mjs`, 7 tests; rendered numbers from one headless probe, `.work/shots/r9-d3/probe.txt`):
+- [x] **H10 "What you can count on" deleted**, with its 3 icon cards and the 3 hidden placeholder cards (safety, contact, schedule).
+  About now has 0 `data-note` and no placeholder text (test). The notes script is no longer loaded on About (nothing to show).
+- [x] **H10 head facts** 25 years · 13-month · 24/7 · Nationwide (`dd.word` each; labels "In business", "Warranty on qualifying
+  projects", "Emergency response", "Coverage"); years from `[[years]]` in the source, built "25 years" (test). Sources:
+  `docs/research/trust-facts.md` (13-month: nmboc.com/why-nmboc; 24/7: /capabilities; nationwide: home), founding year CONTEXT.md.
+  Rendered: one row of 4 at 1280 and 1100, 2 x 2 at 1099 and 390, one column at 320.
+- [x] **H10 map: it renders, so it stays as it is.** Headed Chrome (`.work/shots/r9-d3/map-check.mjs` with `cdp-headed.mjs` = 
+  `tools/qa/cdp.mjs` without `--headless`), About at 1280 and 390, light and dark, map scrolled into view, 5 s wait: Google answered
+  200 for all four embeds, no console or CSP errors, the map shows streets, the Pulinski Rd pin and "Open in Maps" in every shot
+  (`.work/shots/r9-d3/map-{1280,390}-{light,dark}.png`, `map.txt`). So: iframe and "Our headquarters" kept, `_headers`
+  unchanged (`frame-src https://www.google.com` stays), no owner option O3. Test ties the two: `frame-src` open only while the
+  About iframe is there. `headers.test.mjs` passes unchanged.
+- [x] **H10 head photo 16 / 10 below 820** (D1's rule, kept): rendered 1.600 at 390 and 320, 0.750 (4:5) at 1100 and up.
+- [x] **H10 table**: `.areas th` nowrap, Jobs column `width: 3.5rem` (a table cell's minimum): "Jobs" one line, 56 px wide at 1280,
+  390 and 320; scrollWidth = window at 390 and 320. At 200% text the table scrolls inside `.joblog-wrap` (overflow-x auto,
+  WCAG 1.4.10 table exception) so the page does not (check-site caught 66 px before that line).
+- [x] **H10 placeholder pills gone** (went with the section; test).
+- [x] **H11 no role thumbnails**: `careers.js` drops the photo map and the `<img>`; 0 images in the list (probe).
+- [x] **H11 Field / Office columns**: every role in `roles.json` has an existing team label (test), so `careers.js` renders a
+  `.role-col` per team (h3 "Field" / "Office" from `teamLabel`, the existing label; role titles now h4) and the per-row label is
+  gone. Two columns at 1100 and up (Field x 446, Office x 864 at 1280; 385/745 at 1100), one column at 1099 and below. Row = the
+  title and Apply in one link (kept, so "Apply" never repeats as link text), Apply 48 px tall, on the title's line in all 10
+  rows at 1280, 1100, 1099, 390 and 320. Filter (All / Field / Office), count line, preselect-on-click unchanged.
+- [x] **H11 list height**: 388 px at 1280 (max 450), 812 px at 390 (max 900); 859 at 320.
+- [x] **H11 "2 minutes" = 2** in built `careers.html` (head ledger "About 2 minutes", form heading "Apply in about 2 minutes"):
+  cut from the meta description (now "... Apply on a phone; a resume is optional."), the "Apply" hiring step (now "A resume is
+  optional.") and the FAQ item "How long does it take?" (deleted). "What happens next" box deleted from the apply aside (photos
+  stay). "Apply now / Email us" pair deleted; "Prefer email?" line stays; header "Apply for a job" still lands on `#apply` (test).
+- [x] **H11 placeholder boxes**: the 3 owner notes stay hidden in the markup (r8 G17 as D1 built it; test).
+- [x] **H6 closers** (A3 markup verbatim, no new closer CSS): About "Planning a project?" + `.btn` Request a bid + "Get
+  directions" (Google Maps, new tab, said in hidden text; replaces the old two-link `.line-end` strip). Careers "Looking for
+  work?" + `.btn` Apply (`#apply`) + "See open roles" (`#roles-h`). One h2 line at 1280, 390 and 320 (probe); no cite or
+  blockquote; last band before `</main>` (test). Words: "Planning a project" and "Looking for work" are Home's need-card heads
+  (COPY.md, refine-2 table), "Request a bid" / "Get directions" / "Apply" existing labels, "Open roles" the section's own h2.
+
+Checks:
+- `node --test` (demo/): 298 tests, 296 pass. Fails: `tour-still` staleness (expected) and "footer elevation is generated from the
+  current model" (`elev-model.test.mjs`, track C's elevation work in progress); none mine.
+- Kit `check-site.mjs` on `/about.html /careers.html`: first run FAILed "overflow at 200% text" (About 66 px: my nowrap/3.5rem
+  table; Careers 22 px: the "Prefer email?" address lost its `overflow-wrap` rule, which keyed on the deleted `.actions`). Fixed in
+  `pages.css` (2 lines, tested), re-run **PASS**. One earlier attempt hit another track's mid-build (raw `[[photo]]` tokens), so
+  I waited for the build to settle before the counted runs.
+- `node tools/contrast.mjs`: 0 FAIL.
+- Shots (one pass, `node demo/tools/qa/shots.mjs "" about,careers`, copied to `.work/shots/r9-d3/`): About and Careers at 1280
+  and true 390, light and dark; scrollW = width on all 8, no small targets apart from the honeypot input, no "The" headings.
+  Opened: about-1280-light-0/1, about-1280-dark-2, about-390-dark-0, careers-1280-light-0/2, careers-390-dark-1, careers-390-light-5/6.
+
+Files: `demo/src/pages/about.html`, `demo/src/pages/careers.html`, `demo/public/js/careers.js`, `demo/public/css/pages.css`,
+`demo/tests/r9-d3.test.mjs` (new, 7 tests), `demo/tests/pages5.test.mjs` and `demo/tests/pages-d1.test.mjs` (track D's own tests:
+the safety-note, aside "What happens next", About notes count and Admin-photo asserts now check the r9 state), this log.
+Not touched: `public/_headers`, `tests/headers.test.mjs` (map renders, so no change), `about.js`, `careers-core.js`.
+Not done: nothing in the order. For the lead: the extra Chrome runs beyond the one shot pass were the required headed map check,
+one numbers probe, and three short overflow-bisect probes after check-site failed.
+
+## C5 (track C, 3D: r9 H16, Home hero phases 1 and 2)
+
+Frames: `.work/shots/r9-c5/` (`before-{1280,390}-{light,dark}-p{1,2,3}.png`; `after-…-{first,000,p1,p2,p3}.png`; sheets of the model area
+`after-sheet-1280.jpg`, `after-sheet-390.jpg`). 1280x800 at 1 dpr, 390x844 at 2 dpr, real GPU, phases reached by pressing the stepper dots
+(phi 1.000, 2.000, 3.000). Scratch: `.work/r9/c5/` (`shoot.mjs`, `sheet.mjs`, `ink.mjs`, outputs). One Chrome at a time. No advisor was consulted.
+
+What the fault was (frame `before-1280-light-p1.png`, same as the critique's `home-1280-l-y700.jpg`): no piece was see-through at phi 1 (checked in the
+page: 0 visible groups under opacity 1). The "see-through blue box" was three things together: the soil pad's colour (ground + accent = pale blue), the
+finished store's whole drawing kept at .12 in daylight (every wall, duct, shelf and joist as faint lines over the pad), and near-white concrete cones as heaps.
+
+- [x] **No see-through volume at phases 1 and 2; the future store only as edge lines at the context weight.** `stage.js`: in daylight (phi 1 on) only the
+  shell, the phase 2 walls' own edges, keeps its drawing, at `DRAW_LINE.c` (.34), and only until the walls stand; every other group's drawing fades to 0 by
+  phi 1 (was .12 for all, `PROG_GHOST`, removed). The G10 storefront face keeps its .34 until the real glazing of phase 5 is in (was gone by phi 1), so at
+  phase 1 the outline reads as a store front and at phases 2 to 4 the open front shows where the storefront goes. Phi 0 is untouched (same strengths at
+  draw = 1). If order K removes `storefront()`, the stage skips these lines as before. In the page at phi 1 and 2: 0 see-through groups (`shoot-after.txt`).
+- [x] **Soil and site props are solid mid-tones.** `theme.js` `earth`: a brown mixed 20% (dark 30%) toward the theme's ground (`#917b65` light, `#52473c`
+  dark), no accent in it. `anchor.js` (drawn build only): the five heaps are `site.js` `pile()` in that soil colour, the pad's own tone at the foot and
+  lighter up the slope, 27 triangles each (the cone was 28). `pile()` got an options argument; its defaults are the tour's heap, unchanged.
+- [x] **Frames for the designer, phases 1 to 3, 1280 and 390, light and dark:** the 12 `after-*-p{1,2,3}.png`. My honest read: phase 1 is now a cleared
+  lot between two open neighbours: brown pad, 16 footings, soil heaps, the excavator, the site trailer, and a thin outline of the store to come with its
+  glazed front; phase 2 is a shell with steel going up, deck at the rear, crane boom, storefront outline in the opening. Weak points left: (1) the left
+  neighbour's party wall is in shade (grey-green) and, framed by the outline, can still be taken for a pane at phase 1 (it is opaque; context colour, not
+  changed); (2) the site fence is two flat blue-grey bars at the kerb; (3) in dark the pad is the one warm patch in a cool frame.
+- [x] **First paint against WebGL at `first` and `000`:** `node tools/blueprint.mjs` rerun (1023 segments, 1015 kept, 15 KB, storefront 242 bytes, as
+  C2). Ink WebGL / SVG in the drawing (`ink.mjs`): 1280 light 1.11, dark 1.00; 390 light and dark 1.00. Same small weight gap C2 logged, no shape change
+  (crops looked at side by side).
+- [x] **Draw calls and triangles** (`hero-perf.mjs`, real GPU; phases 1 and 2 from `shoot.mjs`):
+
+  | View | Before (calls / triangles) | After | Q1 limit |
+  |---|---|---|---|
+  | 1280 phi 1 | 46 / 1,988 | 33 / 1,983 | start of order |
+  | 1280 phi 2 | 48 / 15,046 | 38 / 15,046 | start of order |
+  | 1280 phi 3 | 51 / 19,878 | 43 / 19,878 | 51 / 19,878 |
+  | 1280 phi 6 | 74 / 48,826 | 74 / 48,826 | 74 / 48,826 |
+  | 1280 phi 7 | 93 / 50,110 | 93 / 50,110 | 95 / 49,962 |
+  | 390 phi 1 | 46 / 1,988 | 33 / 1,983 | start of order |
+  | 390 phi 2 | 48 / 2,362 | 38 / 2,362 | start of order |
+  | 390 phi 3 | 50 / 4,962 | 42 / 4,962 | 50 / 4,962 |
+  | 390 phi 6 | 73 / 28,510 | 73 / 28,510 | 73 / 28,510 |
+  | 390 phi 7 | 92 / 29,710 | 92 / 29,710 | 94 / 29,646 |
+
+  Phi 7 triangles were already 148 (1280) and 64 (390) over the Q1 number before this order (not from C5; the phase 7 scene is the same before and after).
+  Highest is 93, under 150.
+- [x] **Frame time** (`hero-perf.mjs` renderMs p50 / p90, one run before, one after): 1280 phi 3 0.7 / 0.8 -> 0.6 / 0.8, phi 6 0.7 / 0.9 -> 0.7 / 0.9,
+  phi 7 0.9 / 1.0 -> 0.9 / 1.1. 390 phi 3 0.5 / 0.7 -> 0.6 / 0.8, phi 6 0.6 / 0.8 -> 0.8 / 1.2, phi 7 0.7 / 0.9 -> 1.0 / 1.2. The 390 rise is at phases
+  whose scene C5 does not change (same calls and triangles), with other coders' builds running: machine load, not proven otherwise. Scroll fps (vsync-free
+  rAF) 224 -> 218 at 1280 and 207 -> 194 at 390, p50 4.2 ms in all four runs. LCP (h1, one run each): 1280 312 -> 336 ms, 390 316 -> 456 ms; C5 changes nothing before first paint.
+- [x] **Flicker** (`flicker.mjs` 1440 light, mean / blink mean): before 441.2 / 65.5; after 458.9 / 67.7 (1553 frames sampled against 1597, busier
+  machine) and one repeat 440.2 / 65.2 (1617 frames). Within the meter's run-to-run spread (C2: about 20); not worse.
+- [x] **Tour look unchanged.** By code, not shot (owner: Home hero frames only): the `stage.js` change is inside the hero's `enableProgress` /
+  `setProgress`; the heap change is in the drawn branch (`!b.photo`); `earth` is used only by drawn builds (the realistic look maps it to `r_dirt`), and
+  the tour mounts A, B and C with `photo: true`. The fault does not show on the tour (its phase 1 has textured soil and no drawing).
+- [x] **Tests:** new `tests/r9-c5.test.mjs` (3). `node --test`: 314 tests, 313 pass; red: `tour-still` staleness only (Final). `node tools/build.mjs`
+  exit 0. Zero page errors in every run.
+
+**Add-on from the lead (r8 section 5 words):** `tour.json` building A phase 1 now reads "On a remodel we strip out the old interior; on a new pad we
+clear the site and set footings." (Home's sentence, source as in B3). The same test (`home-core` "no-JS words") compares the tour page's no-JS figure
+with `tour.json`, so the phase 1 `<figcaption>` in `src/pages/tour.html` carries the same sentence (one sentence, nothing else on that page). B and C
+keep their own phase 1 text (a remodel and a pad). No other new words.
+
+Files: `public/js/tour/stage.js`, `public/js/tour/theme.js`, `public/js/tour/buildings/{anchor,site}.js`, `src/partials/blueprint-a.html`
+(tool-written), new `tests/r9-c5.test.mjs`; add-on: `public/data/tour.json`, `src/pages/tour.html` (one sentence). **Outside the order's list:**
+`src/partials/elev-a.html`, rewritten by `node tools/elevation.mjs` because its staleness test (`elev-model`) went red with the model change; the file is
+byte-identical apart from the `data-model` hash (checked). `kit.js`, `transition.js`, `common.js`, `blueprint.mjs`: no change needed.
+
+Not done / to know:
+- While the walls rise (phi 1.41 to 1.71) they are see-through for that stretch of scroll: the owner's crossfade (2026-12-04), not changed.
+- Hero stills (`/media/model-a-1…` for the no-WebGL flipbook) still show the old phase 1 and 2 until the Final re-shoot.
+- `check-site` and `contrast` not run (no CSS or markup change beyond the one sentence; little Chrome). Laptop iGPU not measured.
+- **For track B:** nothing to change. The open SVG-to-WebGL ink gap at 1 dpr is as C2 left it.
+- **For the designer (kill test):** the G10 lines now also show at phases 1 to 4 at .34; if G10 is removed, phases 1 to 4 lose them with it and
+  phase 1 keeps the shell outline alone.
