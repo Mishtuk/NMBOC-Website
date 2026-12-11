@@ -3,8 +3,7 @@
    Specificity follows site.css: light :root[data-scheme] (0,2,0); dark variants (0,3,0) so they beat the light block
    whatever the order. Every block sets the full token set, so nothing leaks from the default palette.
    Contrast (WCAG 2.2 AA): text/accent/error pairs >= 4.5:1, focus, field and signal >= 3:1, light and dark, all checked.
-   r9 H8: --logo-tile (light #FFFFFF; dark white 88% over --bg) and dark --logo-line:transparent were added to every block by
-   hand; site-palettes.mjs does not write them yet, so add them there before any re-run (tests/r9-a3 checks every block). */
+   r9 H8: --logo-tile (light #FFFFFF; dark white 88% over --bg) and dark --logo-line:transparent are in every block (tests/r9-a3). */
 
 /* ---- light ---- */
 :root[data-scheme="slate"] { /* Slate & Steel */

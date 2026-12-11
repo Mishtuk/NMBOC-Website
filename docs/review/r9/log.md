@@ -983,3 +983,140 @@ Not done / to know:
 - **For track B:** nothing to change. The open SVG-to-WebGL ink gap at 1 dpr is as C2 left it.
 - **For the designer (kill test):** the G10 lines now also show at phases 1 to 4 at .34; if G10 is removed, phases 1 to 4 lose them with it and
   phase 1 keeps the shell outline alone.
+
+## A4 (track A, shared chrome: r8 G11 footer drawing wiring, r9 H7 phone footer)
+
+Numbers from one probe `demo/.work/r9/a4/probe.mjs` -> `probe.txt` (Home and Retail build-outs, 1280x900 and 390x844, light and dark,
+scrolled to the end); sizes `size-before.txt` / `size-after.txt`; tests `test.txt`; check-site `check-site.txt`; contrast `contrast.txt`
+(all in `demo/.work/r9/a4/`). Shots (one pass, Home and Retail build-outs, 1280 and true 390, light and dark): `.work/shots/r9-a4/`
+(footer: `rbo-390-{light,dark}-3.jpg`, `home-1280-{light,dark}-5.jpg`, `rbo-1280-*-1.jpg`; `before-rbo-390-*-4.jpg` is an earlier
+07:25 run left in `qa/`, the old footer bottom).
+- [x] **G11 wiring.** `footer.html` opens with `<div class="foot-street" aria-hidden="true">{{> elev-a}}</div>` (C2's tool-written
+  partial, unchanged), above `.foot-grid`, on all 15 top-level pages and the generated pages (test walks the 15). Nothing over it
+  (probe: 0 footer text boxes intersect it). **Static:** no `animation`, `transition`, `transform`, hover, position or z-index on
+  `.foot-street`, `.elev`, `.el-*` (test; computed `animation-name: none`, `transition-duration: 0s`). No lettering or marks
+  (C2's `elev-model` test). Styles: box `height: clamp(80px, 3rem + 7vw, 136px)`, `overflow: hidden`, its bottom rule
+  (`--band-line`) is the ground line; `currentColor` = `--band-text`; 1 px non-scaling strokes; strengths el-c .34, el-0 .5,
+  el-1 .9, el-2/3 .55 (the hero's `.bp-*` values, structure softened from 1 to .9). **Box: 136 px at 1280, 80 px at 390** (svg
+  135/79 inside its 1 px rule). **CLS 0** for the footer at both widths (height from CSS alone; Home 0 / 0). Retail build-outs at 1280
+  shows 0.0134, sources `div.rs-wrap` and `nav.jump-m` (track D page, not the footer; for track D).
+- [x] **5 KB / no request.** Each built page grows by **3,208 bytes** (404, Features, National accounts, Privacy, Projects, Request a
+  bid, Request service, Tour, Burlington; Ground-up, Maintenance, Retail build-outs 3,209). Pages other tracks rebuilt meanwhile show
+  other deltas (About, Careers, Home, News). Inline paths only, no `href`/`src` (test).
+- [x] **H7 phone footer** (container 20rem to 39.99rem, i.e. under 640 px; 200% text keeps one column): logo `max-width: 9rem`
+  (144 px), with the company name beside it; contacts 2 x 2 (address `.v` 14 px so employment@nmboc.com fits unbroken, 48 px rows);
+  "Pages" in two columns (`columns: 2`, 6 rows); "More" and "Follow us" side by side (same top, 171 px each); copyright and Colors on
+  one row (14 px). Link lists untouched: 12 / 2 / 4 (test). **Footer at 390: 1,085 px on Home and on Retail build-outs**, light and
+  dark (was 1,794; drawing 80 px and bar clearance included). 1280 unchanged layout, footer 851 px.
+- [x] **Bar padding on the footer, not the body.** `body` has no `padding-bottom` (computed 0 px); `.foot` carries
+  `calc(var(--bar) + env(safe-area-inset-bottom, 0px))` (64 px at 390), back to `var(--s-4)` from 51.25em and in print. 200% text:
+  `--bar: 104px` with the two-row bar's `--bar-pad`. Probe at 390 scrolled to the end: footer bottom = window bottom (gap 0, no
+  light strip; shots `rbo-390-light-3.jpg`, `rbo-390-dark-3.jpg`), lowest footer text 780 above the bar top 787 (bar covers none).
+- [x] **palettes generator.** `docs/design/palettes/site-palettes.mjs` now writes `--logo-tile` (light `#FFFFFF`; dark
+  `color-mix(in srgb, #fff 88%, var(--bg))` plus `--logo-line:transparent`), the only tokens A3 added by hand. Re-run: output equals
+  A3's `palettes.css` token for token; the only diff is the header note "added by hand ... before any re-run", now "in every block".
+  So `palettes.css` changed in that comment only (re-run output). Test in `r9-a4`.
+
+Checks:
+- `node tests/r9-a4.test.mjs`: 6/6 (G11 placement on 15 pages, size/no request, static box, H7 bar padding, H7 phone layout and
+  link counts, generator). `r9-a3` 9/9, `elev-model` 2/2.
+- `node --test` (demo): 298 tests, 288 pass, 10 fail, none in footer or site.css: `tour-still` (expected); `fill-photos`, `news-filter`,
+  `news-pages`, `seo` (news posts and Home news row: track E's in-progress `news.json`/`fill-photos.mjs`; one build failed meanwhile on
+  `renderReels` missing from `fill-photos.mjs`, then passed); `r9-b3` "G8 no photo twice on Home" (track B in progress).
+- check-site, 16 pages (15 top-level + Burlington): 5 problems, none from the footer: About 200% text (`table.areas`, 66 px), Careers
+  200% text (`li.fs2` slide, 22 px), Burlington at 320 and at 200% text (page still 349 px wide with the drawing hidden: brand page
+  content; check-site names the footer `path` only as the rightmost box) and Burlington job-link tap targets (track E). For tracks D, E.
+- `node tools/contrast.mjs`: 0 FAIL.
+- Not checked: real phones (safe-area inset), Home's 390 footer in shots (shots.mjs stops at 8 chunks; Home 390 is 12,746 px, the probe
+  measured it).
+
+For track C: the drawing's viewBox top (y 296) sits on the tower's top line, so the tower touches the box top; at 390 I gave the
+footer 8 px (`--s-1`) headroom. A few more px of sky in `elevation.mjs` would read calmer.
+
+Sources of words: no new words.
+
+Files: `demo/src/partials/footer.html`, `demo/public/css/site.css`, `demo/tests/r9-a4.test.mjs` (new),
+`docs/design/palettes/site-palettes.mjs` (logo tokens, as the brief asked), `demo/public/css/palettes.css` (header comment only,
+generator output), `docs/review/r9/log.md` (this section). Scratch: `demo/.work/r9/a4/`, `.work/shots/r9-a4/`.
+
+## E3 (track E: r9 H1 News page, Home news row markup, H2 news post pages, H22 slides E part; Projects console TypeError)
+
+Done-when (tests in `demo/tests/r9-e3.test.mjs`, 13; numbers from one headless probe and the shot pass):
+- [x] **H1 News opens on "Project updates".** Project posts with their own picture as A3 `.ncard` cards (no new card CSS; 3/2/1
+  columns come from site.css). First 12 shown, the other 10 in the DOM with `hidden="until-found"` and `data-more`; a real
+  `<button class="btn btn-2">` "Show all 22 project updates" (48 px measured) beside an `aria-live="polite"` count "Showing 12 of
+  22 project updates" -> "Showing all 22 project updates". Click: `hidden` gone on all, focus on the first new card (probe: focus
+  card index 12, 0 hidden). `beforematch` (Ctrl+F reaching a waiting card) reveals them all. Waiting cards are
+  `position: absolute` so they leave no empty grid rows. Then "Company news": the 32 Team, Holiday, Event and Hiring posts as a
+  ruled text list by month (h3 month, then date, type, title link; no image, no "View post"); 3 columns from 1100, date over type.
+  Every post exactly once: 22 cards + 1 project text row + 32 company rows = 55 = news.json (test). Type chips kept, wrap at 390
+  (rightmost 356, scrollWidth 390); they filter cards and rows and hide empty months and sections (`news.js`).
+- [x] **Own picture or none.** `seo-lib.mjs` `ownImage()`: a picture counts only if its media.json `sourcePage` is the post's
+  own shortcode. `data/news.json` image ties: 27 stand-ins (building, site and interior photos used for team, holiday and event
+  posts) set to `null`; the 9/11 ceremony post now uses its own cover `news-ddfgcxtpa7m` (it had a stand-in); Ross Sunnyside uses
+  its own `job-anchor-sunnyside-ny-p5-3` (p5-1 and p5-2 show the Guitar Center sign, checked by eye). Two own covers are video
+  stills with a play glyph in the picture (Flags for veterans `DaN5iXKDlX6`, New Ross store Lake Grove `DVtm3BHDlON`): no
+  picture, so the Lake Grove post is the one Project text row under the cards (test). No post added or removed, no text changed.
+  `news-images.mjs` now keeps own ties only (stand-in pool and other-post job photos removed; play-glyph list) - not re-run (it
+  needs the gitignored downloads), so `docs/review/r3/news-images.md` still describes the old stand-ins.
+- [x] **Square graphic never cropped.** `.ncard--sq` on a square picture or any downloaded post cover (category news: logos,
+  collages); A3 CSS shows it whole in 1:1 (`contain`). No play glyph, "View post", "reel", description line or gradient in
+  news.html main (grep 0, test).
+- [x] **Height at 1280: 4,404 px** (cap 4,500; was 11,800). **At 390: 8,792 px - cap 6,300 NOT met** (was 12,592). Cause: the
+  order's own layout. Twelve one-column 4:3 cards at 390 are 326 px each plus 36 px gaps = about 4,300 px before anything else;
+  the company list is 2,180. Meeting 6,300 needs a call from the lead or designer: fewer first cards on phones (6 gives about
+  6,600), or two columns / compact rows below 640 (A3's card CSS). I did not change either.
+- [x] **Home row markup.** `[[news n=8 row]]` emits `<ul class="ncards">` with 8 cards: the newest posts that have their own
+  picture, skipping any whose picture is already on Home (Latest jobs covers, slides), so r9-b3 "G8 no photo twice" stays green.
+  No `data-reels` any more, so `reels.js` does nothing; B4 lays out the row and its buttons.
+- [x] **H2 news post pages.** "More news" h2 (unique hidden tail) with "Newer" / "Older" + post title, then up to 3 more posts of
+  the same type, newest first (h3 "More project posts" etc.). No "Before and after" h2 and no facts row on any of the 55 (test).
+  Picture: the post's own or none (29 of 55 now have none); a graphic sits whole in a 1:1 `contain` frame inside the grid
+  (`.ni-sq`, no bleed); photos bleed as before. A post that names a job with a page: the r8 G5 job card (`jobCard()`, the
+  same function as Home Latest jobs) under h2 "See this job" (17 posts, test). The old "See the project" link and the
+  next-pair are gone; A3 "Where to next?" pair: All news, All projects. Every URL kept (55 pages, same slugs).
+- [x] **Crumbs below 640.** `.crumbs li:nth-child(n+3)[aria-current] { display: none }`: the current crumb and its separator
+  (drawn by that li) go on news post, job, brand and state pages; News and other 2-crumb pages keep theirs (probe at 390:
+  `list-item,list-item,none`).
+- [x] **H22 slides (E part).** No code change needed: tests drive `slides.js` with a fake DOM and record its timers. Reduced
+  motion: no timer even on screen. Motion allowed: no timer before or while off screen, one 6,500 ms timer once seen.
+  `LOOP_MS` 6500 and `LOOP_FADE_MS` 1200 unchanged; no `data-slides`/`data-play` in the Home hero (test).
+- [x] **Projects TypeError** ("Cannot set properties of null (setting 'textContent')", A3's check-site). Cause: since E2 the
+  count lives in the generated filter row (`[[gallery-filters]]`); `build.mjs` writes `projects.html` first with the marker
+  unfilled (stamp, then fill-photos), so a page load during anyone's build had no `[data-count]` and `projects.js` threw at
+  load. Fix: the count write is guarded (one line). Test: loads `projects.js` against a fake page with no `[data-count]`;
+  it failed with that exact TypeError before the fix and passes after.
+
+Files touched: `demo/tools/seo-lib.mjs` (`longDate`, `postCode`, `ownImage`), `demo/tools/seo-pages.mjs` (news page, news
+item models and page), `demo/tools/fill-photos.mjs` (news card and `[[news]]`, reels renderer deleted; `jobCard()` split out of
+`renderJobCards`, Home output unchanged), `demo/tools/news-images.mjs`, `demo/public/css/seo-pages.css` (news blocks only; the
+old month-section rules deleted), `demo/public/js/news.js`, `demo/public/js/projects.js` (one line, the TypeError; outside the
+E3 list, asked for in the brief), `demo/data/news.json` (image ties only), tests: `demo/tests/r9-e3.test.mjs` (new),
+`news-pages.test.mjs`, `news-filter.test.mjs`, `fill-photos.test.mjs` and `seo.test.mjs` (their news tests only: new markup,
+own-picture rule), `docs/review/r9/log.md`. Not changed: `slides.js`, `slides-core.js`, `slides-core.test.mjs`, `news-fetch.mjs`.
+
+Sources of words: no new sentences. Headings and labels are the ruling's words ("Project updates", "Company news", "Show all N
+project updates", "More news", "Newer", "Older", "See this job", "Where to next?") or existing link text ("All news", "All
+projects"); "Project update" is A3's card contract; "More project posts" (and event, team, holiday, hiring) is built from the
+existing type tags - say if it should go.
+
+Checks:
+- `node --test` (demo): 314 tests, 309 pass, 5 fail, none mine: `tour-still` staleness (expected), and track C's files in
+  progress: `blueprint` and `footer elevation` staleness, `tour: buttons whose label changes ...`, `K11: the Seven phases row ...`.
+- check-site (`.work/r9/e3-check-site.txt`): **PASS** on `/news.html`, three news posts (square graphic, job card, no
+  picture), `/projects.html`, `/`, `/projects/ross-sunnyside-ny.html`, `/brands/burlington.html`,
+  `/where-we-build/new-jersey.html`. (The first run failed on a brand and a state page: my CSS edit had dropped the brand-page
+  block. Restored from HEAD; re-run passed.)
+- `node tools/contrast.mjs`: 0 FAIL.
+- Shots (1280 and true 390, light and dark): `.work/shots/r9-e3/news-*`, `home-*` (shots.mjs), `ni-sq-*` (Club Champion,
+  square graphic) and `ni-job-*` (Burlington, job card). No sideways scroll on any.
+
+For other tracks:
+- **B4:** the Home row is a plain 3-up `.ncards` grid of 8 until B4 (Home is taller meanwhile). `.ncard-img` carries
+  `--fx/--fy`; only `seo-pages.css` uses them (`object-position`), so on Home the crop is centred. `tools/qa/a11y.mjs`
+  "reels" section and `reels.js` no longer match any markup.
+- **A:** `.reel*` / `.reels*` rules in `site.css` are now unused (no page emits them). Moving the `.ncard-img img`
+  `object-position` line into the card block would give Home the focal crop too.
+- **Photo-editor:** `news-dy2istzfht7` (Somers Point, May 27) is 152 px wide and is shown about 380 px wide on its card: Real-ESRGAN
+  upscale candidate (enlarged-image rule).
+- **Lead:** news.html keeps the old next-pair (H6 does not list News).
