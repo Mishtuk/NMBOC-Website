@@ -14,11 +14,11 @@ const head = (h) => { const m = main(h), i = m.search(/<h2[\s>]/); return i < 0 
 const band = (h) => main(h).match(/<section [^>]*id="photos"[\s\S]*?<\/section>/)[0];
 const css = read('public/css/pages.css');
 
-test('G16: one photo band per page, 3 photos at 3:2, width and height set, lazy, not in a .sig box', () => {
+test('G16: one photo band per page, 3 photo slots at 3:2, width and height set, lazy, not in a .sig box', () => {
   for (const p of PAGES) {
     const b = band(built[p]);
     assert.match(b, /<ul class="pband">/, p);
-    const imgs = b.match(/<img [^>]*>/g) || [];
+    const imgs = b.replace(/<template>[\s\S]*?<\/template>/g, '').match(/<img [^>]*>/g) || [];   // the first photo of each slot; the rest wait in templates
     assert.equal(imgs.length, 3, `${p}: 3 photos`);
     assert.equal((b.match(/--ratio:3\/2/g) || []).length, 3, `${p}: 3:2`);
     for (const i of imgs) { assert.match(i, /width="\d+" height="\d+"/, p); assert.match(i, /loading="lazy"/, p); }
@@ -28,29 +28,36 @@ test('G16: one photo band per page, 3 photos at 3:2, width and height set, lazy,
   assert.match(css, /@media \(min-width: 820px\) \{ \.pband \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \} \}/);
 });
 
-test('G16: the band sits right after "What\'s included" (or its match); no slideshow left in it', () => {
+test('G16: the band sits right after "What\'s included" (or its match); each slot cycles its photos (owner 2026-12-12)', () => {
   const after = { 'retail-build-outs': 'id="inc-h"', 'commercial-construction': 'id="inc-h"', 'facility-maintenance': 'id="look-h"', 'national-accounts': 'id="multi-h"' };
   for (const p of PAGES) {
     const m = main(built[p]);
     const inc = m.indexOf(after[p]), ph = m.indexOf('id="photos"');
     assert.ok(inc > 0 && ph > inc, p);
     assert.equal(m.slice(inc, ph).match(/<h2 /g), null, `${p}: no other h2 between`);
-    assert.ok(!/data-slides/.test(band(built[p])), p);
+    assert.equal((band(built[p]).match(/<figure class="fig slides slides--loop" data-slides data-play="loop">/g) || []).length, 3, p);
   }
 });
 
-test('G16: a band photo with a job page links to it, captioned "Real NMBOC job · brand, town" as the job names them', () => {
+test('G16: a band photo with a job page links to it, "Real NMBOC job · brand, town" as the job names them; it cycles only that job\'s photos, never inside the link', () => {
   const rows = JSON.parse(read('public/data/joblog.json')).rows;
+  const jobs = JSON.parse(read('public/data/jobs.json'));
   let linked = 0;
   for (const p of PAGES) {
-    for (const [, href, li] of band(built[p]).matchAll(/<li><a href="\/([^"]+)">([\s\S]*?)<\/a><\/li>/g)) {
+    for (const [, slides, href, words] of band(built[p]).matchAll(/<li class="pb-card">([\s\S]*?)<a class="pb-link" href="\/([^"]+)">([\s\S]*?)<\/a><\/li>/g)) {
       linked++;
       assert.ok(exists(`public/${href}`), href);
       const r = rows.find((x) => x.path === href);
       assert.ok(r, href);
-      assert.equal(text(li.match(/<figcaption>[\s\S]*?<\/figcaption>/)[0]).trim(), `Real NMBOC job · ${r.name}`, href);
+      assert.equal(text(words).trim(), `Real NMBOC job · ${r.name}`, href);
+      assert.doesNotMatch(slides, /<a\b|<figcaption/, 'no link around the buttons, no second caption');
+      const own = new Set(jobs.find((j) => j.id === r.id).photos.map((x) => x.slug));
+      const slugs = [...slides.matchAll(/data-slug="([\w.-]+)"/g)].map((m) => m[1]);
+      assert.ok(slugs.length >= 2 && slugs.every((s) => own.has(s)), `${href}: only its own photos`);
     }
   }
+  assert.match(css, /\.pb-link::after \{ content: ""; position: absolute; inset: 0; z-index: 1; \}/);
+  assert.match(css, /\.pb-card \.slides-vp \{ z-index: 2; pointer-events: none; \}/);
   assert.equal(linked, 6, 'Build-outs and National accounts: 3 each (Ground-up and Maintenance have no job pages yet)');
   for (const p of ['commercial-construction', 'facility-maintenance']) assert.ok(!/<figcaption>/.test(band(built[p])), `${p}: no caption without a named job`);
 });
@@ -85,7 +92,8 @@ test('H4: NA head photo 4:3 with marks, captioned as the job names it, used in n
   const na = built['national-accounts'];
   const fig = head(na).match(/<div class="na-photo sig">[\s\S]*?<\/figure><\/div>/)[0];
   assert.match(fig, /--ratio:4\/3/);
-  assert.match(fig, /<figcaption>Real NMBOC job · Five Below, Staten Island, NY<\/figcaption>/);
+  assert.match(fig, /<figcaption data-slides-cap>Real NMBOC job · Five Below, Staten Island, NY<\/figcaption>/);
+  assert.deepEqual([...fig.matchAll(/data-slug="([\w.-]+)"/g)].map((m) => m[1]), ['brand-fivebelow-staten-island-front', 'brand-fivebelow-staten-island-inside'], 'cycles only that job\'s photos');
   assert.match(fig, /fetchpriority="high"/, 'eager: it is the LCP at 1280 and 390 (probe)');
   const slug = 'brand-fivebelow-staten-island-front';
   const tops = ['index', 'about', 'careers', 'commercial-construction', 'facility-maintenance', 'features', 'privacy', '404', 'request-a-bid', 'request-service', 'retail-build-outs', 'tour', 'news'];   // Projects grid not counted (H9)

@@ -33,7 +33,7 @@ test('drag threshold: 20 percent of the width, or a quick flick of more than 24 
   assert.equal(dragSpeed([{ x: 0, t: 0 }, { x: -10, t: 400 }, { x: -60, t: 450 }]), -1);
 });
 test('auto-advance: staggered start, fades, and every condition has to hold', () => {
-  assert.deepEqual([0, 1, 2, 3, 4].map(firstDelay), [6500, 8000, 9500, 11000, 6500]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(firstDelay), [6500, 7800, 9100, 10400, 11700, 6500]);
   assert.equal(LOOP_MS, 6500);
   assert.equal(fadeFor('auto', false), 1200);
   assert.equal(fadeFor('hover', false), 900);

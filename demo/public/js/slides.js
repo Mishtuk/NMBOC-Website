@@ -173,9 +173,10 @@ function make(root) {
 
   const ctl = {
     root, slug: () => slugs[cur], warm,
-    setOnScreen(v) { onScreen = v; schedule(); },
+    // a restart (back on screen, tab shown again) waits the staggered first delay again, so a row of tiles never changes in step
+    setOnScreen(v) { onScreen = v; if (v) firstDone = false; schedule(); },
     reset() { root.style.setProperty('--fade', '0ms'); show(0); holdUntil = 0; firstDone = false; schedule(); },
-    refresh() { if (reduced.matches) hoverStop(); paintPlay(); schedule(); },
+    refresh() { if (reduced.matches) hoverStop(); paintPlay(); firstDone = false; schedule(); },
   };
   // start: controls on, the first neighbours wait until the slideshow is near the screen
   if (prev) prev.hidden = false;
@@ -199,5 +200,5 @@ export function initSlides(scope = document) {
 export function resetSlides(scope) { for (const root of scope.querySelectorAll('[data-slides]')) ctls.get(root)?.reset(); }
 
 reduced.addEventListener('change', () => { for (const c of live) c.refresh(); });
-document.addEventListener('visibilitychange', () => { for (const c of live) c.refresh(); });   // restarts from a fresh 6 s on return
+document.addEventListener('visibilitychange', () => { for (const c of live) c.refresh(); });   // restarts on return, each from its own staggered first delay
 initSlides();

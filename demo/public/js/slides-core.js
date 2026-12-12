@@ -54,8 +54,10 @@ export function dragSpeed(samples, windowMs = 100) {
   return dt > 0 ? (last.x - first.x) / dt : 0;
 }
 
-/** Wait before the first auto change of the k-th slideshow on the page, so slots never change in sync. */
-export const firstDelay = (k) => LOOP_MS + (k % 4) * 1500;
+/** Wait before the first auto change of the k-th slideshow on the page, so slots never change in sync: five starts 1.3 s apart, so one
+ *  1.2 s crossfade ends before the next begins, and in a 3-column grid two slots that share a start are never neighbours (with 4, the
+ *  diagonal ones did). */
+export const firstDelay = (k) => LOOP_MS + (k % 5) * 1300;
 
 /** Fade time in ms for a kind of change. */
 export const fadeFor = (how, reducedMotion) => (reducedMotion ? 0 : how === 'auto' ? LOOP_FADE_MS : how === 'hover' ? HOVER_FADE_MS : how === 'out' ? HOVER_OUT_MS : MANUAL_FADE_MS);

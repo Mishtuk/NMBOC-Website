@@ -34,7 +34,7 @@ test('hero: timeline dots are real links in a labelled nav, one per phase card, 
   const dots = [...hero.matchAll(/<a class="build__dot" href="#phase-(\d)" aria-label="Phase \1: [^"]+"( aria-current="step")?>/g)].map((m) => Number(m[1]));
   assert.deepEqual(dots, [1, 2, 3, 4, 5, 6, 7]);
   for (let k = 1; k <= 7; k++) assert.match(hero, new RegExp(`<article class="build__step" id="phase-${k}" data-phase="${k}" aria-labelledby="phase-${k}-h">`));
-  assert.ok(!/role="button"|<div[^>]*tabindex="0"/.test(hero), 'no fake controls');
+  assert.ok(!/role="button"|<div(?![^>]*class="slides-vp")[^>]*tabindex="0"/.test(hero), 'no fake controls (a phase card slideshow is a real focusable carousel)');
   assert.match(css, /\.build__dot \{[^}]*min-width: 48px; min-height: 48px;/);
   assert.match(hero, /<p class="build__steps" hidden><button type="button" class="btn btn-2" data-step="-1">Previous phase<\/button><button type="button" class="btn btn-2" data-step="1">Next phase<\/button><\/p>/);
 });
@@ -69,12 +69,23 @@ test('hero stepper labels (r7 K25): 14 px, shown only when the longest word fits
   assert.match(css, /@media \(max-width: 639px\) \{ html\.build-scroll \.build__lbl \{ display: none; \} \}\s*@media \(min-width: 640px\) \{ html\.build-scroll \.build \{ --tl-h: 5\.625rem; \} \}/);
 });
 
-test('hero: every phase card has a real NMBOC photo with alt text and an honest caption', () => {
+test('hero: every phase card has real NMBOC photos with alt text and an honest caption; they cycle (owner 2026-12-12)', () => {
   const cards = [...hero.matchAll(/<article class="build__step"[\s\S]*?<\/article>/g)].map((m) => m[0]);
   assert.equal(cards.length, 7);
+  const jobs = JSON.parse(readFileSync(new URL('../public/data/jobs.json', import.meta.url), 'utf8'));
   for (const c of cards) {
-    assert.match(c, /<img src="\/media\/[\w.-]+-\d+\.webp" alt="[^"]{12,}"[^>]*loading="lazy"/);
-    assert.match(c, /<figcaption>Real NMBOC job( · (Ross, Parsippany, NJ|Sierra, Bridgeville, PA|Burlington, Columbia, MD|Ross, Howell, NJ|HomeGoods, Brick, NJ|Ross, Sunnyside, NY))?<\/figcaption>/);
+    assert.match(c, /<img (?:draggable="false" )?src="\/media\/[\w.-]+-\d+\.webp" alt="[^"]{12,}"[^>]*loading="lazy"/);
+    const cap = c.match(/<figcaption data-slides-cap>Real NMBOC job( · (Ross, Parsippany, NJ|Sierra, Bridgeville, PA|Burlington, Columbia, MD|Ross, Howell, NJ|HomeGoods, Brick, NJ|Ross, Sunnyside, NY))?<\/figcaption>/);
+    assert.ok(cap, 'caption');
+    assert.match(c, /<figure class="fig slides slides--loop" data-slides data-play="loop">/, 'a loop, with its Pause control');
+    const slugs = [...c.matchAll(/<li class="slide[^"]*"[^>]*data-slug="([\w.-]+)"/g)].map((m) => m[1]);
+    assert.ok(slugs.length >= 2, 'at least two photos');
+    const phase = c.match(/data-phase="(\d)"/)[1];
+    for (const s of slugs) {   // a named job's card shows only that job's photos, and only from this card's phase
+      const own = jobs.find((j) => j.photos.some((p) => p.slug === s));
+      if (own) assert.equal(String(own.photos.find((p) => p.slug === s).phase), phase, `${s} is phase ${phase}`);
+      if (cap[2]) assert.ok(own && `${own.client}, ${own.town}` === cap[2], `${s} belongs to ${cap[2]}`);
+    }
   }
   assert.ok(!/<h[1-3][^>]*>\s*The \w/.test(hero), 'no "The" + word headings');
 });

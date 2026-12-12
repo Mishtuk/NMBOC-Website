@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, urlOf, readData, DEFAULT_OG_IMAGE, NEWS_TAG, newsEntries, shortDate, slugify, sourceOf, ownImage } from './seo-lib.mjs';
 import { gridLead } from '../public/js/projects-core.js';
-import { brandTile, loadMedia, variants, newsCard, isGraphic, jobCard, NEWS_KIND, NEWS_PAGE_SIZES } from './fill-photos.mjs';
+import { brandTile, loadMedia, variants, newsCard, isGraphic, jobCard, renderSlides, NEWS_KIND, NEWS_PAGE_SIZES } from './fill-photos.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const PUBLIC = path.resolve(here, '..', 'public');
@@ -169,12 +169,22 @@ const focus = (p) => (+(p.fx ?? 50) === 50 && +(p.fy ?? 50) === 50 ? '' : `--fx:
 const focusAttr = (p) => (focus(p) ? ` style="${focus(p)}"` : '');
 /** Round 3 B-R2: page head as a P2 pair, text cols 1-7 and the job's best photo (eager, bleeding right) in cols 8-12. */
 const HERO = '(min-width: 1100px) 45vw, (min-width: 820px) 50vw, 100vw';
-const splitHead = (text, p, vt = '') => `<div class="wrap g12 offset offset--r offset--wide sp-head sp-hero sig">
+// The head photo cycles (owner 2026-12-12): each job's cover first, then the jobs' other photos, latest phase first, up to 5; only these jobs'
+// own photos and never a noLead one (another company's name). Fewer than 2: the one cover, still.
+let headMedia;
+const headSlides = (jobs, label, p) => {
+  const media = headMedia ||= loadMedia(PUBLIC), known = new Set(media.map((e) => e.slug));
+  const list = [...new Set([...jobs.map(cover), ...jobs.flatMap((j) => [...j.photos].sort((a, b) => b.phase - a.phase))])]
+    .filter((x) => x && !NO_LEAD.has(x.slug) && known.has(x.slug)).slice(0, 5);
+  if (list.length < 2 || list[0] !== p) return '';
+  return renderSlides(`slugs="${list.map((x) => x.slug).join(',')}" bare first ratio=4/3 sizes="${HERO}" label="Photos: ${label.replace(/"/g, '')}"`, { root: PUBLIC, media, tour: null, warn: () => {} });
+};
+const splitHead = (text, jobs, label, vt = '') => { const p = cover(jobs[0]); return `<div class="wrap g12 offset offset--r offset--wide sp-head sp-hero sig">
 <div class="offset-text">
 ${text}
 </div>
-<div class="offset-fig"><div class="frame" style="--ratio:4/3${focus(p) && `;${focus(p)}`}${vt ? `;view-transition-name:p-${esc(vt)}` : ''}">${pic(p, HERO, p.alt, { eager: true, big: true })}</div></div>
-</div>`;
+<div class="offset-fig"><div class="frame" style="--ratio:4/3${focus(p) && `;${focus(p)}`}${vt ? `;view-transition-name:p-${esc(vt)}` : ''}">${headSlides(jobs, label, p) || pic(p, HERO, p.alt, { eager: true, big: true })}</div></div>
+</div>`; };
 /** Four-up gallery, no short last row: 5 = first photo 2x2, 6 = photos 1 and 4 two wide, 7 = first two wide, 9 = first 2x2 (n % 4). Fewer than 4 photos fill the row. */
 export const lead = (i, n) => { const c = gridLead(i, n); return c ? ` ${c}` : ''; };
 const nob = (t) => `<span class="nobr">${esc(t)}</span>`;
@@ -261,7 +271,7 @@ ${phaseGallery(j.photos, all.tour?.phases || [])}
 <h1>${esc(j.name)}</h1>
 ${jobFacts(j)}
 <blockquote class="sp-quote"><p>${esc(`“${q(j.quote)}”`)}</p><p>${ext(j.post, 'From our post', j.name)}</p></blockquote>${j.startPost ? `
-<blockquote class="sp-quote"><p>${esc(`“${q(j.startQuote)}”`)}</p><p>${ext(j.startPost, 'From our start-of-job post', j.name)}</p></blockquote>` : ''}`, cover(j), j.slug)}
+<blockquote class="sp-quote"><p>${esc(`“${q(j.startQuote)}”`)}</p><p>${ext(j.startPost, 'From our start-of-job post', j.name)}</p></blockquote>` : ''}`, [j], j.name, j.slug)}
 ${beforeAfter(j)}${sections}
 <section class="sec" aria-labelledby="sp-3d">
 <div class="wrap sp-3d">
@@ -301,7 +311,7 @@ export function renderStatePage(s, all) {
 <div><dt>Jobs on this site</dt><dd>${sorted.length}</dd></div>
 <div><dt>Towns</dt><dd>${towns.size}</dd></div>
 <div><dt>Posted</dt><dd class="word">Since ${since}</dd></div>
-</dl>`, cover(sorted[0]))}
+</dl>`, sorted, s.name)}
 <section class="sec" aria-labelledby="st-log">
 <div class="wrap">
 <h2 id="st-log">Jobs in ${esc(s.name)}</h2>
@@ -381,7 +391,7 @@ export function renderBrandPage(b, all) {
 <div class="bp-side">
 <span class="bp-logo"><img src="/${esc(br.file)}" alt="${esc(br.name)}" width="${+br.width}" height="${+br.height}">${br.nameLabel ? `<span class="logo-name">${esc(br.name)}</span>` : ''}</span>
 <p class="actions"><a class="btn" href="/request-a-bid.html">Request a bid</a> <a class="arrow-link" href="/projects.html">All projects</a></p>
-</div>`, cover(jobs[0]))}
+</div>`, jobs, br.name)}
 <section class="sec" aria-labelledby="bp-log">
 <div class="wrap">
 <h2 id="bp-log">Jobs for ${esc(br.name)}</h2>

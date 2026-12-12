@@ -33,7 +33,8 @@ test('R11: the three services chart photos are stills: no loop, no slide list, n
   assert.ok(!/data-play|data-slides|slides-ctl|<template>|tabindex/.test(ways));
   const imgs = [...ways.matchAll(/<img src="\/media\/([\w-]+?)-\d+\.webp"[^>]*width="(\d+)" height="(\d+)"/g)].map((m) => m[1]);
   assert.deepEqual(imgs, ['build-slatwall', 'cons-framing-banner', 'maint-scaffold-repair']);
-  assert.ok(!read('../src/pages/index.html').includes('[[slides'), 'no slideshow marker on Home');
+  const src = read('../src/pages/index.html');
+  assert.ok(!src.slice(src.indexOf('id="services"'), src.indexOf('id="job-log"')).includes('[[slides'), 'no slideshow marker in the chart');
 });
 
 test('R25: the eyebrow keeps "Ivyland, PA · 25 years" on one line; a lone last logo sits centred (site.css .logos)', () => {

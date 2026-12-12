@@ -133,22 +133,23 @@ test('news.json image ties: the post\'s own picture or null; never a stand-in', 
 });
 
 // ---- H22 slides (E part): drive slides.js with a tiny fake DOM; record every timer it sets ----
-async function slideshow(reduce) {
-  const timers = [], obs = [];
+async function slideshow(reduce, count = 1) {
+  const timers = [], fns = [], obs = [];
   const el = (extra = {}) => ({ hidden: false, dataset: {}, style: { setProperty() {}, transform: '' }, classList: { add() {}, remove() {}, toggle() {} },
     addEventListener() {}, setAttribute() {}, toggleAttribute() {}, querySelector: () => null, querySelectorAll: () => [], ...extra });
-  const slides = [el({ dataset: { slug: 'a' } }), el({ dataset: { slug: 'b' } })];
-  const root = el({ dataset: { play: 'loop' }, closest: () => null, matches: () => false, getClientRects: () => [1],
-    querySelector: (q) => (q === '.slides-vp' || q === '.slides-track' ? el() : null), querySelectorAll: (q) => (q.includes('.slide') ? slides : []) });
+  const mk = () => { const slides = [el({ dataset: { slug: 'a' } }), el({ dataset: { slug: 'b' } })];
+    return el({ dataset: { play: 'loop' }, closest: () => null, matches: () => false, getClientRects: () => [1],
+      querySelector: (q) => (q === '.slides-vp' || q === '.slides-track' ? el() : null), querySelectorAll: (q) => (q.includes('.slide') ? slides : []) }); };
+  const roots = Array.from({ length: count }, mk);
   const g = globalThis, saved = { document: g.document, matchMedia: g.matchMedia, IntersectionObserver: g.IntersectionObserver, setTimeout: g.setTimeout, clearTimeout: g.clearTimeout };
-  g.document = { hidden: false, addEventListener() {}, querySelectorAll: (q) => (q === '[data-slides]' ? [root] : []) };
+  g.document = { hidden: false, addEventListener() {}, querySelectorAll: (q) => (q === '[data-slides]' ? roots : []) };
   g.matchMedia = () => ({ matches: reduce, addEventListener() {} });
   g.IntersectionObserver = class { constructor(cb) { obs.push(cb); } observe() {} };
-  g.setTimeout = (fn, ms) => { timers.push(ms); return timers.length; };
+  g.setTimeout = (fn, ms) => { timers.push(ms); fns.push(fn); return timers.length; };
   g.clearTimeout = () => {};
   await import(`../public/js/slides.js?${reduce}-${Math.random()}`);
   // obs[0] = "near" (warms the next photos), obs[1] = "seen" (on screen, threshold 0.5)
-  return { timers, seen: (v) => obs[1]([{ target: root, isIntersecting: v }]), restore: () => Object.assign(g, saved) };
+  return { timers, fire: (i) => fns[i](), seen: (v, i = 0) => obs[1]([{ target: roots[i], isIntersecting: v }]), restore: () => Object.assign(g, saved) };
 }
 
 test('H22: a loop never advances under reduced motion, even on screen', async () => {
@@ -166,9 +167,22 @@ test('H22: a loop runs only while on screen; first change after 6.5 s; crossfade
   assert.match(fs.readFileSync(path.join(PUBLIC, 'js', 'slides-core.js'), 'utf8'), /LOOP_MS = 6500;[\s\S]*LOOP_FADE_MS = 1200;/);
 });
 
-test('H22: no slideshow in the Home hero', () => {
+test('Cycling photos: two tiles that come back on screen together restart on their own staggered delays, never in step', async () => {
+  const s = await slideshow(false, 2);
+  try {
+    s.seen(true, 0); s.seen(true, 1);
+    assert.deepEqual(s.timers, [6500, 7800], 'first changes 1.3 s apart');
+    s.fire(0); s.fire(1);
+    assert.deepEqual(s.timers.slice(2), [6500, 6500], 'then every 6.5 s');
+    s.seen(false, 0); s.seen(false, 1); s.seen(true, 0); s.seen(true, 1);
+    assert.deepEqual(s.timers.slice(-2), [6500, 7800], 'back on screen: the stagger again, not both at 6.5 s');
+  } finally { s.restore(); }
+});
+
+test('H22: no slideshow in the Home hero stage or intro (the phase cards below it cycle their photos: owner 2026-12-12)', () => {
   const home = read('index.html');
-  const hero = home.slice(home.indexOf('<main'), home.indexOf('</section>', home.indexOf('<main')));
+  const hero = home.slice(home.indexOf('<main'), home.indexOf('class="build__track"'));
+  assert.ok(hero.length > 1000);
   assert.doesNotMatch(hero, /data-slides|data-play/);
 });
 
