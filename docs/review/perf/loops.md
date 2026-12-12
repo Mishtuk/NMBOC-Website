@@ -31,3 +31,14 @@ Look noise floor (same code, two runs): every shot 0 % except home-p4 0.02 %, ho
 | L24 | 1 | verifier | look-diff vs look-base, 12 shots | noise floor L1/L2 | all within floor (home-p4 0.027, home-dark 0.026, home-p7 0.001, rest 0) | guard-ok |
 | L25 | 1 | verifier | node --test; smooth-loop tourD | n/a | 404 pass 0 fail; tourD runs (p95 8.4/8.3 ms) | guard-ok |
 | L28 | 1 | boss | gate decision attempt 2/3 | bench-cur KB/reqs: about 1210/32, ross 1433/39, Home 2631/107, Tour 2163/77, projects 997/36 | identical x2; new links/compiles Home 21/42, Tour 61/122, others 0/0 x2; tex-hash 53 identical x2; look within floor (max 0.027 %); tests 404/0; prebuild 475-515 ms | KEEP (bench-cur gets links/compiles merged; 3d/cpu kept) |
+| L29 | 2 | builder | tex-hash vs tex-hash-base after step 1 (C6 asphalt+ruts clip, margin 3r+2) | 53 hashes | all identical | guard-ok |
+| L30 | 2 | builder | tex-hash after step 2 (C13 wrapBlur) first try drew the centre copy first | 53 hashes | 4 sky bg hashes moved (draw order -W,0,W matters) | fixed: keep order -W,0,W with clips |
+| L31 | 2 | builder | tex-hash after step 2 with order kept | 53 hashes | all identical | guard-ok |
+| L32 | 2 | builder | bench --only=load,cpu x3 vs bench-cur: profile-tour asphaltTex self | 647.7 ms | 213.6 / 226.5 / 218.9 ms | KEEP (<=325) |
+| L33 | 2 | builder | same runs: makeSky self | 517.7 ms | makeSky below top 15 (<31 ms) + wrapBlur 177 / 182 / 175 ms = about 205 ms | KEEP (<=384) |
+| L34 | 2 | builder | same runs: Tour TBT | 3128 | 1706 / 1771 / 1769 (median 1769) | KEEP (<=2815) |
+| L35 | 2 | builder | node --test; build | n/a | 404 pass 0 fail after tools/tour-stills.json hash refreshed (pixels identical, stills unchanged); build ok | guard-ok |
+| L36 | 2 | verifier | tex-hash --compare tex-hash-base | 53 hashes | all identical | guard-ok |
+| L37 | 2 | verifier | bench --only=load,cpu vs bench-cur (saved bench-try.json): asphaltTex self, makeSky/wrapBlur self, Tour TBT | 647.7 ms; 517.7 ms; 3128 | 220.3 ms; wrapBlur 185.8 ms (makeSky not in top); TBT 2006 (Home longTasks 2->3, tbt 802->784: noise) | KEEP (accept met) |
+| L38 | 2 | verifier | look-diff --compare look-base (12 shots) + node --test | noise floor max 0.026 % | max 0.026 % (identical to noise runs); tests 404 pass 0 fail | guard-ok |
+| L40 | 2 | boss | gate decision attempt 1/3 | asphaltTex 648 ms; makeSky 518 ms; Tour TBT 3128 | tex-hash 53 identical; asphaltTex 220 ms; sky about 200 ms; TBT 1769 median (2006 single); look max 0.026 %; tests 404/0; check-site has no script, stills implied by identical hashes | KEEP (bench-cur gets load+cpu from bench-try, 3d kept) |

@@ -158,30 +158,31 @@ export function concreteTex(base = '#aaa79c', seed = 4, joints = true) {   // jo
 }
 
 /** Asphalt: aggregate speckle, soft dark repair blobs, faint short cracks, optional worn tyre tracks. Tile `m` metres square. */
+const clipR = (x, X, Y, w, h, sg) => { const g = 3 * sg + 2; x.beginPath(); x.rect(X - g, Y - g, w + 2 * g, h + 2 * g); x.clip(); };   // blur reaches ~3 sigma: clip the filtered fill to its area + margin (same pixels, far less blur work)
 export function asphaltTex({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks = 5, patches = 3, blotches = 12, tracks = false, lightPatches = 0, stains = 0, sealed = 0 } = {}) {
   const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d'), [r0, g0, b0] = hex(base), ppm = S / m;
   x.fillStyle = base; x.fillRect(0, 0, S, S); bx.fillStyle = '#707070'; bx.fillRect(0, 0, S, S);
   for (let i = 0; i < blotches; i++) blotch(x, rand() * S, rand() * S, 60 + rand() * 200, 'rgba(5,5,6,A)', 0.06 + rand() * 0.08, S, S);
   for (let i = 0; i < blotches; i++) blotch(x, rand() * S, rand() * S, 60 + rand() * 180, 'rgba(120,120,125,A)', 0.04 + rand() * 0.05, S, S);
   if (tracks) for (const f of [0.25, 0.58]) {   // worn tyre tracks: two lighter bands 0.6 m wide per lane pair, soft edges
-    x.save(); x.filter = `blur(${Math.round(ppm * 0.18)}px)`; x.fillStyle = rgb(r0 * 1.06, g0 * 1.06, b0 * 1.06);
+    x.save(); clipR(x, 0, S * f - ppm * 0.3, S, ppm * 0.6, Math.round(ppm * 0.18)); x.filter = `blur(${Math.round(ppm * 0.18)}px)`; x.fillStyle = rgb(r0 * 1.06, g0 * 1.06, b0 * 1.06);
     x.fillRect(0, S * f - ppm * 0.3, S, ppm * 0.6); x.restore();
   }
   for (let i = 0; i < patches; i++) {   // repair patches: irregular soft blobs, a touch darker than the surface (base x 0.85, blur 10 px)
     const cx = rand() * S, cy = rand() * S, rw = 40 + rand() * 90, rh = 30 + rand() * 70, k = 10 + Math.floor(rand() * 5);
-    x.save(); x.filter = 'blur(10px)';
+    x.save(); clipR(x, cx - rw * 1.2, cy - rh * 1.2, rw * 2.4, rh * 2.4, 10); x.filter = 'blur(10px)';
     x.fillStyle = rgb(r0 * 0.85, g0 * 0.85, b0 * 0.86); x.beginPath();
     for (let q = 0; q < k; q++) { const a = (q / k) * Math.PI * 2, j = 0.7 + rand() * 0.5, px = cx + Math.cos(a) * rw * j, py = cy + Math.sin(a) * rh * j; q ? x.lineTo(px, py) : x.moveTo(px, py); }
     x.closePath(); x.fill(); x.restore();
   }
   for (let i = 0; i < lightPatches; i++) {   // old patching: big slightly rotated lighter rectangles, soft 3 px edge
     const cx = rand() * S, cy = rand() * S, rw = ppm * (1 + rand() * 1.8), rh = ppm * (0.7 + rand() * 1.2);
-    x.save(); x.filter = 'blur(3px)'; x.translate(cx, cy); x.rotate((rand() - 0.5) * 0.3);
+    x.save(); x.translate(cx, cy); x.rotate((rand() - 0.5) * 0.3); clipR(x, -rw / 2, -rh / 2, rw, rh, 3); x.filter = 'blur(3px)';
     x.fillStyle = rgb(r0 * 1.14, g0 * 1.14, b0 * 1.14); x.globalAlpha = 0.5 + rand() * 0.3; x.fillRect(-rw / 2, -rh / 2, rw, rh); x.restore();
   }
   for (let i = 0; i < stains; i++) {   // dark wet-look stains: irregular blurred blotches
     const cx = rand() * S, cy = rand() * S, rw = ppm * (0.8 + rand() * 2), rh = ppm * (0.5 + rand() * 1.2), k = 9 + Math.floor(rand() * 5);
-    x.save(); x.filter = 'blur(14px)'; x.fillStyle = 'rgba(47,45,43,0.5)'; x.beginPath();
+    x.save(); clipR(x, cx - rw * 1.2, cy - rh * 1.2, rw * 2.4, rh * 2.4, 14); x.filter = 'blur(14px)'; x.fillStyle = 'rgba(47,45,43,0.5)'; x.beginPath();
     for (let q = 0; q < k; q++) { const a = (q / k) * Math.PI * 2, j = 0.6 + rand() * 0.6, px = cx + Math.cos(a) * rw * j, py = cy + Math.sin(a) * rh * j; q ? x.lineTo(px, py) : x.moveTo(px, py); }
     x.closePath(); x.fill(); x.restore();
   }
@@ -394,6 +395,11 @@ const sph = (r, fn) => {
 /** Procedural sky: { env (PMREM, for reflections and fill), bg (equirect background), horizon (THREE.Color for the fog) }. sunDir: unit [x,y,z]. */
 /** clear (owner r6 T2 "more vibrant, not so gloomy"): a clear summer day (blue dome, a few fair-weather cumulus, warm low sun) and a
  *  blue-hour dusk in the dark theme; without it the HQ keeps the overcast of its own photos. */
+// Blurred draw with wrap neighbours: the +-W copies only matter within 3 sigma of the seam, so clip them to those strips (same pixels).
+function wrapBlur(x, img, sg) {
+  const g = Math.ceil(3 * sg + 2), W = img.width;
+  for (const [ox, X] of [[-W, 0], [0, 0], [W, W - g]]) { x.save(); x.beginPath(); x.rect(X, 0, ox ? g : W, img.height); x.clip(); x.drawImage(img, ox, 0); x.restore(); }
+}
 export function makeSky(renderer, sunDir, dark = false, clear = false) {
   const stops = clear
     ? (dark ? [[-1, '#1c1f22'], [-0.02, '#2c323a'], [0, '#6e7fa6'], [0.2, '#33548c'], [1, '#152c60']]
@@ -443,7 +449,7 @@ export function makeSky(renderer, sunDir, dark = false, clear = false) {
     }
     lx.globalAlpha = 1;
     x0.filter = 'blur(6px)';
-    for (const ox of [-W, 0, W]) x0.drawImage(layer, ox, 0);
+    wrapBlur(x0, layer, 6);
     x0.filter = 'none';
   }
   if (!dark && !clear) {
@@ -469,11 +475,11 @@ export function makeSky(renderer, sunDir, dark = false, clear = false) {
     }
     lx.globalAlpha = 1;
     x0.filter = 'blur(16px)';
-    for (const ox of [-W, 0, W]) x0.drawImage(layer, ox, 0);   // neighbours too, so the blur has no seam
+    wrapBlur(x0, layer, 16);   // neighbours too, so the blur has no seam
     x0.filter = 'none';
   }
   const c = cv(W, H), x = c.getContext('2d');
-  x.filter = 'blur(1.5px)'; for (const ox of [-W, 0, W]) x.drawImage(c0, ox, 0);   // neighbours drawn too: no transparent seam column
+  x.filter = 'blur(1.5px)'; wrapBlur(x, c0, 1.5);   // neighbours drawn too: no transparent seam column
   const bg = new THREE.CanvasTexture(c);
   bg.mapping = THREE.EquirectangularReflectionMapping;
   bg.colorSpace = THREE.SRGBColorSpace;
@@ -525,7 +531,7 @@ export function soilTex({ base = '#75634d', stones = 0.4, seed = 71, S = 1024, m
   x.fillStyle = base; x.fillRect(0, 0, S, S); bx.fillStyle = '#808080'; bx.fillRect(0, 0, S, S);
   for (let i = 0; i < 40; i++) blotch(x, rand() * S, rand() * S, 40 + rand() * 160, rand() < 0.5 ? 'rgba(40,30,20,A)' : 'rgba(170,150,120,A)', 0.1 + rand() * 0.18, S, S);
   if (ruts) for (const f of [0.3, 0.62]) {   // two worn tyre ruts along x
-    x.save(); x.filter = `blur(${Math.round(ppm * 0.12)}px)`; x.fillStyle = 'rgba(45,35,25,0.28)'; x.fillRect(0, S * f, S, ppm * 0.45); x.restore();
+    x.save(); clipR(x, 0, S * f, S, ppm * 0.45, Math.round(ppm * 0.12)); x.filter = `blur(${Math.round(ppm * 0.12)}px)`; x.fillStyle = 'rgba(45,35,25,0.28)'; x.fillRect(0, S * f, S, ppm * 0.45); x.restore();
     bx.fillStyle = '#5a5a5a'; bx.fillRect(0, S * f, S, ppm * 0.45);
   }
   for (let i = 0; i < 700; i++) { const r = 2 + rand() * 7; x.fillStyle = `rgba(${40 + rand() * 40},${30 + rand() * 30},${20 + rand() * 20},0.35)`; x.beginPath(); x.ellipse(rand() * S, rand() * S, r, r * 0.7, rand() * 3, 0, 6.3); x.fill(); }   // clods
