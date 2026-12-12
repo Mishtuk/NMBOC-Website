@@ -31,7 +31,9 @@ test('G10: the ghost storefront is the front face only, small, with no lettering
 
 test('G14: the sharper hero is the desktop path only and gives way on a slow GPU', () => {
   assert.match(stage, /const DESK = \{ minW: 1100, budgets: \[[\d.e, ]+\], ms: \d+, tour: [\d.e]+ \}/);
-  assert.match(stage, /if \(window\.innerWidth >= DESK\.minW && this\.palette\) this\.sharpen\(\);/);
+  assert.match(stage, /async sharpen\(\) \{\s+if \(window\.innerWidth < DESK\.minW \|\| !this\.palette\) return;/);
+  assert.doesNotMatch(stage, /this\.sharpen\(\)/, 'not from enableProgress: hero.js awaits it after its warm-up and tier');
+  assert.match(read('public/js/hero.js'), /if \(ms <= 20\) await s\.sharpen\(\);.*\s+let ratio = s\.renderer\.getPixelRatio\(\);/);
   assert.match(stage, /if \(this\.sharpMs <= DESK\.ms\) break;\s+set\(was\);/);
 });
 

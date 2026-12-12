@@ -241,6 +241,7 @@ function init(root) {
       for (let i = 0; i < 4; i++) { s.shadowDirty = true; const t = performance.now(); s.render(true); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); ts.push(performance.now() - t); }
       const ms = ts.sort((a, b) => a - b)[2];
       s.tierMs = ms;   // QA
+      if (ms <= 20) await s.sharpen();   // desktop only: up to 2.6 MP if this GPU still draws phase 7 within 12 ms; final before data-gl
       let ratio = s.renderer.getPixelRatio();
       if (ms > 20) {
         ratio = Math.max(0.75, ratio * Math.sqrt(18 / ms));

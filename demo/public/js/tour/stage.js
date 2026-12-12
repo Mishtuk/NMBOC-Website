@@ -757,14 +757,15 @@ export class Stage {
       this.rings.push(m);
     }
     this.applyPalette(this.palette);
-    if (window.innerWidth >= DESK.minW && this.palette) this.sharpen();   // (timed on every visit: the hero does not read gpu-slow)
   }
 
   /** r8 G14 (r7 K5): a sharper Home hero on the desktop path only (below 1100 px the ratio is today's). The canvas goes up to
    *  DESK.budget drawn pixels, but only if this GPU still draws the heaviest phase, shadow pass included, within DESK.ms: room to
    *  spare inside a 16.7 ms frame, so the visitor's frame time stays the old one. A GPU that cannot keeps today's ratio (the
-   *  laptop iGPU took about 15 ms at 1.8 MP). Timed the way hero.js times its own tier; hero.js's slow tier and watchdog still apply. */
-  sharpen() {
+   *  laptop iGPU took about 15 ms at 1.8 MP). Timed the way hero.js times its own tier; hero.js's slow tier and watchdog still apply.
+   *  hero.js awaits it after its warm-up and tier (shaders built): one timed frame per task; a first frame over 2x DESK.ms ends that try. */
+  async sharpen() {
+    if (window.innerWidth < DESK.minW || !this.palette) return;   // (timed on every visit: the hero does not read gpu-slow)
     const r = this.renderer, was = r.getPixelRatio();
     const set = (v) => { r.setPixelRatio(v); this.resize(); };
     const g = r.getContext(), px = new Uint8Array(4);
@@ -776,8 +777,12 @@ export class Stage {
       set(tried = up);
       this.setProgress(7);
       const ts = [];
-      for (let i = 0; i < 5; i++) { this.shadowDirty = true; const t = performance.now(); this.render(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); ts.push(performance.now() - t); }
-      this.sharpMs = ts.slice(2).sort((a, b) => a - b)[1];   // median of the last three: the first two frames build shaders
+      for (let i = 0; i < 5; i++) {
+        await new Promise((f) => setTimeout(f, 0));
+        this.shadowDirty = true; const t = performance.now(); this.render(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); ts.push(performance.now() - t);
+        if (ts[0] > 2 * DESK.ms) break;
+      }
+      this.sharpMs = ts.length < 5 ? ts[0] : ts.slice(2).sort((a, b) => a - b)[1];   // median of the last three (the first frames resize buffers)
       if (this.sharpMs <= DESK.ms) break;
       set(was);
     }
