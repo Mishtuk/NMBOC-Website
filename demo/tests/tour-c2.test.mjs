@@ -37,6 +37,12 @@ test('G14: the sharper hero is the desktop path only and gives way on a slow GPU
   assert.match(stage, /if \(this\.sharpMs <= DESK\.ms\) break;\s+set\(was\);/);
 });
 
+test('O9: the hero awaits linked shaders, settled then fading, before its warm-up frames', () => {
+  const pc = /async precompile\(\) \{([\s\S]*?)\n  \}/.exec(stage)[1];
+  assert.match(pc, /await r\.compileAsync\(this\.scene, this\.camera\);[\s\S]*flip\(true\); const fading = r\.compileAsync\(cur\.root, this\.camera, this\.scene\); flip\(false\);[\s\S]*await fading;/, 'settled awaited first; the flip is undone in the same task');
+  assert.match(read('public/js/hero.js'), /await s\.precompile\(\);[\s\S]*?s\.renderer\.setScissor\(0, 0, 1, 1\)/);
+});
+
 test('r9: hotspots wait for the build to settle, not for the phase 7 care visit', () => {
   assert.match(stage, /busy\(\) \{ return !!\(this\.moving \|\| this\.tween\); \}/);
   assert.match(read('public/js/tour/index.js'), /if \(stage\.busy\(\) && list\.length\)/);

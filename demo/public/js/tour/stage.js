@@ -313,16 +313,22 @@ export class Stage {
     if (cf.ground && !(p.season === 'snow' || p.season === 'christmas')) { await next(); const gm = await sliced(cf.ground); await next(); await up(gm.map); }
   }
   /** Starts the shaders of every piece of the current building, settled and fading, in the background (the driver compiles
-   *  them on its own threads). Without it each first use, a phase change above all, stopped the page while it compiled. */
+   *  them on its own threads). Without it each first use, a phase change above all, stopped the page while it compiled.
+   *  Resolves once they are linked (three's compileAsync polls KHR_parallel_shader_compile; without it, after 10 ms, and a frame
+   *  waits on a link as before). hero.js awaits it before its warm-up (bench cpu Home: getProgramInfoLog 264-277 -> 74-80 ms). */
   async precompile() {
-    const cur = this.cur;
-    for (const g of cur ? cur.groups : []) {
-      if (this.cur !== cur) return;
-      const m = g.material, was = m.transparent;
-      this.renderer.compile(g.mesh, this.camera, this.scene);
-      if (g.pre) { m.transparent = !was; m.needsUpdate = true; this.renderer.compile(g.mesh, this.camera, this.scene); m.transparent = was; m.needsUpdate = true; }
-      await new Promise((r) => setTimeout(r, 0));
-    }
+    const cur = this.cur, r = this.renderer;
+    if (!cur) return;
+    await new Promise((res) => setTimeout(res, 0));   // a task of its own, not the end of the caller's (setBuilding's) task
+    if (this.cur !== cur) return;
+    await r.compileAsync(this.scene, this.camera);   // settled first (setBuilding's, the hero's progress lines): a material has one current program to poll
+    if (this.cur !== cur) return;
+    // then the fading variant of every piece in one compile (one compile per piece walked the whole scene for its lights
+    // each time: 1.1 s of tasks at x4 in the hero)
+    const was = new Map(cur.groups.filter((g) => g.pre).map((g) => [g.material, g.material.transparent]));
+    const flip = (on) => { for (const [m, t] of was) { m.transparent = on ? !t : t; m.needsUpdate = true; } };
+    flip(true); const fading = r.compileAsync(cur.root, this.camera, this.scene); flip(false);   // flipped only inside this task: no frame draws it
+    await fading;
   }
   load(id) {
     if (!this.cache.has(id)) {

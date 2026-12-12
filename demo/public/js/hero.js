@@ -222,6 +222,7 @@ function init(root) {
       s.enableProgress({ k: HERO_K });
       s.controls.enableZoom = false;   // the wheel always scrolls the page (never trapped)
       s.controls.enablePan = false;
+      await s.precompile();   // the shaders link on the driver's threads while the page stays free (the stage draws nothing until setActive)
       // warm-up while the drawing still shows: every shader variant, shadow pass and contact-shadow bake the build will
       // need, so scrolling never stalls on a first-time compile (one state per macrotask, the page stays responsive)
       // 1x1 scissor: shaders/shadow maps still build, but the fragment work is skipped (finally restores it for the tier frames)
