@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Builder } from './kit.js';
-import { makeSky } from './real.js';
+import { makeSky, sliced } from './real.js';
 import * as anchor from './buildings/anchor.js';
 import * as inline from './buildings/inline.js';
 import * as pad from './buildings/pad.js';
@@ -300,17 +300,17 @@ export class Stage {
     for (const g of pre.res.groups) {
       const mk = !seen.has(g.mat) && g.real && pre.b.photo && pre.mod.materials && pre.mod.materials[g.mat];
       seen.add(g.mat);
-      if (mk) { await next(); const m = mk(); await next(); for (const k of ['map', 'bumpMap', 'alphaMap', 'roughnessMap']) await up(m[k]); }   // the material is thrown away; its textures are kept by the module
+      if (mk) { await next(); const m = await sliced(mk); await next(); for (const k of ['map', 'bumpMap', 'alphaMap', 'roughnessMap']) await up(m[k]); }   // the material is thrown away; its textures are kept by the module
       if (g.paint) { await next(); g.paintMap = bakePaint(g.paint, this.renderer.capabilities.getMaxAnisotropy(), pre.b.photo); await next(); await up(g.paintMap); }   // load() takes it
     }
     // the sky and the lawn of the current theme and season, a task each, so applyRig in setBuilding finds them ready
     const cf = this.realCfg(pre.mod.config), p = this.palette;
     if (!cf || !p) return;
     await next();
-    const sky = this.skyFor(cf.rig, p.dark);
+    const sky = await sliced(() => this.skyFor(cf.rig, p.dark));   // a slow recipe is built in tasks of at most about 40 ms (real.js sliced)
     await next();
     await up(sky.bg);
-    if (cf.ground && !(p.season === 'snow' || p.season === 'christmas')) { await next(); const gm = cf.ground(); await next(); await up(gm.map); }
+    if (cf.ground && !(p.season === 'snow' || p.season === 'christmas')) { await next(); const gm = await sliced(cf.ground); await next(); await up(gm.map); }
   }
   /** Starts the shaders of every piece of the current building, settled and fading, in the background (the driver compiles
    *  them on its own threads). Without it each first use, a phase change above all, stopped the page while it compiled. */

@@ -27,16 +27,62 @@ const hex = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), pa
 const rgb = (r, g, b) => `rgb(${Math.round(Math.max(0, Math.min(255, r)))},${Math.round(Math.max(0, Math.min(255, g)))},${Math.round(Math.max(0, Math.min(255, b)))})`;
 const shade = (c, k) => { const [r, g, b] = hex(c); return rgb(r * k, g * k, b * k); };
 
-/** Per-pixel luminance grain over the whole canvas (amp 0..255). */
-function grain(ctx, w, h, amp, rand, tintK = 0) {
-  const im = ctx.getImageData(0, 0, w, h), d = im.data;
+/** Per-pixel luminance grain over the whole canvas (amp 0..255), in bands of `band` rows (a yield after each; same pixels). */
+function* grainG(ctx, w, h, amp, rand, tintK = 0, band = 128) {
   let s = (rand() * 4294967296) | 0;   // one seed from the caller's generator, then an inline LCG: a closure call per pixel was about 4x slower
-  for (let i = 0; i < d.length; i += 4) {
-    s = (Math.imul(s, 1664525) + 1013904223) | 0;
-    const n = ((s >>> 8) / 16777216 - 0.5) * amp;
-    d[i] += n; d[i + 1] += n * (1 - tintK); d[i + 2] += n * (1 - tintK * 2);
+  for (let y = 0; y < h; y += band) {
+    const im = ctx.getImageData(0, y, w, Math.min(band, h - y)), d = im.data;
+    for (let i = 0; i < d.length; i += 4) {
+      s = (Math.imul(s, 1664525) + 1013904223) | 0;
+      const n = ((s >>> 8) / 16777216 - 0.5) * amp;
+      d[i] += n; d[i + 1] += n * (1 - tintK); d[i + 2] += n * (1 - tintK * 2);
+    }
+    ctx.putImageData(im, 0, y);
+    yield;
   }
-  ctx.putImageData(im, 0, 0);
+}
+const fl = (...c) => { for (const q of c) q.getImageData(0, 0, 1, 1); };   // a 2D canvas records draws and paints them at the next read: paint now, so the work lands in this slice
+const drain = (it) => { let r; while (!(r = it.next()).done); return r.value; };
+const grain = (ctx, w, h, amp, rand, tintK) => drain(grainG(ctx, w, h, amp, rand, tintK, h));
+
+// The recipes still over 50 ms on a laptop (asphalt, lawn, soil, sky) are generators: a plain call runs one through. Stage.warm() calls
+// a material maker through sliced(): a slow recipe not made yet is then handed back (thrown) instead of run, built in tasks of at most
+// about 40 ms (a MessageChannel message between: setTimeout 0 put the Tour's 3D off by about 1.2 s in the
+// bench's x4 profile, this about 0.4 s sooner than one task per recipe), kept, and the maker is run again; that call takes the made result (same args, same draw order and rng calls).
+const made = new Map();   // recipe name + args -> results made by sliced(), each taken once (a recipe call returns a fresh object)
+const busy = new Map();   // recipe name + args -> the slicing in progress (a second warm() waits for it, no second build)
+const wakes = [];   // one message per yield, answered in order
+let mc;   // made on first use (a channel made at import kept Node's test runs from exiting)
+let slicing = null;   // inside sliced(): the results this try took (put back if it throws)
+const slow = (gen, key = (...a) => JSON.stringify(a)) => (...a) => {
+  const k = gen.name + key(...a), v = made.get(k)?.pop();
+  if (v) { if (slicing) slicing.push([k, v]); return v; }
+  if (slicing) throw { k, it: gen(...a) };   // a generator runs nothing until next(): no rng call is spent here
+  return drain(gen(...a));
+};
+export async function sliced(make) {
+  for (;;) {
+    let job;
+    const took = slicing = [];
+    try { return make(); } catch (e) {
+      if (!e || !e.it) throw e;
+      for (const [k, v] of took.reverse()) made.get(k).push(v);
+      job = e;
+    } finally { slicing = null; }
+    if (!busy.has(job.k)) busy.set(job.k, (async () => {
+      let t0 = performance.now(), t = t0, r;
+      while (!(r = job.it.next()).done) {
+        const now = performance.now(), step = now - t;
+        t = now;
+        if (!r.value && now - t0 + step <= 40) continue;   // yield when the next step, if as long as this one, would take the task past 40 ms (or the recipe says the next ones are heavy)
+        if (!mc) { mc = new MessageChannel(); mc.port1.onmessage = () => wakes.shift()(); }
+        await new Promise((ok) => { wakes.push(ok); mc.port2.postMessage(0); });
+        t0 = t = performance.now();
+      }
+      made.set(job.k, [...(made.get(job.k) || []), r.value]);
+    })().finally(() => busy.delete(job.k)));
+    await busy.get(job.k);
+  }
 }
 /** Soft round blotch (radial gradient) in colour c at alpha a. */
 function blotch(ctx, x, y, r, c, a, w, h) {
@@ -159,37 +205,37 @@ export function concreteTex(base = '#aaa79c', seed = 4, joints = true) {   // jo
 
 /** Asphalt: aggregate speckle, soft dark repair blobs, faint short cracks, optional worn tyre tracks. Tile `m` metres square. */
 const clipR = (x, X, Y, w, h, sg) => { const g = 3 * sg + 2; x.beginPath(); x.rect(X - g, Y - g, w + 2 * g, h + 2 * g); x.clip(); };   // blur reaches ~3 sigma: clip the filtered fill to its area + margin (same pixels, far less blur work)
-export function asphaltTex({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks = 5, patches = 3, blotches = 12, tracks = false, lightPatches = 0, stains = 0, sealed = 0 } = {}) {
+function* asphalt({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks = 5, patches = 3, blotches = 12, tracks = false, lightPatches = 0, stains = 0, sealed = 0 } = {}) {
   const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d'), [r0, g0, b0] = hex(base), ppm = S / m;
   x.fillStyle = base; x.fillRect(0, 0, S, S); bx.fillStyle = '#707070'; bx.fillRect(0, 0, S, S);
-  for (let i = 0; i < blotches; i++) blotch(x, rand() * S, rand() * S, 60 + rand() * 200, 'rgba(5,5,6,A)', 0.06 + rand() * 0.08, S, S);
-  for (let i = 0; i < blotches; i++) blotch(x, rand() * S, rand() * S, 60 + rand() * 180, 'rgba(120,120,125,A)', 0.04 + rand() * 0.05, S, S);
+  for (let i = 0; i < blotches; i++) { blotch(x, rand() * S, rand() * S, 60 + rand() * 200, 'rgba(5,5,6,A)', 0.06 + rand() * 0.08, S, S); yield fl(x); }
+  for (let i = 0; i < blotches; i++) { blotch(x, rand() * S, rand() * S, 60 + rand() * 180, 'rgba(120,120,125,A)', 0.04 + rand() * 0.05, S, S); yield fl(x); }
   if (tracks) for (const f of [0.25, 0.58]) {   // worn tyre tracks: two lighter bands 0.6 m wide per lane pair, soft edges
     x.save(); clipR(x, 0, S * f - ppm * 0.3, S, ppm * 0.6, Math.round(ppm * 0.18)); x.filter = `blur(${Math.round(ppm * 0.18)}px)`; x.fillStyle = rgb(r0 * 1.06, g0 * 1.06, b0 * 1.06);
-    x.fillRect(0, S * f - ppm * 0.3, S, ppm * 0.6); x.restore();
+    x.fillRect(0, S * f - ppm * 0.3, S, ppm * 0.6); x.restore(); yield fl(x);
   }
   for (let i = 0; i < patches; i++) {   // repair patches: irregular soft blobs, a touch darker than the surface (base x 0.85, blur 10 px)
     const cx = rand() * S, cy = rand() * S, rw = 40 + rand() * 90, rh = 30 + rand() * 70, k = 10 + Math.floor(rand() * 5);
     x.save(); clipR(x, cx - rw * 1.2, cy - rh * 1.2, rw * 2.4, rh * 2.4, 10); x.filter = 'blur(10px)';
     x.fillStyle = rgb(r0 * 0.85, g0 * 0.85, b0 * 0.86); x.beginPath();
     for (let q = 0; q < k; q++) { const a = (q / k) * Math.PI * 2, j = 0.7 + rand() * 0.5, px = cx + Math.cos(a) * rw * j, py = cy + Math.sin(a) * rh * j; q ? x.lineTo(px, py) : x.moveTo(px, py); }
-    x.closePath(); x.fill(); x.restore();
+    x.closePath(); x.fill(); x.restore(); yield fl(x);
   }
   for (let i = 0; i < lightPatches; i++) {   // old patching: big slightly rotated lighter rectangles, soft 3 px edge
     const cx = rand() * S, cy = rand() * S, rw = ppm * (1 + rand() * 1.8), rh = ppm * (0.7 + rand() * 1.2);
     x.save(); x.translate(cx, cy); x.rotate((rand() - 0.5) * 0.3); clipR(x, -rw / 2, -rh / 2, rw, rh, 3); x.filter = 'blur(3px)';
-    x.fillStyle = rgb(r0 * 1.14, g0 * 1.14, b0 * 1.14); x.globalAlpha = 0.5 + rand() * 0.3; x.fillRect(-rw / 2, -rh / 2, rw, rh); x.restore();
+    x.fillStyle = rgb(r0 * 1.14, g0 * 1.14, b0 * 1.14); x.globalAlpha = 0.5 + rand() * 0.3; x.fillRect(-rw / 2, -rh / 2, rw, rh); x.restore(); yield fl(x);
   }
   for (let i = 0; i < stains; i++) {   // dark wet-look stains: irregular blurred blotches
     const cx = rand() * S, cy = rand() * S, rw = ppm * (0.8 + rand() * 2), rh = ppm * (0.5 + rand() * 1.2), k = 9 + Math.floor(rand() * 5);
     x.save(); clipR(x, cx - rw * 1.2, cy - rh * 1.2, rw * 2.4, rh * 2.4, 14); x.filter = 'blur(14px)'; x.fillStyle = 'rgba(47,45,43,0.5)'; x.beginPath();
     for (let q = 0; q < k; q++) { const a = (q / k) * Math.PI * 2, j = 0.6 + rand() * 0.6, px = cx + Math.cos(a) * rw * j, py = cy + Math.sin(a) * rh * j; q ? x.lineTo(px, py) : x.moveTo(px, py); }
-    x.closePath(); x.fill(); x.restore();
+    x.closePath(); x.fill(); x.restore(); yield fl(x);
   }
-  if (stains) for (let i = 0; i < 150; i++) blotch(x, rand() * S, rand() * S, 8 + rand() * 40, rand() < 0.5 ? 'rgba(20,18,16,A)' : 'rgba(110,106,100,A)', 0.05 + rand() * 0.08, S, S);   // mid-frequency mottling (worn surface)
+  if (stains) for (let i = 0; i < 150; i++) { blotch(x, rand() * S, rand() * S, 8 + rand() * 40, rand() < 0.5 ? 'rgba(20,18,16,A)' : 'rgba(110,106,100,A)', 0.05 + rand() * 0.08, S, S); if (i % 25 === 24) yield fl(x); }   // mid-frequency mottling (worn surface)
   const n = Math.round(S * S / (stains ? 38 : 90));   // fine aggregate: many 1-2 px points
-  for (let i = 0; i < n; i++) { const g = 60 + rand() * 130; x.fillStyle = `rgba(${g},${g},${g + 4},${0.2 + rand() * 0.35})`; x.fillRect(rand() * S, rand() * S, 1 + (rand() < 0.2), 1 + (rand() < 0.2)); }
-  for (let i = 0; i < n / 3; i++) { bx.fillStyle = rand() < 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.4)'; bx.fillRect(rand() * S, rand() * S, 1 + (rand() < 0.3), 1 + (rand() < 0.3)); }
+  for (let i = 0; i < n; i++) { const g = 60 + rand() * 130; x.fillStyle = `rgba(${g},${g},${g + 4},${0.2 + rand() * 0.35})`; x.fillRect(rand() * S, rand() * S, 1 + (rand() < 0.2), 1 + (rand() < 0.2)); if (i % 2000 === 1999) yield fl(x); }
+  for (let i = 0; i < n / 3; i++) { bx.fillStyle = rand() < 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.4)'; bx.fillRect(rand() * S, rand() * S, 1 + (rand() < 0.3), 1 + (rand() < 0.3)); if (i % 2000 === 1999) yield fl(bx); }
   x.lineCap = 'round';
   for (let i = 0; i < cracks; i++) {   // short faint hairline cracks (1 px, base x 0.8, alpha 0.5, under 1.5 m): wear, not lightning
     let qx = rand() * S, qy = rand() * S, qa = rand() * Math.PI * 2;
@@ -204,34 +250,39 @@ export function asphaltTex({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks
     for (let q = 0; q < 70; q++) { qa += (rand() - 0.5) * 0.5; qx += Math.cos(qa) * 5; qy += Math.sin(qa) * 5; x.lineTo(qx, qy); }
     x.strokeStyle = 'rgba(42,40,38,0.85)'; x.lineWidth = 2; x.stroke();
   }
-  grain(x, S, S, 9, rand);
+  yield fl(x, bx);
+  yield* grainG(x, S, S, 9, rand);
   return { map: tex(c, { w: m, h: m }), bump: tex(bc, { w: m, h: m, srgb: false }) };
 }
+export const asphaltTex = slow(asphalt);
 
 /** Dormant lawn (late autumn, as in the photos): olive base, low-frequency green (about 40 %) and straw (about 25 %) blotches of 6 to 12 m,
  *  fine per-pixel noise (+-7 %) and 1 px vertical streaks. Tile 20 x 20 m. */
-export function grassTex(seed = 6, S = 1024, lush = false) {   // lush: summer turf for the retail buildings (the HQ shows late autumn)
+function* grass(seed = 6, S = 1024, lush = false) {   // lush: summer turf for the retail buildings (the HQ shows late autumn)
   const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), ppm = S / 20;
   x.fillStyle = lush ? '#55893a' : '#707245'; x.fillRect(0, 0, S, S);   // r10: a richer summer green
-  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(70,128,46,A)' : 'rgba(99,111,61,A)', lush ? 0.6 : 0.9, S, S);    // green patches #6c7a42 (rendered)
+  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(70,128,46,A)' : 'rgba(99,111,61,A)', lush ? 0.6 : 0.9, S, S);    yield fl(x); // green patches #6c7a42 (rendered)
   for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(112,142,62,A)' : 'rgba(122,108,73,A)', lush ? 0.45 : 0.85, S, S);   // straw / brown #867650
-  for (let i = 0; i < 24; i++) blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? (lush ? 'rgba(74,112,44,A)' : 'rgba(96,110,60,A)') : (lush ? 'rgba(108,138,64,A)' : 'rgba(124,116,80,A)'), 0.1 + rand() * 0.12, S, S);
+  for (let i = 0; i < 24; i++) { blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? (lush ? 'rgba(74,112,44,A)' : 'rgba(96,110,60,A)') : (lush ? 'rgba(108,138,64,A)' : 'rgba(124,116,80,A)'), 0.1 + rand() * 0.12, S, S); if (i % 6 === 5) yield fl(x); }
   for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, 22 + rand() * 36, 'rgba(100,84,56,A)', lush ? 0.12 : 0.4, S, S);   // a few worn bare spots
   const blades = lush ? ['#5a8236', '#6c9042', '#4f7430', '#7a9a4c', '#628a3c'] : ['#6a7040', '#79784a', '#5f6a38', '#82774d', '#6e7243'];
   for (let i = 0; i < 18000; i++) {
     const px = rand() * S, py = rand() * S, a = -Math.PI / 2 + (rand() - 0.5) * 1.6, l = 3 + rand() * 6;
     x.strokeStyle = blades[Math.floor(rand() * blades.length)]; x.globalAlpha = 0.18 + rand() * 0.2; x.lineWidth = 1;
     x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
+    if (i % 1000 === 999) yield fl(x);
   }
   x.globalAlpha = 1; x.lineWidth = 1;
   for (let i = 0; i < 900; i++) {   // fine directional streaks: 1 px, about 6 % contrast, so it is not felt-like up close
     const px = Math.floor(rand() * S), py = rand() * S, l = 14 + rand() * 90;
     x.strokeStyle = rand() < 0.5 ? 'rgba(255,255,230,0.06)' : 'rgba(30,30,10,0.06)';
     x.beginPath(); x.moveTo(px + 0.5, py); x.lineTo(px + 0.5, py + l); x.stroke();
+    if (i % 300 === 299) yield fl(x);
   }
-  grain(x, S, S, 16, rand, 0.3);   // +-7 % per pixel
+  yield* grainG(x, S, S, 16, rand, 0.3);   // +-7 % per pixel
   return { map: tex(c, { w: 20, h: 20 }) };
 }
+export const grassTex = slow(grass);
 
 /** Membrane roofing: fine grain, roll seams every 1 m. Tile 4 x 4 m. */
 export function membraneTex(base = '#3b4048', seed = 7) {
@@ -396,11 +447,16 @@ const sph = (r, fn) => {
 /** clear (owner r6 T2 "more vibrant, not so gloomy"): a clear summer day (blue dome, a few fair-weather cumulus, warm low sun) and a
  *  blue-hour dusk in the dark theme; without it the HQ keeps the overcast of its own photos. */
 // Blurred draw with wrap neighbours: the +-W copies only matter within 3 sigma of the seam, so clip them to those strips (same pixels).
-function wrapBlur(x, img, sg) {
+// In bands of `band` rows, a yield after each (the blur reads past the clip: same pixels).
+function* wrapBlur(x, img, sg, band = img.height) {
   const g = Math.ceil(3 * sg + 2), W = img.width;
-  for (const [ox, X] of [[-W, 0], [0, 0], [W, W - g]]) { x.save(); x.beginPath(); x.rect(X, 0, ox ? g : W, img.height); x.clip(); x.drawImage(img, ox, 0); x.restore(); }
+  yield true;   // heavy steps next: start them in a task of their own
+  for (let y = 0; y < img.height; y += band) {
+    for (const [ox, X] of [[-W, 0], [0, 0], [W, W - g]]) { x.save(); x.beginPath(); x.rect(X, y, ox ? g : W, Math.min(band, img.height - y)); x.clip(); x.drawImage(img, ox, 0); x.restore(); }
+    yield fl(x);
+  }
 }
-export function makeSky(renderer, sunDir, dark = false, clear = false) {
+function* sky(renderer, sunDir, dark = false, clear = false) {
   const stops = clear
     ? (dark ? [[-1, '#1c1f22'], [-0.02, '#2c323a'], [0, '#6e7fa6'], [0.2, '#33548c'], [1, '#152c60']]
       : [[-1, '#8f9478'], [-0.02, '#b8bea6'], [0, '#cfe4f6'], [0.1, '#a4cef3'], [0.4, '#76b0ea'], [1, '#4a8cd8']])   // r10: a bluer dome
@@ -421,6 +477,7 @@ export function makeSky(renderer, sunDir, dark = false, clear = false) {
   const env = pm.fromScene(envScene, 0.02).texture;
   pm.dispose();
   envScene.traverse((o) => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); });
+  yield;
   // background (2048 x 1024 equirect canvas): dark = the same gradient as the env; light = broken cumulus over blue gaps with a hazy
   // horizon band (photos 100711 / 100736). The env map above stays a uniform overcast so the lighting stays soft.
   const W = dark ? 4 : 3072, H = 1536, K = W / 2048, c0 = cv(W, H), x0 = c0.getContext('2d'), rand = rng(21);
@@ -433,7 +490,8 @@ export function makeSky(renderer, sunDir, dark = false, clear = false) {
   };
   const g = x0.createLinearGradient(0, 0, 0, H);
   for (let i = 0; i <= 32; i++) { const v = i / 32, y = Math.sin((0.5 - v) * Math.PI), col = bgAt(y, new THREE.Color()); g.addColorStop(v, `#${col.getHexString(THREE.SRGBColorSpace)}`); }
-  x0.fillStyle = g; x0.fillRect(0, 0, W, H);
+  x0.fillStyle = g;
+  for (let y = 0; y < H; y += BAND) { x0.fillRect(0, y, W, Math.min(BAND, H - y)); yield fl(x0); }
   if (clear && !dark) {
     // fair-weather cumulus: sparse flat-based puffs low over the horizon (white tops, a soft blue-grey base), blue sky between
     const layer = cv(W, H), lx = layer.getContext('2d');
@@ -446,10 +504,11 @@ export function makeSky(renderer, sunDir, dark = false, clear = false) {
           lx.globalAlpha = 0.75; lx.fillStyle = '#fbfcfd'; lx.beginPath(); lx.ellipse(cx + dx + ox, cy + dy - r * 0.2, r * 1.3, r * 0.75, 0, 0, Math.PI * 2); lx.fill();
         }
       }
+      yield fl(lx);
     }
     lx.globalAlpha = 1;
     x0.filter = 'blur(6px)';
-    wrapBlur(x0, layer, 6);
+    yield* wrapBlur(x0, layer, 6, BAND);
     x0.filter = 'none';
   }
   if (!dark && !clear) {
@@ -465,6 +524,7 @@ export function makeSky(renderer, sunDir, dark = false, clear = false) {
     for (let i = 0; i < 90; i++) {   // blue gaps: thin and ragged, above 30 deg
       const el = 30 + rand() * 40, cx = rand() * W, cy = H * (0.5 - el / 180), [ys, xs] = dims(el), rx = (60 + rand() * 150) * xs, ry = rx / (5 + rand() * 3) * ys;
       roll(cx, cy, rx, ry, (rand() - 0.5) * 0.25, '#9fb3cc', 0.55 * sm(30, 40, el));
+      if (i % 15 === 14) yield fl(lx);
     }
     const ang0 = 0.05;
     for (let i = 0; i < 460; i++) {
@@ -472,22 +532,25 @@ export function makeSky(renderer, sunDir, dark = false, clear = false) {
       const rx = (110 + rand() * 170) * xs, ry = (rx / xs / 4) * ys, ang = ang0 + (rand() - 0.5) * 0.18, fade = sm(3, 9, el);
       roll(cx, cy + ry * 0.55, rx, ry, ang, '#9ea6b0', 0.62 * fade);          // grey underside
       roll(cx, cy - ry * 0.15, rx * 0.92, ry * 0.8, ang, '#f1f2f4', 0.5 * fade);   // lighter top
+      if (i % 20 === 19) yield fl(lx);
     }
     lx.globalAlpha = 1;
     x0.filter = 'blur(16px)';
-    wrapBlur(x0, layer, 16);   // neighbours too, so the blur has no seam
+    yield* wrapBlur(x0, layer, 16, BAND);   // neighbours too, so the blur has no seam
     x0.filter = 'none';
   }
   const c = cv(W, H), x = c.getContext('2d');
   x.filter = 'blur(1.5px)';
   if (dark) x.drawImage(c0, -8, 0, W + 16, H);   // a uniform row: stretching past both edges gives the same blur as the wide canvas, no seam
-  else wrapBlur(x, c0, 1.5);   // neighbours drawn too: no transparent seam column
+  else yield* wrapBlur(x, c0, 1.5, BAND);   // neighbours drawn too: no transparent seam column
   const bg = new THREE.CanvasTexture(c);
   bg.mapping = THREE.EquirectangularReflectionMapping;
   bg.colorSpace = THREE.SRGBColorSpace;
   bg.generateMipmaps = false; bg.minFilter = THREE.LinearFilter;   // no mip chain: the equirect seam (atan jump) picked the coarsest level and drew a bright vertical streak
   return { env, bg, horizon: at(0, new THREE.Color()) };
 }
+const BAND = 256;   // sky blur rows per slice
+export const makeSky = slow(sky, (renderer, ...a) => JSON.stringify(a));
 
 // ---------- textures for the retail buildings (A, B, C): painted tilt-up and stucco, brick, soil ----------
 /** Painted concrete tilt-up panel or EIFS / stucco: soft blotches, sand speckle, optional horizontal reveals every `reveal` m (0 = none). Tile `tile` m. */
@@ -528,22 +591,24 @@ export function brickTex({ base = '#8a4f3d', mortar = '#b4ada0', seed = 61 } = {
 }
 
 /** Site soil or crushed stone: clods and blotches, stones of mixed grey and tan, a couple of soft tyre ruts. Tile 8 m. */
-export function soilTex({ base = '#75634d', stones = 0.4, seed = 71, S = 1024, m = 8, ruts = true } = {}) {   // m: tile size (m); ruts false: no tyre-rut bands (they repeat as a plaid from the air)
+function* soil({ base = '#75634d', stones = 0.4, seed = 71, S = 1024, m = 8, ruts = true } = {}) {   // m: tile size (m); ruts false: no tyre-rut bands (they repeat as a plaid from the air)
   const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d'), ppm = S / m;
   x.fillStyle = base; x.fillRect(0, 0, S, S); bx.fillStyle = '#808080'; bx.fillRect(0, 0, S, S);
-  for (let i = 0; i < 40; i++) blotch(x, rand() * S, rand() * S, 40 + rand() * 160, rand() < 0.5 ? 'rgba(40,30,20,A)' : 'rgba(170,150,120,A)', 0.1 + rand() * 0.18, S, S);
+  for (let i = 0; i < 40; i++) { blotch(x, rand() * S, rand() * S, 40 + rand() * 160, rand() < 0.5 ? 'rgba(40,30,20,A)' : 'rgba(170,150,120,A)', 0.1 + rand() * 0.18, S, S); if (i % 5 === 4) yield fl(x); }
   if (ruts) for (const f of [0.3, 0.62]) {   // two worn tyre ruts along x
     x.save(); clipR(x, 0, S * f, S, ppm * 0.45, Math.round(ppm * 0.12)); x.filter = `blur(${Math.round(ppm * 0.12)}px)`; x.fillStyle = 'rgba(45,35,25,0.28)'; x.fillRect(0, S * f, S, ppm * 0.45); x.restore();
-    bx.fillStyle = '#5a5a5a'; bx.fillRect(0, S * f, S, ppm * 0.45);
+    bx.fillStyle = '#5a5a5a'; bx.fillRect(0, S * f, S, ppm * 0.45); yield fl(x, bx);
   }
-  for (let i = 0; i < 700; i++) { const r = 2 + rand() * 7; x.fillStyle = `rgba(${40 + rand() * 40},${30 + rand() * 30},${20 + rand() * 20},0.35)`; x.beginPath(); x.ellipse(rand() * S, rand() * S, r, r * 0.7, rand() * 3, 0, 6.3); x.fill(); }   // clods
+  for (let i = 0; i < 700; i++) { const r = 2 + rand() * 7; x.fillStyle = `rgba(${40 + rand() * 40},${30 + rand() * 30},${20 + rand() * 20},0.35)`; x.beginPath(); x.ellipse(rand() * S, rand() * S, r, r * 0.7, rand() * 3, 0, 6.3); x.fill(); if (i % 100 === 99) yield fl(x); }   // clods
   const k = 8 / m, n = Math.round(S * S * stones / 120 / k);   // a bigger tile: chips keep their real size (fewer pixels each), twice as many
   for (let i = 0; i < n; i++) {   // stones: grey and tan chips 1 to 5 px on the 8 m tile, lit on one side
     const g = 110 + rand() * 110, tan = rand() < 0.35, px = rand() * S, py = rand() * S, s = Math.max(1, (1 + rand() * 4) * k);
     x.fillStyle = tan ? `rgb(${g + 20},${g},${g - 30})` : `rgb(${g},${g},${g + 4})`; x.fillRect(px, py, s, s * 0.8);
     x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(px, py + s * 0.8, s, 1);
     bx.fillStyle = 'rgba(255,255,255,0.6)'; bx.fillRect(px, py, s, s * 0.8);
+    if (i % 1000 === 999) yield fl(x, bx);
   }
-  grain(x, S, S, 18, rand, 0.3); grain(bx, S, S, 30, rand);
+  yield* grainG(x, S, S, 18, rand, 0.3); yield* grainG(bx, S, S, 30, rand);
   return { map: tex(c, { w: m, h: m }), bump: tex(bc, { w: m, h: m, srgb: false }) };
 }
+export const soilTex = slow(soil);
