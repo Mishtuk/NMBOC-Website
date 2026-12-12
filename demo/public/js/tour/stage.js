@@ -148,7 +148,7 @@ const FRONT_UNTIL = { from: 5, to: 7, mat: 'glass' };
 // 1: structure (reads first), 2: systems and finishes. s (r8 G10): the storefront's front face, at the context weight.
 export const DRAW_LINE = { grid: 0.09, c: 0.34, s: 0.34, 0: 0.5, 1: 1, 2: 0.55 };
 // r8 G14 (r7 K5): the sharper Home hero, desktop path only. See Stage.sharpen.
-const DESK = { minW: 1100, budget: 2.6e6, ms: 12 };
+const DESK = { minW: 1100, budgets: [8.3e6, 4.2e6, 2.6e6], ms: 12, tour: 8.3e6 };   // 8.3e6 = a 4K screen at its own pixels
 // Phase 7 care visit (owner 2026-12-05: "a little guy in a truck ... a little handyman that will come and fix the store,
 // just walking in"). Hero: driven by phi (van 6.3-6.7, walk 6.7-6.97, so scrolling back reverses it); tour: plays once.
 const CARE_DUR = 7;   // s on the tour
@@ -168,7 +168,7 @@ function wordmark(done) {
 }   // hero: line strength of the finished-store drawing (drawing -> ghost)
 
 export class Stage {
-  constructor(canvas, { reduced = false, compact = false, shift, onFrame, onFail, antialias = true, photo = false, pixelBudget = 2.4e6, maxRatio = window.innerWidth < 820 ? 1.5 : 2 } = {}) {
+  constructor(canvas, { reduced = false, compact = false, shift, onFrame, onFail, antialias = true, photo = false, pixelBudget = window.innerWidth >= DESK.minW ? DESK.tour : 2.4e6, maxRatio = window.innerWidth < 820 ? 1.5 : 2 } = {}) {
     this.budgetOpts = { budget: pixelBudget, max: maxRatio };   // the pixel ratio is chosen once, at the first size (never flips while the page moves)
     this.photo = photo;       // the tour page asks for the realistic look of A, B and C (config.real); the Home hero keeps the drawn look
     this.canvas = canvas;
@@ -726,15 +726,21 @@ export class Stage {
    *  laptop iGPU took about 15 ms at 1.8 MP). Timed the way hero.js times its own tier; hero.js's slow tier and watchdog still apply. */
   sharpen() {
     const r = this.renderer, was = r.getPixelRatio();
-    const up = pickRatio(this.canvas.clientWidth, this.canvas.clientHeight, { max: this.budgetOpts.max, budget: DESK.budget });
-    if (!(up > was + 0.01)) return;
     const set = (v) => { r.setPixelRatio(v); this.resize(); };
-    set(up);
-    this.setProgress(7);
-    const g = r.getContext(), px = new Uint8Array(4), ts = [];
-    for (let i = 0; i < 5; i++) { this.shadowDirty = true; const t = performance.now(); this.render(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); ts.push(performance.now() - t); }
-    this.sharpMs = ts.slice(2).sort((a, b) => a - b)[1];   // median of the last three: the first two frames build shaders
-    if (this.sharpMs > DESK.ms) set(was);
+    const g = r.getContext(), px = new Uint8Array(4);
+    let tried = 0;
+    for (const budget of DESK.budgets) {   // big monitors: the sharpest of these this GPU draws in time (a 2560 px canvas was drawn at 0.84 of its pixels)
+      const up = pickRatio(this.canvas.clientWidth, this.canvas.clientHeight, { max: this.budgetOpts.max, budget });
+      if (!(up > was + 0.01)) break;
+      if (up === tried) continue;
+      set(tried = up);
+      this.setProgress(7);
+      const ts = [];
+      for (let i = 0; i < 5; i++) { this.shadowDirty = true; const t = performance.now(); this.render(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); ts.push(performance.now() - t); }
+      this.sharpMs = ts.slice(2).sort((a, b) => a - b)[1];   // median of the last three: the first two frames build shaders
+      if (this.sharpMs <= DESK.ms) break;
+      set(was);
+    }
     this.setProgress(0);
   }
 
@@ -1265,7 +1271,7 @@ export class Stage {
     if (s.sum / s.n > SLOW_MS) {
       s.done = true;
       if (this.sun.shadow.mapSize.x > 1024) { this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
-      this.renderer.setPixelRatio(Math.min(1, this.renderer.getPixelRatio()));
+      this.renderer.setPixelRatio(Math.min(this.renderer.getPixelRatio(), Math.max(1, pickRatio(this.canvas.clientWidth, this.canvas.clientHeight, { max: 2, budget: 2.4e6 }))));   // back to the old pixel budget, never below 1
       this.resize();
       this.shadowDirty = true;
     }

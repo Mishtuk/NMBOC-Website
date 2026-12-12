@@ -30,9 +30,9 @@ test('G10: the ghost storefront is the front face only, small, with no lettering
 });
 
 test('G14: the sharper hero is the desktop path only and gives way on a slow GPU', () => {
-  assert.match(stage, /const DESK = \{ minW: 1100, budget: [\d.e]+, ms: \d+ \}/);
+  assert.match(stage, /const DESK = \{ minW: 1100, budgets: \[[\d.e, ]+\], ms: \d+, tour: [\d.e]+ \}/);
   assert.match(stage, /if \(window\.innerWidth >= DESK\.minW && this\.palette\) this\.sharpen\(\);/);
-  assert.match(stage, /if \(this\.sharpMs > DESK\.ms\) set\(was\);/);
+  assert.match(stage, /if \(this\.sharpMs <= DESK\.ms\) break;\s+set\(was\);/);
 });
 
 test('r9: hotspots wait for the build to settle, not for the phase 7 care visit', () => {
