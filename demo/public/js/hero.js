@@ -224,11 +224,15 @@ function init(root) {
       s.controls.enablePan = false;
       // warm-up while the drawing still shows: every shader variant, shadow pass and contact-shadow bake the build will
       // need, so scrolling never stalls on a first-time compile (one state per macrotask, the page stays responsive)
-      for (let p = 0; p <= 7.01; p += 0.5) {
-        s.setProgress(p);
-        s.render(true);
-        await new Promise((r) => setTimeout(r, 0));
-      }
+      // 1x1 scissor: shaders/shadow maps still build, but the fragment work is skipped (finally restores it for the tier frames)
+      s.renderer.setScissor(0, 0, 1, 1); s.renderer.setScissorTest(true);
+      try {
+        for (let p = 0; p <= 7.01; p += 0.5) {
+          s.setProgress(p);
+          s.render(true);
+          await new Promise((r) => setTimeout(r, 0));
+        }
+      } finally { s.renderer.setScissorTest(false); }
       s.prog.last = null;
       // tier for this GPU, before the canvas shows: time the heaviest phase (shaders are compiled by now; readPixels makes
       // the GPU finish) at the budgeted ratio; a slow one gets a lower ratio (about 18 ms target, floor 0.75) and a 1024 shadow map
