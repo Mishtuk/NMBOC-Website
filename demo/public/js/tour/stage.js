@@ -893,9 +893,10 @@ export class Stage {
     const st = real ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // PCFSoft ignores shadow.radius; the HQ's overcast shadows need the wide blur
     if (real) {
       const R = cf.rig, dark = p.dark, key = dark ? 'dark' : 'light', skyKey = key + (R.sky || '');
-      if (!this.sky || this.sky.key !== skyKey) {
-        if (this.sky) { this.sky.env.dispose(); this.sky.bg.dispose(); }
-        this.sky = { key: skyKey, ...makeSky(r, SUN_DIR, dark, R.sky === 'clear') };
+      if (!this.sky || this.sky.key !== skyKey) {   // each sky is built once and kept (at most 4: light / dark x clear / overcast); rebuilding one on every theme switch stopped the page for about half a second
+        this.skies ||= new Map();
+        if (!this.skies.has(skyKey)) this.skies.set(skyKey, { key: skyKey, ...makeSky(r, SUN_DIR, dark, R.sky === 'clear') });
+        this.sky = this.skies.get(skyKey);
       }
       this.scene.environment = this.sky.env;
       this.scene.environmentIntensity = R.env[key];
