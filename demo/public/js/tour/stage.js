@@ -457,6 +457,7 @@ export class Stage {
     for (const l of b.contact) { l.k = l.target = 0; l.delay = 0; }
     this.applyContact();
     this.scene.remove(b.root);
+    this.shadowDirty = true;
   }
 
   setPhase(n, instant = false) {
@@ -669,7 +670,9 @@ export class Stage {
       if (g.t === g.target && g.hl === g.hlTarget) return;
       busy = true;
       if (g.delay > 0) { g.delay -= dt; return; }
+      const t0 = g.t;
       g.t = stepToward(g.t, g.target, dt);
+      if (g.t !== t0) this.shadowDirty = true;   // only a moving piece changes the shadow; glow and tint frames reuse the map
       if (g.t === 1 && g.glowArm) { g.glowArm = false; g.glowS = 0; }
       g.hl = g.hlTarget > g.hl ? Math.min(g.hlTarget, g.hl + dt / ENTER) : Math.max(g.hlTarget, g.hl - dt / ENTER);   // slow tint, never a flash
       this.applyGroup(g);
@@ -703,7 +706,10 @@ export class Stage {
     if (cb.curves.van) {   // the care visit plays once while phase 7 shows; it rewinds only once the van has faded out
       const on = this.phase === 7, van = cb.groups.find((g) => g.move === 'van');
       const k = on ? (this.reduced ? 1 : Math.min(1, cb.careK + dt / CARE_DUR)) : van.t > 0 ? cb.careK : 0;
-      if (k !== cb.careK || busy) { cb.careK = k; this.placeCare(cb, careTour(k)); }
+      if (k !== cb.careK || busy) {   // busy: re-pose over applyGroup; the shadow changes only if k moved or a piece's t did (step set it)
+        const sd = k !== cb.careK || this.shadowDirty;
+        cb.careK = k; this.placeCare(cb, careTour(k)); this.shadowDirty = sd;
+      }
       if (on && k < 1) busy = true;
     }
     if (!busy) this.anim = false;
@@ -1297,7 +1303,7 @@ export class Stage {
       if (tw.t >= 1) { this.tween = null; tw.done && tw.done(); }
       busy = this.dirty = true;
     }
-    if (this.stepAnim(dt)) busy = this.dirty = this.shadowDirty = true;
+    if (this.stepAnim(dt)) busy = this.dirty = true;   // stepAnim / placeCare set shadowDirty when a caster moves
     if (this.fogTo) {   // fog distance eases to the new building's (frame-rate independent)
       const f = this.scene.fog, a = 1 - Math.exp(-dt / 0.3);
       f.near += (this.fogTo[0] - f.near) * a;
