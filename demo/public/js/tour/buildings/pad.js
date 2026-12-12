@@ -2,7 +2,7 @@
 // front faces +z toward the road; the drive-thru lane wraps the rear and right side to a pickup window.
 import { rng, bay, park, reserve, lightPole } from './common.js';
 import { excavator, pickup, toilet, crew, pallet, hung, joist, signBand, pile } from './site.js';
-import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, streets, roofCap } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, streets, roofCap, entryGlow } from './retail.js';
 
 export const config = {
   target: [1, 1.5, -1],
@@ -232,7 +232,7 @@ export function build(b) {
   [[12.4, 8.5, 0], [12.4, 0.6, 0], [12.4, -8, 0], [-6, -16, Math.PI / 2]].forEach(([x, z, ry], i) => b.car({ p: 6, a: 'drop' }, x, z, ry, b.photo ? ['rGrey', 'rWhite', 'rNavy', 'rSilver'][i] : 'wall', b.photo ? ['csuv', 'sedan3', 'suv', 'xsuv'][i] : undefined));   // r9: four different cars in the queue (were four identical white ones)
   reserve(lot.slots, -5.35, 17.15);   // phase 7: the service SUV's stall
   park(b, 6, rng(5), lot.slots, [2.5, 5], 8, 36, 20, 52);
-  for (const [x, z] of [[22, -10], [-29.6, 19.8], [-32.5, 4], [32.5, 28], [-32.5, -18]]) b.tree({ p: 6 }, x, z, 5.5, 'deciduous');
+  for (const [x, z] of [[22, -10], [-29.6, 19.8], [-34, 4], [35, 26], [-34, -18]]) b.tree({ p: 6 }, x, z, 4.5, 'deciduous');   // r10b (owner: smaller trees, none over a drive): the tree well, the end cap, and three on the lawn 3 m clear of the paving (x +-31)
 
   // ---- 7 Ongoing care ----
   b.careVisit([[-38, 12.3], [-14, 12.3], [-8.2, 12.6], [-5.8, 14.2], [-5.35, 15.8], [-5.35, 17]],
@@ -242,6 +242,7 @@ export function build(b) {
     // AO at the wall feet, neighbour roofs, planting at the front, people (a couple at the order window, one at the door), the road round the parcel
     footRect(b, 2, X0, Z0, X1, Z1);
     roofCap(b, -52, -2, 18, 14, 5.5); roofCap(b, 54, -6, 24, 16, 6.5);
+    entryGlow(b, 6, 2.5, Z1 + 0.3, 10.4, 3.5, { d: 3 });   // r10b (owner: light under the banner at the main entrance): the storefront under the sign band, from opening day
     bed(b, 6, -2.9, 5.5, -1.0, 6.4, 1.1, 0.45, 0.15); bed(b, 6, 8.2, 5.5, 9.9, 6.4, 1.1, 0.45, 0.15);
     [[10.9, 3.4, -1.6], [-1.2, 8.2, 0.4], [4.8, 8.6, 2.0]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.43) % 1, 0.97 + 0.04 * i));
     toilet(b, [1, 5], -14, -10, 0.2);

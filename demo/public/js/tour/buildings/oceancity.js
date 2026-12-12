@@ -6,7 +6,7 @@
 // Local frame (metres): the front faces +z on z = 0, the building spans x -9..9, z -14..0; sidewalk z 0..2.4, street z 2.4..12.4.
 import * as THREE from 'three';
 import { rng } from './common.js';
-import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, footRect, person, ground as lawn } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, footRect, person, entryGlow, ground as lawn } from './retail.js';
 import { materials as SS } from './sunnyside.js';
 import { std } from '../real.js';
 
@@ -199,6 +199,7 @@ export function build(b) {
   b.box(o('r_steel', S), 0.04, 0.5, 0.05, -0.15, 0.95, -0.92);                                                    // pull handle
   b.box(o('r_awn'), 3.2, 0.06, 1.3, 0, 2.95, 0.6, 0, 0, -0.32);                                                     // sloped canvas awning
   b.box(o('r_awn', S), 3.2, 0.28, 0.04, 0, 2.6, 1.22);                                                             // its valance
+  entryGlow(b, p, 0, -0.93, 1.5, 2.58, { d: 3.6, m: 0.05, lamps: 1, lz: 0.45 });                                     // r10b (owner: light under the banner at the main entrance): the recess light under the awning
   for (const x of [-1.55, 1.55]) b.strut(o('r_black', S), [x, 3.25, 0], [x, 2.85, 1.2], 0.03);
   b.box(o('r_signG', { s: true }), 3.0, 0.8, 0.14, 0, 3.72, 0.08);                                                 // generic sign box (plain, no name)
   b.box(TM, 3.2, 0.06, 0.16, 0, 3.66, 0.1); b.box(TM, 3.2, 0.06, 0.16, 0, 4.52, 0.1);
@@ -282,8 +283,8 @@ export function build(b) {
   b.box(o('r_timber'), 3.6, 1.8, 0.15, 20, 0, -13.5); for (const x of [18.2, 21.8]) b.box(o('r_timber'), 0.15, 1.8, 2.4, x, 0, -12.3);
   // bike rack (three hoops) by the door
   for (let i = 0; i < 3; i++) { const x = 3.6 + i * 0.7; b.pipe(o('r_steel', S), [x, 0.15, 1.6], [x, 0.85, 1.6], 0.03); b.pipe(o('r_steel', S), [x, 0.85, 1.6], [x, 0.85, 2.1], 0.03); b.pipe(o('r_steel', S), [x, 0.85, 2.1], [x, 0.15, 2.1], 0.03); }
-  // small street trees (no big trees on this block), a light pole, a hydrant
-  for (const x of [-20, 11, 27]) b.tree({ p }, x, 1.7, 6, 'deciduous');
+  // light poles, a hydrant
+  // r10b (owner: no trees on the sidewalk): the three that stood in the 2.4 m walk are gone; the dune-grass beds against the front stay
   for (const x of [-6, 18]) { b.cyl(o('r_steel'), 0.09, 7.5, x, 0.15, 2.1, 'y', 8, 0.06); b.strut(o('r_steel', S), [x, 7.3, 2.1], [x, 7.7, 3.8], 0.07); b.box(o('r_lamp', S), 0.3, 0.05, 0.7, x, 7.6, 4.0); }
   b.cyl(o('r_red', S), 0.14, 0.7, -10, 0.15, 2.0, 'y', 8);
 

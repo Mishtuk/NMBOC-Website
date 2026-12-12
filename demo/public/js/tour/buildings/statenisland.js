@@ -1,12 +1,12 @@
 // G. "Staten Island, NY": an inline store in a new strip center, as built (no phases), the HQ's method (r6 T4c; spec docs/research/
 // store-refs/staten-island-ny.md, 2 NMBOC photos, the front one taken from the lot). The store unit is modelled in detail: a pale
 // panel tower with a recessed blue sign field round a GENERIC sign box (no name, no logo, D24), a dark-framed glazed front with the
-// entrance on the left, plain vinyl panels behind the glass, a lit sales floor, two young staked trees in the sidewalk. The other
+// entrance on the left, plain vinyl panels behind the glass, a lit sales floor, two kerbed shrub beds in the sidewalk. The other
 // units are plainer but real storefronts (grey stucco, dark band, glazing with film, a few blank sign boxes). Sizes are ESTIMATES.
 // Local frame (metres): the front faces +z on z = 0, the strip spans x -56..56, z -38..0; sidewalk z 0..3.2, lot z 3.2..48.
 import * as THREE from 'three';
 import { rng } from './common.js';
-import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, footRect, person, ground } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, footRect, person, shrub, entryGlow, ground } from './retail.js';
 import { materials as SS } from './sunnyside.js';
 import { town } from './oceancity.js';
 import { asphaltTex, std } from '../real.js';
@@ -159,6 +159,7 @@ export function build(b) {
   for (const x of [DL + 0.05, (DL + DR) / 2, DR - 0.05]) b.box(M, 0.09, 2.3, 0.14, x, 0, GZ - 0.6);
   b.box(M, DR - DL, 0.1, 0.14, (DL + DR) / 2, 2.3, GZ - 0.6); b.box(M, DR - DL, 0.1, 0.14, (DL + DR) / 2, SF - 0.1, GZ - 0.6);
   for (const x of [-6.6, -6.1]) b.box(o('r_steel', FN), 0.04, 0.9, 0.05, x, 0.8, GZ - 0.5);              // pull handles
+  entryGlow(b, p, (DL + GR) / 2, TF + 0.03, GR - DL, SF - 0.03, { d: 2.9, m: 0.9, lamps: 6, lz: -0.14 });   // r10b (owner: light under the banner at the main entrance): soffit lights under the sign band
   for (const x of [DL + 0.2, DR - 0.2]) { b.box(o('r_mull', S), 0.2, 0.28, 0.16, x, SF + 0.12, TF + 0.08); b.box(o('r_lamp', S), 0.16, 0.03, 0.12, x, SF + 0.1, TF + 0.1); }   // wall lights over the door
   // plain vinyl behind the glass: alternating blue / white panels low, a plain blue banner with a white strip over the right bays (no text)
   const bay = (GR - GL) / 7;
@@ -184,15 +185,14 @@ export function build(b) {
   b.box(o('r_white', S), 1.8, 0.45, 1.2, -11, ROOF + 0.06, -2.2); b.cyl(o('r_white', S), 0.6, 0.6, -11, ROOF + 0.5, -2.2, 'z', 10);   // the hood
   b.box(o('r_duct', S), 1.0, 0.9, 1.0, 2.5, ROOF + 0.06, -20);                                              // roof hatch
 
-  // ===== sidewalk, two young trees in small kerbed beds, the lot =====
+  // ===== sidewalk, two small kerbed shrub beds, the lot =====
   const SW = 3.2;
   b.box(o('r_conc', S), XB - XA + 4, 0.15, SW, 0, 0, SW / 2);
   for (let x = XA; x <= XB; x += 3) b.box(o('r_dark', S), 0.02, 0.005, SW, x, 0.15, SW / 2);             // saw-cut joints
   b.box(o('r_cast', S), XB - XA + 4, 0.17, 0.25, 0, 0, SW);
   for (const x of [-6.3, 7.5]) {
     b.box(o('r_cast', S), 2.0, 0.22, 1.2, x, 0, 1.25); b.box(o('r_mulch', S), 1.8, 0.24, 1.0, x, 0, 1.25);
-    b.tree({ p }, x, 1.25, 3.0, 'deciduous');
-    for (const d of [-0.45, 0.45]) b.cyl(o('r_stake', FN), 0.03, 1.8, x + d, 0.2, 1.25, 'y', 5);           // stakes
+    for (const d of [-0.45, 0.45]) shrub(b, p, x + d, 1.25, 0.42, 0.75, 0.24);   // r10b (owner: no trees on the sidewalk): two shrubs in each bed (were staked saplings)
   }
   // lot: fresh asphalt, fire lane, three stall rows (90 degrees, 2.75 x 5.5 m), a planted island row with light poles, ADA stalls by the store
   const LZ1 = 48;
@@ -205,7 +205,7 @@ export function build(b) {
     b.cyl(o('r_steel'), 0.1, 9, x, 0.15, 28.75, 'y', 8, 0.07);
     for (const d of [-1, 1]) { b.strut(o('r_steel', S), [x, 8.8, 28.75], [x, 8.8, 28.75 + d * 1.2], 0.07); b.box(o('r_lamp', S), 0.5, 0.15, 0.8, x, 8.7, 28.75 + d * 1.5); }
   }
-  for (const x of [-30, -10, 10, 30]) { b.box(o('r_mulch', S), 2.5, 0.2, 1.3, x, 0.1, 28.75); b.tree({ p }, x, 28.75, 5.5, 'deciduous'); }
+  for (const x of [-30, -10, 10, 30]) { b.box(o('r_mulch', S), 2.5, 0.2, 1.3, x, 0.1, 28.75); b.tree({ p }, x, 28.75, 4, 'deciduous'); }   // r10b: smaller, the crown over the island and the stalls' noses only
   for (let k = 0; k < 7; k++) b.box(o('r_white', S), 0.4, 0.012, 5.4, -1.5 + k * 0.5, 0.046, 6.4);         // crosswalk over the fire lane to the store
   for (const x of [-3.875, 3.875]) b.box(o('r_bluepaint', S), 1.2, 0.012, 1.2, x, 0.046, 11.2);           // ADA stall markings (plain blue squares)
   // road round the lot, grass beyond
@@ -221,8 +221,10 @@ export function build(b) {
   town(b, p, r, { sides: ['r_side', 'r_side2', 'r_side3', 'r_white'], doors: [o('r_coping', S), o('r_stake', S), o('r_steel', S), o('r_mulch', S)],
     cross: [-80, 80], blocks: [[-166, -85.5], [-74.5, 74.5], [85.5, 166]], eye: [0, -2], far: 160, tall: 0, zs: [-14, 290],
     streets: [[LZ1 + 6.5, 11, [-1], null, true], [LZ1 + 6.5, 11, [1], [0, 2], true], [-13, 8, [-1, 1], [0, 2]], [-80, 8], [113, 8], [-138, 8, [-1]]] });
-  for (let x = -66; x <= 66; x += 12) b.tree({ p }, x + (r() - 0.5) * 4, 62.6, 9, r() < 0.3 ? 'evergreen' : 'deciduous');
-  for (let x = -66; x <= 66; x += 10) b.tree({ p }, x + (r() - 0.5) * 3, -50 - r() * 4, 10, r() < 0.4 ? 'evergreen' : 'deciduous');
+  // r10b (owner: smaller trees, none on a walk or a drive): one small tree in each front yard over the road, between the house's corner and its front walk
+  // (they stood in a row at the sidewalk's edge, over walks and drives); the rear line stands back from the service drive
+  for (let i = 0; i < 11; i++) b.tree({ p }, -74.5 + (i + 0.5) * (149 / 11) - 1.18 - 2.6, 63.4, 4, r() < 0.3 ? 'evergreen' : 'deciduous');
+  for (let x = -66; x <= 66; x += 10) b.tree({ p }, x + (r() - 0.5) * 3, -54 - r() * 3, 7, r() < 0.4 ? 'evergreen' : 'deciduous');
 
   // ===== cars (two dark SUVs right in front, as the photo), people =====
   const paints = ['rWhite', 'rSilver', 'rBlack', 'rGrey', 'rNavy', 'rWhite', 'rRed', 'rSlate', 'rSilver', 'rBlack'];

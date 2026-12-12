@@ -2,7 +2,7 @@
 // (x -6..6, z -24..0); four dimmed neighbour bays share the walkway canopy. The interior is the point.
 import { rng, bay, park, reserve, regulars, lightPole } from './common.js';
 import { pickup, toilet, crew, pallet, joist, hung, mullions, signBand, rolloff, board, pile } from './site.js';
-import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, streets, roofCap } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, streets, roofCap, entryGlow } from './retail.js';
 
 export const config = {
   target: [0, 0.5, -10],
@@ -189,7 +189,7 @@ export function build(b) {
   reserve(slots, 2.75, 19.15);   // phase 7: the service SUV's stall
   if (b.photo) for (const sx of [-1, 1]) regulars(b, rng(31 + sx), slots.filter((s) => s.x * sx > 11), [sx * 18, 2], 5);   // r9 M13: five cars at each side's open stores, phases 1 to 7
   park(b, 6, rng(9), slots, [0, 2], 8, 40, 20, 52);
-  for (const x of [-32.4, 32.4]) b.tree({ p: 6 }, x, 16.5, 5.5, 'deciduous');   // end caps (the far row's caps keep the poles' light clear)
+  for (const x of [-32.4, 32.4]) b.tree({ p: 6 }, x, 16.5, 4.5, 'deciduous');   // end caps (the far row's caps keep the poles' light clear)
   for (const x of [-9, 9]) b.box({ p: 6, m: 'concrete' }, 1.2, 0.7, 1.2, x, 0.15, 3.4);
 
   // ---- 7 Ongoing care ----
@@ -200,6 +200,9 @@ export function build(b) {
     // AO at the shell's wall feet and the neighbours' fronts, roofs on the neighbours, a bed and shrubs at the planters, people by the door
     footRect(b, 0, -6, -24, 6, 0, 'EW'); footRect(b, 0, 6.15, -24, 30, 0, 'W'); footRect(b, 0, -30, -24, -6.15, 0, 'E');
     for (const sx of [-1, 1]) roofCap(b, sx * 18.075, -12, 23.85, 24, 6.8);
+    // r10b (owner: light under the banner at the main entrance): downlights under the walkway canopy at every unit; the fit-out's own from opening day
+    entryGlow(b, 6, 0, 0.26, 10.6, 3.97, { d: 3.4, m: 0.4, lamps: 4, lz: 1.3 });
+    for (const cx of [-24, -12, 12, 24]) entryGlow(b, 0, cx, 0.32, 9.4, 3.97, { d: 3.4, m: 0.4, lamps: 3, lz: 1.3 });
     // rooftop gear on the neighbour roofs, two bays per side: 2 RTUs on curbs per bay, a yellow gas line with a branch to each, exhaust stubs, 2 drains per bay, a hatch on one bay each side
     const ry = 6.88, rs = { p: 0, e: false, s: false };
     [[-1, 24.1], [-1, 12.1], [1, 12.1], [1, 24.1]].forEach(([sx, ax], k) => {

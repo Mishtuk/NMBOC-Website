@@ -1920,3 +1920,60 @@ tools: `.work/r10/frame.mjs` (every phase on the real page), `.work/r10/wide.mjs
 - `r_farm` (hq.js) and `r_farmX` (retail.js) materials are now unused; left in place so nothing that imports the tables changes.
 - Home hero flicker meter not re-run: the drawn (non-photo) build's geometry is unchanged; only three car paints and the crown green moved.
 - Colour of buildings, signs and the page palette untouched. No lettering added anywhere.
+
+## Round 10b: trees and entrance light
+
+Owner: "in the Ivyland HQ model, get rid of such big trees and make them smaller. And don't make them in the street"; "There's also trees
+on the sidewalk as well. Get rid of those trees, or place things more appropriate"; "underneath banners, where the main entrance of stores
+are, illuminate it so there's a little bit of light there"; then "do this check for all 3D models" and "do under banner light in all 3d
+models too". One modeler, all 7 buildings. Shots: `.work/shots/r10b/` (`final-*`, `sheet-w-*` wide orbits at 30/150/270 degrees,
+`sheet-dark-ent.jpg`); tools: `.work/r10b/shot.mjs` (any view on the real page), `.work/r10b/sheet.mjs`.
+
+### Trees
+
+| Building | Found | Fix | File |
+|---|---|---|---|
+| D HQ | Shade trees 15 to 17 m; one stood in the visitor lot's stalls (-21.1, 27.3), one on the lot's kerb (22.3, 25.7), one over the west walk | Lead: heights 8 / 8.5 / 7.5, pines x 0.7, far trees 5 to 8.5 m and 30 m off both streets. Then 6.5 / 6 / 6 (the roof line) and each moved onto its own lawn: (-43, 14), (-20.7, 20.5), (22, 20.5). Saplings, pines and far trees checked in plan and at three wide azimuths: all on lawn; the far trees are loose clumps, not a ring | `buildings/hq.js` |
+| A Anchor | Two trees on the storefront sidewalk (x +-26, z 3.6); end-cap trees 6.5 m; the far strip's crowns over the lot's kerb | Sidewalk trees removed (the shrub beds against the wall stay); end caps 5 m; strip trees 5.5 m at z 65.5, the middle of the lawn between the lot's kerb and the street's sidewalk | `buildings/anchor.js` |
+| B Inline | End-cap trees 5.5 m against a 6 m store | 4.5 m | `buildings/inline.js` |
+| C Pad | Three lawn trees 1.5 m off the paving, crowns over the drive aisle; 5.5 m against a 4.6 m store | 4.5 m; the three moved 3 m clear of the paving | `buildings/pad.js` |
+| E Sunnyside | Eleven 9.5 m street trees in the sidewalk, crowns over the walk, the storefront and the parked cars | No trees. Each kerbside pit is a low planter with one shrub (beside the walking path, 2.9 m clear) | `buildings/sunnyside.js` |
+| F Ocean City | Three 6 m trees standing in the 2.4 m sidewalk, no pit | Removed; the dune-grass beds against the front stay | `buildings/oceancity.js` |
+| G Staten Island | Two staked saplings in beds in the sidewalk; island trees 5.5 m on a 1.5 m island; a row of 9 m trees at the edge of the far sidewalk, over the houses' walks and drives; 10 m trees with crowns over the rear service drive | Beds keep two shrubs each (no trees, no stakes); island trees 4 m; one 4 m tree in each front yard between the house's corner and its front walk; rear line 7 m and 4 m further back | `buildings/statenisland.js` |
+
+Hedgerows (A, B, C, 215 m out and beyond) stand on straight field lines and skip the streets (r10); unchanged.
+
+### Entrance light
+
+`entryGlow()` (`buildings/hq.js`, re-exported by `retail.js`) and one material, `r_glow`: an unlit, additive, vertex-shaded piece per
+entrance. A wash on the doors and glazing up to the soffit, a pool on the walk that fades out, small downlight discs under the soffit.
+No light object, no shadow, no depth write, nothing animated. One draw call per phase group. `stage.js` `applyGroup`: one factor
+(`userData.dusk`, 1.7) so it reads stronger in the dark theme. Day strength 0.36.
+
+| Model | Where | From |
+|---|---|---|
+| A Anchor | Under the entry canopy (17 m); at each neighbour's doors under the walkway canopy | Phase 6; neighbours every phase (they are open) |
+| B Inline | Under the walkway canopy at the fit-out and at all four neighbour units | Phase 6; neighbours every phase |
+| C Pad | Storefront under the sign band | Phase 6 |
+| D HQ | The five arched entries (inside the reveal) and the garage portico | As built |
+| E Sunnyside | Storefront under the entry bay's ledge | As built |
+| F Ocean City | The recessed door under the awning | As built |
+| G Staten Island | Storefront and door bay under the sign band | As built |
+
+### Numbers
+
+- Draw calls at maximum distance (1280): A6 117, B6 93 to 94, C6 88, HQ 98, E 64, F 66, G 61. Max 117, under 150.
+- Orbit flicker (same meters as r10, r10 to r10b): A2 33 to 31, A4 108 to 107, A6 306 to 291, B4 43 to 43, B6 190 to 190, C2 34 to 34,
+  C4 19 to 19, C6 190 to 194, HQ 272 to 253, E 297 to 317, F 349 to 357, G 188 to 173. E is up 7 %: measured with the glow off it is 316,
+  so the rise is the storefront and the parked cars the trees used to hide, not the light. First try lit the neighbours' whole 27 m fronts
+  on A and A4 went to 131; narrowed to their doors it is 107.
+- The 1 failing test the lead saw was `tests/tour-still.test.mjs`: the tour's loading stills (`shoot-models.mjs <base> tour`) had not been
+  re-shot after `hq.js` changed. Re-shot through the tool. Regenerated: `shoot-models.mjs` (24 stills), `shoot-models.mjs <base> tour`,
+  `blueprint.mjs`, `elevation.mjs`, then `build.mjs`. `node --test` from `demo/`: 403 pass, 0 fail (401 plus `tests/tour-r10b.test.mjs`, 2 tests).
+
+### Looked at and not changed
+
+- The drawn (non-photo) builds get no entrance glow: the home hero and the blueprint use them, and the glow is a realistic-build material.
+- Sunnyside and Ocean City now have no trees at all. If the owner wants green back on those streets, small trees in kerbside pits clear
+  of the storefront are the place; say so.
+- Island trees (A, B, C, G) keep their trunks in kerbed islands; a 4 to 5 m crown still reaches about a metre over the stalls' noses.

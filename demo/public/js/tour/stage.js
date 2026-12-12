@@ -540,7 +540,7 @@ export class Stage {
     const k = ps.opacity;
     g.mesh.visible = t > 0.002 && !(g.seasons && this.palette && !g.seasons.includes(this.palette.season));   // season-only pieces (snow caps, bare trees)
     const mid = t < 0.999 && k < 1;   // a spreading piece stays opaque
-    g.material.opacity = k * (g.material.userData.opacity ?? 1);
+    g.material.opacity = k * (g.material.userData.opacity ?? 1) * (this.palette && this.palette.dark ? g.material.userData.dusk ?? 1 : 1);   // dusk: entrance light (r_glow) reads stronger in the dark theme
     if (g.pre) {
       if (g.material.transparent !== mid) { g.material.transparent = mid; g.material.needsUpdate = true; }
       if (g.mesh.customDepthMaterial) g.mesh.customDepthMaterial.opacity = k;

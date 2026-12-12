@@ -48,6 +48,7 @@
 :root[data-theme="dark"] .build__flip img { filter: invert(.9) hue-rotate(180deg); }
 .build__canvas { display: block; width: 100%; height: 100%; opacity: 0; }
 .build[data-gl] .build__canvas { opacity: 1; }
+.build[data-deep]:not([data-gl]) :is(.build__paper, .build__flip) { visibility: hidden; }   /* refreshed mid-build: no drawing or still before the 3D */
 .build__flip { pointer-events: none; }
 .build__flip img { position: absolute; inset: 0; opacity: 0; }
 .build__flip img.is-on { opacity: 1; }

@@ -71,7 +71,7 @@ try {
       for (let i = 0; i < ${ZOOM_OUT[bld] || 0}; i++) { await new Promise((r) => setTimeout(r, 300)); document.querySelector('#tour [data-act="zoomout"]')?.click(); } return 1; })()`);
     await b.sleep(700);
     // r10: scrolled into view first. An as-built model's note above the stage pushed its foot below the viewport, and e-6, f-6, g-6 came out with a blank strip along the bottom
-    const rect = await b.ev("(() => { const el = document.querySelector('#tour .tour-stage'); el.scrollIntoView(); const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })()");
+    const rect = await b.ev("(() => { const el = document.querySelector('#tour .tour-stage'); el.scrollIntoView(); const r = el.getBoundingClientRect(); return { x: r.x, y: r.y + scrollY, width: r.width, height: r.height }; })()");
     const png = await b.shot(rect);
     const sizes = [];
     for (const w of WIDTHS) sizes.push(`${w}:${(await webp(png, w, `model-${key}`)).kb}KB`);

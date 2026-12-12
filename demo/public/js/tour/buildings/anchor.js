@@ -2,7 +2,7 @@
 // Units are metres. The storefront faces +z; the box spans x -25..25, z -46..0.
 import { rng, bay, park, reserve, regulars, lightPole } from './common.js';
 import { excavator, crane, pickup, boxTruck, toilet, crew, pallet, fence, hung, mullions, signBand, pile, board } from './site.js';
-import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, aoStrip, footRect, person, bed, farContext, streets, roofCap } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, aoStrip, footRect, person, bed, farContext, streets, roofCap, entryGlow } from './retail.js';
 
 export const config = {
   target: [0, 1, -12],
@@ -472,10 +472,10 @@ export function build(b) {
     for (const z of [D - 2.6, D - 3.9, D - 9.8]) b.pipe({ ...tk, m: 'line', s: false }, [1.85, 0.5, z], [4.15, 0.5, z], 0.5, 10);
     b.contact(6, 3, D - 6.3, 2.6, 9.8, 0, 0.8);
   }
-  // trees: shade trees in the end caps and the far strip, two by the storefront corners
-  for (const x of [-61.6, 61.6]) for (const z of BAYS) b.tree({ p: 6, a: 'grow' }, x, z, 6.5, 'deciduous');   // outer end caps
-  for (const x of [-59, -47, -35, -23, -11, 11, 23, 35, 47, 59]) b.tree({ p: 6, a: 'grow' }, x, 63, 6, 'deciduous');   // far landscape strip
-  for (const x of [-26, 26]) b.tree({ p: 6 }, x, 3.6, 5, 'deciduous');
+  // trees: shade trees in the end caps and the far strip
+  for (const x of [-61.6, 61.6]) for (const z of BAYS) b.tree({ p: 6, a: 'grow' }, x, z, 5, 'deciduous');   // outer end caps (r10b owner: smaller)
+  for (const x of [-59, -47, -35, -23, -11, 11, 23, 35, 47, 59]) b.tree({ p: 6, a: 'grow' }, x, 65.5, 5.5, 'deciduous');   // far landscape strip: the lawn between the lot's kerb (z 60.8) and the street's sidewalk (z 71); r10b: smaller, clear of the kerb and the stalls
+  // r10b (owner: no trees on the sidewalk): the two on the storefront walk are gone; the shrub beds against the wall stay
   // seasons: snow on the canopies and the unit tops; at Christmas wreaths on the pilasters and warm bulbs along the canopy
   const snow = { p: 5, m: 'snow', e: false, s: false, a: 'fade', season: ['snow', 'christmas'] };
   b.box(snow, 17.4, 0.08, 3.3, 0, 5.25, 2.4).box({ ...snow, p: 4 }, 7.8, 0.08, 2.1, 5.25, 5.45, D - 1.2);
@@ -501,6 +501,9 @@ export function build(b) {
     bed(b, 6, -24.3, 0.7, -10.9, 2.4, 1.4, 0.55, 0.15); bed(b, 6, 10.9, 0.7, 24.3, 2.4, 1.4, 0.55, 0.15);
     [[-3.2, 6.4, 0.3], [2.6, 7.6, -0.5], [-9.4, 3.2, 1.2], [5.4, 3.0, 2.2], [13.2, 8.2, 0.8]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.37) % 1, 0.96 + 0.05 * (i % 3)));
     for (const sx of [-1, 1]) roofCap(b, sx * 44.6, -20, 38.8, 40, 7);
+    // r10b (owner: light under the banner at the main entrance): the canopy's soffit lights are on from opening day; the open neighbours' in every phase
+    entryGlow(b, 6, 0, 0.7, 17, 4.85, { d: 3.9, lamps: 7, lz: 0.8 });   // just proud of the door leaves and their header
+    for (const sx of [-1, 1]) entryGlow(b, 0, sx * 45, 0.32, 8, 3.65, { d: 2.6, lamps: 2, lz: 1.1 });   // at their doors, under the walkway canopy
     // dock side: bollards at the well and a shade under each dock light (r9 M30: the grime streaks under the scuppers read as grey pilasters, gone)
     for (const [x, z] of [[-4.6, D - 1.4], [15.2, D - 1.4], [-4.6, D - 7.6], [15.2, D - 7.6]]) b.cyl({ p: 5, m: 'r_yellow', e: false, a: 'drop' }, 0.13, 1.0, x, 0, z, 'y', 8);
     for (const x of DOCKS) aoStrip(b, 4, x + 1.55, D - 0.34, x + 1.95, D - 0.34, 3.7, 0, -2.6, 0);

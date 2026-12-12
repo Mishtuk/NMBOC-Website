@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { plasterTex, brickTex, soilTex, ribbedTex, membraneTex, concreteTex, grassTex, farmTex, blockTex, asphaltTex, weather, std } from '../real.js';
 import { materials as HQM } from './hq.js';
+export { entryGlow } from './hq.js';
 import { worker } from './site.js';
 
 const lazy = (f) => { let v; return () => (v ||= f()); };
@@ -70,7 +71,7 @@ export function makeMaterials(o = {}) {
   // slow world-space waves over a tiled ground texture, so no two tiles look the same from the air (M11)
   const DETILE = 'float dn = sin(vWp.x * 0.117 + sin(vWp.z * 0.071) * 2.1) * sin(vWp.z * 0.093 + sin(vWp.x * 0.053) * 1.7) + 0.5 * sin(vWp.x * 0.31 + vWp.z * 0.23) * sin(vWp.z * 0.37 - vWp.x * 0.19); diffuseColor.rgb *= 1.0 + 0.09 * dn;';
   const crown = (color, glsl) => () => { const m = hash(std(color, 1), glsl); m.userData.color = color; return m; };   // opaque, vertex-coloured foliage
-  const keep = ['r_trim', 'r_rim', 'r_steel', 'r_dark', 'r_conc', 'r_lamp', 'r_car', 'r_blob', 'r_ao', 'r_tintg', 'r_duct', 'r_glass', 'r_asphR', 'r_pine', 'r_bark', 'r_birch',
+  const keep = ['r_glow', 'r_trim', 'r_rim', 'r_steel', 'r_dark', 'r_conc', 'r_lamp', 'r_car', 'r_blob', 'r_ao', 'r_tintg', 'r_duct', 'r_glass', 'r_asphR', 'r_pine', 'r_bark', 'r_birch',
     'r_red', 'r_yellow', 'r_white', 'r_frame', 'r_rtu', 'r_cop', 'r_stone', 'r_mulch', 'r_skin', 'r_sh1', 'r_sh2', 'r_sh3', 'r_sh4', 'r_jeans', 'r_ppant', 'r_chain', 'r_void', 'r_edge', 'r_ada', 'r_yel2',
     'r_door', 'r_seal', 'r_navy', 'r_wood', 'r_grass', 'r_roof', 'r_roofF', 'r_mhC', 'r_mh', 'r_mhR', 'r_neigh', 'r_neighR', 'r_tline', 'r_tline2', 'r_tlineD', 'r_cont', 'r_contR', 'r_stain', 'r_bluepaint'];
   const m = {};

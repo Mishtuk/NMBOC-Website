@@ -87,7 +87,7 @@ function init(root) {
     now.append(b, ` · ${names[on - 1]}`);
     steps.forEach((s, i) => s.classList.toggle('is-current', i + 1 === on));   // phone caption: phase 1 waits in it
     if (mode === 'scroll' && !desk()) showInset(n);
-    if (!gl) flipTo(n);
+    if (!gl && !deep) flipTo(n);
   }
 
   const small = (n) => cards[n - 1]?.querySelector('.fig img')?.getAttribute('src')?.replace(/-\d+\.webp$/, '-480.webp');
@@ -200,6 +200,8 @@ function init(root) {
     try { const x = document.createElement('canvas').getContext('webgl2'); x?.getExtension('WEBGL_lose_context')?.loseContext(); return !!x; } catch { return false; }
   }
   let loading = false;
+  // refreshed mid-build with 3D available: the drawing (phase 0) and a still used to flash before the model; now the stage waits empty and the 3D starts at once
+  let deep = false;
   async function loadGL() {
     if (gl || loading || !webgl2()) return;
     loading = true;
@@ -273,6 +275,7 @@ function init(root) {
   function dropGL() {
     const g = gl;
     gl = null;
+    deep = false; root.removeAttribute('data-deep');
     root.removeAttribute('data-gl');
     canvas.hidden = true;
     if (g) { g.unwatch?.(); try { g.s.dispose(); } catch { /* already gone */ } }
@@ -348,6 +351,7 @@ function init(root) {
   document.addEventListener('visibilitychange', () => gl?.s.setActive(inView && !document.hidden));
 
   setMode();
+  if (mode === 'scroll' && phiT > 0.5 && webgl2()) { deep = true; root.setAttribute('data-deep', ''); flip?.querySelector('.is-on')?.classList.remove('is-on'); loadGL(); }
   const h = /^#phase-([1-7])$/.exec(location.hash);
   if (h && mode === 'tap') goTo(Number(h[1]));
   root.__stage = () => gl?.s;   // QA only (tools/qa/hero-perf.mjs)

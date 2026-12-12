@@ -103,6 +103,8 @@ export const materials = {
   r_tintg: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#1c232b', roughness: 0.05, metalness: 0, envMapIntensity: 1.4, ior: 1.5, reflectivity: 0.5 }); m.userData.color = '#1c232b'; return m; },
   // contact shadows: a soft dark blob under each car and gradient strips at wall bases (alpha maps), kept clear of the stage's polygon offset
   r_blob: () => { const m = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 1, depthWrite: false, fog: false, alphaMap: T.blob() }); m.userData.color = '#000000'; m.userData.offset = [-3, -3]; m.userData.overlay = true; m.userData.opacity = 0.8; return m; },
+  // r10b (owner: "underneath banners, where the main entrance of stores are, illuminate it"): warm light added over what is behind it (entryGlow). Unlit, no depth, no shadow, nothing moves
+  r_glow: () => { const m = new THREE.MeshBasicMaterial({ color: '#ffd9a8', transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }); m.userData.color = '#ffd9a8'; m.userData.offset = [-3, -3]; m.userData.overlay = true; m.userData.opacity = 0.55; m.userData.dusk = 1.3; m.userData.order = 1.15; return m; },
   r_ao: () => { const m = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 1, depthWrite: false, fog: false, alphaMap: T.aoStrip(), side: THREE.DoubleSide }); m.userData.color = '#000000'; m.userData.offset = [-3, -3]; m.userData.overlay = true; m.userData.opacity = 0.7; return m; },
   r_rim: plain('#9a9ea3', 0.35, 0.6), r_trim: plain('#2a2c2f', 0.8),
   r_car: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.32, metalness: 0.45, envMapIntensity: 0.9, clearcoat: 1, clearcoatRoughness: 0.08, vertexColors: true }); m.userData.color = '#ffffff'; return m; },
@@ -328,6 +330,27 @@ function christmas({ FX, FZ, FH, wreath }) {
   return g;
 }
 
+/** Entrance light (r10b): the canopy / soffit lights are on. One additive, vertex-shaded piece per entrance (material r_glow): a wash on the
+ *  doors and glazing from the walk (y0) up to the soffit (top), brightest under it, a pool on the walk fading out d metres from the doors,
+ *  and `lamps` small bright downlight discs under the soffit, lz in front of the glass. (x, z): the middle of the storefront, just proud of
+ *  its glass; w: its width; m: how far the wash spills past each end (keep it small between jambs); ry: which way the front faces. */
+export function entryGlow(b, p, x, z, w, top, { d = 3, y0 = 0.15, ry = 0, m = 1, lamps = 0, lz = 1.2 } = {}) {
+  const P = [], C = [], I = [];
+  const grid = (us, vs, at) => {   // at(u, v) -> [x, y, z, brightness]
+    const n0 = P.length / 3;
+    for (const v of vs) for (const u of us) { const [px, py, pz, k] = at(u, v); P.push(px, py, pz); C.push(k, k, k); }
+    for (let j = 0; j < vs.length - 1; j++) for (let i = 0; i < us.length - 1; i++) { const a = n0 + j * us.length + i, c = a + us.length; I.push(a, a + 1, c + 1, a, c + 1, c); }
+  };
+  const xs = (mm) => [[-w / 2 - mm, 0], [-w / 2, 0.7], [-w / 4, 1], [0, 1], [w / 4, 1], [w / 2, 0.7], [w / 2 + mm, 0]];
+  grid(xs(m), [[y0, 0.16], [(y0 + top) / 2, 0.3], [top, 0.5]], (u, v) => [u[0], v[0], 0, u[1] * v[1]]);                                       // wash on the doors and glass
+  grid(xs(Math.max(m, 0.8)), [[0, 0.8], [d * 0.35, 0.5], [d * 0.7, 0.18], [d, 0]], (u, v) => [u[0], y0 + 0.02, v[0], u[1] * v[1]]);          // pool on the walk
+  for (let i = 0; i < lamps; i++) { const lx = -w / 2 + (w * (i + 0.5)) / lamps; grid([-0.17, 0.17], [-0.17, 0.17], (u, v) => [lx + u, top - 0.015, lz + v, 3.5]); }   // downlights
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+  b.keepUV.add('r_glow');
+  b.push({ p, m: 'r_glow', e: false, s: false, a: 'fade', vcol: true }, g.rotateY(ry).translate(x, 0, z));
+}
+
 export function build(b) {
   const p = 0;   // shown in every phase (as built)
   const r = rng(11), tr = rng(77);
@@ -443,6 +466,8 @@ export function build(b) {
     for (const d of [-1.2, -0.55, 0.55, 1.2]) { const [xx, zz] = along(x3, z3, ry, d); b.box(F, 0.05, d * d > 1 ? 1.3 : 1.7, 0.08, xx, 2.5, zz, ry); }
     b.box({ p, m: 'r_dark', e: false, s: false }, 2.3, 0.06, 0.2, x3, 0, z3, ry);   // threshold
     pack(dir, wall, u + 2.9, 5.0); pack(dir, wall, u - 2.9, 5.0);
+    const [x4, z4] = on(dir, wall, u, 0.24);
+    entryGlow(b, p, x4, z4, 3.3, 4.4, { ry, m: 0.05, d: 2.6, y0: 0.07 });   // r10b: the entry's lights are on (inside the surround's reveal)
   };
   arch('S', bz1 + 0.2, -25.2); arch('S', bz1 + 0.2, 25.7); arch('S', pz1, 0.5); arch('W', px0, 15.8); arch('E', px1, 14.9);
 
@@ -565,6 +590,7 @@ export function build(b) {
   prism(b, { p, m: 'r_white' }, [[-1.95, 0], [1.95, 0], [0, 1.1]], 0.1, gc, 3, gz1 + pd - 0.1, 0);   // pediment
   prism(b, { p, m: 'r_mroof', a: 'drop' }, [[-2.2, -0.08], [0, 1.18], [2.2, -0.08], [2.2, 0.06], [0, 1.32], [-2.2, 0.06]], pd + 0.3, gc, 3, pzc, 0);
   b.box({ p, m: 'r_conc', e: false, s: false }, 4.4, 0.12, pd, gc, 0, pzc);
+  entryGlow(b, p, gc, gz1 + 0.18, 2.0, 2.95, { m: 0.6, d: pd + 0.6, y0: 0.13, lamps: 1, lz: 1.1 });   // r10b: the portico light is on
   // north gable: two overhead doors onto the yard
   for (const dx of [-4.5, 4.5]) {
     b.box({ p, m: 'r_door' }, 3.6, 3.9, 0.12, gc + dx, 0, gz0 - 0.07);
@@ -825,7 +851,7 @@ export function build(b) {
     lump(LEAF, cen[0], cen[1] - 0.02 * H, cen[2], 0.21 * H, 0.16 * H, cen, R, hex);   // a core mass: no daylight straight through the middle
     twigCards(x, 0.62 * H, z, 0.4 * H, 0.33 * H, cards, k * 1.0);
   };
-  bigTree(-37.4, 12.5, 16); bigTree(-21.1, 27.3, 17, '#465f31'); bigTree(22.3, 25.7, 15, '#536a35');
+  bigTree(-43, 14, 6.5); bigTree(-20.7, 20.5, 6, '#465f31'); bigTree(22, 20.5, 6, '#536a35');   // r10 owner: smaller trees, at the roof line (were 15 to 17 m), each on its own lawn: one stood in the lot's stalls, one on its kerb, one over the west walk
   const young = (x, z) => {
     seg([x, 0, z], [x, 2.2, z], 0.05, 0.035, 'r_birch');   // staked sapling: a trunk and four or five tapered whips, each ending in a small tuft of leaves
     const n = 4 + (tr() < 0.5 ? 1 : 0), a0 = tr() * 6.2832, cen = [x, 3.3, z];
@@ -875,7 +901,7 @@ export function build(b) {
     b.cyl({ p, m: 'r_bark', e: false, a: 'drop' }, 0.03 * k, k * 0.22, x, 0, z, 'y', 6, 0.02 * k);
     spruce({ p, m: 'r_pine', e: false, a: 'drop' }, x, z, k);
   };
-  for (const [x, z, h] of [[-55, -30, 9], [-57, -22, 11], [-54, -14, 8], [-58, -6, 10], [-55, 2, 9], [-57, 10, 11], [-54, 18, 8], [-56, -38, 10], [-58, -46, 9]]) pine(x, z, h);
+  for (const [x, z, h] of [[-55, -30, 9], [-57, -22, 11], [-54, -14, 8], [-58, -6, 10], [-55, 2, 9], [-57, 10, 11], [-54, 18, 8], [-56, -38, 10], [-58, -46, 9]]) pine(x, z, h * 0.7);   // r10 owner: smaller
 
 
   // ===== context beyond the lot: farmland, a dark tree line, neighbouring warehouses (the model is not on an endless carpet) =====
@@ -886,8 +912,8 @@ export function build(b) {
   for (let i = 0; i < 230; i++) {   // tree line 250 to 400 m out, in clumps with gaps
     const a = ts() * Math.PI * 2, d = 250 + ts() * 150;
     if (Math.sin(a * 5 + 1) + Math.sin(a * 11) * 0.5 < -0.6) continue;   // gaps
-    const tx = cx0 + Math.cos(a) * d, tz = cz0 + Math.sin(a) * d, th = 8 + ts() * 6, conifer = ts() < 0.34;
-    if (Math.abs(tz - 61.5) < 13 || Math.abs(tx - 75.35) < 13) continue;   // r10: not on the two streets
+    const tx = cx0 + Math.cos(a) * d, tz = cz0 + Math.sin(a) * d, th = 5 + ts() * 3.5, conifer = ts() < 0.34;
+    if (Math.abs(tz - 61.5) < 30 || Math.abs(tx - 75.35) < 30) continue;   // r10: not on the two streets
     if (conifer) spruce({ p, m: 'r_tline', e: false, s: false, a: 'fade' }, tx, tz, th * 1.25, 3, 5, 1.1, 1.45);   // r9 M26: the near spruces' bough tiers, three of them and fuller (was a cone on a darker ring)
     else {   // a broadleaf tree as four lumps (r9: was three or four flat discs over a dark one): two for the crown, a small one on its shoulder, a shaded one to the ground
       const a2 = ts() * 6.2832, cen = [tx, th * 0.55, tz], hex = ts() < 0.5 ? '#44592f' : '#4c6133';

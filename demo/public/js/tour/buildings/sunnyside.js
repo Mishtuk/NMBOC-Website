@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from './common.js';
-import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, person, ground as lawn } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, person, shrub, entryGlow, ground as lawn } from './retail.js';
 import { brickTex, membraneTex, std } from '../real.js';
 
 const lazy = (f) => { let v; return () => (v ||= f()); };
@@ -199,6 +199,7 @@ export function build(b) {
   }
   for (const qx of [g0 + 0.9, g1 - 1.0]) b.box(o('r_poster', S), 1.2, 1.6, 0.02, qx, 0.7, 0.14);   // window posters (no names)
   b.box(o('r_white', S), 0.36, 0.14, 0.18, sx1 - 0.2, SF - 0.6, 0.6);                    // camera at the door
+  entryGlow(b, p, EC, 0.27, gw, SF - 0.1, { d: 3.4, m: 0.6, lamps: 4, lz: 0.2 });          // r10b (owner: light under the banner at the main entrance): downlights under the ledge
   // brick from the bay to the party wall, and the store's own short end of the frontage
   b.box(BR, X1 - E1 + 0.4, BAND, Z, (E1 + X1) / 2 + 0.2, 0, Z / 2);
   foot(b, p, E0, 0.75, E1, 0.75, 0, 1, 1.2);
@@ -328,11 +329,11 @@ export function build(b) {
   for (const x of [-12, -9.4]) b.box(o('r_green', S), 2.2, 1.4, 1.5, x, 0.15, Z0 - 1.2);
   for (const x of [-28, -9, 10, 28]) b.cyl(o('r_trim', S), 0.07, H - 0.3, x, 0.15, Z0 - 0.1, 'y', 6);
 
-  // street trees in steel-edged pits every 9 m (summer crowns), the post box, the street kiosk, poles, cars, people
+  // steel-edged kerbside planters every 9 m (beside the walking path, 2.9 m clear to the storefront), the post box, the street kiosk, poles, cars, people
   for (const x of [-56, -47, -38, -25, -16, -7, 2, 11, 34, 43, 52]) {
     b.box(o('r_dirt', S), 1.3, 0.16, 1.3, x, 0, 3.6);
     b.box(o('r_steel', S), 1.4, 0.17, 0.06, x, 0, 2.93); b.box(o('r_steel', S), 1.4, 0.17, 0.06, x, 0, 4.27);
-    b.tree({ p }, x, 3.6, 9.5, 'deciduous');
+    shrub(b, p, x, 3.6, 0.55, 0.85, 0.16);   // r10b (owner: no trees on the sidewalk): a low shrub in each kerbside planter; the 9.5 m trees covered the walk and hung over the parked cars
   }
   b.box(o('r_red', S), 0.55, 1.1, 0.5, 14.2, 0.15, 4.0); b.cyl(o('r_red', S), 0.275, 0.5, 14.2, 1.25, 4.0, 'z', 10);   // newspaper / post box
   b.box(o('r_steel'), 0.95, 2.9, 0.32, -11.5, 0.15, 4.3);                                 // street kiosk with screens both sides (blank)
