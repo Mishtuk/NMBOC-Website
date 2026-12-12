@@ -59,9 +59,9 @@ test('B1 line strengths (r8 direction 4.3): structure strongest, context and sto
   assert.equal(op(':is(.bp-2, .bp-3)'), 0.55);
 });
 
-test('B1 Home h1 (r9 P-home-1): 59 to 64 px from 1280 in a column that keeps it three lines, the phone size untouched', () => {
+test('B1 Home h1 (r9 P-home-1, owner 2026-12-12): 45 to 52 px from 1280 in a column that keeps it three lines, the phone size untouched', () => {
   assert.match(css, /\.build \.build__panel h1 \{ font: 600 clamp\(2\.375rem, 1rem \+ 2\.5vw, 3\.25rem\)\/1\.02 var\(--font-display\);/);
-  assert.match(wide, /@media \(min-width: 1280px\) \{\s*\.build \{ --h1: clamp\(3\.25rem, 2\.2rem \+ 1\.9vw, 4rem\); --col-w: calc\(var\(--h1\) \* 7\.75 \+ 4rem\); \}\s*\.build \.build__panel h1 \{ font-size: var\(--h1\); line-height: 1; \}/);
+  assert.match(wide, /@media \(min-width: 1280px\) \{\s*\.build \{ --h1: clamp\(2\.625rem, 1\.75rem \+ 1\.3vw, 3\.25rem\); --col-w: 29\.25rem; \}\s*\.build \.build__panel h1 \{ font-size: var\(--h1\); line-height: 1; \}/);
 });
 
 test('B1 no auto-rotation on load (WCAG 2.2.2): Home never asks the stage to turn by itself', () => {

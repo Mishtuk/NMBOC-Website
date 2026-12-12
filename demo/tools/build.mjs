@@ -23,16 +23,17 @@ generate({ stamp });
 { const o = spawnSync(process.execPath, ['tools/og-images.mjs'], { stdio: 'inherit' }); if (o.status !== 0) process.exit(o.status ?? 1); }
 const r = spawnSync(process.execPath, ['tools/seo.mjs'], { stdio: 'inherit' });
 if (r.status !== 0) process.exit(r.status ?? 1);
-// last: on monitors wider than 1920 px the layout grows with the screen (site.css, html font-size), so a slot written as a fixed
-// px or rem width in `sizes` is really that width x (100vw / 1920). Say so, or the browser picks a file too small and the photo goes soft.
+// last: the column grows on wide monitors (site.css --max: clamp(76rem, 62.5vw, 100rem), 1216 px up to 1946 px wide, 1600 px
+// from 2560), so a slot written as a fixed px or rem width in `sizes` is really that width x clamp(1, 100vw / 1945.6, 1600 / 1216).
+// Say so, or the browser picks a file too small and the photo goes soft. Fixed slots outside the column only over-ask, by 32 % at most.
 {
   const fs = await import('node:fs');
-  const grow = (sizes) => sizes.split(',').map((s) => s.trim().replace(/(?<![\w.(])(\d+(?:\.\d+)?)(px|rem)$/, (m, n, u) => { const px = u === 'rem' ? n * 16 : +n; return `max(${px}px, ${+(px / 19.2).toFixed(1)}vw)`; })).join(', ');
+  const grow = (sizes) => sizes.split(',').map((s) => s.trim().replace(/(?<![\w.(])(\d+(?:\.\d+)?)(px|rem)$/, (m, n, u) => { const px = u === 'rem' ? n * 16 : +n; return `clamp(${px}px, ${Math.ceil(px / 1.9456) / 10}vw, ${Math.ceil(px * 1600 / 1216)}px)`; })).join(', ');
   let n = 0;
   for (const f of fs.readdirSync('public', { recursive: true })) {
     if (!String(f).endsWith('.html')) continue;
     const p = path.join('public', String(f)), s = fs.readFileSync(p, 'utf8'), t = s.replace(/\b(image)?sizes="([^"]*)"/g, (m, i, v) => (i ? m : `sizes="${grow(v)}"`));
     if (t !== s) { fs.writeFileSync(p, t); n++; }
   }
-  console.log(`sizes: fixed widths grow with the screen in ${n} pages`);
+  console.log(`sizes: fixed widths follow the column in ${n} pages`);
 }

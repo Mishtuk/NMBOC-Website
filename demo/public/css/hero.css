@@ -5,8 +5,7 @@
 .build { --head-h: 56px; --col-l: max(var(--gutter), calc((100% - var(--max)) / 2)); --col-w: min(30rem, calc(100% - 2 * var(--gutter)));
   --stage-h: max(260px, 38svh); --tl-h: 5.5rem; --frame-h: calc(var(--stage-h) + var(--tl-h)); --phi: 0;
   position: relative; background: var(--bg); }
-@media (min-width: 1100px) { .build { --head-h: 64px; --col-w: 26.25rem; } }
-@media (min-width: 1280px) { .build { --col-w: 30rem; } }
+@media (min-width: 1100px) { .build { --head-h: 64px; } }
 
 /* ---------- intro ---------- */
 .build__intro { padding: var(--s-4) var(--gutter) var(--s-5); }
@@ -127,9 +126,9 @@ html.build-scroll .build__cue-s, html.build-tap .build__cue-t { display: inline;
 .build__body { padding: var(--s-3) var(--s-4) var(--s-4); }
 @media (max-width: 1099px) { html.build-scroll .build__body { padding: var(--s-2) var(--s-3) var(--s-2); } html.build-scroll .build__body > p:not(.label) { font-size: .9375rem; line-height: 1.5; } }
 .build__body > p { max-width: 52ch; }
-.build .build__card h2 { display: flex; align-items: center; text-wrap: balance; gap: var(--s-3); margin: var(--s-1) 0 var(--s-2); font: 600 clamp(1.5rem, 1.1rem + .9vw, 1.875rem)/1.1 var(--font-display); font-stretch: 100%; letter-spacing: -.012em; }
+.build .build__card h2 { display: flex; align-items: center; text-wrap: balance; gap: var(--s-3); margin: var(--s-1) 0 var(--s-2); font: 600 clamp(1.375rem, 1.1rem + .5vw, 1.625rem)/1.1 var(--font-display); font-stretch: 100%; letter-spacing: -.012em; }
 .build .build__card h2::before { content: none; }
-.build__num { flex: none; font: 600 clamp(2.75rem, 1.8rem + 2.6vw, 4rem)/.9 var(--font-display); font-stretch: 75%; letter-spacing: -.02em; color: var(--accent); font-variant-numeric: tabular-nums lining-nums; }
+.build__num { flex: none; font: 600 clamp(2.25rem, 1.6rem + 1.5vw, 3rem)/.9 var(--font-display); font-stretch: 75%; letter-spacing: -.02em; color: var(--accent); font-variant-numeric: tabular-nums lining-nums; }
 .build__care-l { margin-top: var(--s-3); color: var(--muted); }
 .build__care { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
 .build__care a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .875rem; border: 1px solid var(--field); border-radius: var(--radius); color: var(--text); font-weight: 600; font-size: var(--step--1); text-decoration: none; }
@@ -267,12 +266,13 @@ html.build-scroll .build__inset:not([hidden]) { display: block; }
 /* r8 G7: the panel holds five things (eyebrow and rule, h1, lede, buttons with Apply, emergency line); the tour and skip links
    move to the right of the how-to line in the stepper box (each link shows once at any width: the foot copy is display: none
    here, the box copy below 1100). */
-/* r9 P-home-1: from 1280 the h1 is the largest on the site (59 px at 1280, 64 px max), still three lines: "keep them open."
-   is 7.53 times the font size, so the column grows with the font (7.75 leaves room for the fallback font). B2 below takes
-   the same rule down to 1100. */
+/* r9 P-home-1: from 1280 the h1 is the largest on the site (45 px at 1280, 52 px max; owner 2026-12-12: was 59-64, too big),
+   still three lines in tap and no-JS too: the 404 px text column holds "keep them open." (7.53 em, 7.75 with the fallback font)
+   at 52 px and stays under the 11.55 em a two-line h1 needs at 42 px; the eyebrow fits on one line. B2 takes it down to 1100. */
 @media (min-width: 1280px) {
-  .build { --h1: clamp(3.25rem, 2.2rem + 1.9vw, 4rem); --col-w: calc(var(--h1) * 7.75 + 4rem); }
+  .build { --h1: clamp(2.625rem, 1.75rem + 1.3vw, 3.25rem); --col-w: 29.25rem; }
   .build .build__panel h1 { font-size: var(--h1); line-height: 1; }
+  html:not(.build-scroll) .build { grid-template-columns: 25.25rem minmax(0, 1fr); }
 }
 @media (min-width: 1100px) {
   .build__foot { display: none; }
@@ -283,12 +283,12 @@ html.build-scroll .build__inset:not([hidden]) { display: block; }
 }
 
 /* B2: r9 H15 hero part */
-/* the 1280 h1 rule from 1100 too (56 px at 1100, three lines). Until about 1175 the stepper box is then under the 33rem the
-   seven labels need, so it shows its own narrow-box state: the current phase name under the dots (the @container rule above). */
+/* the 1280 h1 rule from 1100 too (42 px at 1100, three lines). The stepper box is then about 38rem wide at 1100, over the
+   33rem the seven labels need; below that it shows its own narrow-box state: the current phase name under the dots (the @container rule above). */
 @media (min-width: 1100px) and (max-width: 1279px) {
-  .build { --h1: clamp(3.25rem, 2.2rem + 1.9vw, 4rem); --col-w: calc(var(--h1) * 7.75 + 4rem); }
+  .build { --h1: clamp(2.625rem, 1.75rem + 1.3vw, 3.25rem); --col-w: 29.25rem; }
   .build .build__panel h1 { font-size: var(--h1); line-height: 1; }
-  html:not(.build-scroll) .build { grid-template-columns: calc(var(--h1) * 7.75) minmax(0, 1fr); }   /* tap and no-JS: 5fr was 418 px at 1100, one line short */
+  html:not(.build-scroll) .build { grid-template-columns: 25.25rem minmax(0, 1fr); }   /* tap and no-JS: 5fr was 418 px at 1100, one line short */
 }
 /* "Scroll to watch it go up" shows only while progress is 0 (hero.js sets hidden); the tour and skip links hold that row, so
    the dots do not move */

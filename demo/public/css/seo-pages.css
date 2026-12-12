@@ -55,7 +55,7 @@ h3.label { white-space: normal; }   /* phase names wrap at 200% text instead of 
 .sp-head.sp-hero { padding-block: 0; }
 .sp-hero .offset-text { padding-block: var(--head-top) var(--s-5); }
 .sp-hero .offset-fig .frame { --ratio: 4 / 3; }
-@media (min-width: 820px) { .sp-hero .offset-fig .frame { aspect-ratio: auto; height: 100%; min-height: 26rem; } .sp-hero .offset-fig { align-self: stretch; } }
+@media (min-width: 820px) { .sp-hero .offset-fig .frame { aspect-ratio: auto; height: 100%; min-height: clamp(26rem, 100svh - 12rem, 40rem); } .sp-hero .offset-fig picture { position: absolute; inset: 0; } .sp-hero .offset-fig { align-self: stretch; } }   /* as the About head: the photo fills the row, never sets its height */
 @media (max-width: 819px) { .sp-hero .offset-fig { margin-top: 0; } }
 .sp-gal li { aspect-ratio: auto; background: none; overflow: visible; }
 .sp-gal .fig { display: flex; flex-direction: column; height: 100%; }

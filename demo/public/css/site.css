@@ -15,10 +15,10 @@
   --bg:#0F1217; --surface:#181C23; --bg2:#161B23; --text:#E9EDF2; --muted:#A6AFBC; --line:#2E3542; --field:#7A8496; --accent:#A9C2E4; --accent-ink:#0B1626; --focus:#C6D6EC; --error:#FF9B8F; --band:#22304A; --band-text:#E9EDF2; --band-accent:#A9C2E4; --band-accent-ink:#0B1626; --logo-tile:color-mix(in srgb, #fff 88%, var(--bg)); --logo-line:transparent;
   --tour-sky:#0C0F14; --tour-ground:#232B37; --tour-wall:#8391A6; --tour-steel:#97A4B7; --tour-accent:#A9C2E4; --tour-glass:#27384D; --tour-line:#DCE3EC; }
 :root { --font-display:"Instrument Sans", "Instrument Sans Fallback", system-ui, sans-serif; --font-body:"Instrument Sans", "Instrument Sans Fallback", system-ui, sans-serif;
-  --display:clamp(2.375rem, 1.6rem + 3.4vw, 4.25rem); --step-3:clamp(2rem, 1.5rem + 2.2vw, 3.25rem); --step-2:clamp(1.5rem, 1.25rem + 1.1vw, 2.125rem);
-  --step-1:clamp(1.125rem, 1.06rem + .3vw, 1.3125rem); --step-0:clamp(1rem, .96rem + .18vw, 1.0625rem); --step--1:.875rem; --label:.875rem; --numeral:clamp(2.75rem, 2rem + 3.3vw, 4.75rem);
+  --display:clamp(2.375rem, 1.6rem + 3.4vw, 4.25rem); --step-3:clamp(2rem, 1.5rem + 1.2vw, 2.75rem); --step-2:clamp(1.5rem, 1.2rem + .6vw, 1.75rem);
+  --step-1:clamp(1.0625rem, 1rem + .25vw, 1.1875rem); --step-0:clamp(1rem, .96rem + .18vw, 1.0625rem); --step--1:.875rem; --label:.875rem; --numeral:clamp(2.25rem, 1.75rem + 1.8vw, 3.25rem);
   --s-1:.5rem; --s-2:.75rem; --s-3:1rem; --s-4:1.5rem; --s-5:2.25rem; --s-6:3rem; --section:clamp(2.25rem, 1.25rem + 3.2vw, 4.25rem); --head-top:clamp(1.5rem, .55rem + 3.9vw, 3.75rem); --head-gap:calc(var(--section) * .6);
-  --gutter:clamp(16px, 8px + 2vw, 40px); --max:76rem; --measure:62ch; --radius:4px; --tap:48px; --bar:64px;
+  --gutter:clamp(16px, 8px + 2vw, 40px); --max:clamp(76rem, 62.5vw, 100rem); --measure:62ch; --radius:4px; --tap:48px; --bar:64px;
   --bar-h:3.5rem; --bar-pad:calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
   --step-h3: clamp(1.125rem, 1.08rem + .2vw, 1.25rem);
   --ease-pen: cubic-bezier(.2, .7, .2, 1); --t-fast: 120ms; --t-mark: 180ms; --t-reveal: 450ms;   /* the one motion set (r8 G3): colour, a mark moving, the existing reveals */
@@ -32,8 +32,10 @@
 
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-/* monitors wider than 1920 px: the whole rem-based layout grows in step with the screen (16 px root up to 1920, 21.3 px at 2560, capped at 2x), so the page looks the same on a big monitor as on a normal one; up to 1920, and at any browser zoom, the reader's own size. Photos: build.mjs makes fixed `sizes` grow the same way */
-html { font-size: clamp(100%, calc(100vw / 120), 200%); -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; scroll-padding-bottom: calc(var(--bar-pad) + var(--s-3)); }
+/* text, menu, buttons and icons keep the reader's own size on every monitor (owner 2026-12-12: not bigger on big screens, more
+   spread out): only the column (--max, 1216 px up to 1946 px wide, 1600 px from 2560), spacing, full-bleed backgrounds and the 3D
+   stages grow. Photos: build.mjs makes fixed `sizes` follow --max */
+html { font-size: 100%; -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; scroll-padding-bottom: calc(var(--bar-pad) + var(--s-3)); }
 body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--step-0)/1.55 var(--font-body); overflow-x: clip; }
 h1, h2, h3, h4 { margin: 0; font-stretch: 100%; text-wrap: balance; overflow-wrap: anywhere; }
 h1, h2 { font-family: var(--font-display); }
@@ -460,7 +462,7 @@ main > .head + .sec, main > .head-split + .sec, main > .head-ledger + .sec, main
 @media (min-width: 820px) { .photo-band .frame { --ratio: 3 / 1; } .photo-band .panel { position: relative; width: min(100% - 2 * var(--gutter), 46rem); margin: calc(-1 * var(--s-5) - 4rem) auto var(--s-5) max(var(--gutter), calc((100% - var(--max)) / 2)); padding: var(--s-4); } }
 @media (min-width: 820px) and (max-height: 820px) { .photo-band .frame { width: 100%; max-height: max(14rem, calc(100svh - 26rem)); } }   /* r9 D3: on a short laptop window the head photo leaves room for the headline and buttons */
 .photo-band .frame::before { display: none; }   /* service and careers head bands: no marks (as before r8) */
-.head-alert .btn-call { min-height: 72px; padding-inline: var(--s-5); font-size: var(--step-1); margin-top: var(--s-4); }
+.head-alert .btn-call { min-height: 56px; padding-inline: var(--s-4); font-size: var(--step-1); margin-top: var(--s-4); }
 .head-alert .below { margin-top: var(--s-2); }
 .head-ledger dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: var(--s-3) var(--s-4); margin: var(--s-4) 0 0; border-top: 2px solid var(--text); padding-top: var(--s-3); }
 .head-ledger dt { font: 600 var(--step--1)/1.3 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
@@ -1299,7 +1301,7 @@ dialog.bv[open] { display: block; }
 .about-hero .facts { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); margin-top: var(--s-4); }
 .about-hero .facts dd { white-space: nowrap; }
 .about-hero .offset-fig { align-self: stretch; margin-bottom: 0; }
-@media (min-width: 820px) { .about-hero .offset-fig .fig, .about-hero .offset-fig .frame { height: 100%; } .about-hero .offset-fig .frame { aspect-ratio: auto; min-height: 26rem; } }
+@media (min-width: 820px) { .about-hero .offset-fig .fig, .about-hero .offset-fig .frame { height: 100%; } .about-hero .offset-fig .frame { aspect-ratio: auto; min-height: clamp(26rem, 100svh - 12rem, 40rem); } .about-hero .offset-fig picture { position: absolute; inset: 0; } }   /* the photo fills the row, never sets its height: on a wide monitor it bled to 1,500 px tall */
 .about-hero .frame::before { display: none; }
 
 /* ---------- round 6 T6: Home career sizing, Careers depth ---------- */

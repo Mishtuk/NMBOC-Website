@@ -108,7 +108,7 @@ function paintStrip(sec, list, rows, pick) {
     b.setAttribute('aria-label', `${r.name}: ${photo.alt}`.trim());
     const im = new Image();
     im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.draggable = false;
-    im.srcset = srcsetOf(photo); im.sizes = 'max(160px, 8.4vw)'; im.src = `/media/${photo.slug}-${photo.w[0]}.webp`;
+    im.srcset = srcsetOf(photo); im.sizes = '160px'; im.src = `/media/${photo.slug}-${photo.w[0]}.webp`;
     if (photo.width && photo.height) { im.width = photo.width; im.height = photo.height; }
     const fx = photo.fx ?? 50, fy = photo.fy ?? 50;
     im.style.objectPosition = `${fx}% ${fy}%`;
