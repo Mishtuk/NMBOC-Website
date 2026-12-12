@@ -12,16 +12,19 @@ cpSync(src, out, { recursive: true });
 
 const tops = readdirSync(src).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
 // a root path = "/" after a quote, paren, space, comma or "=", followed by a top-level name (or nothing: the home link)
-const rootPath = new RegExp(`(?<!\\$/, ')(?<=["'(\\s,=])/(?=(?:${tops})(?:[/"'?#)\\s,]|$)|["'#?])`, 'gm');
+const named = `(?<!\\$/, ')(?<=["'(\\s,=\`])/(?=(?:${tops})(?:[/"'?#)\\s,\`]|$)`;
+const rootPath = new RegExp(named + ')', 'gm');                       // css, js, json: named top-level paths only
+const rootPathHtml = new RegExp(named + `|["'#?])`, 'gm');            // html: also the bare home link, href="/" and "/#services"
 
 let files = 0, hits = 0;
 (function walk(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) { walk(p); continue; }
+    if (/[\\/]vendor[\\/]/.test(p)) continue;   // three.js: a rewrite there broke its shader strings
     if (!['.html', '.css', '.js', '.json', '.xml', '.svg', '.webmanifest'].includes(extname(name))) continue;
     let s = readFileSync(p, 'utf8');
-    const t = s.replace(rootPath, () => (hits++, prefix + '/'));
+    const t = s.replace(extname(name) === '.html' ? rootPathHtml : rootPath, () => (hits++, prefix + '/'));
     s = extname(name) === '.html' ? t.replace('<head>', '<head><meta name="robots" content="noindex,nofollow">') : t;
     writeFileSync(p, s); files++;
   }
