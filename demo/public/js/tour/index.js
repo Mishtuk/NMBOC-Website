@@ -7,10 +7,7 @@ import { Hotspots } from './hotspots.js';
 import { phaseFromHash } from '../home-core.js';
 
 function webglOK() {
-  try {
-    const c = document.createElement('canvas');
-    return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
-  } catch { return false; }
+  return !!window.WebGL2RenderingContext;   // no probe context (it cost about 0.3 s of the load): if the real one fails, new Stage throws and the stills take over
 }
 
 const PLAY_MS = 4500;   // DESIGN 7: no faster than one phase every 4 s
@@ -102,8 +99,10 @@ export async function mountTour(rootEl, opts = {}) {
         onFail: fail,
       });
       ui.canvas.style.touchAction = 'pan-y';   // OrbitControls sets 'none' inline, which trapped one-finger swipes on the model; DESIGN 'Input': a vertical swipe scrolls the page, a sideways one orbits, two fingers pinch
+      await new Promise((r) => setTimeout(r, 0));   // let the page take input between the GPU start-up and the model build (was one long task)
       stage.applyPalette(readPalette());
       stage.setViews(data.buildings);   // r7 K3: each building and phase frames itself (tour.json cams)
+      await stage.warm(state.building);
       stage.setBuilding(state.building, state.phase);
       stage.setPhase(state.phase, true);
       if (state.view === 'walk') stage.setMode('walk', true);

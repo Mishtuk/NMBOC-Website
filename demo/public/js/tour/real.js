@@ -30,8 +30,10 @@ const shade = (c, k) => { const [r, g, b] = hex(c); return rgb(r * k, g * k, b *
 /** Per-pixel luminance grain over the whole canvas (amp 0..255). */
 function grain(ctx, w, h, amp, rand, tintK = 0) {
   const im = ctx.getImageData(0, 0, w, h), d = im.data;
+  let s = (rand() * 4294967296) | 0;   // one seed from the caller's generator, then an inline LCG: a closure call per pixel was about 4x slower
   for (let i = 0; i < d.length; i += 4) {
-    const n = (rand() - 0.5) * amp;
+    s = (Math.imul(s, 1664525) + 1013904223) | 0;
+    const n = ((s >>> 8) / 16777216 - 0.5) * amp;
     d[i] += n; d[i + 1] += n * (1 - tintK); d[i + 2] += n * (1 - tintK * 2);
   }
   ctx.putImageData(im, 0, 0);

@@ -49,6 +49,7 @@ const SUN_EL = (32 * Math.PI) / 180, SUN_AZ = (225 * Math.PI) / 180;   // compas
 const SUN_DIR = [Math.sin(SUN_AZ) * Math.cos(SUN_EL), Math.sin(SUN_EL), -Math.cos(SUN_AZ) * Math.cos(SUN_EL)];
 const SUN_DAY = 0xffe7c6, SUN_DUSK = 0xd2d4e6;   // r6 T2: a warmer clear-day key; dusk a touch warmer than moonlight
 const SLOW_MS = 20, SLOW_FRAMES = 60;   // budget: steady frames slower than this drop to shadow map 1024 and pixel ratio 1
+const fastGPU = () => { try { return !localStorage.getItem('gpu-slow'); } catch { return true; } };   // set once this device missed the frame budget: later visits start at the lighter pixel budget
 const smallScreen = () => (window.innerWidth || 1280) < 820;
 /** Pixel ratio from a budget of drawn pixels: the screen's own ratio, at most `max`, lowered until the canvas is about
  *  `budget` pixels, never below `min`. (The laptop iGPU is fill-rate bound: 2473x1434 took 26 ms at phase 4, 1.8 MP about 15.) */
@@ -168,7 +169,7 @@ function wordmark(done) {
 }   // hero: line strength of the finished-store drawing (drawing -> ghost)
 
 export class Stage {
-  constructor(canvas, { reduced = false, compact = false, shift, onFrame, onFail, antialias = true, photo = false, pixelBudget = window.innerWidth >= DESK.minW ? DESK.tour : 2.4e6, maxRatio = window.innerWidth < 820 ? 1.5 : 2 } = {}) {
+  constructor(canvas, { reduced = false, compact = false, shift, onFrame, onFail, antialias = true, photo = false, pixelBudget = window.innerWidth >= DESK.minW && fastGPU() ? DESK.tour : 2.4e6, maxRatio = window.innerWidth < 820 ? 1.5 : 2 } = {}) {
     this.budgetOpts = { budget: pixelBudget, max: maxRatio };   // the pixel ratio is chosen once, at the first size (never flips while the page moves)
     this.photo = photo;       // the tour page asks for the realistic look of A, B and C (config.real); the Home hero keeps the drawn look
     this.canvas = canvas;
@@ -280,14 +281,29 @@ export class Stage {
   }
 
   // ---------- building and phase ----------
+  prebuild(id) {
+    const mod = BUILDINGS[id];
+    const b = new Builder();
+    b.fine = !smallScreen();   // phones: sub-pixel detail left out (shimmer, triangles)
+    b.photo = !!this.realCfg(mod.config);   // realistic build: the module maps the kit to its own materials and adds the detail
+    mod.build(b);
+    return { id, mod, b, res: b.finish() };
+  }
+  /** Before the first setBuilding: the geometry, then each texture the building uses in a task of its own (the page takes input
+   *  in between; all at once they were one task of about half a second, several on a laptop). load() then finds them ready. */
+  async warm(id) {
+    if (this.cache.has(id)) return;
+    const pre = this.pre = this.prebuild(id), seen = new Set();
+    for (const g of pre.res.groups) {
+      const mk = !seen.has(g.mat) && g.real && pre.b.photo && pre.mod.materials && pre.mod.materials[g.mat];
+      seen.add(g.mat);
+      if (mk) { mk(); await new Promise((r) => setTimeout(r, 0)); }   // the material is thrown away; its textures are kept by the module
+    }
+  }
   load(id) {
     if (!this.cache.has(id)) {
-      const mod = BUILDINGS[id];
-      const b = new Builder();
-      b.fine = !smallScreen();   // phones: sub-pixel detail left out (shimmer, triangles)
-      b.photo = !!this.realCfg(mod.config);   // realistic build: the module maps the kit to its own materials and adds the detail
-      mod.build(b);
-      const res = b.finish();
+      const { mod, b, res } = this.pre?.id === id ? this.pre : this.prebuild(id);
+      this.pre = null;
       const root = new THREE.Group();
       root.rotation.y = mod.config.yaw || 0;   // HQ: yawed off the world axes (no real orientation)
       res.groups.forEach((g, i) => { g.order = (rank(g.mat) * 100 + i) / 1e4; });   // within a pass: build rank, then build order
@@ -717,7 +733,7 @@ export class Stage {
       this.rings.push(m);
     }
     this.applyPalette(this.palette);
-    if (window.innerWidth >= DESK.minW && this.palette) this.sharpen();
+    if (window.innerWidth >= DESK.minW && this.palette) this.sharpen();   // (timed on every visit: the hero does not read gpu-slow)
   }
 
   /** r8 G14 (r7 K5): a sharper Home hero on the desktop path only (below 1100 px the ratio is today's). The canvas goes up to
@@ -1270,6 +1286,7 @@ export class Stage {
     if (s.n < SLOW_FRAMES) return;
     if (s.sum / s.n > SLOW_MS) {
       s.done = true;
+      try { localStorage.setItem('gpu-slow', '1'); } catch {}
       if (this.sun.shadow.mapSize.x > 1024) { this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
       this.renderer.setPixelRatio(Math.min(this.renderer.getPixelRatio(), Math.max(1, pickRatio(this.canvas.clientWidth, this.canvas.clientHeight, { max: 2, budget: 2.4e6 }))));   // back to the old pixel budget, never below 1
       this.resize();
