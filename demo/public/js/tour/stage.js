@@ -293,12 +293,24 @@ export class Stage {
    *  in between; all at once they were one task of about half a second, several on a laptop). load() then finds them ready. */
   async warm(id) {
     if (this.cache.has(id)) return;
+    let t0 = performance.now(), sent = new Set();
+    const next = async (ms = 2) => { if (performance.now() - t0 > ms) { await new Promise((r) => setTimeout(r, 0)); t0 = performance.now(); } };   // yield once the task has run 2 ms (40 between uploads), so a slow recipe keeps a task of its own; a yield after every step let a frame in each time and put the 3D off by 0.7 s
+    const up = async (t) => { if (t && !sent.has(t)) { sent.add(t); this.renderer.initTexture(t); await next(40); } };   // the GPU upload now, a task each (was all in the first frame)
     const pre = this.pre = this.prebuild(id), seen = new Set();
     for (const g of pre.res.groups) {
       const mk = !seen.has(g.mat) && g.real && pre.b.photo && pre.mod.materials && pre.mod.materials[g.mat];
       seen.add(g.mat);
-      if (mk) { mk(); await new Promise((r) => setTimeout(r, 0)); }   // the material is thrown away; its textures are kept by the module
+      if (mk) { await next(); const m = mk(); await next(); for (const k of ['map', 'bumpMap', 'alphaMap', 'roughnessMap']) await up(m[k]); }   // the material is thrown away; its textures are kept by the module
+      if (g.paint) { await next(); g.paintMap = bakePaint(g.paint, this.renderer.capabilities.getMaxAnisotropy(), pre.b.photo); await next(); await up(g.paintMap); }   // load() takes it
     }
+    // the sky and the lawn of the current theme and season, a task each, so applyRig in setBuilding finds them ready
+    const cf = this.realCfg(pre.mod.config), p = this.palette;
+    if (!cf || !p) return;
+    await next();
+    const sky = this.skyFor(cf.rig, p.dark);
+    await next();
+    await up(sky.bg);
+    if (cf.ground && !(p.season === 'snow' || p.season === 'christmas')) { await next(); const gm = cf.ground(); await next(); await up(gm.map); }
   }
   /** Starts the shaders of every piece of the current building, settled and fading, in the background (the driver compiles
    *  them on its own threads). Without it each first use, a phase change above all, stopped the page while it compiled. */
@@ -325,7 +337,7 @@ export class Stage {
         g.real = !!mk;
         g.mesh.material = g.material;
         if (g.paint) {   // always blended, never writes depth, drawn just over the asphalt
-          Object.assign(g.material, { alphaMap: bakePaint(g.paint, this.renderer.capabilities.getMaxAnisotropy(), b.photo), transparent: true, depthWrite: false, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+          Object.assign(g.material, { alphaMap: g.paintMap || bakePaint(g.paint, this.renderer.capabilities.getMaxAnisotropy(), b.photo), transparent: true, depthWrite: false, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
           g.mesh.renderOrder = ORDER.paint;
         } else if (g.material.userData.overlay) {   // ground blobs and AO strips: always blended, never write depth, just over the lot paint
           Object.assign(g.material, { transparent: true, depthWrite: false });
@@ -884,6 +896,13 @@ export class Stage {
     this.kick();
   }
 
+  /** Each sky is built once and kept (at most 4: light / dark x clear / overcast); rebuilding one on every theme switch stopped the page for about half a second. */
+  skyFor(R, dark) {
+    const key = (dark ? 'dark' : 'light') + (R.sky || '');
+    this.skies ||= new Map();
+    if (!this.skies.has(key)) this.skies.set(key, { key, ...makeSky(this.renderer, SUN_DIR, dark, R.sky === 'clear') });
+    return this.skies.get(key);
+  }
   /** Realistic buildings (config.realistic): ACES tone mapping, a procedural sky as background and reflections, a stronger
    *  sun with soft sky fill, and their own ground. Every other building keeps the shared Neutral rig. */
   applyRig() {
@@ -892,12 +911,8 @@ export class Stage {
     const tm = real ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
     const st = real ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // PCFSoft ignores shadow.radius; the HQ's overcast shadows need the wide blur
     if (real) {
-      const R = cf.rig, dark = p.dark, key = dark ? 'dark' : 'light', skyKey = key + (R.sky || '');
-      if (!this.sky || this.sky.key !== skyKey) {   // each sky is built once and kept (at most 4: light / dark x clear / overcast); rebuilding one on every theme switch stopped the page for about half a second
-        this.skies ||= new Map();
-        if (!this.skies.has(skyKey)) this.skies.set(skyKey, { key: skyKey, ...makeSky(r, SUN_DIR, dark, R.sky === 'clear') });
-        this.sky = this.skies.get(skyKey);
-      }
+      const R = cf.rig, dark = p.dark, key = dark ? 'dark' : 'light';
+      this.sky = this.skyFor(R, dark);
       this.scene.environment = this.sky.env;
       this.scene.environmentIntensity = R.env[key];
       this.scene.background = this.sky.bg;
