@@ -54,7 +54,7 @@ Common guards for every order:
 
 | # | Items | Files | Model / effort | Accept |
 |---|---|---|---|---|
-| 1 | Measure + tooling: before shots, tex-hash, link counter, D-first step, loops.md, C16 step 1, C67, C59 size | qa/bench.mjs, qa/smooth-loop.mjs, qa/tex-hash.mjs (new), docs/review/perf/* | sonnet / medium | tools run 3x clean; lcp-tour.md, img-audit.md, prebuild ms recorded |
+| 1 | Measure + tooling: before shots, tex-hash, link counter, D-first step, loops.md, C16 step 1, C67, C59 size | qa/bench.mjs, qa/smooth-loop.mjs, qa/tex-hash.mjs (new), docs/review/perf/* | sonnet / medium | tools run 3x clean; lcp-tour.md, img-audit.md, prebuild ms recorded | **KEPT** (gate L28): bench adds links/compiles (Home 21/42, Tour 61/122, others 0/0, same x2), KB/reqs unchanged on all 5 pages; tex-hash 53 hashes identical x2; prebuild 475-515 ms; LCP 3 runs x 2 profiles |
 | 2 | C6 + C13: clip the blurs (asphalt/ruts, sky wrap strips) | js/tour/real.js | sonnet / medium | hash identical; asphaltTex self <=325 ms; makeSky self <=384 ms; Tour TBT <=2815 |
 | 3 | C12: dark sky on a narrow gradient canvas (same blur and wraps) | js/tour/real.js | sonnet / high | theme->dark first <=250 ms; dark bg upload <0.1 MB; dark shots max channel diff <=1 |
 | 4 | C43: faster grain() loop | js/tour/real.js | sonnet / medium | hash identical AND grain self <=410 ms, else revert |

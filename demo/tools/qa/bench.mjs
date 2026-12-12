@@ -2,6 +2,7 @@
 //   node tools/qa/bench.mjs [--save f.json] [--compare f.json] [--quick] [--only=load,3d,cpu] [--base=http://127.0.0.1:4321]
 // Profile "laptop": 1664x1021 @ DPR 1.5, CPU x4, 20 Mbps down / 5 up / 40 ms RTT, cold cache. One Chrome at a time, closed after each page.
 //   a) load  fcp/lcp/cls/tbt/longTasks/KB/reqs/errors per page      b+c) 3d  Home + Tour, real GPU, and GL=soft (SwiftShader, CPU x1)
+//   (load also counts GL linkProgram / compileShader per page: links, compiles)
 //   d) cpu   top self-time functions at load -> .work/perf/profile-home.txt, profile-tour.txt
 // --quick = Home + Tour, load + 3d on the real GPU only. --compare prints before -> after, % change and flags a regression > 10 %.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -33,7 +34,7 @@ async function open(gl, cpu, probe) {
   return b;
 }
 // Home: .build gets data-gl; Tour: [data-tour-mode] becomes "3d" (or "fallback" = stills). Time = ms since navigation start.
-const LIVE = `(() => { const P = window.__p = { live: null, liveMode: null, lcp: 0, lcpEl: '', cls: 0, lt: [], fcp: 0, calls: 0, tris: 0 };
+const LIVE = `(() => { const P = window.__p = { live: null, liveMode: null, lcp: 0, lcpEl: '', cls: 0, lt: [], fcp: 0, calls: 0, tris: 0, links: 0, compiles: 0 };
   const check = () => { if (P.live != null) return; if (document.querySelector('.build[data-gl]')) { P.live = performance.now(); P.liveMode = 'home-gl'; return; }
     const t = document.querySelector('[data-tour-mode]'), m = t && t.getAttribute('data-tour-mode'); if (m && m !== 'loading') { P.live = performance.now(); P.liveMode = 'tour-' + m; } };
   new MutationObserver(check).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-gl', 'data-tour-mode'] });
@@ -43,6 +44,7 @@ const LIVE = `(() => { const P = window.__p = { live: null, liveMode: null, lcp:
   new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === 'first-contentful-paint') P.fcp = e.startTime; }).observe({ type: 'paint', buffered: true });
   // GL-level draw counter (the Tour exposes no renderer): draw calls and triangles
   const G = WebGL2RenderingContext.prototype;
+  for (const [fn, k] of [['linkProgram', 'links'], ['compileShader', 'compiles']]) { const o = G[fn]; G[fn] = function () { P[k]++; return o.apply(this, arguments); }; }   // shader work per page
   for (const fn of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const o = G[fn]; G[fn] = function (mode, a, b, c, d) { P.calls++; if (mode === 4) P.tris += (a / 3) * (fn === 'drawElementsInstanced' ? d : fn === 'drawArraysInstanced' ? c : 1); return o.apply(this, arguments); }; }
 })()`;
 const waitLive = (b, capMs) => b.ev(`new Promise((r) => { const t0 = performance.now(); const f = () => __p.live != null || performance.now() - t0 > ${capMs} ? r(__p.live) : setTimeout(f, 100); f(); })`);
@@ -56,7 +58,9 @@ async function loadPage(path) {
   await b.goto(base + path, VIEW);
   if (path === '/' || path === '/tour.html') { await waitLive(b, 20000); await b.sleep(1500); } else await b.sleep(3000);
   const p = await b.ev('window.__p');
-  const out = { fcp: Math.round(p.fcp), lcp: Math.round(p.lcp), lcpEl: p.lcpEl, cls: +p.cls.toFixed(3), tbt: Math.round(p.lt.reduce((a, d) => a + Math.max(0, d - 50), 0)), longTasks: p.lt.length, KB: Math.round(bytes / 1024), reqs, errors: b.logs.length };
+  const KB = Math.round(bytes / 1024), n = reqs;
+  const gl = await b.ev(`new Promise((r) => { let n = -1, same = 0, t0 = performance.now(); const f = () => { const c = __p.links * 1e4 + __p.compiles; same = c === n ? same + 1 : 0; if (same >= 3 || performance.now() - t0 > 20000) r({ links: __p.links, compiles: __p.compiles }); else { n = c; setTimeout(f, 1000); } }; f(); })`);   // after the timings are read: wait until the shader count is still for 3 s (idle-time warm-up compiles come late)
+  const out = { fcp: Math.round(p.fcp), lcp: Math.round(p.lcp), lcpEl: p.lcpEl, cls: +p.cls.toFixed(3), tbt: Math.round(p.lt.reduce((a, d) => a + Math.max(0, d - 50), 0)), longTasks: p.lt.length, KB, reqs: n, links: gl.links, compiles: gl.compiles, errors: b.logs.length };
   if (b.logs.length) out.errorText = b.logs.slice(0, 3);
   await b.close();
   return out;
