@@ -1,9 +1,15 @@
 // Tiny headless Chrome driver (raw DevTools protocol over WebSocket, Node 22+, no packages). Same launch recipe as the kit's check-site.
 //   const b = await launch(); await b.goto(url, { width: 390, height: 844 }); await b.ev('document.title'); await b.shot(clip); await b.close();
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Test profiles live on V: in the repo's .work/cdp (gitignored), never in the C: temp folder (owner, 2026-12-12: C: filled up
+// with 3,849 leftover profiles). CDP_TMP overrides. Profiles left by a crashed run are swept after an hour.
+const ROOT = process.env.CDP_TMP || fileURLToPath(new URL('../../../.work/cdp/', import.meta.url));
+mkdirSync(ROOT, { recursive: true });
+for (const d of readdirSync(ROOT)) { try { const p = join(ROOT, d); if (d.startsWith('cdp-') && Date.now() - statSync(p).mtimeMs > 3600e3) rmSync(p, { recursive: true, force: true }); } catch { /* in use */ } }
 
 const EXES = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
@@ -15,7 +21,7 @@ export async function launch({ args = [] } = {}) {
   if (process.env.GL === 'soft') args = [...args.filter((a) => !GPU_ARG.test(a)), '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
   const exe = [process.env.CHROME, ...EXES].find((p) => p && existsSync(p));
   if (!exe) throw new Error('no Chrome or Edge found: set CHROME');
-  const profile = mkdtempSync(join(tmpdir(), 'cdp-'));
+  const profile = mkdtempSync(join(ROOT, 'cdp-'));
   const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', ...args, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsUrl = await new Promise((res, rej) => {
     let log = '';
@@ -64,9 +70,13 @@ export async function launch({ args = [] } = {}) {
     },
     async close() {
       try { await send('Target.closeTarget', { targetId }); } catch { /* already gone */ }
+      // Windows keeps the profile locked until Chrome has exited: close it, wait for the exit, then delete (the old kill-then-rm left every profile behind)
+      const exited = proc.exitCode !== null ? Promise.resolve() : new Promise((r) => proc.once('exit', r));
+      try { await Promise.race([send('Browser.close'), sleep(2000)]); } catch { /* socket gone */ }
+      await Promise.race([exited, sleep(5000)]);
+      if (proc.exitCode === null) { proc.kill(); await Promise.race([exited, sleep(3000)]); }
       ws.close();
-      proc.kill();
-      try { rmSync(profile, { recursive: true, force: true }); } catch { /* temp dir, best effort */ }
+      try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { /* swept on a later launch */ }
     },
   };
 }
