@@ -71,7 +71,7 @@ function jobCards(v, d) {
       s.style.setProperty('--fx', `${p.fx ?? 50}%`); s.style.setProperty('--fy', `${p.fy ?? 50}%`);
       const im = new Image();
       im.alt = p.alt || ''; im.draggable = false; im.decoding = 'async'; im.loading = 'lazy';
-      im.sizes = '(min-width: 820px) 15rem, 45vw'; im.srcset = srcsetOf(p); im.src = midSrc(p);
+      im.sizes = '(min-width: 820px) max(240px, 12.5vw), 45vw'; im.srcset = srcsetOf(p); im.src = midSrc(p);
       if (p.width && p.height) { im.width = p.width; im.height = p.height; }
       if (i) { s.setAttribute('aria-hidden', 'true'); s.inert = true; const t = document.createElement('template'); t.content.append(im); s.append(t); } else s.append(im);
       track.append(s);

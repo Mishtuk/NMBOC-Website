@@ -201,16 +201,16 @@ test('H6: the Projects closer is the A3 action band (h2, one button, one text li
 test('add-on, B3 note: the Home lead job card asks for a two-column image; the other cards keep the column size', () => {
   const home = [...read('public/index.html').matchAll(/<li class="jobcard">[\s\S]*?<\/li>/g)].map((m) => m[0]);
   assert.ok(home.length >= 4);
-  assert.match(home[0], /sizes="\(min-width: 1100px\) 806px, 100vw"/);
-  for (const c of home.slice(1)) assert.match(c, /sizes="\(min-width: 1100px\) \d+px, \(min-width: 640px\) [\d.]+vw, [\d.]+vw"/);
+  assert.match(home[0], /sizes="\(min-width: 1100px\) max\(806px, 42vw\), 100vw"/);
+  for (const c of home.slice(1)) assert.match(c, /sizes="\(min-width: 1100px\) max\(\d+px, [\d.]+vw\), \(min-width: 640px\) [\d.]+vw, [\d.]+vw"/);
 });
 
 test('add-on, D8: a news photo wider than its 4:3 card asks for a wider file; the News page uses 96 px rows on phones', () => {
   const news = read('public/news.html');
   const wide = news.match(/<li class="ncard"[^>]*>(?:(?!<\/li>)[\s\S])*?job-anchor-bridgeville-pa-p5-1-(?:(?!<\/li>)[\s\S])*?<\/li>/);
   assert.ok(wide, 'the 16:9 Sierra photo card');
-  assert.match(wide[0], /sizes="\(min-width: 1100px\) 32rem, \(min-width: 640px\) 61\.3vw, 128px"/);
-  assert.ok([...news.matchAll(/<li class="ncard[^>]*>[\s\S]*?sizes="([^"]+)"/g)].every((m) => /px$/.test(m[1])), 'every News page card: a px size below 640');
+  assert.match(wide[0], /sizes="\(min-width: 1100px\) max\(512px, 26\.7vw\), \(min-width: 640px\) 61\.3vw, max\(128px, 6\.7vw\)"/);
+  assert.ok([...news.matchAll(/<li class="ncard[^>]*>[\s\S]*?sizes="([^"]+)"/g)].every((m) => /px, [\d.]+vw\)$/.test(m[1])), 'every News page card: a px size below 640');
   const phone = css.match(/@media \(max-width: 639px\) \{[^\n]*\n(\s+\.n-sec[^\n]*\n)+\}/)[0];
   assert.match(phone, /\.n-sec \.ncard \{ display: grid; grid-template-columns: 96px minmax\(0, 1fr\);/);
   assert.match(phone, /\.n-sec \.ncard-img \{ grid-row: 1 \/ span 2; aspect-ratio: 1; \}/);

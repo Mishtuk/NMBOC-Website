@@ -18,7 +18,7 @@
   --display:clamp(2.375rem, 1.6rem + 3.4vw, 4.25rem); --step-3:clamp(2rem, 1.5rem + 2.2vw, 3.25rem); --step-2:clamp(1.5rem, 1.25rem + 1.1vw, 2.125rem);
   --step-1:clamp(1.125rem, 1.06rem + .3vw, 1.3125rem); --step-0:clamp(1rem, .96rem + .18vw, 1.0625rem); --step--1:.875rem; --label:.875rem; --numeral:clamp(2.75rem, 2rem + 3.3vw, 4.75rem);
   --s-1:.5rem; --s-2:.75rem; --s-3:1rem; --s-4:1.5rem; --s-5:2.25rem; --s-6:3rem; --section:clamp(2.25rem, 1.25rem + 3.2vw, 4.25rem); --head-top:clamp(1.5rem, .55rem + 3.9vw, 3.75rem); --head-gap:calc(var(--section) * .6);
-  --gutter:clamp(16px, 8px + 2vw, 40px); --max:max(76rem, 79vw); --measure:62ch; --radius:4px; --tap:48px; --bar:64px;
+  --gutter:clamp(16px, 8px + 2vw, 40px); --max:76rem; --measure:62ch; --radius:4px; --tap:48px; --bar:64px;
   --bar-h:3.5rem; --bar-pad:calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
   --step-h3: clamp(1.125rem, 1.08rem + .2vw, 1.25rem);
   --ease-pen: cubic-bezier(.2, .7, .2, 1); --t-fast: 120ms; --t-mark: 180ms; --t-reveal: 450ms;   /* the one motion set (r8 G3): colour, a mark moving, the existing reveals */
@@ -32,8 +32,8 @@
 
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-/* big monitors: from 1536 px wide the column widens with the screen (79vw) and type grows gently (18 px root at 1920, 21.3 px at 2560, capped at 24 px): more room between things, not bigger things; below that, and at any browser zoom, the reader's own size */
-html { font-size: clamp(100%, calc(50% + 100vw / 192), 150%); -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; scroll-padding-bottom: calc(var(--bar-pad) + var(--s-3)); }
+/* monitors wider than 1920 px: the whole rem-based layout grows in step with the screen (16 px root up to 1920, 21.3 px at 2560, capped at 2x), so the page looks the same on a big monitor as on a normal one; up to 1920, and at any browser zoom, the reader's own size. Photos: build.mjs makes fixed `sizes` grow the same way */
+html { font-size: clamp(100%, calc(100vw / 120), 200%); -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; scroll-padding-bottom: calc(var(--bar-pad) + var(--s-3)); }
 body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--step-0)/1.55 var(--font-body); overflow-x: clip; }
 h1, h2, h3, h4 { margin: 0; font-stretch: 100%; text-wrap: balance; overflow-wrap: anywhere; }
 h1, h2 { font-family: var(--font-display); }

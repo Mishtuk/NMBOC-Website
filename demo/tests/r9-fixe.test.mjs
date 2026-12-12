@@ -17,7 +17,7 @@ test('R3: Projects lead is Home\'s lead: 16:9 cover over both columns, title --s
   assert.match(css, /\.jobwall > \.jw-lead \+ li \.frame \{ aspect-ratio: auto; height: 100%; \}/);
   assert.doesNotMatch(css, /jw-lead picture|jw-lead \{[^}]*grid-template-columns/, 'no absolute picture, no two-column inner grid');
   const lead = /<li class="jobcard jw-lead sig"[\s\S]*?<\/li>/.exec(read('projects.html'))[0];
-  assert.match(lead, /sizes="\(min-width: 1100px\) 806px/);
+  assert.match(lead, /sizes="\(min-width: 1100px\) max\(806px, 42vw\)/);
 });
 
 test('R7: brand head has Request a bid and All projects; counts only as numerals; brand site a plain link at the end', () => {
