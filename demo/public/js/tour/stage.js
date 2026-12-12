@@ -211,15 +211,6 @@ export class Stage {
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog(0xffffff, 200, 600);
     this.camera = new THREE.PerspectiveCamera(36, 1, 0.3, 1600);
-    try {   // soft reflections from a neutral studio room (self-hosted addon); without it the lights alone still work
-      const pm = new THREE.PMREMGenerator(r);
-      const room = new RoomEnvironment();
-      this.envTex = pm.fromScene(room, 0.04).texture;
-      room.dispose();
-      pm.dispose();
-      this.scene.environment = this.envTex;
-      this.scene.environmentIntensity = 0.35;
-    } catch (err) { console.warn('[tour] no environment map:', err); }
 
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 2.1);
     this.sun = new THREE.DirectionalLight(SUN_DAY, 2.6);
@@ -852,7 +843,7 @@ export class Stage {
     this.grid.material.opacity = DRAW_LINE.grid * draw;
     this.grid.visible = draw > 0.004;
     // the tour's rig (applyPalette, setBuilding: sky, hemisphere, ambient, sun direction); only the drawing crossfade moves it
-    if (this.envTex) this.scene.environmentIntensity = 0.35 * (1 - draw);
+    if (this.roomEnv()) this.scene.environmentIntensity = 0.35 * (1 - draw);
     this.sun.intensity = ((this.realCfg(this.cur.config) && this.realCfg(this.cur.config).rig.sun[pal.dark ? 'dark' : 'light'][1]) || (pal.dark ? 0.9 : 2.6)) * (1 - draw);
     const rk = smooth((phi - 6.5) / 0.3);
     if (cam) {
@@ -920,6 +911,20 @@ export class Stage {
     if (!this.skies.has(key)) this.skies.set(key, { key, ...makeSky(this.renderer, SUN_DIR, dark, R.sky === 'clear') });
     return this.skies.get(key);
   }
+  /** Soft reflections from a neutral studio room (self-hosted addon), built on first use: only the drawn rig needs it (the Tour's
+   *  realistic buildings use their sky). null when it failed; the lights alone still work. */
+  roomEnv() {
+    if (this.envTex === undefined) {
+      this.envTex = null;
+      try {
+        const pm = new THREE.PMREMGenerator(this.renderer), room = new RoomEnvironment();
+        this.envTex = pm.fromScene(room, 0.04).texture;
+        room.dispose();
+        pm.dispose();
+      } catch (err) { console.warn('[tour] no environment map:', err); }
+    }
+    return this.envTex;
+  }
   /** Realistic buildings (config.realistic): ACES tone mapping, a procedural sky as background and reflections, a stronger
    *  sun with soft sky fill, and their own ground. Every other building keeps the shared Neutral rig. */
   applyRig() {
@@ -932,7 +937,7 @@ export class Stage {
       this.sky = this.skyFor(R, dark);
       this.scene.environment = this.sky.env;
       this.scene.environmentIntensity = R.env[key];
-      this.scene.background = this.sky.bg;
+      this.scene.background = p.sky.clone();   // a clear only: the dome below draws the sky (an equirect background cost a draw and a program)
       this.skyDome.material.map = this.sky.bg; this.skyDome.material.needsUpdate = true;
       this.skyDome.visible = true;   // drawn as a plain sphere: three's equirect background shows a bright streak along the atan seam
       this.scene.backgroundIntensity = R.bg ?? 0.85;
@@ -952,7 +957,7 @@ export class Stage {
       this.scene.backgroundIntensity = 1;
       this.sun.shadow.radius = 3;
       this.skyDome.visible = false;
-      if (this.scene.environment !== this.envTex) { this.scene.environment = this.envTex; this.scene.environmentIntensity = 0.35; }
+      if (this.cur && this.scene.environment !== this.roomEnv()) { this.scene.environment = this.envTex; this.scene.environmentIntensity = 0.35; }   // no building yet (first palette): wait, the first may be realistic
       r.toneMappingExposure = 1.0;
       if (this.groundMat.map) { this.groundMat.map = null; this.groundMat.needsUpdate = true; }
       this.groundLand.value = 0;

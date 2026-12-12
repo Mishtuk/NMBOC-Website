@@ -402,8 +402,8 @@ export function farmTex(seed = 41, lush = false) {
 // ---------- materials ----------
 /** Wall weathering (shader tweak, no extra textures): darker base, darker band under the coping, rain streaks below it.
  *  topY: the wall top (m). Only vertical-wall materials use it. */
-export function weather(mat, { topY = 6.8, base = 0.22, baseH = 1.0, band = 0.1, streak = 0.1, key = 'w' } = {}) {
-  mat.customProgramCacheKey = () => `weather|${key}|${topY}|${base}|${baseH}|${band}|${streak}`;
+export function weather(mat, { topY = 6.8, base = 0.22, baseH = 1.0, band = 0.1, streak = 0.1 } = {}) {
+  mat.customProgramCacheKey = () => `weather|${topY}|${base}|${baseH}|${band}|${streak}`;   // only what the shader reads: same numbers, one program
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
