@@ -423,7 +423,7 @@ export function makeSky(renderer, sunDir, dark = false, clear = false) {
   envScene.traverse((o) => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); });
   // background (2048 x 1024 equirect canvas): dark = the same gradient as the env; light = broken cumulus over blue gaps with a hazy
   // horizon band (photos 100711 / 100736). The env map above stays a uniform overcast so the lighting stays soft.
-  const W = 3072, H = 1536, K = W / 2048, c0 = cv(W, H), x0 = c0.getContext('2d'), rand = rng(21);
+  const W = dark ? 4 : 3072, H = 1536, K = W / 2048, c0 = cv(W, H), x0 = c0.getContext('2d'), rand = rng(21);
   const bgStops = dark || clear ? null : [[-1, '#dfe3e6'], [0.1, '#dcdfe3'], [0.3, '#d3d6dc'], [1, '#d3d6dc']];   // overcast deck #d3d6dc over the dome, hazy at the horizon (photos 100711 / 100736)
   const bgAt = (y, out) => {
     if (dark || clear) return at(y, out);
@@ -479,7 +479,9 @@ export function makeSky(renderer, sunDir, dark = false, clear = false) {
     x0.filter = 'none';
   }
   const c = cv(W, H), x = c.getContext('2d');
-  x.filter = 'blur(1.5px)'; wrapBlur(x, c0, 1.5);   // neighbours drawn too: no transparent seam column
+  x.filter = 'blur(1.5px)';
+  if (dark) x.drawImage(c0, -8, 0, W + 16, H);   // a uniform row: stretching past both edges gives the same blur as the wide canvas, no seam
+  else wrapBlur(x, c0, 1.5);   // neighbours drawn too: no transparent seam column
   const bg = new THREE.CanvasTexture(c);
   bg.mapping = THREE.EquirectangularReflectionMapping;
   bg.colorSpace = THREE.SRGBColorSpace;
