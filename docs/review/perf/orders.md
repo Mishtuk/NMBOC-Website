@@ -1,0 +1,99 @@
+# Perf round: boss check of the ruling and build orders (2026-12-12)
+
+Paths: `js/` = demo/public/js, `css/` = demo/public/css, `qa/` = demo/tools/qa. Run every command from demo/.
+
+## Verdict
+Agree with the ruling, with amendments. It is on-goal. Every item has a yardstick above the measured noise. Look risk is gated by hashes and zero-pixel diffs.
+Fixes:
+- Several acceptance lines name tools that do not exist yet (per-recipe canvas hash, linkProgram count, "tour building D first"). The "before" look shots must be taken before any code changes. So measuring and tooling go first.
+- C43 moves before C11: speed up the loop, then slice only what is still long.
+- Same-file items are grouped into one order each, still measured one step at a time.
+- C5 is the one item that can visibly soften the Tour, and only on GPUs measured as slow. It stays last among the 3D items, with the owner's sign-off.
+
+## Amendments
+1. **Order 1 is measurement and tooling, with no site code.** It covers:
+   - before shots (hero phases 3/6/7, Tour stills, light/dark, 390/1280) in docs/review/perf/shots-before/;
+   - qa/tex-hash.mjs (sha1 per real.js recipe and per makeSky variant);
+   - a linkProgram/compile counter in bench.mjs;
+   - the "tour building D first" step in smooth-loop.mjs;
+   - a loop ledger, docs/review/perf/loops.md;
+   - measure-only items: C16 step 1, C67 audit, and C59's prebuild task size.
+2. **Order of real.js work:** C6+C13, then C12, then C43, then C15+C31, then C11. C11 slices only recipes still over 50 ms.
+3. **Groups**, one keep/revert measurement per step inside each:
+   - C6+C13: same clip technique;
+   - C15+C31 (+C59 if order 1 measured it over 50 ms): all in Stage.warm;
+   - C25+C24+C41: deterministic program-count cuts;
+   - C38+C64: one cached fetch helper;
+   - C16 step 2 + C22: discovery of the Tour still; each is built only if its condition is met.
+4. **C2 (scissor):**
+   - Scope is the warm loop only, reset in `finally` before the tier frames.
+   - three's shadow pass turns the scissor off itself, and setRenderTarget restores it.
+   - tierMs within ±10 % proves the tier timing did not change.
+5. **C1 (sharpen):**
+   - The result is folded into hero.js `gl.ratio` and applied once, through setDpr, before data-gl.
+   - The ratio never changes after the reveal.
+   - Skipped when the tier lowered the ratio.
+   - Async, one timed frame per task.
+6. **C8 (ground order):** lot paint (ORDER.paint, stage.js:328) and the contact layers are transparent, so they still draw after the ground. The builder confirms that no opaque piece is coplanar with the ground before changing the order. The zero-pixel diff decides.
+7. **C5 (Tour slow tier):**
+   - It is the designed behaviour (stage.js:51) that does not work today, not a new look.
+   - The trigger is only a timed frame over SLOW_MS.
+   - If it fires on the RTX: revert.
+   - Slow-tier stills go side by side to docs/review/perf/c5-slowtier/ for the owner. The item ships only with the owner's OK.
+8. **C23 before C10:** both edit loadGL's import line, and C10 builds on C23's Promise.all.
+9. **No commits and no pushes by builders.** A push publishes, because Pages is the host (Hard rule 11). The main session commits later under the CONTEXT.md commit rules.
+10. **Loop count:** the owner asked for at least 100 optimisation loop checks. Every measure run and guard run is one numbered line in loops.md (order, step, metric, before, after, kept/reverted). The final order checks that the total is 100 or more.
+
+## Build orders (one at a time, same tree, in this order)
+Common guards for every order:
+- `node --test`, `node tools/build.mjs` and check-site exit 0.
+- Use only the server at 127.0.0.1:4321; never start another.
+- One Chrome at a time, closed after use.
+- Accept on the median of 3 runs. Write numbers to docs/review/perf/oNN.md and add a line to loops.md.
+- Anti-flicker code (pre-pass, draw order, no DPR flip) stays untouched unless the order names it.
+
+| # | Items | Files | Model / effort | Accept |
+|---|---|---|---|---|
+| 1 | Measure + tooling: before shots, tex-hash, link counter, D-first step, loops.md, C16 step 1, C67, C59 size | qa/bench.mjs, qa/smooth-loop.mjs, qa/tex-hash.mjs (new), docs/review/perf/* | sonnet / medium | tools run 3x clean; lcp-tour.md, img-audit.md, prebuild ms recorded |
+| 2 | C6 + C13: clip the blurs (asphalt/ruts, sky wrap strips) | js/tour/real.js | sonnet / medium | hash identical; asphaltTex self <=325 ms; makeSky self <=384 ms; Tour TBT <=2815 |
+| 3 | C12: dark sky on a narrow gradient canvas (same blur and wraps) | js/tour/real.js | sonnet / high | theme->dark first <=250 ms; dark bg upload <0.1 MB; dark shots max channel diff <=1 |
+| 4 | C43: faster grain() loop | js/tour/real.js | sonnet / medium | hash identical AND grain self <=410 ms, else revert |
+| 5 | C15 + C31 (+C59): sky/lawn, texture upload, bakePaint (and prebuild split) in their own warm tasks | js/tour/stage.js | opus / high | longest Tour task <=600 ms (4G x4); E/F/G max -15 %; Tour live <= +5 % |
+| 6 | C11: slice recipes still >50 ms into ~30 ms setTimeout slices | js/tour/real.js, js/tour/stage.js | opus / high | no recipe task >50 ms; Tour TBT -25 % vs order 5; live <= +10 %; hash identical |
+| 7 | C2: 1x1 scissor on the hero warm loop | js/hero.js | sonnet / medium | soft Home live <=11700; soft tierMs ±10 %; real live <= +4 % |
+| 8 | C1: sharpen after warm-up + tier, async, gated ms<=20 | js/hero.js, js/tour/stage.js | opus / high | real canvas 2496x1434; soft live -10 % vs order 7; smooth-loop home warm-up <=315 |
+| 9 | C3: compileAsync before the hero warm loop (settled + fading variants) | js/hero.js, js/tour/stage.js | opus / xhigh | Home getProgramInfoLog <=100 ms; Home TBT -10 %; live <= +10 % |
+| 10 | C34: drop the hero probe context | js/hero.js | sonnet / low | real Home live -80 ms, else revert |
+| 11 | C4: Tour awaits the C3 helper before data-tour-mode=3d; old building stays until new compiled | js/tour/index.js, js/tour/stage.js | opus / high | Tour getProgramInfoLog <=50 ms; longest post-reveal task -100 ms; live <= +5 % |
+| 12 | C26: shadow redraw only when a caster moves | js/tour/stage.js | opus / medium | Tour phase glCalls -10 % |
+| 13 | C8: ground renderOrder after opaque pieces | js/tour/stage.js | opus / medium | soft scroll p50 <=124 or soft renderMsP50 <=168; zero pixel diff |
+| 14 | C25 + C24 + C41: no bg cube under the dome, lazy RoomEnvironment PMREM, drop `key` from the cache key | js/tour/stage.js, js/tour/real.js, js/hero.js | opus / medium | glCalls -1/frame; linkProgram -2/sky, lower at start, -3 on A; zero pixel diff |
+| 15 | C5: timed Tour slow tier before reveal | js/tour/stage.js, js/tour/index.js | opus / high | soft orbit p50 <=350; RTX ratio 1.5 + 2048 + no gpu-slow 3/3; live <= +5 % |
+| 16 | C44: --phi on the fill bar | js/hero.js, css/hero.css, qa/flicker.mjs, qa/hero-shots.mjs | sonnet / medium | style recalc elements per frame <20; scroll max not worse |
+| 17 | C23: start stage.js and leaf modules with index.js / loadGL | js/stage-boot.js, js/tour/index.js, js/hero.js, test/*.test.mjs (new) | sonnet / medium | Home live <=1915; Tour live <=5400; reqs/KB unchanged |
+| 18 | C38 + C64: one cached fetch of tour/photos/jobs json | js/job-data.js, js/tour-page.js, js/hero-care.js, js/home.js, js/forms.js | sonnet / medium | Tour reqs <=75; Home reqs 106 |
+| 19 | C16 step 2 + C22 (conditional on order 1) | css/tour.css, css/site.css, js/tour-page.js, js/tour/first.js, src/pages/tour.html | sonnet / high | Tour LCP <=8000 and lcpEl = still; first LCP entry -10 % |
+| 20 | C9: Tour boot after first paint + idle, not window load | js/stage-boot.js, js/tour-page.js | sonnet / high | 3d mode -1000 ms (4G x4); FCP/LCP <= +5 % |
+| 21 | C10 (reduced scope): stage/theme import at armGL, background photos low priority | js/hero.js | sonnet / medium | data-gl -1000 ms (4G x4); FCP/LCP <= +5 % |
+| 22 | C36: brand logos at max 400 px | public/media/brands-color/*.webp, tools/brand-mark.mjs | sonnet / low | Home KB <=2431 |
+| 23 | C42: retail lawn reuses the HQ grass | js/tour/buildings/retail.js, js/tour/buildings/hq.js | sonnet / low | grassTex(6,1024) once on A->D; D-first -15 % |
+| 24 | C32 (only if theme->dark first is still >200 ms) | js/tour/stage.js, js/tour/real.js | sonnet / medium | theme->dark first -15 % and <=200 |
+| 25 | Final gate: every "Done when" line in brief.md, after shots vs before, flicker, reduced motion, phone 390 | docs/review/perf/result.md, loops.md | sonnet / medium | all brief gates met or listed as missed with numbers; loops >=100 |
+
+Guards per order, beyond the common ones:
+- Any 3D draw or state change (orders 5-15, 23, 24): qa/flicker.mjs scroll + resize + theme; look shots against shots-before; reduced motion on/off.
+- Load-path orders (17-22): the phone profile at 390x844 DPR 2, 4x CPU, 4G.
+- Order 19: CSP and no inline script.
+- Order 22: logo wall at 1280 DPR 1, 390 DPR 2 and DPR 3.
+
+Out of scope for every order: everything the ruling rejected, look changes, new dependencies, a JS build step, hosting changes, commits and pushes.
+
+## Conclusion for the owner
+There are 25 steps, done one at a time, and each is kept only if the numbers prove it helps and the screenshots look the same.
+
+1. **Tour startup:** the Tour's slow start goes first. Its textures are drawn the same, only cheaper and in smaller pieces, so the page stops freezing.
+2. **Home 3D warm-up:** the Home 3D gets ready sooner, with less hidden work.
+3. **Per-frame cost:** a few wasted draws per frame are removed.
+4. **Loading and files:** pages fetch their files earlier and only once, and the brand logos get smaller.
+
+One thing needs your OK: on a computer measured as too slow, the Tour would draw slightly fewer pixels, the way the Home hero already does. You'll get side-by-side pictures first.

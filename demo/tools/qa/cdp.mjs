@@ -9,7 +9,10 @@ const EXES = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Progr
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
 
+// GL=soft: WebGL on SwiftShader (software GPU, stand-in for a weak iGPU); any GPU flags a caller passed are dropped. Default unchanged.
+const GPU_ARG = /^--(use-angle=|enable-gpu$|ignore-gpu-blocklist$)/;
 export async function launch({ args = [] } = {}) {
+  if (process.env.GL === 'soft') args = [...args.filter((a) => !GPU_ARG.test(a)), '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
   const exe = [process.env.CHROME, ...EXES].find((p) => p && existsSync(p));
   if (!exe) throw new Error('no Chrome or Edge found: set CHROME');
   const profile = mkdtempSync(join(tmpdir(), 'cdp-'));

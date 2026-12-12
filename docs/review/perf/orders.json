@@ -1,0 +1,451 @@
+[
+ {
+  "n": 1,
+  "ids": [
+   "TOOLING",
+   "C16-step1",
+   "C67",
+   "C59-measure"
+  ],
+  "title": "Measure first: before shots, hash/link tools, loop ledger, LCP log, image audit, prebuild size",
+  "files": [
+   "demo/tools/qa/bench.mjs",
+   "demo/tools/qa/smooth-loop.mjs",
+   "demo/tools/qa/tex-hash.mjs (new)",
+   "docs/review/perf/loops.md",
+   "docs/review/perf/lcp-tour.md",
+   "docs/review/perf/img-audit.md",
+   "docs/review/perf/o01.md"
+  ],
+  "brief": "No site code. (a) Capture before shots: hero phases 3/6/7 and Tour stills, light and dark, at 390 and 1280, into docs/review/perf/shots-before/ using qa/hero-shots.mjs and qa/shots.mjs. (b) New qa/tex-hash.mjs opens a blank page on 127.0.0.1:4321, imports /js/tour/real.js, calls each exported recipe (asphaltTex variants used by the buildings, grain via its callers, grassTex, soilTex, plasterTex, makeSky light/dark x clear/overcast) with fixed args and prints sha1 of getImageData per call to JSON. (c) bench.mjs: count linkProgram and compileShader calls per page (the same wrap as the GL draw counter). (d) smooth-loop.mjs: add a 'tour building D first' step like tourC. (e) Create loops.md with columns: #, order, step, metric, before, after, kept or reverted. (f) C16 step 1: log every LCP entry (time, element, url, size) on /tour.html at laptop 1366x768 x4 4G and phone 390x844 DPR2 x4 4G, 3 runs, into lcp-tour.md. State whether the late 16.2 s entry is a repaint of the still on .tour-stage::before. (g) C67: a read-only audit of rendered width x DPR vs naturalWidth and KB, per page and viewport, into img-audit.md. (h) C59: the size of the prebuild task (mod.build + finish) on the Tour at x4. AMENDED BY THE MAIN SESSION: the look guard already exists before this order (demo/tools/qa/look-diff.mjs, baseline shots in .work/perf/look-base, noise floor in docs/review/perf/loops.md); use those as the before shots (do not put images in docs/), and the ledger is docs/review/perf/loops.md (already created; append).",
+  "done_when": "All tools run 3x clean; the shots-before set is complete; lcp-tour.md, img-audit.md and the prebuild ms are written; the baseline hash JSON is saved to .work/perf/tex-hash-base.json.",
+  "out_of_scope": "Any edit under demo/public or demo/src; fixing anything found.",
+  "accept": "Two runs of tex-hash give identical hashes. The link counter matches across 2 runs within 0. LCP entries are logged for 3 runs per profile.",
+  "guards": "node --test in demo/ exits 0; one Chrome at a time, closed after; existing bench output keys unchanged.",
+  "model": "sonnet",
+  "effort": "medium"
+ },
+ {
+  "n": 2,
+  "ids": [
+   "C6",
+   "C13"
+  ],
+  "title": "Clip canvas blurs to the area they change (asphalt, ruts, sky wrap strips)",
+  "files": [
+   "demo/public/js/tour/real.js"
+  ],
+  "brief": "Step 1 (C6): in asphaltTex (around real.js:165-187) and soilTex ruts (around :528), add beginPath/rect/clip with a 3r+2 margin inside each save/restore before an x.filter blur. Measure. Step 2 (C13): in makeSky's wrap passes (around :445-447, 471-473, 476), clip the +-W drawImage copies to 3-sigma seam strips. Measure. If a hash differs, widen the margin; never accept a pixel difference.",
+  "done_when": "Both steps are measured and kept or reverted, and logged in loops.md and o02.md.",
+  "out_of_scope": "Other recipes; the dark-sky canvas size (order 3); slicing.",
+  "accept": "tex-hash identical to the baseline for every asphalt, soil and sky call. profile-tour asphaltTex self <=325 ms (from 648) and makeSky self <=384 ms (from 512). Tour TBT <=2815, median of 3.",
+  "guards": "node --test; build; check-site; Tour stills light/dark 390/1280 vs shots-before.",
+  "model": "sonnet",
+  "effort": "medium"
+ },
+ {
+  "n": 3,
+  "ids": [
+   "C12"
+  ],
+  "title": "Dark sky as a narrow gradient canvas",
+  "files": [
+   "demo/public/js/tour/real.js"
+  ],
+  "brief": "In makeSky (around real.js:425-482), draw the gradient-only dark sky on a narrow canvas (for example 4x1536), keeping the same blur(1.5px) and wrap copies, LinearFilter and no mips, used directly as the background.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "The light sky, PMREM handling (C32), prebuilding the other theme.",
+  "accept": "smooth-loop 'tour theme -> dark' first max <=250 ms (from 379). The dark background upload is under 0.1 MB. Dark sky shots at 390/1280 show max channel diff <=1 vs before, with no banding or stripes.",
+  "guards": "qa/flicker.mjs theme pass; node --test; build; check-site.",
+  "model": "sonnet",
+  "effort": "high"
+ },
+ {
+  "n": 4,
+  "ids": [
+   "C43"
+  ],
+  "title": "Faster grain() inner loop, same bytes",
+  "files": [
+   "demo/public/js/tour/real.js"
+  ],
+  "brief": "real.js:31-40: compute the integer offset once per pixel, use a Uint8Array clamp table, and skip the tint multiplies when tintK=0. The output must stay byte-identical.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "Slicing (order 6) and other recipes.",
+  "accept": "tex-hash identical for every grain caller AND profile grain self <=410 ms (from 548). If either fails, revert.",
+  "guards": "node --test; Tour stills vs shots-before.",
+  "model": "sonnet",
+  "effort": "medium"
+ },
+ {
+  "n": 5,
+  "ids": [
+   "C15",
+   "C31",
+   "C59"
+  ],
+  "title": "Split the setBuilding long task: sky, lawn, texture upload and bakePaint in their own warm() tasks",
+  "files": [
+   "demo/public/js/tour/stage.js"
+  ],
+  "brief": "Step 1 (C15): in warm(id), build makeSky for the current key into this.skies (the same key code as around stage.js:895-898), yield, then build cf.ground(), so applyRig finds both ready. Measure. Step 2 (C31): in warm(), call renderer.initTexture on map/bumpMap/alphaMap/roughnessMap and the sky background one per task, and move bakePaint (around :328) into warm, one per task. Measure. Step 3 (C59), only if order 1 measured prebuild over 50 ms: mod.build(b), yield, b.finish(). Keep the sky cache keys exact (theme, season, weather).",
+  "done_when": "Each step measured and kept or reverted; logged.",
+  "out_of_scope": "Recipe slicing, compile changes, draw order.",
+  "accept": "perf.mjs Tour laptop x4 4G longest task <=600 ms (from 822). smooth-loop 'tour load real job' E/F/G max -15 %. Tour 3D live within +5 %. C59: both halves under 50 ms, else closed as a measured no-op.",
+  "guards": "qa/flicker.mjs; theme and season switch shots vs before; rapid A->B->C switch; smooth-loop first building C / phone B not worse; node --test; build.",
+  "model": "opus",
+  "effort": "high"
+ },
+ {
+  "n": 6,
+  "ids": [
+   "C11"
+  ],
+  "title": "Time-slice the recipes still over 50 ms",
+  "files": [
+   "demo/public/js/tour/real.js",
+   "demo/public/js/tour/stage.js"
+  ],
+  "brief": "Profile first and slice only the recipes whose task is still over 50 ms after orders 2-5. Turn each into a generator with the same draw order and the same rng calls, run in ~30 ms slices with setTimeout(0) between them, pumped by warm(); grain works in bands of 128 rows. No general-purpose slicer. If the building changes mid-slice, the right textures must still be built.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "A Worker (C7 rejected); recipes under 50 ms.",
+  "accept": "No recipe task over 50 ms in the Tour trace. Tour TBT -25 % vs order 5. Tour live <= +10 %. tex-hash identical.",
+  "guards": "Rapid A->B->C switch mid-slice; smooth-loop E/F/G; flicker.mjs; Tour stills vs before; node --test.",
+  "model": "opus",
+  "effort": "high"
+ },
+ {
+  "n": 7,
+  "ids": [
+   "C2"
+  ],
+  "title": "Hero warm-up frames under a 1x1 scissor",
+  "files": [
+   "demo/public/js/hero.js"
+  ],
+  "brief": "Around the warm loop only (hero.js 'for (let p = 0; p <= 7.01...'): renderer.setScissor(0,0,1,1) and setScissorTest(true) before it, and setScissorTest(false) in a finally block before the tier timing frames.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "sharpen, compile and tier logic.",
+  "accept": "Soft Home live <=11700 (from 13010). Soft tierMs within +/-10 %. Real Home live no worse than +4 %.",
+  "guards": "flicker.mjs reveal; hero shots 3/6/7 vs before; hero-fallbacks.mjs; node --test.",
+  "model": "sonnet",
+  "effort": "medium"
+ },
+ {
+  "n": 8,
+  "ids": [
+   "C1"
+  ],
+  "title": "Hero sharpen() after warm-up and tier, async, one timed frame per task",
+  "files": [
+   "demo/public/js/hero.js",
+   "demo/public/js/tour/stage.js"
+  ],
+  "brief": "Remove the sharpen() call from enableProgress (stage.js:748) and make sharpen async, with one timed frame per macrotask. Stop a try early when the first frame is over 2x DESK.ms. In hero.js, after the tier, call it only if ms <= 20 (no slow tier), then set ratio = renderer.getPixelRatio() before gl is created and setDpr(ratio). The ratio must be final before data-gl and never change after it.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "The DESK budgets and thresholds; Tour code paths.",
+  "accept": "Real Home canvas still 2496x1434 at 1664x1021. Soft Home live -10 % vs order 7. smooth-loop 'home load + 3D warm-up' max <=315 (from 371).",
+  "guards": "flicker.mjs (no ratio change after data-gl); RTX hero shots 3/6/7 vs before; a run with gpu-slow set; reduced motion; node --test.",
+  "model": "opus",
+  "effort": "high"
+ },
+ {
+  "n": 9,
+  "ids": [
+   "C3"
+  ],
+  "title": "Non-blocking shader compile before the hero warm loop",
+  "files": [
+   "demo/public/js/hero.js",
+   "demo/public/js/tour/stage.js"
+  ],
+  "brief": "Use three r170 renderer.compileAsync as it is. In stage.js, Stage.precompile (and the first-use compile at :405) awaits compileAsync per pass, covering the settled and fading (transparent-toggled) variants, and sets this.compiling while the tick idles. hero.js awaits it before the warm loop. Without KHR_parallel_shader_compile it falls back to today's path. No blank or half-lit first frame.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "Tour index.js (order 11), draw order, the pre-pass.",
+  "accept": "bench cpu Home getProgramInfoLog self <=100 ms (from 274). Home TBT -10 % vs order 8. Home live no worse than +10 %.",
+  "guards": "Hero shots 3/6/7 vs before; flicker.mjs reveal and scroll; smooth-loop home warm-up not worse; hero-fallbacks.mjs; node --test.",
+  "model": "opus",
+  "effort": "xhigh"
+ },
+ {
+  "n": 10,
+  "ids": [
+   "C34"
+  ],
+  "title": "Drop the throwaway hero WebGL2 probe context",
+  "files": [
+   "demo/public/js/hero.js"
+  ],
+  "brief": "In webgl2(), keep the saveData/deviceMemory gate and replace the probe and loseContext with !!window.WebGL2RenderingContext. A Stage constructor failure already goes to dropGL.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "The Tour webglOK.",
+  "accept": "Real Home live -80 ms (median of 3), else revert.",
+  "guards": "hero-fallbacks.mjs (no WebGL -> stills); the deep path clears data-deep via dropGL; node --test.",
+  "model": "sonnet",
+  "effort": "low"
+ },
+ {
+  "n": 11,
+  "ids": [
+   "C4"
+  ],
+  "title": "Tour awaits the compile helper before data-tour-mode=3d",
+  "files": [
+   "demo/public/js/tour/index.js",
+   "demo/public/js/tour/stage.js"
+  ],
+  "brief": "Reuse the order 9 helper. In index.js, around :106-113, await compilation (move the setTimeout-600 precompile) before the first render and data-tour-mode=3d. On a building switch (around :228), the old building stays shown until the new one has compiled. data-tour-mode must always reach 3d or fallback.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "The slow tier (order 15).",
+  "accept": "bench cpu Tour getProgramInfoLog self <=50 ms (from 136). Longest task after the reveal -100 ms. Tour live within +5 %.",
+  "guards": "Rapid building-switch test; flicker.mjs; Tour stills vs before; tour-phone.mjs; node --test.",
+  "model": "opus",
+  "effort": "high"
+ },
+ {
+  "n": 12,
+  "ids": [
+   "C26"
+  ],
+  "title": "Tour shadow map redrawn only when a caster moves",
+  "files": [
+   "demo/public/js/tour/stage.js"
+  ],
+  "brief": "Set shadowDirty in stepAnim's step() only when g.t changes, instead of on every busy frame (around :1274). placeCare and updateTargets already set it.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "Hero shadow logic.",
+  "accept": "bench Tour phase-window glCalls -10 % (noise 0.6 %); glTris lower.",
+  "guards": "Shadow shots during and after the glow, theme switch, season switch and a building leaving; flicker.mjs; node --test.",
+  "model": "opus",
+  "effort": "medium"
+ },
+ {
+  "n": 13,
+  "ids": [
+   "C8"
+  ],
+  "title": "Ground drawn after the opaque pieces (renderOrder 3.99)",
+  "files": [
+   "demo/public/js/tour/stage.js"
+  ],
+  "brief": "First confirm that no opaque piece is coplanar with the ground and below order 3.99 (lot paint and contact layers are transparent). Then set ground.renderOrder=3.99 after its creation (around :249). The sky dome stays at -1000 and the order stays camera-independent.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "Ground shader (C61), piece order (C28).",
+  "accept": "Soft Home scroll p50 <=124 or soft renderMsP50 <=168; draw calls unchanged; zero pixel diff. Under 10 % -> revert.",
+  "guards": "Zero pixel diff at hero phases 3/6/7 and Tour stills light/dark; flicker.mjs scroll, resize and theme; node --test.",
+  "model": "opus",
+  "effort": "medium"
+ },
+ {
+  "n": 14,
+  "ids": [
+   "C25",
+   "C24",
+   "C41"
+  ],
+  "title": "Fewer programs: no bg cube under the dome, lazy RoomEnvironment PMREM, drop key from the weather cache key",
+  "files": [
+   "demo/public/js/tour/stage.js",
+   "demo/public/js/tour/real.js",
+   "demo/public/js/hero.js"
+  ],
+  "brief": "Step 1 (C25): in the realistic branch of applyRig (around stage.js:903-906), scene.background becomes the palette sky Color, not null (:817/852/1322 read it). Measure. Step 2 (C24): build the RoomEnvironment PMREM in a getter used only by the non-real branch (around :923) and setProgress (:826). Measure. Step 3 (C41): real.js:354 customProgramCacheKey without `key`. Measure.",
+  "done_when": "Each step measured and kept or reverted; logged.",
+  "out_of_scope": "The shared PMREM (C32), sky prebuild.",
+  "accept": "Tour glCalls -1 per frame; linkProgram -2 per sky; fewer links at Tour start; -3 or more on building A (deterministic). Soft Tour orbit p50 not worse. Zero pixel diff.",
+  "guards": "Hero reflections 3/6/7 identical; Tour stills light/dark and line-art identical; flicker.mjs; node --test.",
+  "model": "opus",
+  "effort": "medium"
+ },
+ {
+  "n": 15,
+  "ids": [
+   "C5"
+  ],
+  "title": "Tour slow tier by a timed GPU check before reveal",
+  "files": [
+   "demo/public/js/tour/stage.js",
+   "demo/public/js/tour/index.js"
+  ],
+  "brief": "After compile and before data-tour-mode=3d, time 3-4 renders (readPixels, one per task) and take the median. If it is over SLOW_MS: ratio = max(1, ratio*sqrt(18/ms)), shadow 1024 (also when !fastGPU at :226), budget 1.8e6, and store gpu-slow. Apply before the reveal only, never after. watchBudget stays as the backstop. Write slow-tier side-by-side stills, light and dark, to docs/review/perf/c5-slowtier/ for the owner.",
+  "done_when": "Measured; RTX unaffected; stills written; held for the owner's OK before it counts as kept.",
+  "out_of_scope": "watchBudget thresholds (C17 rejected) and hero tiers.",
+  "accept": "Soft Tour orbit p50 <=350 (from 579). RTX keeps ratio 1.5 + shadow 2048 with gpu-slow unset in 3 of 3 runs. Real Tour live within +5 %.",
+  "guards": "No DPR change after the reveal (flicker.mjs); reduced motion; tour-phone.mjs; node --test.",
+  "model": "opus",
+  "effort": "high"
+ },
+ {
+  "n": 16,
+  "ids": [
+   "C44"
+  ],
+  "title": "--phi written on the fill bar, not the .build root",
+  "files": [
+   "demo/public/js/hero.js",
+   "demo/public/css/hero.css",
+   "demo/tools/qa/flicker.mjs",
+   "demo/tools/qa/hero-shots.mjs"
+  ],
+  "brief": "Cache .build__fill and set --phi on it (around hero.js:128). The hero.css:77 reader still resolves. flicker.mjs:45 and hero-shots.mjs:13/50 read --phi from the fill bar. No will-change.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "Any other hero styling.",
+  "accept": "Trace Recalculate Style elementCount per hero scroll frame under 20 (from ~413); smooth-loop home scroll max not worse.",
+  "guards": "Fill bar shots identical; flicker.mjs and hero-shots.mjs pass; reduced motion; node --test.",
+  "model": "sonnet",
+  "effort": "medium"
+ },
+ {
+  "n": 17,
+  "ids": [
+   "C23"
+  ],
+  "title": "Flatten the 3D module waterfall",
+  "files": [
+   "demo/public/js/stage-boot.js",
+   "demo/public/js/tour/index.js",
+   "demo/public/js/hero.js",
+   "demo/test/module-waves.test.mjs (new)"
+  ],
+  "brief": "In stage-boot.js, Promise.all the import of ./tour/stage.js with tour/index.js. Start the leaf modules (common, site, retail, BufferGeometryUtils) with dynamic imports. Do the same in hero.js loadGL. Add a node test that the dynamic list is a subset of the static import graph. Everything starts after load, nothing from head.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "modulepreload (reverted earlier), on-demand buildings (C35).",
+  "accept": "Real Home live <=1915 (from 2015) and Tour live <=5400 (from 5683); reqs and KB unchanged.",
+  "guards": "Phone FCP/LCP within +5 %; node --test including the new test; build; check-site.",
+  "model": "sonnet",
+  "effort": "medium"
+ },
+ {
+  "n": 18,
+  "ids": [
+   "C38",
+   "C64"
+  ],
+  "title": "One cached fetch of tour/photos/jobs json",
+  "files": [
+   "demo/public/js/job-data.js",
+   "demo/public/js/tour-page.js",
+   "demo/public/js/hero-care.js",
+   "demo/public/js/home.js",
+   "demo/public/js/forms.js"
+  ],
+  "brief": "Add one cached-promise helper in job-data.js, cleared on rejection. Tour: Promise.all tour.json, photos.json and jobs.json once (around tour-page.js:102-105); the models block reuses them and renders before bootStage. Home: hero-care.js:30, home.js:13 and forms.js:274 share the one tour.json promise. Add a test that a rejected fetch is not cached.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "A preload as=fetch in the head.",
+  "accept": "Tour reqs <=75 (from 77); Home reqs 106 (from 107); KB lower.",
+  "guards": "Tour panels, Home care panel and forms data identical; node --test with the new rejection test.",
+  "model": "sonnet",
+  "effort": "medium"
+ },
+ {
+  "n": 19,
+  "ids": [
+   "C16-step2",
+   "C22"
+  ],
+  "title": "Tour LCP: one element paints the still; preload the wide still (both conditional)",
+  "files": [
+   "demo/public/css/tour.css",
+   "demo/public/css/site.css",
+   "demo/public/js/tour-page.js",
+   "demo/public/js/tour/first.js",
+   "demo/src/pages/tour.html"
+  ],
+  "brief": "Re-measure the LCP entries first. Build step A only if lcp-tour.md confirmed the late entry is the stage ::before repaint: keep .tour-loading painting the still until the swap ends, or stop the stage ::before from being a later or larger candidate. Build step B only if the still is discovered late: a preload as=image fetchpriority=high with media (min-width:700px) for the theme's wide still, either from the page or appended by first.js. No inline script; CSP unchanged.",
+  "done_when": "Each step built or closed with numbers; logged.",
+  "out_of_scope": "New image assets (C37 rejected).",
+  "accept": "A: Tour LCP median <=8000 ms with lcpEl = the still. B: first LCP entry -10 %, with no double or wrong-theme fetch (reqs/KB).",
+  "guards": "CLS <=0.02; flicker pass on the still->3D swap; reduced motion; phone 390 FCP/LCP within +5 %; build; check-site.",
+  "model": "sonnet",
+  "effort": "high"
+ },
+ {
+  "n": 20,
+  "ids": [
+   "C9"
+  ],
+  "title": "Tour 3D boot after first paint and idle, not window load",
+  "files": [
+   "demo/public/js/stage-boot.js",
+   "demo/public/js/tour-page.js"
+  ],
+  "brief": "Replace 'await load' (stage-boot.js:9) with a race: first paint + requestIdleCallback (timeout ~1500-3000) vs load. Save-Data and 2G still wait for load. Keep the IntersectionObserver gate. No double init, nothing added to head.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "Head changes, modulepreload.",
+  "accept": "perf.mjs Tour laptop x4 4G: data-tour-mode=3d at least 1000 ms earlier (median of 3); Tour and phone FCP/LCP no worse than +5 %.",
+  "guards": "No new inline script; flicker.mjs; tour-phone.mjs; node --test.",
+  "model": "sonnet",
+  "effort": "high"
+ },
+ {
+  "n": 21,
+  "ids": [
+   "C10"
+  ],
+  "title": "Home: 3D modules start at armGL; background photos low priority",
+  "files": [
+   "demo/public/js/hero.js"
+  ],
+  "brief": "Reduced scope: on desktop, start import('./tour/stage.js') and theme.js at armGL (fetch and parse only), building on order 17's Promise.all. Non-urgent warm photos get fetchPriority 'low'. No queue-hold logic; the phone path stays unchanged.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "The warmImages rewrite (C57).",
+  "accept": "perf.mjs / laptop 4G x4: data-gl at least 1000 ms earlier; Home FCP/LCP no worse than +5 %.",
+  "guards": "hero-perf scroll shows no empty photo boxes; phone 390 unchanged; node --test.",
+  "model": "sonnet",
+  "effort": "medium"
+ },
+ {
+  "n": 22,
+  "ids": [
+   "C36"
+  ],
+  "title": "Brand logos re-exported at max 400 px wide",
+  "files": [
+   "demo/public/media/brands-color/*.webp",
+   "demo/tools/brand-mark.mjs"
+  ],
+  "brief": "With sharp (already a devDependency), re-export the 27 logos at max 400 px wide (q80, alpha 80), keeping the 160 px height cap. Update brand-mark.mjs so it regenerates the same.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "Other media.",
+  "accept": "Home KB <=2431 (from 2631, deterministic).",
+  "guards": "Logo wall at 1280 DPR1, 390 DPR2 and DPR3 shows no visible edge or alpha change; build; check-site.",
+  "model": "sonnet",
+  "effort": "low"
+ },
+ {
+  "n": 23,
+  "ids": [
+   "C42"
+  ],
+  "title": "Retail lawn reuses the HQ grass canvas",
+  "files": [
+   "demo/public/js/tour/buildings/retail.js",
+   "demo/public/js/tour/buildings/hq.js"
+  ],
+  "brief": "Export hq.js's grass texture as lawnTex; retail.js:45-46 ground = () => ({ map: lawnTex() }). A clone shares the Source.",
+  "done_when": "Measured and kept or reverted; logged.",
+  "out_of_scope": "Other building textures.",
+  "accept": "grassTex(6,1024,true) is built once per session on A->D (was twice); smooth-loop 'tour building D first' max -15 %.",
+  "guards": "Lawn shots A/C/D identical; flicker.mjs; node --test.",
+  "model": "sonnet",
+  "effort": "low"
+ },
+ {
+  "n": 24,
+  "ids": [
+   "C32"
+  ],
+  "title": "One PMREMGenerator per Stage (only if theme->dark first is still >200 ms)",
+  "files": [
+   "demo/public/js/tour/stage.js",
+   "demo/public/js/tour/real.js"
+  ],
+  "brief": "Measure first, and close as not needed if theme->dark first is <=200 ms. Otherwise: this.pmrem is created once and disposed in Stage.dispose, and makeSky receives it instead of creating and disposing its own.",
+  "done_when": "Closed by measurement, or measured and kept or reverted; logged.",
+  "out_of_scope": "Prebuilding the other theme's sky (C33).",
+  "accept": "'tour theme -> dark' first -15 % and <=200 ms.",
+  "guards": "10 theme cycles with no growth in renderer.info programs or textures; flicker.mjs theme pass; node --test.",
+  "model": "sonnet",
+  "effort": "medium"
+ }
+]
