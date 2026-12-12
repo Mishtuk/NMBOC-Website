@@ -32,7 +32,8 @@
 
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; scroll-padding-bottom: calc(var(--bar-pad) + var(--s-3)); }
+/* big monitors: from 1536 px wide the whole rem-based layout grows with the screen (20 px root at 1920, 26.7 px at 2560, capped at 2x); below that, and at any browser zoom, the reader's own size */
+html { font-size: clamp(100%, calc(100vw / 96), 200%); -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; scroll-padding-bottom: calc(var(--bar-pad) + var(--s-3)); }
 body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--step-0)/1.55 var(--font-body); overflow-x: clip; }
 h1, h2, h3, h4 { margin: 0; font-stretch: 100%; text-wrap: balance; overflow-wrap: anywhere; }
 h1, h2 { font-family: var(--font-display); }

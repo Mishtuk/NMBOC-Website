@@ -56,10 +56,10 @@ test('K10: a hyphenated phase name never breaks at its hyphen, and no U+2011 (th
 });
 
 test('K10/K25: the tour stepper names are 14px, in columns wide enough for two lines', () => {
-  const block = /@container \(min-width: 44rem\) \{\s*\.tour-page \.tour-band \.tour-rule \{ grid-template-columns: repeat\(7, (\d+)px\); \}[\s\S]*?\.tour-page \.tour-band \.tour-step-t \{ font-size: ([\d.]+)rem;/.exec(css);
+  const block = /@container \(min-width: 44rem\) \{\s*\.tour-page \.tour-band \.tour-rule \{ grid-template-columns: repeat\(7, ([\d.]+)rem\); \}[\s\S]*?\.tour-page \.tour-band \.tour-step-t \{ font-size: ([\d.]+)rem;/.exec(css);
   assert.ok(block, 'tour stepper block not found');
   assert.equal(Number(block[2]) * 16, 14);
-  assert.ok(Number(block[1]) * 7 + 24 <= 740 - 24, 'the stepper fits the 740px stage at 1100');
+  assert.ok(Number(block[1]) * 16 * 7 + 24 <= 740 - 24, 'the stepper fits the 740px stage at 1100');
 });
 
 // ---------- K11 ----------

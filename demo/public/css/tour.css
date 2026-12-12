@@ -107,12 +107,12 @@
 /* stepper: compact, top-left of the stage; the rule is 588px (names) or 448px (numbers) from 700px */
 @media (min-width: 700px) {
   .tour-page .tour-band { top: 12px; left: 12px; right: auto; width: max-content; background: color-mix(in srgb, var(--surface) 92%, transparent); border-radius: var(--radius); }
-  .tour-page .tour-band .tour-rule { grid-template-columns: repeat(7, 64px); }
+  .tour-page .tour-band .tour-rule { grid-template-columns: repeat(7, 4rem); }
   .tour-page .tour-band .tour-step { min-height: 76px; }
 }
 /* r7 K10/K25: the step names are 14px (the type floor), in 92px columns so every name still fits in two lines (stage 740px wide at 1100) */
 @container (min-width: 44rem) {
-  .tour-page .tour-band .tour-rule { grid-template-columns: repeat(7, 92px); }
+  .tour-page .tour-band .tour-rule { grid-template-columns: repeat(7, 5.75rem); }
   .tour-page .tour-band .tour-step { min-height: 76px; }
   .tour-page .tour-band .tour-step-t { font-size: .875rem; line-height: 1.2; text-align: center; }
 }
