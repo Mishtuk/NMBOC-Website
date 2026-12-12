@@ -300,6 +300,18 @@ export class Stage {
       if (mk) { mk(); await new Promise((r) => setTimeout(r, 0)); }   // the material is thrown away; its textures are kept by the module
     }
   }
+  /** Starts the shaders of every piece of the current building, settled and fading, in the background (the driver compiles
+   *  them on its own threads). Without it each first use, a phase change above all, stopped the page while it compiled. */
+  async precompile() {
+    const cur = this.cur;
+    for (const g of cur ? cur.groups : []) {
+      if (this.cur !== cur) return;
+      const m = g.material, was = m.transparent;
+      this.renderer.compile(g.mesh, this.camera, this.scene);
+      if (g.pre) { m.transparent = !was; m.needsUpdate = true; this.renderer.compile(g.mesh, this.camera, this.scene); m.transparent = was; m.needsUpdate = true; }
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
   load(id) {
     if (!this.cache.has(id)) {
       const { mod, b, res } = this.pre?.id === id ? this.pre : this.prebuild(id);

@@ -105,6 +105,7 @@ export async function mountTour(rootEl, opts = {}) {
       await stage.warm(state.building);
       stage.setBuilding(state.building, state.phase);
       stage.setPhase(state.phase, true);
+      setTimeout(() => stage && stage.precompile(), 600);   // after the first frames
       if (state.view === 'walk') stage.setMode('walk', true);
       stage.paused = true;   // r8 G13: nothing turns on load; autoRotate only offers the Rotate toggle, the viewer starts it
       stage.setAutoRotate(opts.autoRotate ?? compact);
@@ -224,7 +225,7 @@ export async function mountTour(rootEl, opts = {}) {
     setBuilding(id) {
       if (!ids.includes(id) || id === state.building) return;
       state.building = id;
-      if (stage) stage.setBuilding(id, state.phase);
+      if (stage) stage.warm(id).then(() => { if (state.building === id) { stage.setBuilding(id, state.phase); stage.precompile(); } });   // textures first, a task each
       hold();
       sync();
       showFlag();

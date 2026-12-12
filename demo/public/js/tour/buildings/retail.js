@@ -9,6 +9,7 @@ export { entryGlow } from './hq.js';
 import { worker } from './site.js';
 
 const lazy = (f) => { let v; return () => (v ||= f()); };
+const TEX = {}, memo = (k, f) => () => (TEX[k] ||= f());   // one texture per recipe for all the buildings (each used to bake its own copy on its first visit)
 const maps = (m, t, bump = 0) => { m.map = t.map; if (t.bump && bump) { m.bumpMap = t.bump; m.bumpScale = bump; } return m; };
 const plain = (color, rough, metal = 0, snow) => () => { const m = std(color, rough, metal); m.userData.color = color; if (snow) m.userData.snow = snow; return m; };
 const hash = (m, fragment, lit = '') => {   // world-position shader tweak (leaf breakup, ground de-tiling); vWp is the world position; lit: a tweak to the lit colour (outgoingLight)
@@ -49,16 +50,16 @@ export const ground = () => ({ map: lawn() });
 export function makeMaterials(o = {}) {
   const { panel = '#cfc9bc', trim = '#8f897d', eifs = '#d6cfbf', accent = '#2f4f72', brick = '#8a4f3d', nbr = '#b9b3a6', topY = 8.9, center = [0, 0], block = '#8b8882' } = o;
   const T = {
-    panel: lazy(() => plasterTex({ base: '#ffffff', seed: 51, reveal: 1.8, tile: 3.6 })), eifs: lazy(() => plasterTex({ base: '#ffffff', seed: 52, tile: 3.6, speck: 5000, grainAmp: 18 })),
-    brick: lazy(() => brickTex({ base: brick, seed: 61 })), block: lazy(() => blockTex(block, 3, '#8a867e')),
+    panel: memo('panel', () => plasterTex({ base: '#ffffff', seed: 51, reveal: 1.8, tile: 3.6 })), eifs: memo('eifs', () => plasterTex({ base: '#ffffff', seed: 52, tile: 3.6, speck: 5000, grainAmp: 18 })),
+    brick: memo('brick' + brick, () => brickTex({ base: brick, seed: 61 })), block: memo('block' + block, () => blockTex(block, 3, '#8a867e')),
     // r9 M11: bare ground on a 16 m tile with no tyre-rut bands, the lot on a 16 m tile with no track bands (the 8 m tiles read as a plaid and a grid of blotches)
-    soil: lazy(() => soilTex({ m: 16, ruts: false })), gravel: lazy(() => soilTex({ base: '#8a8780', stones: 1.4, seed: 72, m: 16, ruts: false })),
-    asph: lazy(() => asphaltTex({ base: '#3d3b39', m: 16, cracks: 8, patches: 4, blotches: 8, seed: 5 })),
-    road: lazy(() => asphaltTex({ base: '#403d3a', m: 24, cracks: 9, patches: 4, blotches: 10, seed: 15, lightPatches: 4, stains: 8, sealed: 4 })),   // the street: the HQ's recipe on a 24 m tile, no track bands
+    soil: memo('soil', () => soilTex({ m: 16, ruts: false })), gravel: memo('gravel', () => soilTex({ base: '#8a8780', stones: 1.4, seed: 72, m: 16, ruts: false })),
+    asph: memo('asph', () => asphaltTex({ base: '#3d3b39', m: 16, cracks: 8, patches: 4, blotches: 8, seed: 5 })),
+    road: memo('road', () => asphaltTex({ base: '#403d3a', m: 24, cracks: 9, patches: 4, blotches: 10, seed: 15, lightPatches: 4, stains: 8, sealed: 4 })),   // the street: the HQ's recipe on a 24 m tile, no track bands
    // M19: a warm grey, so a lane in shade does not go navy under the blue sky
-    deck: lazy(() => ribbedTex({ base: '#aeb3b8', ribs: 4, pitch: 0.15, th: 1.2, W: 256, H: 256, seed: 8, dirt: 0.04 })),
-    tpo: lazy(() => membraneTex('#a7aaa7', 27)), cast: lazy(() => concreteTex('#a4a198', 14, false)), floor: lazy(() => concreteTex('#b8b6ae', 24)),
-    farm: lazy(() => farmTex(41, true)), cmu: lazy(() => blockTex('#9a9893', 4, '#7f7b74')),
+    deck: memo('deck', () => ribbedTex({ base: '#aeb3b8', ribs: 4, pitch: 0.15, th: 1.2, W: 256, H: 256, seed: 8, dirt: 0.04 })),
+    tpo: memo('tpo', () => membraneTex('#a7aaa7', 27)), cast: memo('cast', () => concreteTex('#a4a198', 14, false)), floor: memo('floor', () => concreteTex('#b8b6ae', 24)),
+    farm: memo('farm', () => farmTex(41, true)), cmu: memo('cmu', () => blockTex('#9a9893', 4, '#7f7b74')),
   };
   const WALL = { topY, base: 0.36, baseH: 0.7, band: 0.1, streak: 0.12 };
   const tex = (t, rough, metal, bump, e = {}) => () => {
