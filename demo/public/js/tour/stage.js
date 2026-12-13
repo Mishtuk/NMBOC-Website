@@ -289,7 +289,7 @@ export class Stage {
   async warm(id) {
     if (this.cache.has(id)) return;
     let t0 = performance.now(), sent = new Set();
-    const next = async (ms = 2) => { if (performance.now() - t0 > ms) { await new Promise((r) => setTimeout(r, 0)); t0 = performance.now(); } };   // yield once the task has run 2 ms (40 between uploads), so a slow recipe keeps a task of its own; a yield after every step let a frame in each time and put the 3D off by 0.7 s
+    const next = async (ms = 2) => { if (performance.now() - t0 > ms) { await steps([1].values()); t0 = performance.now(); } };   // yield once the task has run 2 ms (40 between uploads), so a slow recipe keeps a task of its own; a yield after every step let a frame in each time and put the 3D off by 0.7 s. D2-2: a MessageChannel yield (steps), not setTimeout 0: chained timers clamp to 4 ms, 60-90 ms idle in the boot
     const up = async (t) => { if (t && !sent.has(t)) { sent.add(t); this.renderer.initTexture(t); await next(40); } };   // the GPU upload now, a task each (was all in the first frame)
     const pre = await steps(this.prebuildG(id)), seen = new Set();   // tasks of about 40 ms (was one of 560-600 ms for A at x4)
     if (this.cache.has(id)) return;   // loaded meanwhile (a switch mid-build): this build is not used
@@ -326,6 +326,33 @@ export class Stage {
     const flip = (on) => { for (const [m, t] of was) { m.transparent = on ? !t : t; m.needsUpdate = true; } };
     flip(true); const fading = r.compileAsync(cur.root, this.camera, this.scene); flip(false);   // flipped only inside this task: no frame draws it
     await fading;
+  }
+  /** D2-2, boot only (index.js, after setBuilding(id, phase, false, true) skipped its sync compile): the scene's shaders, a
+   *  compileAsync per 16 meshes in tasks of <= 40 ms (real.js steps()), linked before tier() draws; then the first draw primed. Marks only this building warm and
+   *  only once all are linked; a throw, a 2 s hang (context loss) or a switch meanwhile leaves warm false, so its next
+   *  setBuilding compiles as before. Without KHR_parallel_shader_compile three's isReady never turns true: plain compile then. */
+  async compileSliced() {
+    const cur = this.cur, r = this.renderer, cam = this.camera, sc = this.scene, ps = [], list = [], st = this;
+    if (!cur) return;
+    sc.traverse((o) => { if (o.material) list.push(o); });
+    const par = r.extensions.has('KHR_parallel_shader_compile');
+    // shortcut: a stand-in parent of 16 meshes (three r170's compile() walks only traverse/traverseVisible of it; a call per mesh
+    // walked the whole scene for its lights each time, 2x the work). Recheck on a three upgrade.
+    const part = (i) => { const a = list.slice(i, i + 16); return { traverse: (f) => a.forEach(f), traverseVisible() {} }; };
+    try {
+      await steps((function* () { for (let i = 0; i < list.length; i += 16) { if (st.cur !== cur) return; if (par) ps.push(r.compileAsync(part(i), cam, sc)); else r.compile(part(i), cam, sc); yield; } })());
+      await Promise.race([Promise.all(ps), new Promise((ok, no) => setTimeout(no, 2000, 'compile hang'))]);
+      if (this.cur !== cur) return;
+      cur.warm = true; this.clock.getDelta();
+      // then the first draw's buffer uploads and shadow-pass shaders, 48 meshes a render at 1x1 (hero O7 pattern; the canvas is
+      // still hidden). The rest sit on no layer meanwhile (nothing else sets layers), so a visibility change mid-way is kept.
+      const mask = list.map((o) => o.layers.mask), lay = (i, on) => { for (let j = i; j < Math.min(i + 48, list.length); j++) list[j].layers.mask = on ? mask[j] : 0; };
+      for (const o of list) o.layers.mask = 0;
+      r.setScissor(0, 0, 1, 1); r.setScissorTest(true);
+      try {
+        await steps((function* () { for (let i = 0; i < list.length; i += 48) { if (st.cur !== cur) return; lay(i, true); r.shadowMap.needsUpdate = true; r.render(sc, cam); lay(i, false); yield; } })());
+      } finally { list.forEach((o, j) => { o.layers.mask = mask[j]; }); r.setScissorTest(false); }
+    } catch (e) { console.warn('[tour] sliced compile:', e); }
   }
   load(id) {
     if (!this.cache.has(id)) {
@@ -400,7 +427,7 @@ export class Stage {
   }
 
   /** Swap buildings: the old one sinks out while the camera eases over and the new one rises in (instant when reduced). */
-  setBuilding(id, phase = this.phase, instant = false) {
+  setBuilding(id, phase = this.phase, instant = false, lazy = false) {
     instant = instant || this.reduced || !this.cur;
     const old = this.cur;
     this.cur = this.load(id);
@@ -417,7 +444,7 @@ export class Stage {
     for (const o of [...this.leaving]) if (instant) this.drop(o);
     if (!this.cur.root.parent) this.scene.add(this.cur.root);
     this.applyRig();   // tone mapping and environment first, so the shaders built below are the ones used
-    if (!this.cur.warm) { this.cur.warm = true; this.renderer.compile(this.scene, this.camera); this.clock.getDelta(); }   // first use: build the shaders now, not as pieces first appear (a 70 ms stall mid-fade jumped the whole frame)
+    if (!this.cur.warm && !lazy) { this.cur.warm = true; this.renderer.compile(this.scene, this.camera); this.clock.getDelta(); }   // first use: build the shaders now, not as pieces first appear (a 70 ms stall mid-fade jumped the whole frame)
     const cf = this.cur.config;
     // one sun direction for every building; while the old one sinks out, the shadow frame covers both (no shadow vanishes)
     this.frameSun(Math.max(cf.shadow.r, ...[...this.leaving].map((o) => o.config.shadow.r)));
