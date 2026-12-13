@@ -657,3 +657,10 @@ Look noise floor (same code, two runs): every shot 0 % except home-p4 0.02 %, ho
 | L795 | AB | lead | perf.mjs phone 390 4x 4g About, same A/B x3 | lcp 2888/2912/2820, KB 584, reqs 26 | lcp 2712/2856/2924, KB 584, reqs 26 | no regression: KB identical at base, sweep's 463 base predates ddebedf/harness |
 | L796 | AB | lead | perf.mjs phone Ross job page, same A/B x3 | lcp 2136/2092/2044 (median 2092), KB 1070 | lcp 2064/1912/2064 (median 2064), KB 1070 | no regression (-1.3 %); sweep's +12 % was the harness |
 | L797 | AB | lead | perf.mjs laptop 1366 4x 4g Home, same A/B x2 | fcp 1416/1412, tbt 784/898, KB 2769, reqs 103 | fcp 1160/1372, tbt 149/161, KB 2764, reqs 102 | TBT -82 %; KB same as base, sweep's 2352 base was the old harness |
+| L798 | GATE | lead | order 15 held back (commit dd04356): node --test | 433/433 with O15 | 433/433 (tour-d203 test no longer expects tier()) | pass |
+| L799 | GATE | lead | look-diff 12 shots vs look-base | base set | all 0 % over tol (home-p7 0.001 %, about mean 0.047 photo noise) | same look |
+| L800 | GATE | lead | flicker.mjs 1440x900 6 s light / dark | sweep blink max 541 / 356, earlier range 461-647 | blink max 477 / 413 | no flicker regression |
+| L801 | GATE | lead | kit check-site / /tour.html /projects.html /about.html | PASS | PASS | pass |
+| L802 | GATE | lead | bench 3d x2 vs pre-round site (ab b3d-base-1/2, same harness) | real Home live 1994/1946, Tour 6241/8293; soft Home 11646/11567, soft Tour 2909/3020 | real Home 2026/~2000, Tour 3826/3402; soft Home 3253/3303, soft Tour 1867/2212; Tour calls/frame 120 -> 98/103; Home scroll p99 29-33 -> 8.4-12.5 | faster everywhere; 3 single-run flags (home tierMs +1 ms, soft orbit p99 one frame, soft renderMsP50 run 2) not repeated in the other run |
+| L803 | GATE | lead | perf.mjs phone About + Ross x2 | About lcp 2820-2912 KB 584; Ross lcp median 2092 KB 1070 | About lcp 2936/2912 KB 584; Ross lcp 1856/2048 KB 1070; 0 errors | no regression |
+| L804 | GATE | lead | perf.mjs laptop 1366 4x 4g Home + Tour x2 | Home tbt 784/898 | Home tbt 107/110, Tour tbt 77/76, Tour lcp 3004, 0 errors | pass; owner's push condition met |
