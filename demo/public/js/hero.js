@@ -18,6 +18,7 @@ function init(root) {
   const cards = steps.map((s) => s.querySelector('.build__card'));
   const names = dots.map((d) => d.getAttribute('aria-label').replace(/^Phase \d: /, ''));
   const now = $('.build__now'), stepBtns = $('.build__steps'), inset = $('.build__inset'), cue = $('.build__cue');
+  const fill = $('.build__fill');
   const head = document.querySelector('.site-head');
   const rmq = matchMedia('(prefers-reduced-motion: reduce)');
   const reduced = () => rmq.matches || html.dataset.motion === 'off';
@@ -125,7 +126,7 @@ function init(root) {
   // ---------- one loop: damped phi -> CSS var, dots, stage (runs only while something moves and the hero is on screen) ----------
   const frames = [];
   function render(force = false) {
-    root.style.setProperty('--phi', phiD.toFixed(3));
+    fill.style.setProperty('--phi', phiD.toFixed(3));   // on the one element that reads it: no style recalc of the whole .build subtree
     const hint = mode === 'scroll' && phiT > 0;   // r9 H15: "Scroll to watch it go up" only while progress is 0
     if (cue.hidden !== hint) cue.hidden = hint;
     setCurrent(phaseAt(Math.max(cur, 0), phiD));

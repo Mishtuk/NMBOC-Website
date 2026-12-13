@@ -42,7 +42,7 @@ const SAMPLER = `(() => {
         const url = sm.toDataURL('image/png');
         for (let i = 0; i < hit.length; i++) if (hit[i]) { d[i * 4] = 255; d[i * 4 + 1] = 0; d[i * 4 + 2] = 0; }
         g.putImageData(new ImageData(d, sm.width, sm.height), 0, 0);   // mask: oscillating pixels in red over the frame
-        F.worst = [n, F.prevUrl, url, +(document.querySelector('.build').style.getPropertyValue('--phi')), sm.toDataURL('image/png')];
+        F.worst = [n, F.prevUrl, url, +(document.querySelector('.build__fill').style.getPropertyValue('--phi')), sm.toDataURL('image/png')];
         g.drawImage(c, 0, 0, sm.width, sm.height);
       }
     }

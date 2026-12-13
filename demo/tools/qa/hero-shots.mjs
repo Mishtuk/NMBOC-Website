@@ -10,7 +10,7 @@ mkdirSync(dir, { recursive: true });
 const PCTS = [0, 15, 30, 45, 60, 75, 90, 100];
 const b = await launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const settle = () => b.ev(`new Promise((res) => { const r = document.querySelector('.build'); let v = '', n = 0, t0 = performance.now();
-  const f = () => { const x = r.style.getPropertyValue('--phi'); n = x === v ? n + 1 : 0; v = x; if ((n > 8 && (r.hasAttribute('data-gl') || performance.now() - t0 > 6000)) || performance.now() - t0 > 15000) res(x); else setTimeout(f, 60); }; f(); })`);
+  const f = () => { const x = document.querySelector('.build__fill').style.getPropertyValue('--phi'); n = x === v ? n + 1 : 0; v = x; if ((n > 8 && (r.hasAttribute('data-gl') || performance.now() - t0 > 6000)) || performance.now() - t0 > 15000) res(x); else setTimeout(f, 60); }; f(); })`);
 const report = [];
 for (const theme of themeArg.split(',')) {
   for (const sz of sizeArg.split(',')) {
@@ -47,7 +47,7 @@ for (const sz of sizeArg.split(',')) {
   const [w, h] = sz.split('x').map(Number);
   await b.goto(`${base}/`, { width: w, height: h, reduce: true });
   await b.sleep(3000);
-  const info = await b.ev(`({ mode: document.documentElement.className, anims: document.getAnimations().length, phi: document.querySelector('.build').style.getPropertyValue('--phi') })`);
+  const info = await b.ev(`({ mode: document.documentElement.className, anims: document.getAnimations().length, phi: document.querySelector('.build__fill').style.getPropertyValue('--phi') })`);
   writeFileSync(`${dir}/${w}-rm-0.png`, await b.shot());
   await b.ev(`document.querySelector('.build__dot[href="#phase-3"]').click(); true`);
   await b.sleep(1200);
