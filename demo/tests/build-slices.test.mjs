@@ -27,10 +27,10 @@ const EXPECT = {
   'C photo=true fine=false': '77d9ffe62606cc47',
   'C photo=false fine=true': 'a711303491a99d7d',
   'C photo=false fine=false': 'f7b82cca0113ef09',
-  'D photo=true fine=true': '9626951af8c99a56',
-  'D photo=true fine=false': '5aad0576e1a55309',
-  'D photo=false fine=true': '9626951af8c99a56',
-  'D photo=false fine=false': '5aad0576e1a55309',
+  'D photo=true fine=true': '14d87f90ed595523',
+  'D photo=true fine=false': '0aff3585e4effff3',
+  'D photo=false fine=true': '14d87f90ed595523',
+  'D photo=false fine=false': '0aff3585e4effff3',
   'E photo=true fine=true': 'e61c4713979194e0',
   'E photo=true fine=false': '1db4cc76e991440d',
   'E photo=false fine=true': 'e61c4713979194e0',
@@ -104,6 +104,8 @@ const hashObj = (root) => {
 // switch into it). D's non-season hash (b658564177655199) differs from O1's (8a977309245e7fa1) only because the Christmas child is
 // absent: 8a977... is the same host with the decorations in, and the decorations' own hash (2ea91318c67be3f1, recorded from the old
 // christmas() at HEAD 9196972 before the edit) is unchanged by the generator.
+// O4 re-recorded all three once: the pole (and so the flag and the decorations round it) moved to the front-lawn plaza (d20a2376 host,
+// 6d16cf35 host with the decorations, fdc9322b decorations).
 const buildD = (season) => {
   globalThis.document ??= { documentElement: { dataset: {} }, createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) };
   globalThis.Image ??= class {};
@@ -121,14 +123,14 @@ test('D finish wrapper, outside the season: logo decals only, an empty Christmas
   assert.equal(slot.visible, false);
   assert.equal(slot.children.length, 0);
   assert.equal(typeof slot.userData.build, 'function');
-  assert.equal(hashObj(host), 'b658564177655199');
+  assert.equal(hashObj(host), 'd20a23767afcd5ad');
 });
 test('D finish wrapper, loaded in the season: decorations built in the slot, identical to the old christmas()', () => {
   const { host, slot } = buildD('christmas');
   assert.equal(slot.visible, true);
   assert.equal(slot.userData.build ?? null, null);
-  assert.equal(hashObj(slot), '2ea91318c67be3f1');
-  assert.equal(hashObj(host), '8a977309245e7fa1');   // O1: flag stars, flip, droop; plus the decorations
+  assert.equal(hashObj(slot), 'fdc9322b324612d6');
+  assert.equal(hashObj(host), '6d16cf35c7bc1c1f');   // O4: the pole and flag at the plaza; plus the decorations
 });
 test('D Christmas hook (Stage.growSeason): the group it returns hashes like the old christmas(), built in several steps', () => {
   const { slot } = buildD('');
@@ -137,5 +139,5 @@ test('D Christmas hook (Stage.growSeason): the group it returns hashes like the 
   while (!(r = it.next()).done) steps++;
   assert.ok(steps >= 8, 'a yield per figure group: ' + steps);
   slot.add(r.value);
-  assert.equal(hashObj(slot), '2ea91318c67be3f1');
+  assert.equal(hashObj(slot), 'fdc9322b324612d6');
 });

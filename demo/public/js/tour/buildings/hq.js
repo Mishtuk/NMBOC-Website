@@ -651,22 +651,26 @@ export function* buildG(b) {
   yield;
   // ===== ground: streets, lot, walks, curbs (the lawn is the stage's ground plane) =====
   const slab = (m, x0, z0, x1, z1, h = 0.04) => b.box({ p, m, s: false, e: false, a: 'fade' }, x1 - x0, h, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2);
-  const RX0 = 70.4, RX1 = 80.3, RZ0 = 57, RZ1 = 66, CR = 11;   // east and south streets, curved corner
+  const RX0 = 68.6, RX1 = 77.6, RZ0 = 56.1, RZ1 = 65.4, CR = 14;   // east and south streets, curved corner (aerial curb transects and arc fit)
   // r10 (owner: "a seamless map with a road leading into it"): both streets run on to the horizon (700 m, where the fog closes) and cross at
   // the corner; they used to stop at the lot's edge
   slab('r_asphR', -700, RZ0, 700, RZ1);
   slab('r_asphR', RX0, -700, RX1, RZ0); slab('r_asphR', RX0, RZ1, RX1, 700);
   for (const [x0, z0, x1, z1] of [[-700, RZ1, RX0, RZ1 + 0.25], [RX1, RZ1, 700, RZ1 + 0.25], [RX1, RZ0 - 0.25, 700, RZ0], [RX1, -700, RX1 + 0.25, RZ0], [RX1, RZ1, RX1 + 0.25, 700], [RX0 - 0.25, RZ1, RX0, 700]])
     b.box({ p, m: 'r_conc', s: false, e: false }, x1 - x0, 0.15, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2);   // kerbs on the far sides
-  for (const [x0, x1] of [[-260, RX0 - 5], [RX1 + 5, 260]]) b.box({ p, m: 'r_yel2', s: false, e: false }, x1 - x0, 0.02, 0.3, (x0 + x1) / 2, 0.05, (RZ0 + RZ1) / 2);   // centre lines
-  for (const [z0, z1] of [[-260, RZ0 - 5], [RZ1 + 5, 260]]) b.box({ p, m: 'r_yel2', s: false, e: false }, 0.3, 0.02, z1 - z0, (RX0 + RX1) / 2, 0.05, (z0 + z1) / 2);
-  slab('r_asphR', RX0 - CR, RZ0 - CR, RX0, RZ0);
-  b.push({ p, m: 'r_grass', s: false, a: 'fade' }, new THREE.CylinderGeometry(CR, CR, 0.06, 18, 1, false, 0, Math.PI / 2).deleteAttribute('uv').translate(RX0 - CR, 0.03, RZ0 - CR));
+  // a curb return's asphalt: the square between two kerb lines meeting at (x, z) less the lawn's quarter disc of radius R, one flat piece at
+  // the slabs' height (ry turns it: 0 opens toward +x +z)
+  const fillet = (m, x, z, R, ry) => b.push({ p, m, s: false, e: false, a: 'fade' }, new THREE.ShapeGeometry(new THREE.Shape().moveTo(0, 0).lineTo(R, 0)
+    .absarc(R, -R, R, Math.PI / 2, Math.PI, false).lineTo(0, 0), 4).deleteAttribute('uv').rotateX(-Math.PI / 2).rotateY(ry).translate(x, 0.04, z));
+  fillet('r_asphR', RX0, RZ0, CR, Math.PI);
   // visitor lot: angled stalls either side of a one-way aisle (in from the east street, out by the west drive)
   const L0 = -41.3, L1 = 47.6, NZ = 26, AZ0 = 32, AZ1 = 37.5, SZ = 43.5;
   slab('r_asphL', L0, NZ, L1, SZ);
   slab('r_asphL', L1, 29.5, RX0, AZ1);           // entry drive
-  slab('r_asphL', L0, SZ, -34.4, RZ0);           // exit drive
+  const XE = -36.3;   // the exit drive's east curb (aerial 100621)
+  slab('r_asphL', L0, SZ, XE, RZ0);           // exit drive
+  const XR = 6;   // the exit drive's inner corner with the south row: a 6 m curb return (aerial)
+  fillet('r_asphL', XE, SZ, XR, 0);
   // the yard and its drive
   const Y0 = -47, Y1 = 59.8, YZ0 = -55.5;
   slab('r_asphY', Y0, YZ0, Y1, bz0);
@@ -677,27 +681,26 @@ export function* buildG(b) {
   slab('r_conc', -26, bz1, -24.4, NZ, 0.06); slab('r_conc', bx0, 15, px0, 16.6, 0.06);
   slab('r_conc', 24.9, bz1, 26.5, NZ, 0.06); slab('r_conc', px1, 14.1, bx1, 15.7, 0.06);
   slab('r_conc', gc - 1.1, gz1 + pd, gc + 1.1, 29.5, 0.06);
-  slab('r_conc', 0.5, SZ, 2.1, RZ0, 0.06);
   // curbs: light concrete with joints every 3 m; yellow paint on two street stretches
   const curb = { p, m: 'r_conc', s: false, e: false };
   const run = (x0, z0, x1, z1) => b.wall(curb, x0, z0, x1, z1, 0.15, 0.25);
-  run(L0, NZ, L1, NZ); run(-34.4, SZ, L1, SZ); run(L0, NZ, L0, RZ0); run(-34.4, SZ, -34.4, RZ0);
+  run(L0, NZ, L1, NZ); run(L0, NZ, L0, RZ0); run(XE, SZ + XR, XE, RZ0);   // the south row meets the lawn flush, no curb
   run(L1, NZ, L1, 29.5); run(L1, AZ1, L1, SZ); run(L1, 29.5, RX0, 29.5); run(L1, AZ1, RX0, AZ1);
-  run(-700, RZ0, L0, RZ0); run(-34.4, RZ0, RX0 - CR, RZ0); run(RX0, -700, RX0, -47); run(RX0, -38, RX0, 29.5); run(RX0, AZ1, RX0, RZ0 - CR);
+  run(-700, RZ0, L0, RZ0); run(XE, RZ0, RX0 - CR, RZ0); run(RX0, -700, RX0, -47); run(RX0, -38, RX0, 29.5); run(RX0, AZ1, RX0, RZ0 - CR);
   // kerb foot AO on the asphalt side (the lot's two kerbs and the street kerbs)
   const kao = (x0, z0, x1, z1, nx, nz) => aoStrip(b, p, x0 + nx * 0.125, z0 + nz * 0.125, x1 + nx * 0.125, z1 + nz * 0.125, 0.052, nx * 0.55, 0, nz * 0.55);
-  kao(L0, NZ, L1, NZ, 0, 1); kao(-34.4, SZ, L1, SZ, 0, -1); kao(-62, RZ0, L0, RZ0, 0, 1); kao(-34.4, RZ0, RX0 - CR, RZ0, 0, 1); kao(RX0, -70, RX0, RZ0 - CR, 1, 0);
-  for (let i = 0; i < 6; i++) {   // the corner's curb in six chords
-    const a = ((i + 0.5) / 6) * (Math.PI / 2);
-    b.box(curb, 0.25, 0.15, 2 * CR * Math.sin(Math.PI / 24) + 0.1, RX0 - CR + CR * Math.sin(a), 0, RZ0 - CR + CR * Math.cos(a), a + Math.PI / 2);
-  }
+  kao(L0, NZ, L1, NZ, 0, 1); kao(-62, RZ0, L0, RZ0, 0, 1); kao(XE, RZ0, RX0 - CR, RZ0, 0, 1); kao(RX0, -70, RX0, RZ0 - CR, 1, 0);
+  const arc = (cx, cz, R, a0, n) => { for (let i = 0; i < n; i++) {   // a quarter-circle curb in n chords from angle a0
+    const a = a0 + ((i + 0.5) / n) * (Math.PI / 2);
+    b.box(curb, 0.25, 0.15, 2 * R * Math.sin(Math.PI / (4 * n)) + 0.1, cx + R * Math.sin(a), 0, cz + R * Math.cos(a), a + Math.PI / 2);
+  } };
+  arc(RX0 - CR, RZ0 - CR, CR, 0, 8); arc(XE + XR, SZ + XR, XR, Math.PI, 4);
   for (const x of [-14, 10]) b.box({ p, m: 'r_yellow', s: false, e: false }, 5, 0.255, 0.27, x, 0, RZ0);
   b.box({ p, m: 'r_yellow', s: false, e: false }, 0.27, 0.255, 5, RX0, 0, 15);
 
   // turf edge strips (0.4 m, darker, 2 cm proud of the lawn) along the kerbs and walks; manholes on the street and the front lawn
   const edge = (x0, z0, x1, z1) => b.wall({ p, m: 'r_edge', s: false, e: false, a: 'fade' }, x0, z0, x1, z1, 0.02, 0.4);
-  edge(-34.4, SZ + 0.35, L1, SZ + 0.35); edge(-62, RZ0 - 0.35, RX0 - CR, RZ0 - 0.35); edge(RX0 - 0.35, -70, RX0 - 0.35, 29.5); edge(RX0 - 0.35, AZ1 + 2, RX0 - 0.35, RZ0 - CR);
-  edge(0.5 - 0.2, SZ + 0.4, 0.5 - 0.2, RZ0 - 0.4); edge(2.1 + 0.2, SZ + 0.4, 2.1 + 0.2, RZ0 - 0.4);
+  edge(-62, RZ0 - 0.35, RX0 - CR, RZ0 - 0.35); edge(RX0 - 0.35, -70, RX0 - 0.35, 29.5); edge(RX0 - 0.35, AZ1 + 2, RX0 - 0.35, RZ0 - CR);
   const manhole = (x, z, ring, disc, rr, rd, y) => { b.cyl({ p, m: ring, s: false, e: false, a: 'fade' }, rr, 0.012, x, y, z, 'y', 18); b.cyl({ p, m: disc, s: false, e: false, a: 'fade' }, rd, 0.02, x, y, z, 'y', 18); };
   manhole(12, 60.2, 'r_mhR', 'r_mh', 0.45, 0.4, 0.04); manhole(-14, 62.5, 'r_mhR', 'r_mh', 0.45, 0.4, 0.04);   // street: a cast-iron lid in a dark ring
   manhole(14, 50.5, 'r_mhC', 'r_mh', 0.6, 0.45, 0);   // front lawn: a lid in a concrete collar
@@ -737,7 +740,7 @@ export function* buildG(b) {
     b.box(paint, 1.4, 0.01, 0.3, x - 1.05, 0.04, z + 0.45, -Math.PI / 4).box(paint, 1.4, 0.01, 0.3, x - 1.05, 0.04, z - 0.45, Math.PI / 4);
   };
   arrow(6, (AZ0 + AZ1) / 2); arrow(-24, (AZ0 + AZ1) / 2); arrow(60, 33.5);
-  b.box(paint, 6.4, 0.01, 0.45, -37.85, 0.04, RZ0 - 1.4);
+  b.box(paint, XE - L0 - 0.5, 0.01, 0.45, (L0 + XE) / 2, 0.04, RZ0 - 1.4);
 
   // visitors' and staff cars: fuller nearer the entry; ADA stalls mostly free
   const bodies = [...Array(7).fill('rBlack'), ...Array(5).fill('rGrey'), ...Array(3).fill('rWhite'), ...Array(2).fill('rSilver'), ...Array(2).fill('rRed'), 'rSlate'];   // 35 / 25 / 15 / 10 / 10 / 5 %
@@ -1031,15 +1034,49 @@ export function* buildG(b) {
   for (const dx of [-1.35, 1.35]) b.box(navy, 0.16, 1.9, 0.16, MX + dx, 0, MZ);
   b.box(navy, 2.7, 1.38, 0.12, MX, 0.46, MZ);
   for (const sd of [1, -1]) decal(2.5, 1.25, MX, 1.15, MZ + sd * 0.065, sd > 0 ? 0 : Math.PI, 2);
-  for (let i = 1; i <= 4; i++) b.cyl({ p, m: 'r_pine', e: false }, 0.06, 1.1, MX + 1.6 + i * 1.1, 0, MZ - i * 0.75, 'y', 6);   // green posts toward the entry drive
+  for (let i = 1; i <= 4; i++) b.cyl({ p, m: 'r_pine', e: false }, 0.06, 1.1, MX + 1.6 + i * 0.75, 0, MZ - i * 0.75, 'y', 6);   // green posts toward the entry drive, clear of the east street's curb
   b.box({ p, m: 'r_conc', e: false, s: false, a: 'fade' }, 1.6, 0.06, 1.6, 60.5, 0, 39.6);   // vault lid on the lawn
 
-  // flagpole on the lawn by the west (left) arched entry, the flag flying west
-  const FX = -32.5, FZ2 = 22.5, FH = 9;
-  b.cyl({ p, m: 'r_conc', e: false }, 0.45, 0.25, FX, 0, FZ2, 'y', 10);
-  b.cyl({ p, m: 'r_white', e: false }, 0.09, FH, FX, 0, FZ2, 'y', 8, 0.05);
-  b.cyl({ p, m: 'r_white', e: false }, 0.13, 0.22, FX, FH, FZ2, 'y', 8);   // finial
+  yield;
+  // front-lawn plaza on the walk axis (owner photos 1615-1619): a round block planter with the flagpole, a paver ring widened east and west
+  // into bench pads, a paver walk from the lot with a small flare, two-course charcoal borders; no walk south of the ring (lawn to the street)
+  const FX = 0.5, FZ2 = 52.4, PT = 0.66, FH = PT + 10.2;   // pole 4.05 x the planter's 2.52 m width over its top (both 1619 and 1615 read 4.05)
+  const pav = { p, m: 'r_conc', s: false, e: false, a: 'fade' }, bord = { p, m: 'r_mhR', s: false, e: false, a: 'fade' };
+  const flat = (o, geo, y) => b.push(o, geo.deleteAttribute('uv').translate(FX, y, FZ2));
+  flat(pav, new THREE.CylinderGeometry(2.35, 2.35, 0.08, 16), 0.04);   // ring (tops at 0.08: 2 cm over the walk and pads it laps)
+  flat(bord, new THREE.LatheGeometry([new THREE.Vector2(2.35, 0), new THREE.Vector2(2.65, 0), new THREE.Vector2(2.65, 0.08), new THREE.Vector2(2.35, 0.08), new THREE.Vector2(2.35, 0)], 16), 0);
+  const strip = (o, x0, z0, x1, z1) => b.box(o, x1 - x0, 0.06, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2);   // butt-joined paving boxes, tops 0.06
+  strip(pav, FX - 0.65, SZ + 0.9, FX + 0.65, 50.6); strip(bord, FX - 0.95, SZ + 0.9, FX - 0.65, 50.3); strip(bord, FX + 0.65, SZ + 0.9, FX + 0.95, 50.3);   // 1.9 m walk
+  const fl = new THREE.BoxGeometry(1, 0.06, 0.9).deleteAttribute('uv'), fp = fl.attributes.position;   // the flare: 3.1 m at the lot, 1.9 m at the walk
+  for (let i = 0; i < fp.count; i++) fp.setX(i, fp.getX(i) * (fp.getZ(i) < 0 ? 3.1 : 1.9));
+  b.push(pav, fl.translate(FX, 0.03, SZ + 0.45));
+  for (const sd of [-1, 1]) {   // bench pads east and west, bordered on their outer sides
+    const xi = FX + sd * 1.6, xo = FX + sd * 4.1, xb = xo + sd * 0.3, [a0, a1] = [Math.min(xi, xo), Math.max(xi, xo)];
+    strip(pav, a0, FZ2 - 1.7, a1, FZ2 + 1.7);
+    strip(bord, Math.min(xo, xb), FZ2 - 2, Math.max(xo, xb), FZ2 + 2);
+    strip(bord, a0, FZ2 - 2, a1, FZ2 - 1.7); strip(bord, a0, FZ2 + 1.7, a1, FZ2 + 2);
+  }
+  b.cyl({ p, m: 'r_stone' }, 1.2, PT - 0.14, FX, 0.08, FZ2, 'y', 16);                         // planter: grey block, 2.4 m across, 0.6 m tall
+  b.cyl({ p, m: 'r_trim', e: false, s: false, a: 'drop' }, 1.26, 0.06, FX, PT - 0.06, FZ2, 'y', 16);   // charcoal cap, 6 cm overhang
+  for (let i = 0; i < 7; i++) {   // dense rounded shrubs filling the planter
+    const a = (i / 7) * Math.PI * 2 + 0.3, sx = FX + 0.65 * Math.cos(a), sz = FZ2 + 0.65 * Math.sin(a);
+    lump(SHRUB, sx, PT + 0.22, sz, 0.42 + tr() * 0.06, 0.3 + tr() * 0.06, [FX, PT + 0.1, FZ2], 1.2, i % 2 ? '#3f6630' : '#4a5f33');
+  }
+  b.cyl({ p, m: 'r_white', e: false }, 0.09, FH - 0.6, FX, 0.6, FZ2, 'y', 8, 0.045);   // white pole, 0.18 m tapering to 0.09 m
+  b.ico({ p, m: 'r_yel2', s: false, e: false }, 0.11, FX, FH + 0.1, FZ2, 1);   // gold ball, 0.22 m (r_yel2: shared with the dock stripes and the retail builds, so left as it was)
   decals.push(...flagFaces(FX, FZ2, FH));
+  b.box({ p, m: 'r_dark', e: false, s: false }, 0.22, 0.14, 0.18, FX - 0.75, PT, FZ2 - 0.2);   // flag uplight in the planter, west of the pole
+  // its glow (dark theme only, see the finish below): a warm wash on both flag faces, brightest low at the hoist, and the lens
+  const uplight = flagFaces(FX, FZ2, FH).map((g, i) => {
+    g.deleteAttribute('uv'); g.translate(0, 0, i ? -0.03 : 0.03);
+    const pos = g.attributes.position, c = new Float32Array(pos.count * 3);
+    for (let j = 0; j < pos.count; j++) { const t = (FX - 0.1 - pos.getX(j)) / 2.3, s = (FH - 0.15 - pos.getY(j)) / 1.2; c.fill(0.07 * (0.6 + 0.4 * s) * (1 - 0.45 * t), j * 3, j * 3 + 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    return g;
+  });
+  const lens = new THREE.PlaneGeometry(0.16, 0.12).deleteAttribute('uv').rotateX(-Math.PI / 2).translate(FX - 0.75, PT + 0.145, FZ2 - 0.2);
+  lens.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12).fill(1.6), 3));
+  uplight.push(lens);
 
   b.contact(p, (bx0 + bx1) / 2, (bz0 + bz1) / 2, bx1 - bx0, bz1 - bz0, 0, 3).contact(p, (px0 + px1) / 2, (bz1 + pz1) / 2, px1 - px0, pz1 - bz1, 0, 2)
     .contact(p, gc, gzc, gw, gl, 0, 3);
@@ -1056,6 +1093,17 @@ export function* buildG(b) {
     const mesh = new THREE.Mesh(mergeGeometries(decals, false), mat);
     mesh.onBeforeRender = () => { const m = host.mesh.material; if (m) mat.opacity = m.opacity; };
     host.mesh.add(mesh);
+    const glow = res.groups.find((g) => g.mat === 'r_glow');
+    if (glow) {   // the flag uplight: dark theme only, eased with the entrance glow (its opacity carries the stage's k and its dusk factor)
+      const gm = materials.r_glow();
+      Object.assign(gm, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.FrontSide });   // front only: one draw (a double-sided blend draws twice), the host's front-pass program
+      const lamp = new THREE.Mesh(mergeGeometries(uplight, false), gm);
+      lamp.renderOrder = gm.userData.order + 0.01;   // after the flag decals
+      const on = () => { const m = glow.mesh.material, u = m && m.userData; return u && u.dusk ? Math.min(1, Math.max(0, (m.opacity / u.opacity - 1) / (u.dusk - 1))) : 0; };   // 0 in the light theme (no dusk factor), 1 in the dark at rest
+      Object.defineProperty(lamp, 'visible', { get: () => on() > 0, set() {} });   // read when the frame is listed: no draw call in the light theme
+      lamp.onBeforeRender = () => { gm.opacity = glow.mesh.material.opacity * on(); };
+      glow.mesh.add(lamp);
+    }
     yield;
     // the Christmas decorations (PF-P2): built here only when the page loads in the season; else the slot stays empty and Stage.applyPalette
     // runs userData.build (a generator returning the group) on the first switch into it, compiles its shaders, then adds it
