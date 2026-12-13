@@ -53,15 +53,19 @@ const heapMB = async (b) => { await b.cdp('HeapProfiler.collectGarbage'); return
 
 async function loadPage(path) {
   const b = await open('real', 4, LIVE);
+  let fav = new Set(), favErr = 0;
+  b.handlers.push((m) => { if (m.method === 'Network.requestWillBeSent' && m.params.request.url.endsWith('/favicon.ico')) fav.add(m.params.requestId); if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error' && (m.params.entry.url || '').endsWith('/favicon.ico')) favErr++; });
+  await b.goto(base + '/robots.txt', VIEW).catch(() => {});   // warm the cold profile (same origin) before the timed load; not counted
   let bytes = 0, reqs = 0;
-  b.handlers.push((m) => { if (m.method === 'Network.loadingFinished') { bytes += m.params.encodedDataLength; reqs++; } });
+  b.handlers.push((m) => { if (m.method === 'Network.loadingFinished' && !fav.has(m.params.requestId)) { bytes += m.params.encodedDataLength; reqs++; } });
   await b.goto(base + path, VIEW);
   if (path === '/' || path === '/tour.html') { await waitLive(b, 20000); await b.sleep(1500); } else await b.sleep(3000);
   const p = await b.ev('window.__p');
   const KB = Math.round(bytes / 1024), n = reqs;
   const gl = await b.ev(`new Promise((r) => { let n = -1, same = 0, t0 = performance.now(); const f = () => { const c = __p.links * 1e4 + __p.compiles; same = c === n ? same + 1 : 0; if (same >= 3 || performance.now() - t0 > 20000) r({ links: __p.links, compiles: __p.compiles }); else { n = c; setTimeout(f, 1000); } }; f(); })`);   // after the timings are read: wait until the shader count is still for 3 s (idle-time warm-up compiles come late)
-  const out = { fcp: Math.round(p.fcp), lcp: Math.round(p.lcp), lcpEl: p.lcpEl, cls: +p.cls.toFixed(3), tbt: Math.round(p.lt.reduce((a, d) => a + Math.max(0, d - 50), 0)), longTasks: p.lt.length, KB, reqs: n, links: gl.links, compiles: gl.compiles, errors: b.logs.length };
-  if (b.logs.length) out.errorText = b.logs.slice(0, 3);
+  const nav = await b.ev(`performance.getEntriesByType('navigation')[0].toJSON()`), rs = nav.responseStart, dns = Math.round(nav.domainLookupStart - nav.fetchStart);
+  const out = { fcp: Math.round(p.fcp), lcp: Math.round(p.lcp), dns, fcpRs: Math.round(p.fcp - rs), lcpRs: Math.round(p.lcp - rs), lcpEl: p.lcpEl, cls: +p.cls.toFixed(3), tbt: Math.round(p.lt.reduce((a, d) => a + Math.max(0, d - 50), 0)), longTasks: p.lt.length, KB, reqs: n, links: gl.links, compiles: gl.compiles, errors: b.logs.length - favErr };
+  if (out.errors > 0) out.errorText = b.logs.filter((t) => !/favicon/.test(t)).slice(0, 3);
   await b.close();
   return out;
 }

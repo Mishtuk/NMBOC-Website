@@ -17,13 +17,17 @@ for (const path of paths.length ? paths : ['/']) {
   await b.cdp('Page.addScriptToEvaluateOnNewDocument', { source: probe });
   if (Number(cpu) > 1) await b.cdp('Emulation.setCPUThrottlingRate', { rate: Number(cpu) });
   if (net === '4g') await b.cdp('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 750 * 1024 / 8 });
+  let fav = new Set(), favErr = 0;
+  b.handlers.push((m) => { if (m.method === 'Network.requestWillBeSent' && m.params.request.url.endsWith('/favicon.ico')) fav.add(m.params.requestId); if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error' && (m.params.entry.url || '').endsWith('/favicon.ico')) favErr++; });
+  await b.goto(base + '/robots.txt', { width: w, height: h, dpr: 2 }).catch(() => {});   // warm the cold profile before the timed load
   let bytes = 0, reqs = 0;
-  b.handlers.push((m) => { if (m.method === 'Network.loadingFinished') { bytes += m.params.encodedDataLength; reqs++; } });
+  b.handlers.push((m) => { if (m.method === 'Network.loadingFinished' && !fav.has(m.params.requestId)) { bytes += m.params.encodedDataLength; reqs++; } });
   await b.goto(base + path, { width: w, height: h, dpr: 2 });
   const loadAt = await b.ev('Math.round(performance.now())');
   await b.sleep(Number(wait));
   const p = await b.ev('window.__p');
+  const nav = await b.ev(`performance.getEntriesByType('navigation')[0].toJSON()`), rs = nav.responseStart, dns = Math.round(nav.domainLookupStart - nav.fetchStart);
   const tbt = p.lt.reduce((a, [, d]) => a + Math.max(0, d - 50), 0);
-  console.log(JSON.stringify({ path, size, cpu: Number(cpu), net, load: loadAt, fcp: Math.round(p.fcp), lcp: Math.round(p.lcp), lcpEl: p.lcpEl, cls: +p.cls.toFixed(3), shifts: p.shifts, longTasks: p.lt.length, lt: JSON.stringify(p.lt), tbt, KB: Math.round(bytes / 1024), reqs, errors: b.logs }));
+  console.log(JSON.stringify({ path, size, cpu: Number(cpu), net, load: loadAt, fcp: Math.round(p.fcp), lcp: Math.round(p.lcp), dns, fcpRs: Math.round(p.fcp - rs), lcpRs: Math.round(p.lcp - rs), lcpEl: p.lcpEl, cls: +p.cls.toFixed(3), shifts: p.shifts, longTasks: p.lt.length, lt: JSON.stringify(p.lt), tbt, KB: Math.round(bytes / 1024), reqs, errors: b.logs.length - favErr }));
   await b.close();
 }
