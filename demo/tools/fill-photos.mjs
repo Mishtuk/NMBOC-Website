@@ -350,7 +350,7 @@ export function renderJobCards(body, { root, warn, media, jobs }) {
   if (n > 0) rows = rows.slice(0, n);
   const by = new Map(media.map((e) => [e.slug, e]));
   const desc = a.desc === true;
-  return `<ul class="jobcards">${rows.map((r, i) => jobCard(r, { root, warn, by, jobs, sizes: !desc ? '(min-width: 820px) 40vw, 100vw' : i ? JOB_SIZES : JOB_LEAD, box: desc && !i ? 16 / 9 : 4 / 3 })).join('\n')}</ul>`;   // Home's first card is the two-column lead (r9 B3 note: it loaded the 480 w file)
+  return `<ul class="jobcards">${rows.map((r, i) => jobCard(r, { root, warn, by, jobs, sizes: !desc ? '(max-width: 639px) 192px, (max-width: 1099px) 56vw, 400px' : i ? JOB_SIZES : JOB_LEAD, box: desc && !i ? 16 / 9 : 4 / 3 })).join('\n')}</ul>`;   // Home's first card is the two-column lead (r9 B3 note: it loaded the 480 w file)
 }
 // [[jobwall]] -> the Projects job wall (r9 H12): every job in joblog.json as the shared job card, newest first. The first card is the lead
 // (.jw-lead: Home's lead, the cover over both columns from 640 px with the words under it, so 17 jobs fill 18 cells with no short row). Each card carries its
