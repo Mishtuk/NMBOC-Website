@@ -476,3 +476,16 @@ Look noise floor (same code, two runs): every shot 0 % except home-p4 0.02 %, ho
 | L596 | D3 | verifier | O301 look-diff all 12 shots vs look-base | - | max 0.026 % over tol (home pages, not Tour); all 4 Tour shots 0 % | guard-ok |
 | L597 | D3 | verifier | O301 node --test; phone phases 1-7 panel photo (img loads, srcset, w/h, alt, data-slides-cap), normal + reduced motion | - | 429/0; all 7 phases ok both modes, cls <0.0004, no errors | guard-ok |
 | L598 | D3 | boss | O301 gate decision: phone 3d median, reqs/KB before 3D, guards | 3d 10635 ms (builder HEAD) / 12062 (verifier HEAD); 63 reqs, 1213 KB | 8153 / 9373 ms (-22 %); 56 reqs, 677 KB; FCP/LCP better, CLS 0; look-diff Tour 0 %; 429/0 | KEEP |
+| L599 | D302 | builder | O302 tex-hash all 53 keys vs HEAD | HEAD set (.work/perf/o302-tex-head.json) | all identical; light clear bg 2139dfed1f56 | pass |
+| L600 | D302 | builder | O302 light clear sky x4, x5 alternated, 2 runs (o302-sky.mjs) | med 382 / 390 ms | med 302 / 310 ms (-21 % / -20.5 %), bg sha1 equal | pass |
+| L601 | D302 | builder | O302 Tour liveMs, 6 interleaved pairs, bench --quick --only=3d | med 5124 | med 5274 (+2.9 %) | pass (<= +5 %) |
+| L602 | D302 | builder | O302 look-diff Tour A1/A4/A7/E/dark vs look-base | - | all 0 %, mean 0 | guard-ok |
+| L603 | D302 | builder | O302 flicker.mjs | blink mean 57 (L565) | blink mean 58 | guard-ok |
+| L604 | D302 | builder | O302 node --test (tour-stills.json hash bump, pixels identical) | 428/1 (stills hash) | 429/0 | guard-ok |
+| L605 | D302 | verifier | O302 tex-hash --compare o302-tex-head.json | HEAD set, 53 keys | all 53 identical; sky.light.clear.bg 2139dfed1f56 | pass |
+| L606 | D302 | verifier | O302 light clear sky x4, x5 alternated, 2 runs (o302-sky.mjs) | med 386 / 392 ms | med 304 / 311 ms (-21.2 % / -20.7 %), bg sha1 equal | pass (marginal) |
+| L607 | D302 | verifier | O302 bench --quick --only=3d x2 vs bench-cur (bench-try.json) | tour liveMs 4820 | 4768 / 5424 (noise +-1.5 s; gl calls/tris equal); home scrollSlow p99 flag is Home, untouched file | pass |
+| L608 | D302 | verifier | O302 look-diff all 12 shots | - | all 0 %, home-p7 0.001 % (Home, noise) | guard-ok |
+| L609 | D302 | verifier | O302 flicker.mjs | blink mean 57 | blink mean 57.8 | guard-ok |
+| L610 | D302 | verifier | O302 node --test | - | 429/0 | guard-ok |
+| L611 | D302 | boss | O302 gate decision: sky x4 med 382-392 -> 302-311 ms (-20.5..-21.2 %, 4 runs), tex-hash 53/53 + bg 2139dfed1f56 equal, Tour live noise, guards clean | sky ~388 ms | ~307 ms | KEEP |

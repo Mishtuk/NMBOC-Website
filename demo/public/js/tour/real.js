@@ -450,11 +450,13 @@ const sph = (r, fn) => {
  *  blue-hour dusk in the dark theme; without it the HQ keeps the overcast of its own photos. */
 // Blurred draw with wrap neighbours: the +-W copies only matter within 3 sigma of the seam, so clip them to those strips (same pixels).
 // In bands of `band` rows, a yield after each (the blur reads past the clip: same pixels).
-function* wrapBlur(x, img, sg, band = img.height) {
+function* wrapBlur(x, img, sg, band = img.height, A = 0, B = img.height) {
   const g = Math.ceil(3 * sg + 2), W = img.width;
   yield true;   // heavy steps next: start them in a task of their own
   for (let y = 0; y < img.height; y += band) {
-    for (const [ox, X] of [[-W, 0], [0, 0], [W, W - g]]) { x.save(); x.beginPath(); x.rect(X, y, ox ? g : W, Math.min(band, img.height - y)); x.clip(); x.drawImage(img, ox, 0); x.restore(); }
+    const y0 = Math.max(y, A), y1 = Math.min(y + band, B, img.height);
+    if (y1 <= y0) continue;   // rows outside [A, B) are transparent in the layer: nothing to draw
+    for (const [ox, X] of [[-W, 0], [0, 0], [W, W - g]]) { x.save(); x.beginPath(); x.rect(X, y0, ox ? g : W, y1 - y0); x.clip(); x.drawImage(img, ox, 0); x.restore(); }
     yield fl(x);
   }
 }
@@ -497,10 +499,12 @@ function* sky(renderer, sunDir, dark = false, clear = false) {
   if (clear && !dark) {
     // fair-weather cumulus: sparse flat-based puffs low over the horizon (white tops, a soft blue-grey base), blue sky between
     const layer = cv(W, H), lx = layer.getContext('2d');
+    let lo = H, hi = 0;   // rows the clouds reach
     for (let i = 0; i < 34; i++) {   // r10: fewer and a little higher (was 70 from 4 degrees up: the low sky read white, not blue)
       const el = 7 + Math.pow(rand(), 1.3) * 30, cx = rand() * W, cy = H * (0.5 - el / 180), sc = (0.5 + rand()) * (1.2 - el / 60) * K;
       for (let j = 0; j < 7; j++) {
         const dx = (rand() - 0.5) * 220 * sc, dy = -rand() * 30 * sc, r = (26 + rand() * 34) * sc;
+        lo = Math.max(0, Math.min(lo, cy + dy - r)); hi = Math.min(H, Math.max(hi, cy + dy + r));
         for (const ox of [-W, 0, W]) {
           lx.globalAlpha = 0.5; lx.fillStyle = '#c3cfdc'; lx.beginPath(); lx.ellipse(cx + dx + ox, cy + dy + r * 0.25, r * 1.5, r * 0.55, 0, 0, Math.PI * 2); lx.fill();
           lx.globalAlpha = 0.75; lx.fillStyle = '#fbfcfd'; lx.beginPath(); lx.ellipse(cx + dx + ox, cy + dy - r * 0.2, r * 1.3, r * 0.75, 0, 0, Math.PI * 2); lx.fill();
@@ -510,7 +514,7 @@ function* sky(renderer, sunDir, dark = false, clear = false) {
     }
     lx.globalAlpha = 1;
     x0.filter = 'blur(6px)';
-    yield* wrapBlur(x0, layer, 6, BAND);
+    yield* wrapBlur(x0, layer, 6, BAND, Math.floor(lo) - 40, Math.ceil(hi) + 40);   // margin 40 > blur reach 20
     x0.filter = 'none';
   }
   if (!dark && !clear) {
