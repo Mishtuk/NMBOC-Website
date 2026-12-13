@@ -10,6 +10,9 @@ import * as A from '../public/js/tour/buildings/anchor.js';
 import * as B from '../public/js/tour/buildings/inline.js';
 import * as C from '../public/js/tour/buildings/pad.js';
 import * as D from '../public/js/tour/buildings/hq.js';
+import * as E from '../public/js/tour/buildings/sunnyside.js';
+import * as F from '../public/js/tour/buildings/oceancity.js';
+import * as G from '../public/js/tour/buildings/statenisland.js';
 
 const EXPECT = {
   'A photo=true fine=true': 'dfa6bb54c1e9a795',
@@ -28,6 +31,18 @@ const EXPECT = {
   'D photo=true fine=false': '5aad0576e1a55309',
   'D photo=false fine=true': '9626951af8c99a56',
   'D photo=false fine=false': '5aad0576e1a55309',
+  'E photo=true fine=true': 'e61c4713979194e0',
+  'E photo=true fine=false': '1db4cc76e991440d',
+  'E photo=false fine=true': 'e61c4713979194e0',
+  'E photo=false fine=false': '1db4cc76e991440d',
+  'F photo=true fine=true': '56ad0758b8fda872',
+  'F photo=true fine=false': '4350b911ab259f42',
+  'F photo=false fine=true': '56ad0758b8fda872',
+  'F photo=false fine=false': '4350b911ab259f42',
+  'G photo=true fine=true': 'd1bf3cf10f177973',
+  'G photo=true fine=false': 'b6674613f659ec53',
+  'G photo=false fine=true': 'd1bf3cf10f177973',
+  'G photo=false fine=false': 'b6674613f659ec53',
 };
 
 function hash(res) {
@@ -45,7 +60,7 @@ function hash(res) {
   return h.digest('hex').slice(0, 16);
 }
 
-const mods = { A, B, C, D };
+const mods = { A, B, C, D, E, F, G };   // E-G recorded at HEAD 3a28782 (3D round, order 2)
 const got = {};
 for (const [id, mod] of Object.entries(mods)) for (const photo of [true, false]) for (const fine of [true, false]) {
   const name = `${id} photo=${photo} fine=${fine}`;
