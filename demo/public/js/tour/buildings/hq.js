@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, lightPole } from './common.js';
-import { blockTex, ribbedTex, stoneTex, concreteTex, asphaltTex, grassTex, membraneTex, doorTex, chainTex, twigTex, blobTex, aoTex, farmTex, foamTex, weather, std } from '../real.js';
+import { blockTex, ribbedTex, stoneTex, concreteTex, asphaltTex, grassTex, membraneTex, doorTex, chainTex, twigTex, blobTex, aoTex, farmTex, foamTex, weather, std, drain } from '../real.js';
 
 const YAW = (20 * Math.PI) / 180;
 const rot = ([x, y, z]) => [x * Math.cos(YAW) + z * Math.sin(YAW), y, -x * Math.sin(YAW) + z * Math.cos(YAW)];
@@ -351,7 +351,9 @@ export function entryGlow(b, p, x, z, w, top, { d = 3, y0 = 0.15, ry = 0, m = 1,
   b.push({ p, m: 'r_glow', e: false, s: false, a: 'fade', vcol: true }, g.rotateY(ry).translate(x, 0, z));
 }
 
-export function build(b) {
+export const build = (b) => drain(buildG(b));
+/** build() a section (a car, a tree) per step: Stage.warm runs it in tasks of about 40 ms. */
+export function* buildG(b) {
   const p = 0;   // shown in every phase (as built)
   const r = rng(11), tr = rng(77);
   // the kit's own pieces (cars, rooftop units, light poles) ask for palette keys: map them to this building's materials
@@ -469,7 +471,8 @@ export function build(b) {
     const [x4, z4] = on(dir, wall, u, 0.24);
     entryGlow(b, p, x4, z4, 3.3, 4.4, { ry, m: 0.05, d: 2.6, y0: 0.07 });   // r10b: the entry's lights are on (inside the surround's reveal)
   };
-  arch('S', bz1 + 0.2, -25.2); arch('S', bz1 + 0.2, 25.7); arch('S', pz1, 0.5); arch('W', px0, 15.8); arch('E', px1, 14.9);
+  yield;
+  for (const a of [['S', bz1 + 0.2, -25.2], ['S', bz1 + 0.2, 25.7], ['S', pz1, 0.5], ['W', px0, 15.8], ['E', px1, 14.9]]) { arch(...a); yield; }
 
   // tall narrow windows in pairs, downspouts about every 12 m, small wall lights under the parapet
   for (const u of [-33.3, -30.6, -21]) win('S', bz1 + 0.2, u, { w: 0.75, h: 1.6, y: 1.1 });
@@ -482,6 +485,7 @@ export function build(b) {
   for (const u of [-34, -24, 24, 34]) pack('S', bz1 + 0.2, u);
   for (const u of [-12, 0.5, 13]) pack('S', pz1, u);
 
+  yield;
   // ----- rear (yard) wall: dock doors at truck-bed height with dark seals, dock plates, bumpers, bollards; two drive-in doors -----
   const seal = { p, m: 'r_seal', e: false, s: false };
   const foam = (o, w, h, d, x, y, z) => {   // a bevelled foam pad: an extruded rounded section, base on y, centred on (x, z)
@@ -526,6 +530,7 @@ export function build(b) {
   b.box({ p, m: 'r_white' }, 3.0, 1.4, 0.1, -9.8, 4.5, bz0 - 0.05);
   decal(2.5, 1.37, -9.8, 5.2, bz0 - 0.11, Math.PI, 0);
 
+  yield;
   // roof equipment at the spec's positions: 15 packaged units (warm grey, one condenser fan; four turned along z), round
   // exhaust fans, two small curb fans on pipe sleepers, two blank curbs, the red-orange hatch, vent stacks and flues, a
   // grid of pitch pockets and some loose pipe and a ladder lying on the east section
@@ -556,6 +561,7 @@ export function build(b) {
   // roof access hatch rails and a safety post on the west section
   for (const z of [-19.4, -17.8]) b.box({ p, m: 'r_yellow', e: false, s: false, a: 'drop' }, 0.05, 1.0, 0.05, 22.2, H + 0.06, z);
 
+  yield;
   // ===== blue gable building: ribbed metal, stone wainscot, white trim, light grey metal roof =====
   const gx0 = 38.2, gx1 = 57.7, gz0 = -23.7, gz1 = 23;   // 19.5 m wide, 1.7 m off the bar
   const gc = (gx0 + gx1) / 2, gw = gx1 - gx0, gl = gz1 - gz0, gzc = (gz0 + gz1) / 2;
@@ -598,6 +604,7 @@ export function build(b) {
     b.box(trimW, 0.14, 4.0, 0.16, gc + dx - 1.85, 0, gz0 - 0.1); b.box(trimW, 0.14, 4.0, 0.16, gc + dx + 1.85, 0, gz0 - 0.1); b.box(trimW, 3.84, 0.14, 0.16, gc + dx, 3.9, gz0 - 0.1);
   }
 
+  yield;
   // ===== ground: streets, lot, walks, curbs (the lawn is the stage's ground plane) =====
   const slab = (m, x0, z0, x1, z1, h = 0.04) => b.box({ p, m, s: false, e: false, a: 'fade' }, x1 - x0, h, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2);
   const RX0 = 70.4, RX1 = 80.3, RZ0 = 57, RZ1 = 66, CR = 11;   // east and south streets, curved corner
@@ -651,6 +658,7 @@ export function build(b) {
   manhole(12, 60.2, 'r_mhR', 'r_mh', 0.45, 0.4, 0.04); manhole(-14, 62.5, 'r_mhR', 'r_mh', 0.45, 0.4, 0.04);   // street: a cast-iron lid in a dark ring
   manhole(14, 50.5, 'r_mhC', 'r_mh', 0.6, 0.45, 0);   // front lawn: a lid in a concrete collar
 
+  yield;
   // paint: 60-degree stalls (both rows lean with the westbound aisle), hatched access aisles, arrows, the exit stop bar
   const paint = { p, m: 'stripe' };
   const W = 2.75 / Math.sin(Math.PI / 3), TAN = Math.tan(Math.PI / 6), LEN = 6 / Math.cos(Math.PI / 6) - 0.5;
@@ -695,12 +703,14 @@ export function build(b) {
   const park = (x, z, ry, paintKey, kind) => b.car({ p, a: 'drop' }, x + (r() - 0.5) * 0.5, z + (r() - 0.5) * 0.5, ry + (r() - 0.5) * 0.087, paintKey, kind);   // yaw +-2.5 deg, offset +-0.25 m
   for (const s of slots) {
     const f = s.row === rows[1] && front[s.i];
-    if (f) { park(s.x, s.z, s.ry, f[0], f[1]); continue; }
+    if (f) { park(s.x, s.z, s.ry, f[0], f[1]); yield; continue; }
     if (s.taken || (ada.has(s) && r() < 0.7)) continue;
     if (r() > 0.78 - Math.abs(s.x - 2) / 120) continue;
     park(s.x, s.z, s.ry, bodies[Math.floor(r() * bodies.length)], KINDS[Math.floor(r() * KINDS.length)]);
+    yield;   // a step per car
   }
 
+  yield;
   // ===== work yard: chain-link fence line, the fleet nose-in along the north edge, storage on the west =====
   const post = { p, m: 'r_steel', e: false };
   const fence = (x0, z0, x1, z1) => {   // posts every 3 m, top and bottom rail, alpha-cut diamond mesh (not a solid wall)
@@ -732,7 +742,8 @@ export function build(b) {
   const FR = YZ0 + 3.9;
   truck(-21.5, FR, 0); truck(-18, FR, 0); truck(-14.5, FR, 0, 'r_bluepaint');
   for (const x of [-11, -8, -5, -2, 1, 4.5, 7.5]) van(x, FR + 0.6, 0);
-  for (const x of [15, 18, 23, 26, 29, 35, 38, 44, 47.5, 51, 54.5]) park(x, FR + 1, Math.PI, bodies[Math.floor(r() * bodies.length)], KINDS[Math.floor(r() * KINDS.length)]);
+  yield;
+  for (const x of [15, 18, 23, 26, 29, 35, 38, 44, 47.5, 51, 54.5]) { park(x, FR + 1, Math.PI, bodies[Math.floor(r() * bodies.length)], KINDS[Math.floor(r() * KINDS.length)]); yield; }
   // more of the fleet backed up to the building
   truck(-27, bz0 - 6, 0); truck(-23.5, bz0 - 6, 0); van(-19.5, bz0 - 5.5, 0);
   // storage on the yard's west edge: containers and material stacks; sheds outside the fence's north-west corner
@@ -742,6 +753,7 @@ export function build(b) {
   for (const [x, z, h] of [[-40, -46, 1.2], [-40, -40, 0.8], [-40.5, -31, 1.4], [-40, -24, 0.9]]) store('r_duct', 2.6, h, 4, x, z);
   store('r_wood', 3, 3, 9, -34, -61); store('r_wood', 3, 3, 9, -26, -61); store('r_conc', 4, 1.2, 6, -30, -61);
 
+  yield;
   // light poles on the lot's south edge and along the yard fence
   for (const x of [-20, 14, 42]) lightPole(b, p, x, SZ + 1, 8);
   for (const x of [-10, 30]) lightPole(b, p, x, FZ - 1, 8);
@@ -765,6 +777,7 @@ export function build(b) {
   b.cyl({ p, m: 'r_white', e: false }, 0.16, 0.08, 66.8, 0.62, 22, 'y', 10);
   b.cyl({ p, m: 'r_red', e: false }, 0.06, 0.4, 66.8, 0.4, 22, 'x', 8);
 
+  yield;
   // trees (photos 100711 / 100736, Earth 9/2025): 15 to 17 m shade trees with a low fork and a tapered branching skeleton (6 levels, each
   // limb two bent sub-segments narrowing to 0.7 of its base). r9 M6: in leaf, the crown is a mass of smooth lumps set on the ends of the
   // third and fourth order limbs, so it follows the skeleton, is full from every side and has no alpha cards (those were pale, see-through
@@ -851,7 +864,7 @@ export function build(b) {
     lump(LEAF, cen[0], cen[1] - 0.02 * H, cen[2], 0.21 * H, 0.16 * H, cen, R, hex);   // a core mass: no daylight straight through the middle
     twigCards(x, 0.62 * H, z, 0.4 * H, 0.33 * H, cards, k * 1.0);
   };
-  bigTree(-43, 14, 6.5); bigTree(-20.7, 20.5, 6, '#465f31'); bigTree(22, 20.5, 6, '#536a35');   // r10 owner: smaller trees, at the roof line (were 15 to 17 m), each on its own lawn: one stood in the lot's stalls, one on its kerb, one over the west walk
+  yield; bigTree(-43, 14, 6.5); yield; bigTree(-20.7, 20.5, 6, '#465f31'); yield; bigTree(22, 20.5, 6, '#536a35'); yield;   // r10 owner: smaller trees, at the roof line (were 15 to 17 m), each on its own lawn: one stood in the lot's stalls, one on its kerb, one over the west walk
   const young = (x, z) => {
     seg([x, 0, z], [x, 2.2, z], 0.05, 0.035, 'r_birch');   // staked sapling: a trunk and four or five tapered whips, each ending in a small tuft of leaves
     const n = 4 + (tr() < 0.5 ? 1 : 0), a0 = tr() * 6.2832, cen = [x, 3.3, z];
@@ -873,6 +886,7 @@ export function build(b) {
   [-30, -18, -6, 8, 20, 32, 44, 56].forEach((x, i) => young(x, i % 2 ? 52 : 48.5));
   for (const z of [-19, -10, -1, 8, 17]) young(65, z);
   young(56.5, 41); young(61, 47.5);
+  yield;
   // r9 M26: a spruce is a stack of drooping bough skirts, not three cones: each tier a fan from the stem out to a jagged rim (long boughs
   // and short ones in turn, the long ones hanging lower), smooth-shaded, dark at the stem and under the tier above, lighter at the tips,
   // closed underneath by a dark cap. tiers x 4 x segs triangles.
@@ -904,12 +918,14 @@ export function build(b) {
   for (const [x, z, h] of [[-55, -30, 9], [-57, -22, 11], [-54, -14, 8], [-58, -6, 10], [-55, 2, 9], [-57, 10, 11], [-54, 18, 8], [-56, -38, 10], [-58, -46, 9]]) pine(x, z, h * 0.7);   // r10 owner: smaller
 
 
+  yield;
   // ===== context beyond the lot: farmland, a dark tree line, neighbouring warehouses (the model is not on an endless carpet) =====
   const cx0 = 10, cz0 = 0;
   // r10: no farmland ring any more (a round change of ground 100 m out): the lawn is one piece of land to the horizon (stage ground plane)
   const ts = rng(5);
   const FAR = { p, m: 'r_crown', e: false, s: false, a: 'fade', vcol: true };
   for (let i = 0; i < 230; i++) {   // tree line 250 to 400 m out, in clumps with gaps
+    if (i % 23 === 0) yield;
     const a = ts() * Math.PI * 2, d = 250 + ts() * 150;
     if (Math.sin(a * 5 + 1) + Math.sin(a * 11) * 0.5 < -0.6) continue;   // gaps
     const tx = cx0 + Math.cos(a) * d, tz = cz0 + Math.sin(a) * d, th = 5 + ts() * 3.5, conifer = ts() < 0.34;
@@ -932,6 +948,7 @@ export function build(b) {
     for (let k = 0; k < 3; k++) { const u = (k - 1) * 9; ax ? b.box({ p, m: 'r_dark', e: false, s: false, a: 'fade' }, 0.3, 3.2, 3, x + sg * (w / 2), 0, z + u) : b.box({ p, m: 'r_dark', e: false, s: false, a: 'fade' }, 3, 3.2, 0.3, x + u, 0, z + sg * (d / 2)); }
   }
 
+  yield;
   // people for scale: a few standing figures (1.75 m, dark clothes) near the entries
   const person = (x, z, ry, tall = 1) => {
     const f = (m, e) => ({ p, m, e: false, s: false, a: 'drop', ...e });
@@ -984,15 +1001,18 @@ export function build(b) {
     .contact(p, gc, gzc, gw, gl, 0, 3);
 
   // logos: one mesh with the shared texture, riding on a white-painted group (its phase, motion and fade)
-  const finish = b.finish.bind(b);
-  b.finish = () => {
-    const res = finish();
+  // (b.finish() runs this too: Builder.finish drains this.finishG)
+  const finishG = b.finishG.bind(b);
+  b.finishG = function* () {
+    const res = yield* finishG();
     const host = res.groups.find((g) => g.mat === 'r_white');
     if (!host || !decals.length) return res;
+    yield;
     const mat = new THREE.MeshStandardMaterial({ map: logoTexture(), roughness: 0.7, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const mesh = new THREE.Mesh(mergeGeometries(decals, false), mat);
     mesh.onBeforeRender = () => { const m = host.mesh.material; if (m) mat.opacity = m.opacity; };
     host.mesh.add(mesh);
+    yield;
     host.mesh.add(christmas({ FX, FZ: FZ2, FH, wreath: [gc, 3.5, gz1 + pd + 0.02] }));
     return res;
   };

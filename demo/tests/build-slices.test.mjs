@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { Builder } from '../public/js/tour/kit.js';
+import { drain } from '../public/js/tour/real.js';
 import * as A from '../public/js/tour/buildings/anchor.js';
 import * as B from '../public/js/tour/buildings/inline.js';
 import * as C from '../public/js/tour/buildings/pad.js';
@@ -52,7 +53,7 @@ for (const [id, mod] of Object.entries(mods)) for (const photo of [true, false])
     const b = new Builder();
     b.fine = fine; b.photo = photo;
     mod.build(b);
-    got[name] = hash(Builder.prototype.finish.call(b));   // D's own finish adds a logo mesh (needs a DOM canvas); the merge it wraps is this one
+    got[name] = hash(drain(Builder.prototype.finishG.call(b)));   // D's own finishG adds a logo mesh (needs a DOM canvas); the merge it wraps is this one
     if (process.env.HASH_RECORD) console.log(`  '${name}': '${got[name]}',`);
     else assert.equal(got[name], EXPECT[name]);
   });
@@ -66,4 +67,32 @@ test('A and B built step by step, interleaved, match their one-task builds', () 
   while (!ra || !rb) { if (!ra) { const r = ga.next(); if (r.done) ra = r.value; } if (!rb) { const r = gb.next(); if (r.done) rb = r.value; } }
   assert.equal(hash(ra), EXPECT['A photo=true fine=true']);
   assert.equal(hash(rb), EXPECT['B photo=true fine=true']);
+});
+
+// D104: hq.js's finish wrapper hangs the logo decals and the christmas decorations on the r_white group. Run the way Stage.warm
+// runs it (buildG, then the instance's finishG), with a stub DOM, and hash every mesh and line it adds (recorded at HEAD 438614b).
+const hashObj = (root) => {
+  const h = createHash('sha256');
+  root.traverse((o) => {
+    if (!o.geometry) return;
+    h.update(`|${o.type}|${JSON.stringify(o.userData)}|`);
+    for (const k of ['position', 'normal', 'color', 'uv']) {
+      const a = o.geometry.attributes[k];
+      h.update(k);
+      if (a) h.update(new Uint8Array(a.array.buffer, a.array.byteOffset, a.array.byteLength));
+    }
+    if (o.geometry.index) h.update(new Uint8Array(o.geometry.index.array.buffer, o.geometry.index.array.byteOffset, o.geometry.index.array.byteLength));
+  });
+  return h.digest('hex').slice(0, 16);
+};
+test('D finish wrapper: logo decals and christmas decorations identical to HEAD', () => {
+  globalThis.document ??= { documentElement: { dataset: {} }, createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) };
+  globalThis.Image ??= class {};
+  const b = new Builder(); b.photo = true; b.fine = true;
+  const res = drain((function* () { yield* D.buildG(b); return yield* b.finishG(); })());
+  const host = res.groups.find((g) => g.mat === 'r_white');
+  const xmas = host.mesh.children.find((o) => o.userData.seasons);
+  assert.deepEqual(xmas.userData.seasons, ['christmas']);
+  assert.equal(hash(res), EXPECT['D photo=true fine=true']);
+  assert.equal(hashObj(host.mesh), '69f745f3304a2b84');
 });

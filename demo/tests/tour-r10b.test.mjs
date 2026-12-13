@@ -17,6 +17,6 @@ test('r10b: no tree stands on a storefront walk or a street sidewalk', () => {
   for (const f of ['sunnyside', 'oceancity']) assert.ok(!/b\.tree\(/.test(read(f)), `${f}: no street trees in the sidewalk`);
   assert.ok(!/b\.tree\(\{ p: 6 \}, x, 3\.6,/.test(read('anchor')), 'anchor: none on the storefront walk (z 0 to 5)');
   assert.ok(!/b\.tree\(\{ p \}, x, 1\.25,/.test(read('statenisland')), 'staten island: shrubs, not trees, in the walk beds');
-  assert.match(hq(), /bigTree\(-43, 14, 6\.5\); bigTree\(-20\.7, 20\.5, 6,/, 'hq: shade trees on the lawns, at the roof line');
+  assert.match(hq(), /bigTree\(-43, 14, 6\.5\);( yield;)? bigTree\(-20\.7, 20\.5, 6,/, 'hq: shade trees on the lawns, at the roof line');
   function hq() { return read('hq'); }
 });
