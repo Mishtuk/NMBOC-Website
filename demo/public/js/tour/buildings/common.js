@@ -60,7 +60,7 @@ export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 
  *  door [x, z]; near / far: distances (m) for those shares. Body colours by real paint shares. */
 const KINDS = ['sedan', 'sedan2', 'suv', 'csuv', 'xsuv'];   // two sedan and three crossover shapes (kit.carReal)
 const RKINDS = ['sedan3', 'sedan3b', 'suv', 'csuv', 'xsuv'];   // retail lots: two notchback sedans and three crossovers
-export function park(b, p, r, slots, door, near = 12, far = 60, lod = 40, lod2 = Infinity) {   // beyond lod m: far model; beyond lod2: the aerial-only model
+export function* parkG(b, p, r, slots, door, near = 12, far = 60, lod = 40, lod2 = Infinity) {   // beyond lod m: far model; beyond lod2: the aerial-only model
   const real = !!b.remap;   // realistic build: lofted cars, real-world paint, far cars (beyond lod metres of the door) in the cheap model
   // US paint shares (white ~25 %, grey and silver ~30 %, black ~20 %, blue and red ~10 % each), tuned to the palette in theme.js
   const bodies = real ? [...Array(6).fill('rBlack'), ...Array(5).fill('rGrey'), ...Array(4).fill('rWhite'), ...Array(3).fill('rSilver'), ...Array(2).fill('rRed'), 'rNavy', 'rSlate'] : ['wall', 'wall', 'wall', 'wall', 'wall', 'carSilver', 'carSilver', 'carSilver', 'carSilver', 'carSilver', 'carSilver',
@@ -76,18 +76,20 @@ export function park(b, p, r, slots, door, near = 12, far = 60, lod = 40, lod2 =
       b.car({ p, a: 'drop' }, ...a, d > lod2 ? 2 : d > lod ? 1 : 0);
     }
     else b.car({ p, a: 'drop' }, s.x, s.z, s.ry, bodies[Math.floor(r() * bodies.length)]);
+    yield;   // a step per car (Stage.warm slices the build)
   }
 }
 
 /** r9 M13: the open stores next door have customers in every phase. Parks `n` cars (far model, phase 0) in `slots`, nearest `door` first
  *  with a few gaps, and marks those stalls taken so opening day's cars park round them. */
-export function regulars(b, r, slots, door, n) {
+export function* regularsG(b, r, slots, door, n) {
   const near = slots.filter((s) => !s.taken).sort((u, v) => Math.hypot(u.x - door[0], u.z - door[1]) - Math.hypot(v.x - door[0], v.z - door[1]));
   const bodies = ['rWhite', 'rGrey', 'rBlack'];   // three paints: each paint and phase range is one more draw call
   for (let i = 0; i < near.length && n > 0; i++) {
     if (r() < 0.45) continue;
     const s = near[i]; s.taken = true; n--;
     b.car({ p: 0, a: 'drop' }, s.x + (r() - 0.5) * 0.4, s.z + (r() - 0.5) * 0.4, s.ry + (r() - 0.5) * 0.08, bodies[Math.floor(r() * bodies.length)], RKINDS[Math.floor(r() * RKINDS.length)], 1);
+    yield;
   }
 }
 

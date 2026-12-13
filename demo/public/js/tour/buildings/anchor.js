@@ -1,8 +1,9 @@
 // A. Anchor store in a shopping centre: ~25,000 sq ft box (50 x 46 m), tall parapet entry, dimmed neighbours, parking.
 // Units are metres. The storefront faces +z; the box spans x -25..25, z -46..0.
-import { rng, bay, park, reserve, regulars, lightPole } from './common.js';
+import { rng, bay, parkG, reserve, regularsG, lightPole } from './common.js';
 import { excavator, crane, pickup, boxTruck, toilet, crew, pallet, fence, hung, mullions, signBand, pile, board } from './site.js';
 import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, aoStrip, footRect, person, bed, farContext, streets, roofCap, entryGlow } from './retail.js';
+import { drain } from '../real.js';
 
 export const config = {
   target: [0, 1, -12],
@@ -32,7 +33,9 @@ export function storefront() {
   return s;
 }
 
-export function build(b) {
+export const build = (b) => drain(buildG(b));
+/** build() a section per step (Stage.warm runs it in tasks of about 40 ms; same order, same rng calls). */
+export function* buildG(b) {
   const W = 25, D = -46, H = 8.9;
   const ctx = { e: false, s: false };
   const R = (s, r) => (b.photo ? r : s);   // the drawn model's palette key, or the realistic material
@@ -63,6 +66,7 @@ export function build(b) {
   }
   for (const sx of [-1, 1]) b.box({ p: 0, m: 'concrete', s: false }, 59, 0.15, 0.4, sx * 34.5, 0, 60.6);   // far curb, open at the spine
 
+  yield;
   // ---- 1 Site and demolition ----
   b.box({ p: [1, 1], m: 'earth', e: false, s: false, a: 'fade' }, 52, 0.06, 48, 0, 0, -23);
   b.wall({ p: [1, 1], m: C1 }, -W, D, W, D, 0.45, 0.6);
@@ -109,6 +113,7 @@ export function build(b) {
   }
   b.box({ p: [1, 4], m: R('steel', 'r_pine') }, 2.6, 1.8, 6.8, 33, 0, 8.5, Math.PI / 2);   // dumpster in the staging lane, clear of the stalls
 
+  yield;
   // ---- 2 Structure and framing ----
   b.box({ p: 2, m: 'concrete', s: false }, 50, 0.15, 46, 0, 0, -23);
   const wo = { p: 2, m: 'wall', solid: true };
@@ -191,6 +196,7 @@ export function build(b) {
   b.box({ p: [2, 4], m: R('accent', 'r_orange') }, 1.3, 0.15, 2.8, -12, 4.95, -16);
   for (const sz of [-1, 1]) b.box({ p: [2, 4], m: 'steel', e: false, fine: true }, 0.05, 1.0, 2.8, -12 + sz * 0.62, 5.1, -16);   // guard rails
 
+  yield;
   // ---- 3 MEP rough-in ----
   // rooftop units on curbs, one per ~360 m2 of sales floor: five 12.5 t units on the second bay from the rear, one 5 t
   // unit for the back of house; each centred between joists over its supply drop
@@ -253,6 +259,7 @@ export function build(b) {
   for (const x of [19, 20.2, 21.4]) b.cyl(ln3, 0.09, 8.6, x, 0.15, -45.5, 'y', 6);
   b.cyl(cond, 0.4, 1.7, 23.4, 0.15, -44.8, 'y', 12);
 
+  yield;
   // ---- 4 Close-in and finishes ----
   b.box({ p: 4, m: 'floor', e: false, s: false, a: 'fade' }, 49.3, 0.03, 45.3, 0, 0.15, -23);
   // r7 K2: "the roof deck closes the building in". In the orbit view the roof is closed all round and a cut-away over the sales
@@ -371,6 +378,7 @@ export function build(b) {
     b.box(lad, 0.8, 0.05, 0.04, -15, y, D - 1.12);
   }
 
+  yield;
   // ---- 5 Fixtures and storefront ----
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 17.6, 4.6, 0.12, 0, 0.15, 0.25);
   for (let x = -8.8; x <= 8.81; x += 2.2) b.box({ p: 5, m: R('line', 'r_frame'), e: false }, 0.12, 4.6, 0.2, x, 0.15, 0.3);
@@ -437,6 +445,7 @@ export function build(b) {
     b.box(LT5, 0.24, 0.24, 0.08, x + 0.35, 2.5, -4.6);
   }
 
+  yield;
   // ---- 6 Opening day ----
   const paint = { p: 6, m: 'stripe' };
   for (const [z, d] of [[8.5, 6], [26.65, 6.8], [44.95, 6.8]])   // zebra crossings on the walk line: fire lane and both aisles
@@ -458,8 +467,8 @@ export function build(b) {
     if (b.photo) for (const dy of [0.17, 0.33]) b.box({ p: 6, m: 'r_white', e: false, a: 'drop' }, dy > 0.2 ? 0.8 : 1.1, 0.06, 0.02, x, 1.15 + dy, zb + sd * 0.035);   // two light text bars
     b.box({ p: 6, m: 'duct', e: false, a: 'drop' }, 0.6, 0.95, 2.4, x, 0.05, zb + sd * 1.4);   // nested carts
   }
-  if (b.photo) for (const sx of [-1, 1]) regulars(b, rng(21 + sx), slots.filter((s) => s.x * sx > 34), [sx * 45, 3], 6);   // r9 M13: six cars at each open neighbour, phases 1 to 7
-  park(b, 6, rng(4), slots, [0, 3], 10, 62, 18, 32);
+  if (b.photo) for (const sx of [-1, 1]) yield* regularsG(b, rng(21 + sx), slots.filter((s) => s.x * sx > 34), [sx * 45, 3], 6);   // r9 M13: six cars at each open neighbour, phases 1 to 7
+  yield* parkG(b, 6, rng(4), slots, [0, 3], 10, 62, 18, 32);
   // the opening-day delivery: a box truck backed into the right dock
   if (b.photo) { boxTruck(b, 6, 3, D - 5.3, Math.PI); b.contact(6, 3, D - 5.3, 2.8, 9.8, 0, 0.8); }   // backed against the dock face, nose away from the wall
   else {
@@ -472,6 +481,7 @@ export function build(b) {
     for (const z of [D - 2.6, D - 3.9, D - 9.8]) b.pipe({ ...tk, m: 'line', s: false }, [1.85, 0.5, z], [4.15, 0.5, z], 0.5, 10);
     b.contact(6, 3, D - 6.3, 2.6, 9.8, 0, 0.8);
   }
+  yield;   // a step of its own: the build is sliced (Stage.warm)
   // trees: shade trees in the end caps and the far strip
   for (const x of [-61.6, 61.6]) for (const z of BAYS) b.tree({ p: 6, a: 'grow' }, x, z, 5, 'deciduous');   // outer end caps (r10b owner: smaller)
   for (const x of [-59, -47, -35, -23, -11, 11, 23, 35, 47, 59]) b.tree({ p: 6, a: 'grow' }, x, 65.5, 5.5, 'deciduous');   // far landscape strip: the lawn between the lot's kerb (z 60.8) and the street's sidewalk (z 71); r10b: smaller, clear of the kerb and the stalls
@@ -488,6 +498,7 @@ export function build(b) {
   }
   for (let x = -8.6; x <= 8.61; x += 0.4) b.box({ ...xmas, m: 'light' }, 0.1, 0.1, 0.1, x, 4.78, 4.16);
 
+  yield;
   // ---- 7 Ongoing care: the service van comes in down the spine and parks in the free stall nearest the door (never the
   // fire lane); the handyman walks down the row, over the crossing and in through the doors ----
   b.careVisit([[2.5, 66], [2.5, 36], [3.6, 29.8], [6.2, 27.6], [8.6, 25.6], [9.2, 23.4], [9.2, 20.4]],
@@ -504,9 +515,11 @@ export function build(b) {
     // r10b (owner: light under the banner at the main entrance): the canopy's soffit lights are on from opening day; the open neighbours' in every phase
     entryGlow(b, 6, 0, 0.7, 17, 4.85, { d: 3.9, lamps: 7, lz: 0.8 });   // just proud of the door leaves and their header
     for (const sx of [-1, 1]) entryGlow(b, 0, sx * 45, 0.32, 8, 3.65, { d: 2.6, lamps: 2, lz: 1.1 });   // at their doors, under the walkway canopy
+    yield;   // a step of its own: the build is sliced (Stage.warm)
     // dock side: bollards at the well and a shade under each dock light (r9 M30: the grime streaks under the scuppers read as grey pilasters, gone)
     for (const [x, z] of [[-4.6, D - 1.4], [15.2, D - 1.4], [-4.6, D - 7.6], [15.2, D - 7.6]]) b.cyl({ p: 5, m: 'r_yellow', e: false, a: 'drop' }, 0.13, 1.0, x, 0, z, 'y', 8);
     for (const x of DOCKS) aoStrip(b, 4, x + 1.55, D - 0.34, x + 1.95, D - 0.34, 3.7, 0, -2.6, 0);
+    yield;   // a step of its own: the build is sliced (Stage.warm)
     // crew, pickups, a portable toilet (above) and the material for each phase
     crew(b, [1, 1], [[10.5, -21, 3.4], [-8, -25, 1.2], [-2, -31, 0.3], [14, -31, 2.2], [-16, -14, 4.2], [20, -42, 1]]);
     pickup(b, [1, 5], 12, -56, Math.PI / 2, '#d9dadb'); pickup(b, [1, 5], -26, -56, -Math.PI / 2 + 0.2, '#3d4a63');
@@ -520,6 +533,7 @@ export function build(b) {
     pallet(b, [4, 4], -10, -14, Math.PI / 2, 'drywall'); pallet(b, [4, 4], 9, -24, 0.3, 'drywall'); pallet(b, [4, 4], 18, -12, -0.2, 'drywall');
     crew(b, [5, 5], [[-6, 7, 0.2], [5, 7.5, 3.1], [12, 4, 2], [-12, 5, 1], [-9, -10, 0.5, 0.2]]);
     pallet(b, [5, 5], -14, 9, 0.2, 'glass'); pallet(b, [5, 5], 14, 9.5, -0.3, 'glass');
+    yield;   // a step of its own: the build is sliced (Stage.warm)
     // r10: the centre stands on a street corner: its spine aisle runs out to the street in front, a lot aisle and the rear service lane to the side street
     farContext(b, 0, -10, rng, streets(b, { z0: 73, x0: 81, drives: [[-5, 5, 61]], lanes: [[23.3, 30.3, 68], [-59, -49, 68]] }));
   }

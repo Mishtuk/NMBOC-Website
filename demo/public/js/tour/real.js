@@ -42,7 +42,7 @@ function* grainG(ctx, w, h, amp, rand, tintK = 0, band = 128) {
   }
 }
 const fl = (...c) => { for (const q of c) q.getImageData(0, 0, 1, 1); };   // a 2D canvas records draws and paints them at the next read: paint now, so the work lands in this slice
-const drain = (it) => { let r; while (!(r = it.next()).done); return r.value; };
+export const drain = (it) => { let r; while (!(r = it.next()).done); return r.value; };
 const grain = (ctx, w, h, amp, rand, tintK) => drain(grainG(ctx, w, h, amp, rand, tintK, h));
 
 // The recipes still over 50 ms on a laptop (asphalt, lawn, soil, sky) are generators: a plain call runs one through. Stage.warm() calls
@@ -69,20 +69,22 @@ export async function sliced(make) {
       for (const [k, v] of took.reverse()) made.get(k).push(v);
       job = e;
     } finally { slicing = null; }
-    if (!busy.has(job.k)) busy.set(job.k, (async () => {
-      let t0 = performance.now(), t = t0, r;
-      while (!(r = job.it.next()).done) {
-        const now = performance.now(), step = now - t;
-        t = now;
-        if (!r.value && now - t0 + step <= 40) continue;   // yield when the next step, if as long as this one, would take the task past 40 ms (or the recipe says the next ones are heavy)
-        if (!mc) { mc = new MessageChannel(); mc.port1.onmessage = () => wakes.shift()(); }
-        await new Promise((ok) => { wakes.push(ok); mc.port2.postMessage(0); });
-        t0 = t = performance.now();
-      }
-      made.set(job.k, [...(made.get(job.k) || []), r.value]);
-    })().finally(() => busy.delete(job.k)));
+    if (!busy.has(job.k)) busy.set(job.k, steps(job.it).then((v) => { made.set(job.k, [...(made.get(job.k) || []), v]); }).finally(() => busy.delete(job.k)));
     await busy.get(job.k);
   }
+}
+/** Runs a generator through in tasks of at most about 40 ms (a MessageChannel message between) and resolves to its return value. */
+export async function steps(it) {
+  let t0 = performance.now(), t = t0, r;
+  while (!(r = it.next()).done) {
+    const now = performance.now(), step = now - t;
+    t = now;
+    if (!r.value && now - t0 + step <= 40) continue;   // yield when the next step, if as long as this one, would take the task past 40 ms (or the recipe says the next ones are heavy)
+    if (!mc) { mc = new MessageChannel(); mc.port1.onmessage = () => wakes.shift()(); }
+    await new Promise((ok) => { wakes.push(ok); mc.port2.postMessage(0); });
+    t0 = t = performance.now();
+  }
+  return r.value;
 }
 /** Soft round blotch (radial gradient) in colour c at alpha a. */
 function blotch(ctx, x, y, r, c, a, w, h) {

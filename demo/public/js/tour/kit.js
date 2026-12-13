@@ -2,7 +2,7 @@
 // entry animation; pieces sharing those tags are merged into one mesh so a whole building stays ~50 draw calls.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { boxUV } from './real.js';
+import { boxUV, drain } from './real.js';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -610,7 +610,9 @@ export class Builder {
   }
 
   /** Merge into meshes + edge lines. Returns { groups:[{mesh,lines,from,to,mat,anim,view}], colliders, anchors, pads }. */
-  finish() {
+  finish() { return drain(this.finishG()); }
+  /** finish() a step per merged group (Stage.warm runs it in tasks of about 40 ms). */
+  *finishG() {
     const out = [];
     for (const g of this.groups.values()) {
       const geo = mergeGeometries(g.geos, false);
@@ -634,6 +636,7 @@ export class Builder {
         mesh.add(lines);
       }
       out.push({ mesh, lines, from: g.from, to: g.to, mat: g.mat, anim: g.anim, view: g.view, mid: g.mid, move: g.move, seasons: g.seasons, vc: g.vc, real, e1: g.e1 });
+      yield;
     }
     for (const p of this.paint.values()) {   // one plane per phase range, just above the asphalt; the stage bakes p.rects
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;

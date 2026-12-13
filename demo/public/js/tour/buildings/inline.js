@@ -1,8 +1,9 @@
 // B. Inline store in a strip centre: a tenant build-out inside an existing shell. The bay is 12 x 24 m
 // (x -6..6, z -24..0); four dimmed neighbour bays share the walkway canopy. The interior is the point.
-import { rng, bay, park, reserve, regulars, lightPole } from './common.js';
+import { rng, bay, parkG, reserve, regularsG, lightPole } from './common.js';
 import { pickup, toilet, crew, pallet, joist, hung, mullions, signBand, rolloff, board, pile } from './site.js';
 import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, streets, roofCap, entryGlow } from './retail.js';
+import { drain } from '../real.js';
 
 export const config = {
   target: [0, 0.5, -10],
@@ -51,7 +52,9 @@ function partition(b, x0, z0, x1, z1, gaps = [], h = CEIL + 0.3) {
   }
 }
 
-export function build(b) {
+export const build = (b) => drain(buildG(b));
+/** build() a section per step (Stage.warm runs it in tasks of about 40 ms; same order, same rng calls). */
+export function* buildG(b) {
   const X = 5.875, Z = -24, SH = 6.0;
   const ctx = { e: false, s: false };
   const R = (s, r) => (b.photo ? r : s);   // the drawn model's palette key, or the realistic material
@@ -97,6 +100,7 @@ export function build(b) {
   const lot = [bay(b, 6, 0, -32.4, 32.4, 16.5, { islands: [-11, 11], ada: 1, adaAt: 0, runP }), bay(b, 6, 0, -32.4, 32.4, 34.8, { rows: 's', islands: [-11, 11], runP })];
   for (const x of [-11, 11]) for (const z of [16.5, 32]) lightPole(b, 0, x, z, 8);
 
+  yield;
   // ---- 1 Interior demolition ----
   const r = rng(7);
   for (const [x, z, s] of [[-2.2, -8, 1.6], [2.8, -13, 1.3], [-3.4, -20, 1.4], [1.5, -4, 1.0], [3.6, -21, 1.0]]) {
@@ -120,6 +124,7 @@ export function build(b) {
     b.box({ p: [1, 1], m: R('concrete', 'r_gravel'), e: false }, 2.0, 0.8, 4.8, 9, 1.4, 10);   // broken concrete and drywall in it
   }
 
+  yield;
   // ---- 2 Metal-stud framing ----
   partition(b, -X, -16, X, -16, [[-1, 1]]);
   partition(b, 2, Z, 2, -19.5);
@@ -131,6 +136,7 @@ export function build(b) {
   b.box({ p: [2, 4], m: 'accent' }, 0.9, 0.5, 1.9, 4.2, 0.15, -11).box({ p: [2, 4], m: 'steel', e: false }, 0.14, 2.5, 0.14, 4.2, 0.65, -11);
   b.box({ p: [2, 4], m: 'accent' }, 1.0, 0.1, 2.0, 4.2, 3.15, -11);
 
+  yield;
   // ---- 3 MEP rough-in ----
   b.rtuUnit({ p: 3, a: 'drop' }, 0, SH + 0.25, -19.5, 2.2, 1.4, 1.15);   // 7.5 t
   b.cyl({ p: 3, m: 'steel', a: 'drop' }, 0.35, 0.6, 3.6, SH + 0.25, -22, 'y', 10);
@@ -154,6 +160,7 @@ export function build(b) {
   for (const x of [2.6, 3.4, 4.6, 5.4]) b.cyl({ p: 3, m: 'line', e: false, s: false }, 0.06, 5.6, x, 0.15, -23.65, 'y', 6);
   b.cyl({ p: 3, m: 'steel' }, 0.3, 1.5, 5.3, 0.15, -20.4, 'y', 10);
 
+  yield;
   // ---- 4 Close-in and finishes ----
   b.box({ p: 4, m: 'floor', e: false, s: false, a: 'fade' }, 11.7, 0.03, 23.7, 0, 0.15, -12);
   b.box({ p: 4, m: 'accent', e: false }, 4.85, CEIL - 0.2, 0.03, -3.43, 0.18, -15.91);
@@ -166,6 +173,7 @@ export function build(b) {
   b.box({ p: 4, m: R('wall', 'r_ceil'), e: false, s: false, v: 'walk', a: 'fade' }, 11.7, 0.02, 7.9, 0, CEIL + 0.3, -20);
   b.box({ p: 4, m: R('wall', 'r_ceil'), e: false, s: false, v: 'orbit', a: 'drop' }, 11.7, 0.02, 3.6, 0, CEIL + 0.04, -14.1);
 
+  yield;
   // ---- 5 Fixtures and storefront ----
   b.box({ p: 5, m: 'glass', e: false, a: 'fade' }, 11.2, 4.1, 0.1, 0, 0.15, 0.05);
   for (let x = -5.6; x <= 5.61; x += 1.4) b.box({ p: 5, m: FR, e: false }, 0.1, 4.1, 0.16, x, 0.15, 0.08);
@@ -184,14 +192,16 @@ export function build(b) {
     b.box({ p: 5, m: 'light', e: false, s: false, a: 'fade' }, 0.6, 0.04, 1.2, x, CEIL - 0.05, z);
   b.box({ p: 5, m: 'steel' }, 3.6, 2.4, 0.6, 0, 0.15, -23.4);
 
+  yield;
   // ---- 6 Opening day ----
   const slots = lot.flatMap((l) => l.slots);
   reserve(slots, 2.75, 19.15);   // phase 7: the service SUV's stall
-  if (b.photo) for (const sx of [-1, 1]) regulars(b, rng(31 + sx), slots.filter((s) => s.x * sx > 11), [sx * 18, 2], 5);   // r9 M13: five cars at each side's open stores, phases 1 to 7
-  park(b, 6, rng(9), slots, [0, 2], 8, 40, 20, 52);
+  if (b.photo) for (const sx of [-1, 1]) yield* regularsG(b, rng(31 + sx), slots.filter((s) => s.x * sx > 11), [sx * 18, 2], 5);   // r9 M13: five cars at each side's open stores, phases 1 to 7
+  yield* parkG(b, 6, rng(9), slots, [0, 2], 8, 40, 20, 52);
   for (const x of [-32.4, 32.4]) b.tree({ p: 6 }, x, 16.5, 4.5, 'deciduous');   // end caps (the far row's caps keep the poles' light clear)
   for (const x of [-9, 9]) b.box({ p: 6, m: 'concrete' }, 1.2, 0.7, 1.2, x, 0.15, 3.4);
 
+  yield;
   // ---- 7 Ongoing care ----
   b.careVisit([[44, 23.9], [14, 23.9], [5.5, 23.7], [3.2, 22.2], [2.75, 20.6], [2.75, 19.4]],
     [[1.5, 17.6], [1.375, 14], [1.375, 10.6], [1, 6], [0.6, 2], [0.4, -1.8]]);
@@ -203,6 +213,7 @@ export function build(b) {
     // r10b (owner: light under the banner at the main entrance): downlights under the walkway canopy at every unit; the fit-out's own from opening day
     entryGlow(b, 6, 0, 0.26, 10.6, 3.97, { d: 3.4, m: 0.4, lamps: 4, lz: 1.3 });
     for (const cx of [-24, -12, 12, 24]) entryGlow(b, 0, cx, 0.32, 9.4, 3.97, { d: 3.4, m: 0.4, lamps: 3, lz: 1.3 });
+    yield;   // a step of its own: the build is sliced (Stage.warm)
     // rooftop gear on the neighbour roofs, two bays per side: 2 RTUs on curbs per bay, a yellow gas line with a branch to each, exhaust stubs, 2 drains per bay, a hatch on one bay each side
     const ry = 6.88, rs = { p: 0, e: false, s: false };
     [[-1, 24.1], [-1, 12.1], [1, 12.1], [1, 24.1]].forEach(([sx, ax], k) => {
@@ -218,10 +229,12 @@ export function build(b) {
       for (const [x, z] of [[u(-4), -11.5], [u(4), -11.5]]) { b.cyl({ ...rs, m: 'r_dark' }, 0.34, 0.025, x, ry, z, 'y', 10); b.cyl({ ...rs, m: 'r_steel' }, 0.19, 0.12, x, ry, z, 'y', 8, 0.05); }   // drains
       if (k % 2 === 0) { b.box({ ...rs, m: 'r_steel' }, 0.95, 0.4, 1.15, u(-0.5), ry, -20.5); b.box({ ...rs, m: 'r_steel' }, 1.05, 0.08, 1.25, u(-0.5), ry + 0.4, -20.5); }   // roof hatch
     });
+    yield;   // a step of its own: the build is sliced (Stage.warm)
     bed(b, 6, 11.5, 2.9, 15.5, 3.8, 1.4, 0.5, 0.15); bed(b, 6, -15.5, 2.9, -11.5, 3.8, 1.4, 0.5, 0.15);
     [[-2.6, 3.0, 0.4], [1.6, 2.6, 2.6], [10.2, 2.2, 1.0]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.41) % 1, 0.97 + 0.05 * (i % 3)));
     toilet(b, [1, 5], -17, 8.5, 0.1);
     pickup(b, [1, 5], -8.5, 7.4, Math.PI / 2, '#d9dadb'); pickup(b, [2, 5], 20, 7.4, -Math.PI / 2, '#3d4a63');
+    yield;   // a step of its own: the build is sliced (Stage.warm)
     crew(b, [1, 1], [[-3, -8, 0.5, 0.15], [2, -12, 2.2, 0.15], [0, -19, 3.3, 0.15], [3.6, -5, 1, 0.15], [9, 8.6, 2.5], [-3.4, 8.8, 1]]);
     pallet(b, [1, 1], -12, 5.5, 0, 'studs');
     crew(b, [2, 2], [[-3.4, -9, 0.4, 0.15], [1, -14, 2.6, 0.15], [3.6, -22, 3.3, 0.15], [-4.5, -4, 1.5, 0.15], [-14, 8.4, 0.5]]);
@@ -232,6 +245,7 @@ export function build(b) {
     pallet(b, [4, 4], 6.6, -4.5, Math.PI / 2, 'drywall'); pallet(b, [4, 4], -3, 6.2, 0, 'drywall');
     crew(b, [5, 5], [[-2, -5, 0.4, 0.15], [3.2, -8, 2.2, 0.15], [0, -2.2, 3.3, 0.15], [-8, 5, 1.1], [7, 5.4, 2]]);
     pallet(b, [5, 5], -3.4, 6.4, 0, 'glass');
+    yield;   // a step of its own: the build is sliced (Stage.warm)
     // r10: a street past the front and one down the east side; the lot's aisle, its fire lane and the rear service lane open onto the side street
     farContext(b, 0, -8, rng, streets(b, { z0: 39, x0: 40, lanes: [[22.2, 29.1, 36], [4.4, 10.8, 36], [-31.5, -25, 36]] }));
   }

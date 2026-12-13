@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Builder } from './kit.js';
-import { makeSky, sliced } from './real.js';
+import { makeSky, sliced, steps, drain } from './real.js';
 import * as anchor from './buildings/anchor.js';
 import * as inline from './buildings/inline.js';
 import * as pad from './buildings/pad.js';
@@ -273,13 +273,16 @@ export class Stage {
   }
 
   // ---------- building and phase ----------
-  prebuild(id) {
+  prebuild(id) { return drain(this.prebuildG(id)); }
+  /** prebuild() a step at a time: A, B and C a section (or a car) per step, then one merged group per step; the others in one. */
+  *prebuildG(id) {
     const mod = BUILDINGS[id];
     const b = new Builder();
     b.fine = !smallScreen();   // phones: sub-pixel detail left out (shimmer, triangles)
     b.photo = !!this.realCfg(mod.config);   // realistic build: the module maps the kit to its own materials and adds the detail
-    mod.build(b);
-    return { id, mod, b, res: b.finish() };
+    if (!mod.buildG) { mod.build(b); return { id, mod, b, res: b.finish() }; }   // D overrides b.finish (its logos)
+    yield* mod.buildG(b);
+    return { id, mod, b, res: yield* b.finishG() };
   }
   /** Before the first setBuilding: the geometry, then each texture the building uses in a task of its own (the page takes input
    *  in between; all at once they were one task of about half a second, several on a laptop). load() then finds them ready. */
@@ -288,7 +291,9 @@ export class Stage {
     let t0 = performance.now(), sent = new Set();
     const next = async (ms = 2) => { if (performance.now() - t0 > ms) { await new Promise((r) => setTimeout(r, 0)); t0 = performance.now(); } };   // yield once the task has run 2 ms (40 between uploads), so a slow recipe keeps a task of its own; a yield after every step let a frame in each time and put the 3D off by 0.7 s
     const up = async (t) => { if (t && !sent.has(t)) { sent.add(t); this.renderer.initTexture(t); await next(40); } };   // the GPU upload now, a task each (was all in the first frame)
-    const pre = this.pre = this.prebuild(id), seen = new Set();
+    const pre = await steps(this.prebuildG(id)), seen = new Set();   // tasks of about 40 ms (was one of 560-600 ms for A at x4)
+    if (this.cache.has(id)) return;   // loaded meanwhile (a switch mid-build): this build is not used
+    this.pre = pre;   // only whole: load() never takes a part-built or another building's geometry
     for (const g of pre.res.groups) {
       const mk = !seen.has(g.mat) && g.real && pre.b.photo && pre.mod.materials && pre.mod.materials[g.mat];
       seen.add(g.mat);

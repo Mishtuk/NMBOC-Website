@@ -1,0 +1,69 @@
+// D103: the geometry build of A-D and Builder.finish are sliced (buildG / finishG, stepped by Stage.warm). The merged geometry
+// must stay byte-identical to the one-task build: every group in order, its mat/from/to and its position/normal/color/uv/index
+// arrays hashed per case. EXPECT holds the values recorded at HEAD 55d10a9 before any edit (HASH_RECORD=1 prints fresh ones).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { Builder } from '../public/js/tour/kit.js';
+import * as A from '../public/js/tour/buildings/anchor.js';
+import * as B from '../public/js/tour/buildings/inline.js';
+import * as C from '../public/js/tour/buildings/pad.js';
+import * as D from '../public/js/tour/buildings/hq.js';
+
+const EXPECT = {
+  'A photo=true fine=true': 'dfa6bb54c1e9a795',
+  'A photo=true fine=false': '8abbe914b595eb0a',
+  'A photo=false fine=true': 'c15e99fc9d019746',
+  'A photo=false fine=false': '46669100e3b7d6da',
+  'B photo=true fine=true': '0dba164faf79fb61',
+  'B photo=true fine=false': 'da997c6e6d5b858f',
+  'B photo=false fine=true': '8a6b25613e9c9335',
+  'B photo=false fine=false': '94ab64747364e8a0',
+  'C photo=true fine=true': '163d3e493e641bb5',
+  'C photo=true fine=false': '77d9ffe62606cc47',
+  'C photo=false fine=true': 'a711303491a99d7d',
+  'C photo=false fine=false': 'f7b82cca0113ef09',
+  'D photo=true fine=true': '9626951af8c99a56',
+  'D photo=true fine=false': '5aad0576e1a55309',
+  'D photo=false fine=true': '9626951af8c99a56',
+  'D photo=false fine=false': '5aad0576e1a55309',
+};
+
+function hash(res) {
+  const h = createHash('sha256');
+  for (const g of res.groups) {
+    h.update(`|${g.mat}|${g.from}|${g.to}|`);
+    const geo = g.mesh.geometry;
+    for (const k of ['position', 'normal', 'color', 'uv']) {
+      const a = geo.attributes[k];
+      h.update(k);
+      if (a) h.update(new Uint8Array(a.array.buffer, a.array.byteOffset, a.array.byteLength));
+    }
+    if (geo.index) h.update(new Uint8Array(geo.index.array.buffer, geo.index.array.byteOffset, geo.index.array.byteLength));
+  }
+  return h.digest('hex').slice(0, 16);
+}
+
+const mods = { A, B, C, D };
+const got = {};
+for (const [id, mod] of Object.entries(mods)) for (const photo of [true, false]) for (const fine of [true, false]) {
+  const name = `${id} photo=${photo} fine=${fine}`;
+  test(`${name}: merged geometry identical to HEAD`, () => {
+    const b = new Builder();
+    b.fine = fine; b.photo = photo;
+    mod.build(b);
+    got[name] = hash(Builder.prototype.finish.call(b));   // D's own finish adds a logo mesh (needs a DOM canvas); the merge it wraps is this one
+    if (process.env.HASH_RECORD) console.log(`  '${name}': '${got[name]}',`);
+    else assert.equal(got[name], EXPECT[name]);
+  });
+}
+
+// Stage.warm can slice two buildings at once (a rapid switch): A's and B's steps interleaved must still build each exactly.
+test('A and B built step by step, interleaved, match their one-task builds', () => {
+  const gen = (mod) => { const b = new Builder(); b.photo = true; return (function* () { yield* mod.buildG(b); return yield* b.finishG(); })(); };
+  const ga = gen(A), gb = gen(B);
+  let ra, rb;
+  while (!ra || !rb) { if (!ra) { const r = ga.next(); if (r.done) ra = r.value; } if (!rb) { const r = gb.next(); if (r.done) rb = r.value; } }
+  assert.equal(hash(ra), EXPECT['A photo=true fine=true']);
+  assert.equal(hash(rb), EXPECT['B photo=true fine=true']);
+});
