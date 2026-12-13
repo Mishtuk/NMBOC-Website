@@ -208,6 +208,37 @@ function aoStrip(b, p, x0, z0, x1, z1, y, dx, dy, dz) {
 // boxes), 2 the corner monument's cream face (logo and street address), 3 the flag. Logos are drawn from the site's own
 // SVGs at cell size, so they stay sharp at the tour's closest zoom; one texture and one draw call for all of them.
 let logoTex = null;
+/** Star centres in a W x H canton (4 USC 1): 9 rows, 6 and 5 stars alternating, as [x, y] px from the canton's top left. */
+export function starXY(W = 410, H = (512 * 7) / 13) {
+  const out = [];
+  for (let r = 0; r < 9; r++) for (let k = 0; k < (r % 2 ? 5 : 6); k++) out.push([((r % 2 ? 2 * k + 2 : 2 * k + 1) * W) / 12, ((r + 1) * H) / 10]);
+  return out;
+}
+
+/** A logo-texture plane facing +z before ry; cell 0 logo, 1 wordmark, 2 monument, 3 flag; flip mirrors u (a flag's reverse). */
+function plane(w, h, x, y, z, ry, cell, flip = false, sx = 1, sy = 1) {
+  const g = new THREE.PlaneGeometry(w, h, sx, sy);
+  const uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) { uv.setY(i, (3 - cell + uv.getY(i)) / 4); if (flip) uv.setX(i, 1 - uv.getX(i)); }
+  return g.rotateY(ry).translate(x, y, z);
+}
+
+/** The flag's two faces on a pole at (FX, FZ), top FH: canton at the pole on both, flying west, a static droop and folds.
+ *  The offset depends on world x/y only, so both faces move alike and stay 2 cm apart. 8 x 3 segments (+92 tris). */
+export function flagFaces(FX, FZ, FH) {
+  return [1, -1].map((sd) => {
+    const g = plane(2.3, 1.2, FX - 1.25, FH - 0.75, FZ + sd * 0.01, sd > 0 ? 0 : Math.PI, 3, sd > 0, 8, 3);
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const t = (FX - 0.1 - pos.getX(i)) / 2.3, s = (FH - 0.15 - pos.getY(i)) / 1.2;   // t 0 hoist .. 1 fly, s 0 top .. 1 bottom
+      pos.setZ(i, pos.getZ(i) + 0.05 * t * Math.sin(2.5 * Math.PI * t));   // soft vertical folds, none at the hoist
+      pos.setY(i, pos.getY(i) - 0.1 * t * t * (0.4 + 0.6 * s));            // sag toward the free end, 0.10 m at the lower fly corner
+    }
+    g.computeVertexNormals();
+    return g;
+  });
+}
+
 function logoTexture() {
   if (logoTex) return logoTex;
   const c = document.createElement('canvas');
@@ -224,6 +255,13 @@ function logoTexture() {
   for (let i = 0; i < 13; i++) { ctx.fillStyle = i % 2 ? '#ffffff' : '#b5333a'; ctx.fillRect(0, 1536 + (i * 512) / 13, 1024, 512 / 13 + 1); }   // flag
   ctx.fillStyle = '#2b3a6b';
   ctx.fillRect(0, 1536, 410, (512 * 7) / 13);
+  ctx.fillStyle = '#ffffff';   // 50 five-point stars, one point up, outer radius 15.5 px (0.0616 of the 512 px hoist)
+  ctx.beginPath();
+  for (const [sx, sy] of starXY()) for (let k = 0; k < 10; k++) {
+    const r = k % 2 ? 15.5 * 0.382 : 15.5, a = (k * Math.PI) / 5;
+    ctx[k ? 'lineTo' : 'moveTo'](sx + r * Math.sin(a), 1536 + sy - r * Math.cos(a));
+  }
+  ctx.fill();
   logoTex = new THREE.CanvasTexture(c);
   logoTex.colorSpace = THREE.SRGBColorSpace;
   logoTex.anisotropy = 8;
@@ -362,12 +400,7 @@ export function* buildG(b) {
   b.keepUV.add('r_blob'); b.keepUV.add('r_ao');   // ground blobs and AO strips carry their own UVs (alpha maps)
   b.keepUV.add('r_twig');   // crown cards use their own 0..1 UVs
   const decals = [];   // logo planes: one merged mesh, added after finish()
-  const decal = (w, h, x, y, z, ry, cell) => {   // plane facing +z before ry; cell 0 logo, 1 wordmark, 2 monument, 3 flag
-    const g = new THREE.PlaneGeometry(w, h);
-    const uv = g.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setY(i, (3 - cell + uv.getY(i)) / 4);
-    decals.push(g.rotateY(ry).translate(x, y, z));
-  };
+  const decal = (w, h, x, y, z, ry, cell) => decals.push(plane(w, h, x, y, z, ry, cell));
   const OUT = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
   const along = (x, z, ry, d) => [x + Math.cos(ry) * d, z - Math.sin(ry) * d];   // d metres along a wall piece's width
 
@@ -990,12 +1023,12 @@ export function* buildG(b) {
   for (let i = 1; i <= 4; i++) b.cyl({ p, m: 'r_pine', e: false }, 0.06, 1.1, MX + 1.6 + i * 1.1, 0, MZ - i * 0.75, 'y', 6);   // green posts toward the entry drive
   b.box({ p, m: 'r_conc', e: false, s: false, a: 'fade' }, 1.6, 0.06, 1.6, 60.5, 0, 39.6);   // vault lid on the lawn
 
-  // flagpole on the lawn by the west (left) arched entry, a plain flag on it
+  // flagpole on the lawn by the west (left) arched entry, the flag flying west
   const FX = -32.5, FZ2 = 22.5, FH = 9;
   b.cyl({ p, m: 'r_conc', e: false }, 0.45, 0.25, FX, 0, FZ2, 'y', 10);
   b.cyl({ p, m: 'r_white', e: false }, 0.09, FH, FX, 0, FZ2, 'y', 8, 0.05);
   b.cyl({ p, m: 'r_white', e: false }, 0.13, 0.22, FX, FH, FZ2, 'y', 8);   // finial
-  for (const sd of [1, -1]) decal(2.3, 1.2, FX - 1.25, FH - 0.75, FZ2 + sd * 0.01, sd > 0 ? 0 : Math.PI, 3);
+  decals.push(...flagFaces(FX, FZ2, FH));
 
   b.contact(p, (bx0 + bx1) / 2, (bz0 + bz1) / 2, bx1 - bx0, bz1 - bz0, 0, 3).contact(p, (px0 + px1) / 2, (bz1 + pz1) / 2, px1 - px0, pz1 - bz1, 0, 2)
     .contact(p, gc, gzc, gw, gl, 0, 3);

@@ -94,5 +94,5 @@ test('D finish wrapper: logo decals and christmas decorations identical to HEAD'
   const xmas = host.mesh.children.find((o) => o.userData.seasons);
   assert.deepEqual(xmas.userData.seasons, ['christmas']);
   assert.equal(hash(res), EXPECT['D photo=true fine=true']);
-  assert.equal(hashObj(host.mesh), '69f745f3304a2b84');
+  assert.equal(hashObj(host.mesh), '8a977309245e7fa1');   // O1: flag stars, flip, droop
 });
