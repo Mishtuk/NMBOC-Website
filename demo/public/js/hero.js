@@ -219,6 +219,9 @@ function init(root) {
       const s = new Stage(canvas, { reduced: reduced(), compact: true, antialias: true, pixelBudget: 1.8e6, maxRatio: 1.5, shift: () => shift, onFail: dropGL,
         onFrame: (cam) => { if (gl) care.frame(cam, gl.s.ringAt); } });
       s.applyPalette(readPalette());
+      // model A in tasks (was one 518-553 ms task at x4): geometry + paint, then the studio reflections, then the scene
+      const hop = async () => { await new Promise((r) => setTimeout(r, 0)); if (canvas.hidden) throw 0; };   // dropGL (context lost) meanwhile: stop
+      try { await s.warm('A'); await hop(); s.roomEnv(); await hop(); } catch (e) { if (e !== 0) throw e; s.dispose(); return; }
       s.setBuilding('A', 6, true);
       s.enableProgress({ k: HERO_K });
       s.controls.enableZoom = false;   // the wheel always scrolls the page (never trapped)

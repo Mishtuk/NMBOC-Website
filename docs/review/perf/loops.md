@@ -303,3 +303,17 @@ Look noise floor (same code, two runs): every shot 0 % except home-p4 0.02 %, ho
 | L388 | D101 | verifier | bench --only=load vs bench-cur (SCALE CHANGE: pre-visit) | dns 0-1, reqs/KB cur | dns 0-1, reqs/KB identical, about fcp 404 (<=525), fcpRs 348->363; ross fcp +10.6 % (376->416) noise-level, tour longTasks 4->5 | pass |
 | L389 | D101 | verifier | guards: node --test, git diff demo/public | - | 409 pass 0 fail, public diff empty | pass |
 | L394 | D101 | boss | gate decision attempt 2/3: KEEP (SCALE CHANGE: /robots.txt pre-visit removes 1.1-1.6 s cold-profile start; bench-cur.json kept as the builder full bench, not the load-only bench-try) | dns 1055-1577 ms, about fcp 476 (base) | dns 0-1 ms all pages, about fcp 404-432 (<=525), fcpRs 255-407 (L360 300-410), reqs/KB = bench-d1, errors 0, 409 tests pass, public diff empty | KEPT |
+| L395 | D102 | builder | bench --only=load,3d vs bench-cur | Home TBT 395, lt 1, live 3383 | Home TBT 268, lt 3, live 2991; other pages fcp +7..+20 % (Home-only change, noise) | pass |
+| L396 | D102 | builder | smooth-loop homeLoad,homeDeep x3 | homeLoad max 538 (lt 518), homeDeep 300 (L364) | homeLoad 279 / 275 / 296 (lt 262 / 252 / 279), homeDeep 204 / 192 / 188, no exceptions | pass (<=300) |
+| L397 | D102 | builder | phone perf.mjs / 390x844 x4 4G x3 | Home TBT 343 (lt 393) | TBT 211 / 226 / 215 (longest 185 / 183 / 188), fcp 1284-1344, errors 0 | pass (<=300) |
+| L398 | D102 | builder | bench --quick HEAD vs new interleaved x3 | Home TBT 395 / 420 / 395, live med 3634 | TBT 269 / 307 / 262 (med -32 %), live med 3600 (-0.9 %), tour TBT med 681 -> 704 (noise) | pass |
+| L399 | D102 | builder | flicker.mjs 1440 light, 1440 dark, 390 (HEAD interleaved for dark/390) | blink 56.2-56.4 / 35.3 / 49.5 | 56.3 / 36.5 / 49.9 | guard-ok |
+| L400 | D102 | builder | smooth-loop homeScroll,homeResize | 104 / 96 (L364) | 104 / 92 | guard-ok |
+| L401 | D102 | builder | look-diff --compare look-base, 12 shots | floor 0.026 % | max 0.026 % (home-dark), home-p7 0.016 %, rest 0 % | guard-ok |
+| L402 | D102 | builder | hero-fallbacks; reduced motion (no Stage) | - | no-WebGL 1280/390 ok, no JS ok, errors none; reduced: no stage.js, no data-gl, canvas hidden | guard-ok |
+| L403 | D102 | builder | node --test; build; kit check-site / /tour.html | - | 409 pass 0 fail; build 0 (generated churn restored); check-site PASS exit 0 | guard-ok |
+| L405 | D102 | verifier | bench full --compare bench-cur (Home TBT / longTasks; FCP noisy 412-560 over 3 runs, HEAD 460-500) | TBT 395, 1 long task | TBT 256, 3 long tasks (2 more runs 256 / 258) | pass |
+| L406 | D102 | verifier | smooth-loop homeLoad / homeDeep | max 538 / - | 263 (lt 248,140,82) / 192 (lt 176,50), no errors | pass |
+| L407 | D102 | verifier | look-diff --compare look-base, 12 shots | floor 0.026 % | max 0.026 % (home-dark), rest <=0.021 % | guard-ok |
+| L408 | D102 | verifier | flicker.mjs, hero-fallbacks, node --test | blink 56.2-56.4 | blink 56.6; fallbacks ok, errors none; 409 pass 0 fail | guard-ok |
+| L411 | D102 | boss | gate decision attempt 1/3: KEEP (hero.js +3 lines, in scope) | Home longest task 518-553, homeLoad max 538, bench Home TBT 395, phone TBT 343, live med 3634 (HEAD) | longest 252-279, homeLoad max 263-296, TBT 256-269 (-32..-35 %), phone TBT 211-226, live med 3600 (-0.9 %); flicker/look-diff/homeDeep/fallbacks/reduced/tests clean | KEPT |
