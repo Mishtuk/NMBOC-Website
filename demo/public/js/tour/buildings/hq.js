@@ -57,7 +57,7 @@ export const config = {
 // ---------- materials: textures are built on first use (the HQ only), shared by every material clone ----------
 const lazy = (f) => { let v; return () => (v ||= f()); };
 export const T = {
-  tan: lazy(() => blockTex('#7e7468', 1, '#766c5f')), blue: lazy(() => ribbedTex({ base: '#42587f', ribs: 4, pitch: 0.3, th: 6.8 })),   // full wall height: real panels run floor to parapet
+  tan: lazy(() => blockTex('#927c66', 1, '#897561', true)), blue: lazy(() => ribbedTex({ base: '#42587f', ribs: 4, pitch: 0.3, th: 6.8 })),   // full wall height: real panels run floor to parapet
   mroof: lazy(() => ribbedTex({ base: '#c9ccd0', ribs: 3, pitch: 0.4, th: 4, W: 384, H: 512, seed: 9, dirt: 0.05 })),
   stone: lazy(() => stoneTex()), conc: lazy(() => concreteTex()), grass: lazy(() => grassTex(6, 1024, true)),
   asphL: lazy(() => asphaltTex({ base: '#3a3b3e', m: 8, cracks: 3, patches: 2, blotches: 8, seed: 5, tracks: true })),   // fresh lot, as in 100736
@@ -76,12 +76,13 @@ const textured = (t, rough, metal, bump, o = {}) => () => {
 };
 const WALL = { topY: 6.8, base: 0.4, baseH: 0.6, band: 0.12, streak: 0.14 };
 export const materials = {
-  r_tan: textured('tan', 0.93, 0, 1.4, { weather: WALL }),
-  r_tanL: textured('tan', 0.9, 0, 1.6, { tint: '#ffffff', weather: { ...WALL, band: 0, streak: 0 } }),   // arch surrounds: same block, no weathering, so a touch lighter than the wall
+  r_tan: textured('tan', 0.93, 0, 1.4, { weather: { ...WALL, base: 0.44, band: 0.34, streak: 0.16 } }),   // more base splash and rain streak; the darker band under the coping also keeps the lighter wall's parapet edge from shimmering at orbit (Tour blink)
+  r_tanL: textured('tan', 0.9, 0, 1.6, { tint: '#f4f4f4', weather: { ...WALL, band: 0, streak: 0 } }),   // arch surrounds: same block, a shade darker than the wall (never lighter)
   r_blue: textured('blue', 0.8, 0.04, 0.45, { weather: { ...WALL, band: 0.06, streak: 0.12 } }),
   r_stone: textured('stone', 0.9, 0, 1.2, { weather: { ...WALL, topY: 0.9, band: 0, streak: 0, base: 0.2, baseH: 0.5 } }),
   r_conc: textured('conc', 0.88, 0, 0.8),
-  r_cop: textured('conc', 0.8, 0, 0.5, { tint: '#f0eee8' }),
+  r_cop: textured('conc', 0.8, 0, 0.5, { tint: '#f0eee8' }),   // retail's coping and roofs (retail.js keep list); the HQ's own is r_copW
+  r_copW: plain('#f0eee8', 0.8),   // HQ prefinished white coping, sills and caps (on the concrete map it rendered as grey as the wall)
   r_asphL: textured('asphL', 0.93, 0, 1.2), r_asphR: textured('asphR', 0.93, 0, 1.2), r_asphY: textured('asphY', 0.93, 0, 1.0),
   r_grass: textured('grass', 1, 0, 0, { snow: '#e8eef5' }),
   r_roof: textured('roof', 0.6, 0, 0, { snow: '#dde4ec' }), r_roofF: textured('roofF', 0.6, 0, 0, { snow: '#e4eaf0' }),
@@ -455,7 +456,7 @@ export function* buildG(b) {
     b.box(stain, w, 0.03, d, x, H + 0.06, z, ry);
   const para = (m, x0, z0, x1, z1) => {   // centre line 0.15 in from the outer face, flush with it
     b.wall({ p, m, e: false, a: 'drop' }, x0, z0, x1, z1, 0.6, 0.3, H);
-    b.wall({ p, m: 'r_cop', e: false, a: 'drop' }, x0, z0, x1, z1, 0.16, 0.5, H + 0.6);   // coping, overhanging both faces (a shadow line under it)
+    b.wall({ p, m: 'r_copW', e: false, a: 'drop' }, x0, z0, x1, z1, 0.16, 0.5, H + 0.6);   // coping, overhanging both faces (a shadow line under it)
   };
   const k = 0.15;
   para('r_blue', bx0 + k, bz0 + k, bx1 - k, bz0 + k); para('r_blue', bx0 + k, bz0 + k, bx0 + k, bz1 - k); para('r_blue', bx1 - k, bz0 + k, bx1 - k, bz1 - k);
@@ -476,7 +477,7 @@ export function* buildG(b) {
     b.box(F, w, fw, 0.1, xf, y, zf, ry); b.box(F, w, fw, 0.1, xf, y + h - fw, zf, ry);
     for (let i = 0; i <= cols; i++) { const [xx, zz] = along(xf, zf, ry, (i / cols - 0.5) * (w - fw)); b.box(F, fw, h, 0.1, xx, y, zz, ry); }
     for (let j = 1; j < rows; j++) b.box(F, w, fw * 0.7, 0.1, xf, y + (h * j) / rows - fw * 0.35, zf, ry);
-    if (o.sill !== false) { const [xs, zs] = on(dir, wall, u, 0.1); b.box({ p, m: 'r_cop', e: false, s: false }, w + 0.2, 0.06, 0.2, xs, y - 0.06, zs, ry); }
+    if (o.sill !== false) { const [xs, zs] = on(dir, wall, u, 0.1); b.box({ p, m: 'r_copW', e: false, s: false }, w + 0.2, 0.06, 0.2, xs, y - 0.06, zs, ry); }
   };
   // ----- downspouts: round white pipe with straps, a collector box at the top, an elbow and boot at the ground -----
   const pipeW = { p, m: 'r_white', e: false, s: false };
@@ -612,7 +613,7 @@ export function* buildG(b) {
   const EAVE = 5.3, RIDGE = 8.5, slope = (RIDGE - EAVE) / (gw / 2);
   prism(b, { p, m: 'r_blue' }, [[-gw / 2, 0], [gw / 2, 0], [gw / 2, EAVE], [0, RIDGE], [-gw / 2, EAVE]], gl, gc, 0, gzc, 0);
   b.box({ p, m: 'r_stone', solid: true }, gw + 0.16, 0.9, gl + 0.16, gc, 0, gzc);
-  b.box({ p, m: 'r_cop', e: false }, gw + 0.26, 0.07, gl + 0.26, gc, 0.9, gzc);   // wainscot cap
+  b.box({ p, m: 'r_copW', e: false }, gw + 0.26, 0.07, gl + 0.26, gc, 0.9, gzc);   // wainscot cap
   const ov = 0.5, t = 0.18;   // roof overhang and sheet thickness
   const ye = EAVE - ov * slope;
   prism(b, { p, m: 'r_mroof', a: 'drop' }, [[-gw / 2 - ov, ye], [0, RIDGE], [gw / 2 + ov, ye], [gw / 2 + ov, ye + t], [0, RIDGE + t], [-gw / 2 - ov, ye + t]], gl + 2 * ov, gc, 0, gzc, 0);

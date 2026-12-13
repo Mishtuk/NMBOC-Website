@@ -117,8 +117,9 @@ function tex(c, { w, h, srgb = true } = {}) {
 }
 
 // ---------- textures: each returns { map, bump } with the tile size (m) baked into repeat ----------
-/** Split-face block, running bond. Tile 1.6 x 1.6 m: 4 blocks of 0.4 across, 8 courses of 0.2. */
-export function blockTex(base = '#8f8576', seed = 1, mortar = '#857b6d') {
+/** Split-face block, running bond. Tile 1.6 x 1.6 m: 4 blocks of 0.4 across, 8 courses of 0.2.
+ *  rib: split-rib block (7 vertical flutes per block, about 5.7 cm), in the colour map only; off by default (retail shares the recipe). */
+export function blockTex(base = '#8f8576', seed = 1, mortar = '#857b6d', rib = false) {
   const S = 512, rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d');
   const bw = S / 4, bh = S / 8, [r0, g0, b0] = hex(base);
   x.fillStyle = mortar; x.fillRect(0, 0, S, S);   // mortar, close to the block (barely visible)
@@ -132,6 +133,13 @@ export function blockTex(base = '#8f8576', seed = 1, mortar = '#857b6d') {
     x.fillStyle = 'rgba(0,0,0,0.05)'; x.fillRect(ox + 1, oy + bh - 4, bw - 2, 3);
     const hv = 118 + rand() * 40;
     bx.fillStyle = rgb(hv, hv, hv); bx.fillRect(ox + 2, oy + 2, bw - 4, bh - 4);
+  }
+  if (rib) {   // a soft sinusoid (about 5 % L peak to peak, under the course joint), never in the bump: fine bump ribs flicker
+    const per = bw / 7, sw = S + bw / 2, st = cv(sw, 1), sx = st.getContext('2d');   // one strip; odd courses read it half a block on
+    for (let c = 0; c < sw; c++) { const v = Math.sin(((c - bw / 2) / per) * Math.PI * 2); sx.fillStyle = v > 0 ? `rgba(255,255,255,${0.045 * v})` : `rgba(0,0,0,${-0.03 * v})`; sx.fillRect(c, 0, 1, 1); }
+    x.imageSmoothingEnabled = false;
+    for (let row = 0; row < 8; row++) x.drawImage(st, row % 2 ? 0 : bw / 2, 0, S, 1, 0, row * bh + 1, S, bh - 2);
+    x.imageSmoothingEnabled = true;
   }
   for (let i = 0; i < 14; i++) blotch(x, rand() * S, rand() * S, 150 + rand() * 150, rand() < 0.5 ? 'rgba(255,250,240,A)' : 'rgba(70,60,45,A)', 0.03 + rand() * 0.03, S, S);
   for (let i = 0; i < 3400; i++) {   // aggregate speckle and pits
