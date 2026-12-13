@@ -400,3 +400,16 @@ Look noise floor (same code, two runs): every shot 0 % except home-p4 0.02 %, ho
 | L507 | D201 | verifier | 4G phone 390x844 DPR2 x4 3d, x3 interleaved | med 13302 (13302/12512/13458), fcp 2588 lcp 2992 | med 12146 (-1156 ms; 12264/12146/11986), fcp 2560 lcp 2696 | gain, gate met |
 | L508 | D201 | verifier | look-diff tour-A1/A4/A7/E; node --test; build reproducible; diff scope | 0 % / 427 pass | 0 % over tol, mean delta 0; 427/0; rebuild identical, only tour.html (sitemap lastmod reverted) | guard-ok |
 | L512 | D201 | boss | gate decision | Tour KB 2093 / 1114 / phone 1426; 4G 3d laptop 10686, phone 13302 | 1723 / 1021 / 1288; laptop 10656 (-30, gate missed, noise), phone 12146 (-1156) | KEEP (bytes deterministic, no look change, phone 3d beyond noise; laptop -300 gate not met, noted) |
+| L513 | D202 | builder | smooth-loop homeScroll x3, fresh profile, Graphite on | max 112-129 (L459/L462) | max 29 / 29 / 29 (p95 8.3, no long tasks) | gate (<=70) met |
+| L514 | D202 | builder | smooth-loop homeScroll, Graphite off (--disable-features=SkiaGraphite) | max 42 (L462) | max 42 | unchanged |
+| L515 | D202 | builder | smooth-loop homeResize x3 (Graphite on) / Graphite off | 117-125 (L469) | 125, 121, 125 / off 117 | no worse |
+| L516 | D202 | builder | smooth-loop homeLoad, homeDeep, tourTheme | load 129, deep 100-204, tour theme max 50 | load 125 (lt 126), deep 100, tour theme 50/37/29 | no worse |
+| L517 | D202 | builder | rail-head line pixels old vs new CSS: Home heading, 1280 light/dark, 390@2 light/dark, 1664@1.5, reduced motion | - | 0 px over tol 8, max delta 0 in all 6; no 1 px shortfall at 1664@1.5 | guard-ok |
+| L518 | D202 | builder | look-diff home-p0, home-phone, home-dark, about vs look-base | 0 % | 0 % / 0 % / 0 % / 0 % (about mean 0.047) | guard-ok |
+| L519 | D202 | builder | mid-reveal, forced-colors, JS off, CLS | - | padding-inline-end 68px -> 0 within 120 ms (grows from left); forced-colors line present (72x12); JS off: no .rv, full line; CLS 0 in all 6 configs | guard-ok |
+| L520 | D202 | builder | flicker.mjs; node --test; build | blink mean 57-58; 427 pass | blink 57.3; 427/0; build ok (sitemap lastmod reverted) | guard-ok |
+| L521 | D202 | verifier | smooth-loop homeScroll x3, Graphite on, fresh profile | max 112-129 | 29/25/25 (median 25) | gate met (<=70) |
+| L522 | D202 | verifier | smooth-loop homeResize | 117-125 | 129 (lt none) | within noise of the 125-129 band |
+| L523 | D202 | verifier | look-diff all 12 shots vs look-base | 0 % | 0 % except 3D noise: home-p4 0.027, home-p7 0.016, home-dark 0.026 | guard-ok |
+| L524 | D202 | verifier | node --test; flicker.mjs | 427 pass; blink 57-58 | 427/0; blink mean 56.9 | guard-ok |
+| L526 | D202 | boss | gate decision: KEEP | homeScroll max 112-129 | 29/29/29 builder, 29/25/25 verifier (Graphite off 42); homeResize 117-129 band held (121-129); look-diff floor, flicker 56.9-57.3, 427/0 tests | KEEP |
