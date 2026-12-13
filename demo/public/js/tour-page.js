@@ -111,7 +111,8 @@ if (frame && root && panel) {
     return jobNodes.get(k);
   };
   // the 7 no-JS photos double as the panel photos: copy them (the slideshow, else the single picture) before the tour rebuilds the root
-  const pics = new Map([...root.querySelectorAll('[data-tour-fallback] figure[data-phase]')].map((f) => [Number(f.dataset.phase), (f.querySelector('[data-slides]') || f.querySelector('picture'))?.cloneNode(true)]));
+  const inert = document.implementation.createHTMLDocument('');   // nodes imported from it load no images until adopted into the live document
+  const pics = new Map([...root.querySelectorAll('[data-tour-fallback] figure[data-phase]')].map((f) => [Number(f.dataset.phase), (f.querySelector('[data-slides]') || f.querySelector('picture')) && inert.importNode(f.querySelector('[data-slides]') || f.querySelector('picture'), true)]));
   const els = { kicker: $('[data-tp-kicker]', panel), n: $('[data-tp-n]', panel), title: $('[data-tp-title]', panel), text: $('[data-tp-text]', panel), photo: $('[data-tp-photo]', panel), cover: $('[data-tp-cover]', panel), hot: $('[data-tp-hot]', panel), hotList: $('[data-tp-hotlist]', panel) };
   const index = $('[data-phase-index]');
   const piList = $('[data-pi-list]');
@@ -168,7 +169,7 @@ if (frame && root && panel) {
         const frameEl = document.createElement('div');
         frameEl.className = 'frame';
         frameEl.style.setProperty('--ratio', '4/3');
-        frameEl.append(pic.cloneNode(true));
+        frameEl.append(document.importNode(pic, true));
         const cap = document.createElement('figcaption');
         cap.textContent = phaseCaption(phase, ph.short);   // a slideshow rewrites this per slide (data-slides-cap)
         if (pic.matches?.('[data-slides]')) cap.setAttribute('data-slides-cap', '');
