@@ -300,7 +300,7 @@ function init(root) {
     if (reduced()) return Promise.resolve();   // reduced motion keeps the lighter page
     const c = navigator.connection;
     if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return Promise.resolve();
-    const q = [...document.querySelectorAll('img[loading="lazy"]')].filter((i) => !i.complete);
+    const q = [...document.querySelectorAll('img[loading="lazy"]')].filter((i) => !i.complete && (i.getClientRects().length || (mode === 'tap' && i.closest('.build__step'))));
     let busy = 0, settled = 0, first, phone = innerWidth < 700, budget = phone ? 8 : Infinity;   // phones: 8 photos ahead, 3 at a time, the rest stay natively lazy (data cost)
     const firstEight = new Promise((r) => { first = r; });
     const take = (k, urgent) => {
