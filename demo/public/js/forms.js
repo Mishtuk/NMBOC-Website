@@ -271,7 +271,7 @@ async function prefill(form) {
   sel.value = opt.value;
   let label = '';
   try {
-    const data = await (await fetch('/data/tour.json')).json();
+    const data = await (await import('./job-data.js')).getJson('/data/tour.json');
     label = data.buildings.flatMap((b) => b.hotspots || []).find((h) => h.id === hit.id)?.label || '';
   } catch { /* the note still shows, without the label */ }
   note.textContent = '';

@@ -2,7 +2,7 @@
 import { bootStage } from './stage-boot.js';
 import { fillCover, fillCare } from './panel.js';
 import { resetSlides, initSlides } from './slides.js';
-import { loadJobData } from './job-data.js';
+import { getJson, loadJobData } from './job-data.js';
 import { jobPhotoNode, openHint } from './job-slides.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -10,7 +10,7 @@ const frame = $('[data-stage]');
 const root = $('[data-tour-root]');
 const panel = $('[data-phase-panel]');
 if (frame && root && panel) {
-  const data = await (await fetch('/data/tour.json')).json();
+  const data = await getJson('/data/tour.json');
   const els = {
     kicker: $('[data-pp-kicker]', panel), n: $('[data-pp-n]', panel), title: $('[data-pp-title]', panel), text: $('[data-pp-text]', panel),
     cover: $('[data-pp-cover]', panel), hot: $('[data-pp-hot]', panel), hotList: $('[data-pp-hotlist]', panel), tour: $('[data-pp-tour]', panel),

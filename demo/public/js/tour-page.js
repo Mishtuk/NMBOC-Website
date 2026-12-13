@@ -3,7 +3,7 @@ import { bootStage } from './stage-boot.js';
 import { phaseFromQuery, phaseCaption, firstSentence } from './home-core.js';
 import { fillCover, fillCare } from './panel.js';
 import { initSlides } from './slides.js';
-import { loadJobData } from './job-data.js';
+import { getJson, loadJobData } from './job-data.js';
 import { jobPhotoNode, openHint } from './job-slides.js';
 import { scopeIndex, photoKey as keyOf } from './tour/photos.js';
 
@@ -99,7 +99,7 @@ const frame = $('[data-stage]');
 const root = $('[data-tour-root]');
 const panel = $('[data-tour-panel]');
 if (frame && root && panel) {
-  const data = await (await fetch('/data/tour.json')).json();
+  const data = await getJson('/data/tour.json');
   const jobs = await loadJobData().catch(() => null);   // job photos for the panel; without them the nmboc.com photos stay
   // r7 K12: only job photos that fit the model's phase (tour.json photoCats: site work and structure take construction photos), else
   // the phase's own photos: Pad phase 1 ("clear and grade the pad") no longer shows a bank interior gutted to the slab
@@ -247,7 +247,7 @@ if (frame && root && panel) {
   for (const btn of panel.querySelectorAll('[data-open-b]')) btn.addEventListener('click', () => openBuilding(btn.dataset.openB));
   const models = $('[data-models]');
   if (models) {
-    const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const get = (u) => getJson(u).catch(() => null);
     const [jobList, log] = await Promise.all([get('/data/jobs.json'), get('/data/joblog.json')]);
     renderModels(models, jobList, log?.rows, data, openBuilding);
   }

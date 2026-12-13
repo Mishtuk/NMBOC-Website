@@ -6,6 +6,7 @@
 // at phase 7, so closing would just make the card vanish mid-read).
 import { careHotspots } from './home-core.js';
 import { icon } from './tour/ui.js';
+import { getJson } from './job-data.js';
 
 const PHONE = '888-340-6900';
 
@@ -27,7 +28,7 @@ export function careSpots({ root, stage, obstacles, bottomInset, reduced }) {
   const link = pop.querySelector('.btn');
   let items = [], open = null, pinned = false, active = false, list = true, tIn = 0, tOut = 0;
 
-  fetch('/data/tour.json').then((r) => r.json()).then((d) => {
+  getJson('/data/tour.json').then((d) => {
     items = careHotspots(d.buildings.find((b) => b.id === 'A')).map((h) => {
       const btn = document.createElement('button');
       btn.type = 'button';
