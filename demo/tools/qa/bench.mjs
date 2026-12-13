@@ -72,6 +72,7 @@ async function loadPage(path) {
 
 async function home3d(gl, cpu) {
   const b = await open(gl, cpu, LIVE);
+  await b.goto(base + '/robots.txt', VIEW).catch(() => {});   // warm the cold profile, as loadPage does (its first request pays ~1-1.5 s of browser start-up)
   await b.goto(base + '/', VIEW);
   await b.ev('scrollTo(0, 2); true');
   const live = await waitLive(b, gl === 'soft' ? 60000 : 25000);
@@ -102,6 +103,7 @@ async function home3d(gl, cpu) {
 
 async function tour3d(gl, cpu) {
   const b = await open(gl, cpu, LIVE);
+  await b.goto(base + '/robots.txt', VIEW).catch(() => {});   // warm the cold profile, as loadPage does
   await b.goto(base + '/tour.html', VIEW);
   const live = await waitLive(b, gl === 'soft' ? 60000 : 25000);
   await b.sleep(1500);
