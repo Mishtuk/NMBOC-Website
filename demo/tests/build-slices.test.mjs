@@ -27,10 +27,10 @@ const EXPECT = {
   'C photo=true fine=false': '77d9ffe62606cc47',
   'C photo=false fine=true': 'a711303491a99d7d',
   'C photo=false fine=false': 'f7b82cca0113ef09',
-  'D photo=true fine=true': '47f6c7d1af6f1fe4',
-  'D photo=true fine=false': 'c096038a148d5f0b',
-  'D photo=false fine=true': '47f6c7d1af6f1fe4',
-  'D photo=false fine=false': 'c096038a148d5f0b',
+  'D photo=true fine=true': '8a7b59783abcfc15',
+  'D photo=true fine=false': 'ef3e051da37698c4',
+  'D photo=false fine=true': '8a7b59783abcfc15',
+  'D photo=false fine=false': 'ef3e051da37698c4',
   'E photo=true fine=true': 'e61c4713979194e0',
   'E photo=true fine=false': '1db4cc76e991440d',
   'E photo=false fine=true': 'e61c4713979194e0',
@@ -108,6 +108,8 @@ const hashObj = (root) => {
 // 6d16cf35 host with the decorations, fdc9322b decorations).
 // O6 re-recorded the four D build hashes only: the HQ's coping, sills and caps moved to their own key r_copW (group names are
 // hashed; positions unchanged). The host and decoration hashes did not move.
+// O7 re-recorded the four D build hashes only: the arches at 3.5 x 3.3 m with a new door set, the wing arches and their walks at
+// x +-26.6, the arch glow moved to the dark-theme lamp. The host and decoration hashes did not move.
 const buildD = (season) => {
   globalThis.document ??= { documentElement: { dataset: {} }, createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) };
   globalThis.Image ??= class {};

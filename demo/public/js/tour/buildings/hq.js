@@ -77,7 +77,7 @@ const textured = (t, rough, metal, bump, o = {}) => () => {
 const WALL = { topY: 6.8, base: 0.4, baseH: 0.6, band: 0.12, streak: 0.14 };
 export const materials = {
   r_tan: textured('tan', 0.93, 0, 1.4, { weather: { ...WALL, base: 0.44, band: 0.34, streak: 0.16 } }),   // more base splash and rain streak; the darker band under the coping also keeps the lighter wall's parapet edge from shimmering at orbit (Tour blink)
-  r_tanL: textured('tan', 0.9, 0, 1.6, { tint: '#f4f4f4', weather: { ...WALL, band: 0, streak: 0 } }),   // arch surrounds: same block, a shade darker than the wall (never lighter)
+  r_tanL: textured('tan', 0.9, 0, 1.6, { tint: '#e4e4e4', weather: { ...WALL, band: 0, streak: 0 } }),   // arch surrounds: same block, a shade darker than the wall (never lighter)
   r_blue: textured('blue', 0.8, 0.04, 0.45, { weather: { ...WALL, band: 0.06, streak: 0.12 } }),
   r_stone: textured('stone', 0.9, 0, 1.2, { weather: { ...WALL, topY: 0.9, band: 0, streak: 0, base: 0.2, baseH: 0.5 } }),
   r_conc: textured('conc', 0.88, 0, 0.8),
@@ -384,7 +384,7 @@ function* christmasG({ FX, FZ, FH, wreath }) {
  *  doors and glazing from the walk (y0) up to the soffit (top), brightest under it, a pool on the walk fading out d metres from the doors,
  *  and `lamps` small bright downlight discs under the soffit, lz in front of the glass. (x, z): the middle of the storefront, just proud of
  *  its glass; w: its width; m: how far the wash spills past each end (keep it small between jambs); ry: which way the front faces. */
-export function entryGlow(b, p, x, z, w, top, { d = 3, y0 = 0.15, ry = 0, m = 1, lamps = 0, lz = 1.2 } = {}) {
+export function entryGlow(b, p, x, z, w, top, { d = 3, y0 = 0.15, ry = 0, m = 1, lamps = 0, lz = 1.2, into = null } = {}) {
   const P = [], C = [], I = [];
   const grid = (us, vs, at) => {   // at(u, v) -> [x, y, z, brightness]
     const n0 = P.length / 3;
@@ -393,12 +393,16 @@ export function entryGlow(b, p, x, z, w, top, { d = 3, y0 = 0.15, ry = 0, m = 1,
   };
   const xs = (mm) => [[-w / 2 - mm, 0], [-w / 2, 0.7], [-w / 4, 1], [0, 1], [w / 4, 1], [w / 2, 0.7], [w / 2 + mm, 0]];
   grid(xs(m), [[y0, 0.16], [(y0 + top) / 2, 0.3], [top, 0.5]], (u, v) => [u[0], v[0], 0, u[1] * v[1]]);                                       // wash on the doors and glass
+  const n1 = I.length;
   grid(xs(Math.max(m, 0.8)), [[0, 0.8], [d * 0.35, 0.5], [d * 0.7, 0.18], [d, 0]], (u, v) => [u[0], y0 + 0.02, v[0], u[1] * v[1]]);          // pool on the walk
+  if (into) for (let i = n1; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]];   // into: drawn one-sided, so the pool faces up
   for (let i = 0; i < lamps; i++) { const lx = -w / 2 + (w * (i + 0.5)) / lamps; grid([-0.17, 0.17], [-0.17, 0.17], (u, v) => [lx + u, top - 0.015, lz + v, 3.5]); }   // downlights
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+  g.rotateY(ry).translate(x, 0, z);
+  if (into) return void into.push(g);   // the caller draws it (the HQ arches: dark theme only, with the flag uplight)
   b.keepUV.add('r_glow');
-  b.push({ p, m: 'r_glow', e: false, s: false, a: 'fade', vcol: true }, g.rotateY(ry).translate(x, 0, z));
+  b.push({ p, m: 'r_glow', e: false, s: false, a: 'fade', vcol: true }, g);
 }
 
 export const build = (b) => drain(buildG(b));
@@ -497,27 +501,35 @@ export function* buildG(b) {
     b.box({ p, m: 'r_lamp', e: false, s: false }, 0.28, 0.05, 0.03, x2, y + 0.04, z2, ry);
   };
 
-  // ----- arched recessed entries: a deep block surround (real reveal, a shade lighter than the wall), dark recess, glass doors -----
+  // ----- arched entries (E4, maps/13 at the 2.07 m door): 3.5 m wide x 3.3 m tall, a 0.3 m radial course of the same block a shade darker,
+  // straight jambs and a round head; inside a dark bronze frame a fixed light, a centred glass door and a fixed light, a transom at 2.1 m and the
+  // fanlight split by the door's two mullions; dark glass by day, the entry light only in the dark theme (with the flag uplight, finish below) -----
+  const AW = 3.5, AS = 1.55, AO = AW - 0.6;   // outer width, springline (outer top AS + AW / 2 = 3.3 m), clear opening
+  const ARCH = [['S', bz1 + 0.2, -26.6], ['S', bz1 + 0.2, 26.6], ['S', pz1, 0.5], ['W', px0, 15.8], ['E', px1, 14.9]];
+  const night = [];
   const arch = (dir, wall, u) => {
-    const [x, z, ry] = on(dir, wall, u, 0.17);
-    ring(b, { p, m: 'r_tanL' }, 4.5, 2.7, 3.5, 2.7, 0.34, x, z, ry);
-    const [x1, z1] = on(dir, wall, u, 0.04);
-    prism(b, { p, m: 'r_void' }, archPts(3.5, 2.7), 0.06, x1, 0, z1, ry);      // the recess: a dark interior behind the glass
-    const [x2, z2] = on(dir, wall, u, 0.12);
-    prism(b, { p, m: 'r_glass' }, archPts(3.44, 2.7), 0.04, x2, 0, z2, ry);    // storefront glass to the springline and above
-    const [x3, z3] = on(dir, wall, u, 0.17);
+    const at = (off, d = 0) => { const [ax, az, ry] = on(dir, wall, u, off); return [...along(ax, az, ry, d), ry]; };
+    const [x, z, ry] = at(0.17);
+    ring(b, { p, m: 'r_tanL' }, AW, AS, AO, AS, 0.34, x, z, ry);
+    const [gx0, gz0] = at(0.08);
+    prism(b, { p, m: 'r_glass' }, archPts(AO - 0.04, AS), 0.04, gx0, 0, gz0, ry);   // glass, its edge under the frame
     const F = { p, m: 'r_frame', e: false, s: false };
-    for (const d of [-1.05, 0, 1.05]) { const [xx, zz] = along(x3, z3, ry, d); b.box(F, d ? 0.08 : 0.12, 2.45, 0.08, xx, 0, zz, ry); }
-    b.box(F, 2.18, 0.1, 0.08, x3, 2.4, z3, ry);
-    b.box(F, 2.18, 0.06, 0.08, x3, 1.0, z3, ry);                             // push-bar height rail
-    for (const d of [-1.2, -0.55, 0.55, 1.2]) { const [xx, zz] = along(x3, z3, ry, d); b.box(F, 0.05, d * d > 1 ? 1.3 : 1.7, 0.08, xx, 2.5, zz, ry); }
-    b.box({ p, m: 'r_dark', e: false, s: false }, 2.3, 0.06, 0.2, x3, 0, z3, ry);   // threshold
+    const [rx, rz] = at(0.19);
+    ring(b, F, AO + 0.06, AS, AO - 0.12, AS, 0.12, rx, rz, ry);   // frame round the opening, 3 cm into the block
+    for (const d of [-0.5, 0.5]) { const [mx, mz] = at(0.17, d); b.box(F, 0.08, 2.84, 0.06, mx, 0.06, mz, ry); }   // door jambs, on up as the fanlight's mullions
+    b.box(F, 0.94, 0.1, 0.06, x, 2.1, z, ry);           // transom
+    b.box(F, AO - 0.06, 0.12, 0.06, x, 0.06, z, ry);    // bottom rail
+    const [hx, hz] = at(0.22, 0.36);
+    b.box(F, 0.05, 0.7, 0.05, hx, 0.75, hz, ry);          // pull
+    const [tx, tz] = at(0.2);
+    b.box({ p, m: 'r_conc', e: false, s: false }, AO + 0.06, 0.06, 0.36, tx, 0, tz, ry);   // threshold
     pack(dir, wall, u + 2.9, 5.0); pack(dir, wall, u - 2.9, 5.0);
-    const [x4, z4] = on(dir, wall, u, 0.24);
-    entryGlow(b, p, x4, z4, 3.3, 4.4, { ry, m: 0.05, d: 2.6, y0: 0.07 });   // r10b: the entry's lights are on (inside the surround's reveal)
+    // lit from inside: just proud of the glass, behind the frame; its corners (1.25, 2.7) stay behind the round head's block, never out on the wall
+    const [gx, gz] = at(0.11);
+    entryGlow(b, p, gx, gz, AO - 0.5, AS + 1.15, { ry: dir === 'W' ? -ry : ry, m: 0.05, d: 2.6, y0: 0.07, into: night });
   };
   yield;
-  for (const a of [['S', bz1 + 0.2, -25.2], ['S', bz1 + 0.2, 25.7], ['S', pz1, 0.5], ['W', px0, 15.8], ['E', px1, 14.9]]) { arch(...a); yield; }
+  for (const a of ARCH) { arch(...a); yield; }
 
   // tall narrow windows in pairs, downspouts about every 12 m, small wall lights under the parapet
   for (const u of [-33.3, -30.6, -21]) win('S', bz1 + 0.2, u, { w: 0.75, h: 1.6, y: 1.1 });
@@ -679,8 +691,8 @@ export function* buildG(b) {
   slab('r_asphY', Y0, bz0, bx0, -8);
   // walks
   slab('r_conc', px0, pz1, px1, NZ, 0.06);
-  slab('r_conc', -26, bz1, -24.4, NZ, 0.06); slab('r_conc', bx0, 15, px0, 16.6, 0.06);
-  slab('r_conc', 24.9, bz1, 26.5, NZ, 0.06); slab('r_conc', px1, 14.1, bx1, 15.7, 0.06);
+  for (const [, , u] of ARCH.slice(0, 2)) slab('r_conc', u - 0.8, bz1, u + 0.8, NZ, 0.06);   // the courtyard walks lead to the wing arches
+  slab('r_conc', bx0, 15, px0, 16.6, 0.06); slab('r_conc', px1, 14.1, bx1, 15.7, 0.06);
   slab('r_conc', gc - 1.1, gz1 + pd, gc + 1.1, 29.5, 0.06);
   // curbs: light concrete with joints every 3 m; yellow paint on two street stretches
   const curb = { p, m: 'r_conc', s: false, e: false };
@@ -1013,15 +1025,15 @@ export function* buildG(b) {
   // accessible stall (white post, plain blue plate: no lettering)
   const planting = (ax, wz, half) => {   // ax: the arch centre, wz: the wall face, half: how far the bed runs each side
     for (const sd of [-1, 1]) {
-      const x0 = ax + sd * 2.45, x1 = ax + sd * half;
+      const x0 = ax + sd * (AW / 2 + 0.2), x1 = ax + sd * half;
       b.box({ p, m: 'r_mulchL', e: false, s: false, a: 'fade' }, Math.abs(x1 - x0), 0.09, 0.95, (x0 + x1) / 2, 0, wz + 0.5);
-      for (let u = 0.75, i = 0; u < half - 2.45 - 0.3; u += 1.45 + tr() * 0.25, i++) {
+      for (let u = 0.75, i = 0; u < half - 2.75; u += 1.45 + tr() * 0.25, i++) {
         const sx = x0 + sd * u, big = i < 2, rh = big ? 0.72 + tr() * 0.1 : 0.45 + tr() * 0.1, hh = big ? 1.45 + tr() * 0.25 : 0.8 + tr() * 0.15;
         lump(SHRUB, sx, hh * 0.52, wz + 0.52, rh, hh * 0.56, [sx, hh * 0.45, wz + 0.5], hh * 0.7, big ? '#3f6630' : '#6f8a64');
       }
     }
   };
-  planting(0.5, pz1, 8.6); planting(-25.2, bz1 + 0.2, 5.0); planting(25.7, bz1 + 0.2, 5.0);
+  planting(ARCH[2][2], pz1, 8.6); planting(ARCH[0][2], bz1 + 0.2, 5.0); planting(ARCH[1][2], bz1 + 0.2, 5.0);
   for (const s of slots) if (s.row === rows[0] && ada.has(s) && !s.taken) {
     const sx = s.mid + (NZ - s.row.z) * TAN, post = { p, m: 'r_white', e: false, s: false, fine: true };
     b.cyl(post, 0.03, 2.1, sx, 0.06, NZ - 0.45, 'y', 6);
@@ -1077,7 +1089,7 @@ export function* buildG(b) {
   });
   const lens = new THREE.PlaneGeometry(0.16, 0.12).deleteAttribute('uv').rotateX(-Math.PI / 2).translate(FX - 0.75, PT + 0.145, FZ2 - 0.2);
   lens.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12).fill(1.6), 3));
-  uplight.push(lens);
+  uplight.push(lens, ...night);
 
   b.contact(p, (bx0 + bx1) / 2, (bz0 + bz1) / 2, bx1 - bx0, bz1 - bz0, 0, 3).contact(p, (px0 + px1) / 2, (bz1 + pz1) / 2, px1 - px0, pz1 - bz1, 0, 2)
     .contact(p, gc, gzc, gw, gl, 0, 3);
