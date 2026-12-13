@@ -100,14 +100,42 @@ const hashObj = (root) => {
   });
   return h.digest('hex').slice(0, 16);
 };
-test('D finish wrapper: logo decals and christmas decorations identical to HEAD', () => {
+// O3 (PF-P2): the Christmas decorations are built by christmasG only in the season (on load in it, or by Stage.growSeason on the first
+// switch into it). D's non-season hash (b658564177655199) differs from O1's (8a977309245e7fa1) only because the Christmas child is
+// absent: 8a977... is the same host with the decorations in, and the decorations' own hash (2ea91318c67be3f1, recorded from the old
+// christmas() at HEAD 9196972 before the edit) is unchanged by the generator.
+const buildD = (season) => {
   globalThis.document ??= { documentElement: { dataset: {} }, createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) };
   globalThis.Image ??= class {};
+  document.documentElement.dataset.season = season;
   const b = new Builder(); b.photo = true; b.fine = true;
   const res = drain((function* () { yield* D.buildG(b); return yield* b.finishG(); })());
-  const host = res.groups.find((g) => g.mat === 'r_white');
-  const xmas = host.mesh.children.find((o) => o.userData.seasons);
-  assert.deepEqual(xmas.userData.seasons, ['christmas']);
+  document.documentElement.dataset.season = '';
   assert.equal(hash(res), EXPECT['D photo=true fine=true']);
-  assert.equal(hashObj(host.mesh), '8a977309245e7fa1');   // O1: flag stars, flip, droop
+  const host = res.groups.find((g) => g.mat === 'r_white');
+  return { host: host.mesh, slot: host.mesh.children.find((o) => o.userData.seasons) };
+};
+test('D finish wrapper, outside the season: logo decals only, an empty Christmas slot with its build hook', () => {
+  const { host, slot } = buildD('');
+  assert.deepEqual(slot.userData.seasons, ['christmas']);
+  assert.equal(slot.visible, false);
+  assert.equal(slot.children.length, 0);
+  assert.equal(typeof slot.userData.build, 'function');
+  assert.equal(hashObj(host), 'b658564177655199');
+});
+test('D finish wrapper, loaded in the season: decorations built in the slot, identical to the old christmas()', () => {
+  const { host, slot } = buildD('christmas');
+  assert.equal(slot.visible, true);
+  assert.equal(slot.userData.build ?? null, null);
+  assert.equal(hashObj(slot), '2ea91318c67be3f1');
+  assert.equal(hashObj(host), '8a977309245e7fa1');   // O1: flag stars, flip, droop; plus the decorations
+});
+test('D Christmas hook (Stage.growSeason): the group it returns hashes like the old christmas(), built in several steps', () => {
+  const { slot } = buildD('');
+  const it = slot.userData.build();
+  let r, steps = 0;
+  while (!(r = it.next()).done) steps++;
+  assert.ok(steps >= 8, 'a yield per figure group: ' + steps);
+  slot.add(r.value);
+  assert.equal(hashObj(slot), '2ea91318c67be3f1');
 });

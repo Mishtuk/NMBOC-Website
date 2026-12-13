@@ -308,6 +308,17 @@ export class Stage {
     await up(sky.bg);
     if (cf.ground && !(p.season === 'snow' || p.season === 'christmas')) { await next(); const gm = await sliced(cf.ground); await next(); await up(gm.map); }
   }
+  /** First switch into a season: a slot's pieces (userData.build, a generator returning a group) are built in tasks of at most about 40 ms and their
+   *  shaders linked (compileAsync) before the group is added, so the switch costs no link at draw time. Built once. */
+  async growSeason(slot) {
+    const mk = slot.userData.build;
+    slot.userData.build = null;
+    const g = await steps(mk());
+    try { await this.renderer.compileAsync(g, this.camera, this.scene); } catch (e) { console.warn('[tour] season compile:', e); }
+    slot.add(g);
+    this.shadowDirty = this.dirty = true;
+    this.kick();
+  }
   /** Starts the shaders of every piece of the current building, settled and fading, in the background (the driver compiles
    *  them on its own threads). Without it each first use, a phase change above all, stopped the page while it compiled.
    *  Resolves once they are linked (three's compileAsync polls KHR_parallel_shader_compile; without it, after 10 ms, and a frame
@@ -922,7 +933,7 @@ export class Stage {
     this.applyLit();
     this.applyRig();
     // season-only pieces (D26: the HQ's Christmas decorations) carry userData.seasons
-    for (const c of this.cache.values()) c.root.traverse((o) => { if (o.userData.seasons) o.visible = o.userData.seasons.includes(p.season); });
+    for (const c of this.cache.values()) c.root.traverse((o) => { if (o.userData.seasons) { o.visible = o.userData.seasons.includes(p.season); if (o.visible && o.userData.build) this.growSeason(o); } });
     for (const c of this.cache.values()) for (const g of c.groups) if (g.logo && !g.logo.map) {   // white on the black body, in both themes
       g.logo.map = wordmark(() => { this.dirty = true; this.kick(); });
       g.logo.needsUpdate = true;

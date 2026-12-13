@@ -215,11 +215,18 @@ export function starXY(W = 410, H = (512 * 7) / 13) {
   return out;
 }
 
-/** A logo-texture plane facing +z before ry; cell 0 logo, 1 wordmark, 2 monument, 3 flag; flip mirrors u (a flag's reverse). */
-function plane(w, h, x, y, z, ry, cell, flip = false, sx = 1, sy = 1) {
+const CELL = [0, 0, 1024, 512];   // the whole cell; a rect is [x, y, w, h] in px from the cell's top left (rectangles per sign: docs/review/3d/atlas.md)
+
+/** A logo-texture plane facing +z before ry; cell 0 logo, 1 wordmark, 2 monument, 3 flag; flip mirrors u (a flag's reverse).
+ *  rect: the part of the cell the plane shows (default the whole cell; the plane's w x h are then that part's world size). */
+function plane(w, h, x, y, z, ry, cell, flip = false, sx = 1, sy = 1, rect = CELL) {
   const g = new THREE.PlaneGeometry(w, h, sx, sy);
-  const uv = g.attributes.uv;
-  for (let i = 0; i < uv.count; i++) { uv.setY(i, (3 - cell + uv.getY(i)) / 4); if (flip) uv.setX(i, 1 - uv.getX(i)); }
+  const uv = g.attributes.uv, [rx, ry0, rw, rh] = rect;
+  for (let i = 0; i < uv.count; i++) {
+    const u = flip ? 1 - uv.getX(i) : uv.getX(i);
+    uv.setX(i, (rx + u * rw) / 1024);
+    uv.setY(i, (3 - cell + (512 - ry0 - rh + uv.getY(i) * rh) / 512) / 4);
+  }
   return g.rotateY(ry).translate(x, y, z);
 }
 
@@ -288,7 +295,8 @@ function piece(list, geo, hex, x, y, z, { rx = 0, ry = 0, rz = 0, sx = 1, sy = 1
   geo.setAttribute('color', new THREE.BufferAttribute(a, 3));
   list.push(geo);
 }
-function christmas({ FX, FZ, FH, wreath }) {
+/** The decorations as a generator: a yield per group of pieces (the strings, the sleigh, each reindeer, the wreath) so no task runs long; returns the group. */
+function* christmasG({ FX, FZ, FH, wreath }) {
   const solid = [], bulbs = [], wire = [];
   let k = 0;
   const bulb = (x, y, z, r = 0.07) => piece(bulbs, new THREE.OctahedronGeometry(r), BULBS[k++ % BULBS.length], x, y, z);
@@ -303,6 +311,7 @@ function christmas({ FX, FZ, FH, wreath }) {
     strand([FX, top, FZ], [FX + R * Math.cos(a), 0.15, FZ + R * Math.sin(a)], 16);
   }
   piece(bulbs, new THREE.OctahedronGeometry(0.32), '#ffe27a', FX, FH + 0.45, FZ, { sy: 1.3 });
+  yield;
   // blow-mold Santa in his sleigh, two pairs of reindeer pulling east (Empire-style lawn set: red sleigh with gold trim,
   // Santa in red with white fur, a green sack; tan reindeer with white chests, red harness and gold bells)
   const SX = FX + 5.2, SZ = FZ - 1.6, S = 1.4;   // sleigh origin, scale (a little larger than life so it reads in the model)
@@ -328,6 +337,7 @@ function christmas({ FX, FZ, FH, wreath }) {
   put(solid, new THREE.SphereGeometry(0.08, 8, 6), WHITE, 0.17, 1.66, 0.28);
   put(solid, new THREE.SphereGeometry(0.34, 10, 8), GREEN, -0.62, 1.12, -0.15);             // sack
   for (const x of [-0.85, -0.4, 0.05, 0.5, 0.9]) bulb(...at(x, 0.82, 0.5)), bulb(...at(x, 0.82, -0.5));
+  yield;
   // reindeer: two pairs ahead of the sleigh
   const deer = (x, z, nose) => {
     put(solid, new THREE.SphereGeometry(0.5, 12, 8), TAN, x, 0.82, z, { sx: 1.25, sy: 0.55, sz: 0.5 });
@@ -348,7 +358,7 @@ function christmas({ FX, FZ, FH, wreath }) {
     put(solid, new THREE.SphereGeometry(0.07, 8, 6), WHITE, x - 0.62, 0.95, z);   // tail
     for (const dx of [-0.4, 0, 0.4]) bulb(...at(x + dx, 1.12, z));
   };
-  deer(2.0, -0.35, false); deer(2.0, 0.35, false); deer(3.4, -0.35, true); deer(3.4, 0.35, false);
+  for (const [x, z, nose] of [[2.0, -0.35, false], [2.0, 0.35, false], [3.4, -0.35, true], [3.4, 0.35, false]]) { deer(x, z, nose); yield; }
   for (const z of [-0.35, 0.35]) wire.push(...at(0.6, 1.0, z * 0.8), ...at(3.6, 0.9, z));   // reins
   // wreath on the blue building's portico pediment
   if (wreath) {
@@ -357,14 +367,15 @@ function christmas({ FX, FZ, FH, wreath }) {
     piece(solid, new THREE.BoxGeometry(0.26, 0.14, 0.08), RED, wx, wy - 0.33, wz + 0.08);
     for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; bulb(wx + 0.32 * Math.cos(a), wy + 0.32 * Math.sin(a), wz + 0.1, 0.05); }
   }
+  yield;
   const g = new THREE.Group();
   g.add(new THREE.Mesh(mergeGeometries(solid, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 })));
+  yield;
   g.add(new THREE.Mesh(mergeGeometries(bulbs, false), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false })));
+  yield;
   const lg = new THREE.BufferGeometry();
   lg.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3));
   g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x24352a })));
-  g.userData.seasons = ['christmas'];
-  g.visible = document.documentElement.dataset.season === 'christmas';
   return g;
 }
 
@@ -400,7 +411,7 @@ export function* buildG(b) {
   b.keepUV.add('r_blob'); b.keepUV.add('r_ao');   // ground blobs and AO strips carry their own UVs (alpha maps)
   b.keepUV.add('r_twig');   // crown cards use their own 0..1 UVs
   const decals = [];   // logo planes: one merged mesh, added after finish()
-  const decal = (w, h, x, y, z, ry, cell) => decals.push(plane(w, h, x, y, z, ry, cell));
+  const decal = (w, h, x, y, z, ry, cell, rect) => decals.push(plane(w, h, x, y, z, ry, cell, false, 1, 1, rect));
   const OUT = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
   const along = (x, z, ry, d) => [x + Math.cos(ry) * d, z - Math.sin(ry) * d];   // d metres along a wall piece's width
 
@@ -1046,7 +1057,14 @@ export function* buildG(b) {
     mesh.onBeforeRender = () => { const m = host.mesh.material; if (m) mat.opacity = m.opacity; };
     host.mesh.add(mesh);
     yield;
-    host.mesh.add(christmas({ FX, FZ: FZ2, FH, wreath: [gc, 3.5, gz1 + pd + 0.02] }));
+    // the Christmas decorations (PF-P2): built here only when the page loads in the season; else the slot stays empty and Stage.applyPalette
+    // runs userData.build (a generator returning the group) on the first switch into it, compiles its shaders, then adds it
+    const slot = new THREE.Group();
+    slot.userData.seasons = ['christmas'];
+    slot.visible = document.documentElement.dataset.season === 'christmas';
+    const build = () => christmasG({ FX, FZ: FZ2, FH, wreath: [gc, 3.5, gz1 + pd + 0.02] });
+    host.mesh.add(slot);
+    if (slot.visible) slot.add(yield* build()); else slot.userData.build = build;
     return res;
   };
 }
