@@ -49,7 +49,6 @@ const SUN_EL = (32 * Math.PI) / 180, SUN_AZ = (225 * Math.PI) / 180;   // compas
 const SUN_DIR = [Math.sin(SUN_AZ) * Math.cos(SUN_EL), Math.sin(SUN_EL), -Math.cos(SUN_AZ) * Math.cos(SUN_EL)];
 const SUN_DAY = 0xffe7c6, SUN_DUSK = 0xd2d4e6;   // r6 T2: a warmer clear-day key; dusk a touch warmer than moonlight
 const SLOW_MS = 20, SLOW_FRAMES = 60;   // budget: steady frames slower than this drop to shadow map 1024 and pixel ratio 1
-const SLOW_BUDGET = 1.8e6;   // the Tour's slow-tier pixel budget (as the hero's)
 const fastGPU = () => { try { return !localStorage.getItem('gpu-slow'); } catch { return true; } };   // set once this device missed the frame budget: later visits start at the lighter pixel budget
 const smallScreen = () => (window.innerWidth || 1280) < 820;
 /** Pixel ratio from a budget of drawn pixels: the screen's own ratio, at most `max`, lowered until the canvas is about
@@ -170,7 +169,7 @@ function wordmark(done) {
 }   // hero: line strength of the finished-store drawing (drawing -> ghost)
 
 export class Stage {
-  constructor(canvas, { reduced = false, compact = false, shift, onFrame, onFail, antialias = true, photo = false, pixelBudget = !fastGPU() ? SLOW_BUDGET : window.innerWidth >= DESK.minW ? DESK.tour : 2.4e6, maxRatio = window.innerWidth < 820 ? 1.5 : 2 } = {}) {
+  constructor(canvas, { reduced = false, compact = false, shift, onFrame, onFail, antialias = true, photo = false, pixelBudget = window.innerWidth >= DESK.minW && fastGPU() ? DESK.tour : 2.4e6, maxRatio = window.innerWidth < 820 ? 1.5 : 2 } = {}) {
     this.budgetOpts = { budget: pixelBudget, max: maxRatio };   // the pixel ratio is chosen once, at the first size (never flips while the page moves)
     this.photo = photo;       // the tour page asks for the realistic look of A, B and C (config.real); the Home hero keeps the drawn look
     this.canvas = canvas;
@@ -215,7 +214,7 @@ export class Stage {
 
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 2.1);
     this.sun = new THREE.DirectionalLight(SUN_DAY, 2.6);
-    const sm = smallScreen() || (photo && !fastGPU()) ? 1024 : 2048;   // the Tour's slow tier (the hero keeps its own)
+    const sm = smallScreen() ? 1024 : 2048;
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(sm, sm);
     this.sun.shadow.bias = -0.0004;
@@ -829,33 +828,6 @@ export class Stage {
     this.setProgress(0);
   }
 
-  /** C5: the Tour's slow tier, timed before the reveal only (never after: no pixel ratio change while the page is in use). Three
-   *  renders of the current view (two when both fall on one side), back to back after one yield, readPixels so the GPU finishes; the median over SLOW_MS lowers the ratio toward
-   *  18 ms (never below 1, never above the slow budget's), takes the 1024 shadow map and stores gpu-slow. watchBudget stays the backstop. */
-  async tier(box) {
-    const r = this.renderer, shown = !!this.canvas.clientWidth;
-    const w = shown ? this.canvas.clientWidth : Math.round(box?.width || 0), h = shown ? this.canvas.clientHeight : Math.round(box?.height || 0);
-    if (!w || !h) return;
-    if (!shown) this.resize(w, h);   // the stage is still hidden: timed at the size the page's loading frame keeps for it
-    const g = r.getContext(), px = new Uint8Array(4), ts = [];
-    await new Promise((f) => setTimeout(f, 0));   // one yield; then back to back: readPixels makes each render finish on the GPU
-    for (let i = 0; i < 3; i++) {
-      if (i === 0) this.shadowDirty = true;   // the shadow map once: renders 2-3 time the steady frame
-      const t = performance.now(); this.render(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); ts.push(performance.now() - t);
-      if (i === 0 && ts[0] <= SLOW_MS) break;   // render 1 carries the uploads and the shadow map: fast here means a fast GPU
-      if (i === 1 && (ts[0] > SLOW_MS) === (ts[1] > SLOW_MS)) break;   // two on the same side: a third cannot change the median's side
-    }
-    ts.sort((a, b) => a - b);
-    const ms = (this.tierMs = ts.length === 1 ? ts[0] : ts.length === 3 ? ts[1] : ts[0] > SLOW_MS ? ts[0] : ts[1]);   // two slow: the faster one (the gentler cut)
-    this.shadowDirty = this.dirty = true;   // the first visible frame draws its shadow map again, as before the check
-    if (ms <= SLOW_MS) { if (!shown) this.ratioSet = false; return; }   // a fast GPU: the ratio is still picked at the stage's real first size
-    try { localStorage.setItem('gpu-slow', '1'); } catch {}
-    const was = r.getPixelRatio();
-    r.setPixelRatio(Math.min(was, Math.max(1, Math.min(was * Math.sqrt(18 / ms), pickRatio(w, h, { max: this.budgetOpts.max, budget: SLOW_BUDGET })))));
-    if (this.sun.shadow.mapSize.x > 1024) { this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
-    if (shown) { this.resize(); this.render(); }   // same task: the canvas never shows cleared between the sizes
-  }
-
   /** phi 0..7, already damped by the page: pieces, camera, light accents and contact shadows all follow this one value. */
   setProgress(phi, { cam = true } = {}) {
     const P = this.prog, pal = this.palette;
@@ -1050,7 +1022,8 @@ export class Stage {
   }
 
   // ---------- camera ----------
-  resize(w = this.canvas.clientWidth, h = this.canvas.clientHeight) {
+  resize() {
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return;
     if (!this.ratioSet) { this.ratioSet = true; this.renderer.setPixelRatio(pickRatio(w, h, this.budgetOpts)); }
     this.renderer.setSize(w, h, false);

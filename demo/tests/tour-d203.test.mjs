@@ -1,4 +1,4 @@
-// O203 (D2-2): the Tour boot compiles the current building's shaders in tasks and primes the first draw before tier().
+// O203 (D2-2): the Tour boot compiles the current building's shaders in tasks and primes the first draw before the reveal (order 15's tier() is held back until the owner OKs it).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const stage = read('public/js/tour/stage.js'), idx = read('public/js/tour/index.js');
 
-test('boot: lazy setBuilding, setPhase, the sliced compile, then tier', () => {
-  assert.match(idx, /stage\.setBuilding\(state\.building, state\.phase, false, true\);[^\n]*\n\s*stage\.setPhase\(state\.phase, true\);\n\s*await stage\.compileSliced\(\);\n\s*await stage\.tier\(/);
+test('boot: lazy setBuilding, setPhase, then the sliced compile', () => {
+  assert.match(idx, /stage\.setBuilding\(state\.building, state\.phase, false, true\);[^\n]*\n\s*stage\.setPhase\(state\.phase, true\);\n\s*await stage\.compileSliced\(\);\n/);
   assert.match(stage, /if \(!this\.cur\.warm && !lazy\) \{ this\.cur\.warm = true; this\.renderer\.compile\(this\.scene, this\.camera\);/, 'a switch (lazy false) still compiles at once');
 });
 

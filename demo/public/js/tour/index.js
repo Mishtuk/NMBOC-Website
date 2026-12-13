@@ -106,7 +106,6 @@ export async function mountTour(rootEl, opts = {}) {
       stage.setBuilding(state.building, state.phase, false, true);   // lazy: D2-2, its shaders compile next in tasks, not in this one
       stage.setPhase(state.phase, true);
       await stage.compileSliced();
-      await stage.tier(rootEl.closest('[data-stage]')?.querySelector('.tour-loading')?.getBoundingClientRect());   // C5: a slow GPU gets its lighter tier now, before the reveal (the loading frame has the stage's size)
       setTimeout(() => stage && stage.precompile(), 600);   // after the first frames
       if (state.view === 'walk') stage.setMode('walk', true);
       stage.paused = true;   // r8 G13: nothing turns on load; autoRotate only offers the Rotate toggle, the viewer starts it
