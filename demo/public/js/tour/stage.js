@@ -320,12 +320,16 @@ export class Stage {
     if (this.cur !== cur) return;
     await r.compileAsync(this.scene, this.camera);   // settled first (setBuilding's, the hero's progress lines): a material has one current program to poll
     if (this.cur !== cur) return;
-    // then the fading variant of every piece in one compile (one compile per piece walked the whole scene for its lights
-    // each time: 1.1 s of tasks at x4 in the hero)
+    // then the fading variant, 16 meshes a task as compileSliced (one compile of all was a 110 ms task at x4; one per piece
+    // walked the whole scene for its lights each time: 1.1 s of tasks at x4 in the hero)
+    await steps([1].values());   // a task hop: an all-linked settled compileAsync resolves in its own task (26 ms at x4), so the chunks start fresh
     const was = new Map(cur.groups.filter((g) => g.pre).map((g) => [g.material, g.material.transparent]));
-    const flip = (on) => { for (const [m, t] of was) { m.transparent = on ? !t : t; m.needsUpdate = true; } };
-    flip(true); const fading = r.compileAsync(cur.root, this.camera, this.scene); flip(false);   // flipped only inside this task: no frame draws it
-    await fading;
+    const flip = (ms, on) => { for (const m of ms) { const t = was.get(m); m.transparent = on ? !t : t; m.needsUpdate = true; } };
+    const list = [], ps = [], st = this, cam = this.camera, sc = this.scene;
+    cur.root.traverse((o) => { if (o.material) list.push(o); });
+    const part = (i) => { const a = list.slice(i, i + 16); return { traverse: (f) => a.forEach(f), traverseVisible() {} }; };   // compileSliced's stand-in
+    await steps((function* () { for (let i = 0; i < list.length; i += 16) { if (st.cur !== cur) return; const ms = new Set(list.slice(i, i + 16).map((o) => o.material).filter((m) => was.has(m))); flip(ms, true); try { ps.push(r.compileAsync(part(i), cam, sc)); } finally { flip(ms, false); } yield; } })());   // flipped only inside this task: no frame draws it
+    await Promise.all(ps);
   }
   /** D2-2, boot only (index.js, after setBuilding(id, phase, false, true) skipped its sync compile): the scene's shaders, a
    *  compileAsync per 16 meshes in tasks of <= 40 ms (real.js steps()), linked before tier() draws; then the first draw primed. Marks only this building warm and

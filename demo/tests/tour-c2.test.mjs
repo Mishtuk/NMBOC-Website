@@ -39,7 +39,8 @@ test('G14: the sharper hero is the desktop path only and gives way on a slow GPU
 
 test('O9: the hero awaits linked shaders, settled then fading, before its warm-up frames', () => {
   const pc = /async precompile\(\) \{([\s\S]*?)\n  \}/.exec(stage)[1];
-  assert.match(pc, /await r\.compileAsync\(this\.scene, this\.camera\);[\s\S]*flip\(true\); const fading = r\.compileAsync\(cur\.root, this\.camera, this\.scene\); flip\(false\);[\s\S]*await fading;/, 'settled awaited first; the flip is undone in the same task');
+  // O304: the fading pass in 16-mesh steps, each chunk flipped and flipped back in its own step (try/finally), a switch stops it
+  assert.match(pc, /await r\.compileAsync\(this\.scene, this\.camera\);[\s\S]*await steps\(\(function\* \(\) \{ for \(let i = 0; i < list\.length; i \+= 16\) \{ if \(st\.cur !== cur\) return; [^\n]*flip\(ms, true\); try \{ ps\.push\(r\.compileAsync\(part\(i\), cam, sc\)\); \} finally \{ flip\(ms, false\); \} yield; \} \}\)\(\)\);[\s\S]*await Promise\.all\(ps\);/, 'settled awaited first; the flip is undone in the same step');
   assert.match(read('public/js/hero.js'), /await s\.precompile\(\);[\s\S]*?s\.renderer\.setScissor\(0, 0, 1, 1\)/);
 });
 

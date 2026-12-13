@@ -489,3 +489,28 @@ Look noise floor (same code, two runs): every shot 0 % except home-p4 0.02 %, ho
 | L609 | D302 | verifier | O302 flicker.mjs | blink mean 57 | blink mean 57.8 | guard-ok |
 | L610 | D302 | verifier | O302 node --test | - | 429/0 | guard-ok |
 | L611 | D302 | boss | O302 gate decision: sky x4 med 382-392 -> 302-311 ms (-20.5..-21.2 %, 4 runs), tex-hash 53/53 + bg 2139dfed1f56 equal, Tour live noise, guards clean | sky ~388 ms | ~307 ms | KEEP |
+| L612 | D303 | builder | O303 node --test | - | 429/0 | guard-ok |
+| L613 | D303 | builder | O303 hero-fallbacks.mjs (no WebGL, no JS) | - | errors none | guard-ok |
+| L614 | D303 | builder | O303 flicker.mjs o303 | blink mean 57-57.8 | 58.2 | guard-ok |
+| L615 | D303 | builder | O303 look-diff home-p4/p7 vs look-base | floor 0.001-0.02 % | 0.022 / 0.015 % | guard-ok |
+| L616 | D303 | builder | O303 bench --quick --only=load,3d vs bench-cur (x1) | home liveMs 2991 | 2759 (-7.8 %); home tbt 88 | pass (trace of longest pre-reveal task not measured) |
+| L617 | D303 | verifier | O303 trace x4 laptop, pre-reveal longtasks, HEAD hero.js vs current, x3 interleaved (scratchpad trace.mjs; markers = first bufferData/texImage2D/compile/draw) | longest Stage/warm task 135/126/138 (HEAD: ctor+texImage task 104-106, warm slice task 126-138) | cur: ctor task 51-56 (split off), warm slice task 134/127/138 unchanged | FAIL (accept <= 80 ms; warm slice still 127-138) |
+| L618 | D303 | verifier | O303 home live x4 interleaved HEAD vs cur (x3 pairs) | HEAD 2050/2081/2073 | cur 2326/2254/2261 (+9-13 %) | FAIL (accept <= +5 %) |
+| L619 | D303 | verifier | O303 home pre-reveal TBT x3 | HEAD 153/146/184 | cur 124/96/128 | ok (better) |
+| L621 | D303 | boss | O303 gate decision | longest warm-slice task HEAD 126-138 ms; Home live HEAD 2050-2081 | cur 127-138 ms (accept <= 80); live 2254-2326 (+9-13 %, accept <= +5 %); TBT 153/146/184 -> 124/96/128 | REVERT (accept failed twice; hero.js restored, o303.md deleted) |
+| L622 | D304 | builder | O304 Tour trace x4 laptop, tasks holding a precompile() compile (.work/perf/o304-trace.mjs, stack-tagged), HEAD vs new x3 | HEAD 106 ms (one task, L327) | 1st build 62/67 ms (settled compile's sync 26 ms shared the first chunk task); with a task hop: none > 50 (0 of 3 runs), 20 compiles same | pass |
+| L623 | D304 | builder | O304 Home trace x4 laptop, tasks holding a precompile() compile | HEAD none > 50 | new none > 50 (3 of 3); compiles 12 same | pass |
+| L624 | D304 | builder | O304 bench --quick --only=load,3d interleaved HEAD/new x3 (bench-cur has no load section) | Tour TBT 179/191/196 (med 191), links 49; Home links 21 | Tour TBT 115/110/135 (med 115, -40 %), links 49; Home links 21 | pass |
+| L625 | D304 | builder | O304 live, same 3 bench pairs + 5 interleaved Home pairs (o103-live.mjs) | Tour 5277/5414/5605; Home 3309/3217/3850, 3725/3333/2913/3164/3344 (med 3326) | Tour 4712/5103/4745; Home 3239/3934/4149, 3080/2932/3654/3058/3256 (med 3248) | pass (noise; Tour better) |
+| L626 | D304 | builder | O304 smooth-loop tourC,tourD first, HEAD/new x3 interleaved | C 133/125/138 (med 133); D 158/171/188 (med 171) | C 121/138/163 (med 138); D 163/192/175 (med 175) | pass (within noise, +2-4 % med) |
+| L627 | D304 | builder | O304 smooth-loop tourPhases (phase change first use) | max 70/25/29/29/33 | 67/25/25/29/38 | guard-ok (no new stall) |
+| L628 | D304 | builder | O304 rapid A->B->C mid-slice (.work/perf/o304-guard.mjs), normal + reduced motion | - | ends C, 644 pre materials, 0 flipped between tasks, 0 flipped at end, 0 errors, 3d both | guard-ok |
+| L629 | D304 | builder | O304 look-diff all 12 vs look-base | floor | all 0 %, home-p7 0.015 % (floor); hero p3/p6 not in the set | guard-ok |
+| L630 | D304 | builder | O304 flicker.mjs (Home; the script has no Tour mode) | blink mean 57-58.2 | 57.8 | guard-ok (Tour not runnable) |
+| L631 | D304 | builder | O304 node --test (O9 regex in tour-c2.test.mjs updated to the sliced pass) | 429 | 426 pass, 3 fail: elev/blueprint/tour-stills source-hash stamps (any stage.js change; gate restamps as 9da2456) | guard-ok |
+| L634 | D304 | verifier | O304 Tour trace x4 (o304-trace.mjs) new x3, Home x1 | HEAD 106-119 ms precompile task (builder) | tasks holding a precompile compile: none (preLongTasks empty 3 of 3); Home none | pass |
+| L635 | D304 | verifier | O304 bench --quick --only=load, HEAD (stage.js swapped back, restored, sha verified) vs new | Tour TBT HEAD 215/179/171 (med 179), links 49 | new 115/142/144/116 (med ~130, -28 %), links Tour 49 Home 21 | pass |
+| L636 | D304 | verifier | O304 smooth-loop first-visit max, new x3 | HEAD (builder) C 125-138, D 158-188 | C 129/125/121, D 162/163/167; phase changes max 67 (first, same as before), no new stall | pass |
+| L637 | D304 | verifier | O304 look-diff vs look-base, flicker, rapid A->B->C guard, node --test | floor | look all <= 0.026 % (home-dark, home-p7 0.001 %), flicker blink mean 58, guard ends C 0 flipped of 644, tests 426/429 (3 source-hash stamps, expected) | pass |
+
+| L643 | D304 | boss | gate decision: KEEP (diff on scope, ~6 lines + task hop; stamps restamped, tests 429/429) | Tour precompile task 106-119 ms; bench Tour TBT HEAD med 179-191 | no precompile task > 50 ms (Tour 3/3, Home); TBT 115-130 (-28 to -40 %); links 49/21; guards clean | KEEP |
