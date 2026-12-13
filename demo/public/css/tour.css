@@ -207,6 +207,8 @@
   background: var(--tour-first) no-repeat 50% calc(var(--tf-b) - var(--tf-k)) / auto 100cqh;
 }
 .tour-page .tour-loading::before { background: var(--tour-first) no-repeat 50% calc(var(--tf-b) - var(--tf-k)) / auto 100cqh, var(--tour-first) no-repeat 50% 0 / auto 100cqh; }   /* the strip the shift leaves at the top: the still's own sky */
+/* O19: while first.js sees the wide preload still loading (data-tour-still-wait) the loading still is not drawn: drawn before the image is in, Chrome never counted it as the LCP and the stage's copy became a ~5 s LCP. Opt-out, so no JS or a failed first.js still paints it */
+:root[data-tour-still-wait] .tour-page .tour-loading::before { background: none; }
 .tour-page .tour-stage::before { z-index: 2; animation: tour-first-out .5s ease .2s both; }
 @keyframes tour-first-out { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .tour-page .tour-stage::before { animation-duration: 0s; } }

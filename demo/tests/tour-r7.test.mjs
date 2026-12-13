@@ -218,3 +218,13 @@ test('M3: tour.json carries a camera for phases 1 to 7 of A, B and C, with a pho
     assert.ok(cams['4'].el >= 38, `${id}: close-in looks down through the ghosted deck`);
   }
 });
+
+// ---------- O19 ----------
+test('O19: the wide loading still waits for its preload only while first.js flags it (opt-out: no JS paints it)', () => {
+  assert.match(css, /:root\[data-tour-still-wait\] \.tour-page \.tour-loading::before \{ background: none; \}/);
+  const first = read('public/js/tour/first.js');
+  assert.match(first, /root\.tourStillWait = ''/);
+  assert.match(first, /delete root\.tourStillWait/);
+  const page = read('src/pages/tour.html');
+  for (const t of ['light', 'dark']) assert.match(page, new RegExp(`<link rel="preload" as="image" href="/media/tour-first-${t}-wide\\.webp" media="\\(min-width: 700px\\) and \\(prefers-color-scheme: ${t}\\)" fetchpriority="high">`));
+});

@@ -36,6 +36,16 @@
     }
   }
   // r7 K12: #v=walk shows Walk chosen and the Walk hint from the first paint, not the Orbit ones until the module loads
+  // O19: the wide loading still (tour.css) waits for its preload while data-tour-still-wait is set, so its first paint has the image and counts as the LCP (drawn
+  // before that, Chrome never counted it and the stage's copy became a ~5 s LCP). Opt-out: no JS, no preload match, already loaded, phone (image-set): drawn at once.
+  if (!pre) {
+    const l = [...document.querySelectorAll('link[rel=preload][as=image]:not([imagesrcset])')].find((x) => matchMedia(x.media).matches);
+    if (l && !performance.getEntriesByName(l.href).length) {
+      const open = () => { delete root.tourStillWait; };
+      root.tourStillWait = '';
+      l.addEventListener('load', open); l.addEventListener('error', open);
+    }
+  }
   if (pre && walk) {
     pre.querySelectorAll('.tour-views input').forEach((r) => { r.checked = r.value === 'walk'; });
     const hint = pre.querySelector('.tour-hint');
