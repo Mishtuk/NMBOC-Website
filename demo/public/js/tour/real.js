@@ -86,6 +86,18 @@ export async function steps(it) {
   }
   return r.value;
 }
+/** Links a scene's programs on the driver's threads ahead of a PMREM fromScene: compiled with a HalfFloat LinearSRGB target bound (the
+ *  state fromScene renders in, so the same program keys and fromScene reuses them). The target is bound only for the sync compile walk.
+ *  Never rejects: on a failure fromScene links them as before. */
+export async function prelink(renderer, scene, camera) {
+  await steps([1].values());   // a task of its own: the compile walk (about 25 ms at x4) stays out of the caller's task
+  const was = renderer.getRenderTarget(), rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, colorSpace: THREE.LinearSRGBColorSpace });
+  try {
+    let p;
+    try { renderer.setRenderTarget(rt); p = renderer.compileAsync(scene, camera); } finally { renderer.setRenderTarget(was); rt.dispose(); }
+    await p;
+  } catch { /* today's path */ }
+}
 /** Soft round blotch (radial gradient) in colour c at alpha a. */
 function blotch(ctx, x, y, r, c, a, w, h) {
   for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {   // wrap so the tile has no seams

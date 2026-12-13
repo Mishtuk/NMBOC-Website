@@ -221,7 +221,7 @@ function init(root) {
       s.applyPalette(readPalette());
       // model A in tasks (was one 518-553 ms task at x4): geometry + paint, then the studio reflections, then the scene
       const hop = async () => { await new Promise((r) => setTimeout(r, 0)); if (canvas.hidden) throw 0; };   // dropGL (context lost) meanwhile: stop
-      try { await s.warm('A'); await hop(); s.roomEnv(); await hop(); } catch (e) { if (e !== 0) throw e; s.dispose(); return; }
+      try { const pre = s.prelinkRoom(); await s.warm('A'); await pre; await hop(); s.roomEnv(); await hop(); } catch (e) { if (e !== 0) throw e; s.dispose(); return; }   // pre: the room links on the driver's threads during warm
       s.setBuilding('A', 6, true);
       s.enableProgress({ k: HERO_K });
       s.controls.enableZoom = false;   // the wheel always scrolls the page (never trapped)

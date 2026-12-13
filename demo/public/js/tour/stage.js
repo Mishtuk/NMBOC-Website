@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Builder } from './kit.js';
-import { makeSky, sliced, steps, drain } from './real.js';
+import { makeSky, sliced, steps, drain, prelink } from './real.js';
 import * as anchor from './buildings/anchor.js';
 import * as inline from './buildings/inline.js';
 import * as pad from './buildings/pad.js';
@@ -975,13 +975,16 @@ export class Stage {
     if (!this.skies.has(key)) this.skies.set(key, { key, ...makeSky(this.renderer, SUN_DIR, dark, R.sky === 'clear') });
     return this.skies.get(key);
   }
+  /** Links the studio room's programs early (real.js prelink); roomEnv() then runs fromScene on this same room. */
+  prelinkRoom() { return this.envTex === undefined ? prelink(this.renderer, this.room || (this.room = new RoomEnvironment()), this.camera) : Promise.resolve(); }
   /** Soft reflections from a neutral studio room (self-hosted addon), built on first use: only the drawn rig needs it (the Tour's
    *  realistic buildings use their sky). null when it failed; the lights alone still work. */
   roomEnv() {
     if (this.envTex === undefined) {
       this.envTex = null;
       try {
-        const pm = new THREE.PMREMGenerator(this.renderer), room = new RoomEnvironment();
+        const pm = new THREE.PMREMGenerator(this.renderer), room = this.room || new RoomEnvironment();
+        this.room = null;
         this.envTex = pm.fromScene(room, 0.04).texture;
         room.dispose();
         pm.dispose();
