@@ -289,9 +289,10 @@ ${lis}
 }
 
 /** One logo tile as <li>: a link to the brand's page when it has one, a button when it has only gallery photos, a plain logo when it has no photos. brand-viewer.js opens the brand's work on either. */
-export function brandTile(b, page, hasPhotos = true) {
+export function brandTile(b, page, hasPhotos = true, root = null) {
   const label = `${esc(b.name)}: our work${b.url ? ' and their website' : ''}`;
-  const img = `<img src="/${esc(b.file)}" alt="${esc(b.name)}" width="${+b.width}" height="${+b.height}"${b.nameLabel ? '' : ` style="--lw:${Math.round(50 * Math.sqrt(b.width / b.height))}px"`} loading="lazy" decoding="async">${b.nameLabel ? `<span class="logo-name">${esc(b.name)}</span>` : ''}`;
+  const wall = `media/brands-color/wall/${b.slug}.webp`;   // wall-size copy from tools/brand-wall.mjs, when it exists
+  const img = `<img src="/${esc(root && !b.nameLabel && fs.existsSync(path.join(root, wall)) ? wall : b.file)}" alt="${esc(b.name)}" width="${+b.width}" height="${+b.height}"${b.nameLabel ? '' : ` style="--lw:${Math.round(50 * Math.sqrt(b.width / b.height))}px"`} loading="lazy" decoding="async">${b.nameLabel ? `<span class="logo-name">${esc(b.name)}</span>` : ''}`;
   if (!hasPhotos) return `<li><span class="logo-btn logo-plain">${img}</span></li>`;   // no job photos yet: a plain logo, alt text only
   const link = !!page && /^\/brands\/[a-z0-9-]+\.html$/.test(page);
   const open = link
@@ -313,7 +314,7 @@ export function renderBrands(body, { root, warn }) {
     const by = new Map(list.map((b) => [b.slug, b]));
     list = a.slugs.split(',').map((s) => s.trim()).map((s) => { if (!by.has(s)) warn(`brands: unknown slug "${s}"`); return by.get(s); }).filter(Boolean);
   }
-  const lis = list.map((b) => brandTile(b, work[b.slug]?.page, !!(work[b.slug]?.jobs?.length || work[b.slug]?.extras?.length)));
+  const lis = list.map((b) => brandTile(b, work[b.slug]?.page, !!(work[b.slug]?.jobs?.length || work[b.slug]?.extras?.length), root));
   if (a.more === true) lis.push('<li class="logos-more">and more</li>');
   return `<ul class="logos">${lis.join('')}</ul>`;
 }
