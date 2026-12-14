@@ -392,7 +392,6 @@ export function* buildG(b) {
   }
   for (const x of [-14, -10.5, -7, 7, 10.5, 14]) b.box({ p: 5, m: 'steel', solid: true }, 0.9, 1.05, 3, x, 0.15, -6);
   for (const z of [-8, -14, -20, -26, -32]) b.box({ p: 5, m: 'light', e: false, s: false, a: 'drop' }, 44, 0.1, 0.35, 0, 6.7, z);
-  b.box({ p: 5, m: 'wall' }, 3.4, 1.1, 1.6, -16, 0.15, 7.5);
 
   // storefront detail: transom bar, the entrance pair (bi-parting sliders under one operator header, in at the right),
   // canopy soffit lights and tie rods, a sign raceway on the band (no name, no logo), wall packs, bollards, FDC
@@ -404,7 +403,6 @@ export function* buildG(b) {
   b.box({ ...L5, fine: true }, 4.4, 0.02, 1.6, 0, 0.15, 1.2);         // walk-off mat
   for (let x = -7.5; x <= 7.6; x += 2.5) for (const z of [1.5, 3.2]) b.box(LT5, 0.4, 0.04, 0.4, x, 4.86, z);
   for (const x of [-7, -2.6, 2.6, 7]) b.strut(S5, [x, 5.2, 3.9], [x, 8.3, 1.82], 0.06);
-  if (!b.photo) b.box({ p: 5, m: 'wall', e: false }, 10.5, 0.28, 0.2, 0, 9.55, 2.06);     // raceway (r9 M16: not on the realistic band, where a cream bar across the middle read as struck-out lettering)
   const pack = (x, z, ry) => {
     b.box(S5, 0.42, 0.34, 0.26, x, 5.8, z, ry);
     b.box(LT5, 0.36, 0.04, 0.2, x - Math.sin(ry) * 0.02, 5.77, z - Math.cos(ry) * 0.02, ry);
