@@ -523,7 +523,6 @@ export function* buildG(b) {
     b.box(F, 0.05, 0.7, 0.05, hx, 0.75, hz, ry);          // pull
     const [tx, tz] = at(0.2);
     b.box({ p, m: 'r_conc', e: false, s: false }, AO + 0.06, 0.06, 0.36, tx, 0, tz, ry);   // threshold
-    pack(dir, wall, u + 2.9, 5.0); pack(dir, wall, u - 2.9, 5.0);
     // lit from inside: just proud of the glass, behind the frame; its corners (1.25, 2.7) stay behind the round head's block, never out on the wall
     const [gx, gz] = at(0.11);
     entryGlow(b, p, gx, gz, AO - 0.5, AS + 1.15, { ry: dir === 'W' ? -ry : ry, m: 0.05, d: 2.6, y0: 0.07, into: night });
@@ -531,16 +530,33 @@ export function* buildG(b) {
   yield;
   for (const a of ARCH) { arch(...a); yield; }
 
-  // tall narrow windows in pairs, downspouts about every 12 m, small wall lights under the parapet
-  for (const u of [-33.3, -30.6, -21]) win('S', bz1 + 0.2, u, { w: 0.75, h: 1.6, y: 1.1 });
-  for (const u of [23, 31.5, 33.6]) win('S', bz1 + 0.2, u, { w: 0.75, h: 1.6, y: 1.1 });
-  for (const u of [-8.5, -5.5, 6.5, 9.5]) win('S', pz1, u, { w: 0.75, h: 1.6, y: 1.1 });   // symmetric about the arch
-  for (const u of [11, 21]) { win('W', px0, u, { w: 0.75, h: 1.6, y: 1.1 }); win('E', px1, u - 1, { w: 0.75, h: 1.6, y: 1.1 }); }
+  // slot windows (C12, measured on the street views): dark-framed glass 0.6 x 0.87 m with its head level with the door head, set 9 cm back
+  // in a proud block surround 0.8 m wide (a 0.18 m head, top 2.33 m) on a block sill
+  const slot = (dir, wall, u) => {
+    const at = (off, d = 0) => { const [x, z, ry] = on(dir, wall, u, off); return [...along(x, z, ry, d), ry]; };
+    const [gx, gz, ry] = at(0.03);
+    b.box({ p, m: 'r_glass' }, 0.6, 0.87, 0.04, gx, 1.28, gz, ry);
+    const F = { p, m: 'r_frame', e: false, s: false }, [fx, fz] = at(0.05);
+    b.box(F, 0.6, 0.05, 0.06, fx, 1.28, fz, ry); b.box(F, 0.6, 0.05, 0.06, fx, 2.1, fz, ry);
+    for (const d of [-0.275, 0.275]) { const [x, z] = at(0.05, d); b.box(F, 0.05, 0.77, 0.06, x, 1.33, z, ry); }
+    const S = { p, m: 'r_tanL' }, [sx, sz] = at(0.05);
+    b.box(S, 0.8, 0.18, 0.14, sx, 2.15, sz, ry);   // head
+    for (const d of [-0.35, 0.35]) { const [x, z] = at(0.05, d); b.box(S, 0.1, 0.87, 0.14, x, 1.28, z, ry); }   // jambs
+    const [lx, lz] = at(0.07); b.box(S, 0.86, 0.08, 0.18, lx, 1.2, lz, ry);   // sill
+  };
+  // slot windows two each side of every south arch, three on each block side face; downspouts and wall packs where the street views show them
+  for (const u of [-33.5, -30.7, -22, -20, 20.3, 22.5, 30.4, 32.9]) slot('S', bz1 + 0.2, u);
+  for (const d of [-6.9, -4.4, 4.5, 6.9]) slot('S', pz1, ARCH[2][2] + d);
+  for (const u of [8.7, 11, 19]) { slot('W', px0, u); slot('E', px1, u); }
   for (const u of [-36.2, -17.4]) spout('S', bz1 + 0.2, u);
   for (const u of [19.4, 36.2]) spout('S', bz1 + 0.2, u);
-  for (const u of [-7.3, 11, 16.5]) spout('S', pz1, u);
+  for (const u of [-9.5, 9, 14.5]) spout('S', pz1, u);
   for (const u of [-34, -24, 24, 34]) pack('S', bz1 + 0.2, u);
-  for (const u of [-12, 0.5, 13]) pack('S', pz1, u);
+  for (const u of [-14.5, -5.5, 5.8, 14]) pack('S', pz1, u);
+  for (const [u, y] of [[-1.8, 4.5], [3.1, 4.9]]) {   // two generic white dome cameras near the centre arch (C15: not the real positions)
+    const [x, z, ry] = on('S', pz1, u, 0.06); b.box(pipeW, 0.14, 0.06, 0.12, x, y, z, ry);
+    const [dx, dz] = on('S', pz1, u, 0.08); b.ico(pipeW, 0.07, dx, y, dz, 1);
+  }
 
   yield;
   // ----- rear (yard) wall: dock doors at truck-bed height with dark seals, dock plates, bumpers, bollards; two drive-in doors -----
@@ -677,6 +693,7 @@ export function* buildG(b) {
     .absarc(R, -R, R, Math.PI / 2, Math.PI, false).lineTo(0, 0), 4).deleteAttribute('uv').rotateX(-Math.PI / 2).rotateY(ry).translate(x, 0.04, z));
   fillet('r_asphR', RX0, RZ0, CR, Math.PI);
   // visitor lot: angled stalls either side of a one-way aisle (in from the east street, out by the west drive)
+  const BX0 = -10.6, BX1 = 10;   // the block-front bed's ends
   const L0 = -41.3, L1 = 47.6, NZ = 26, AZ0 = 32, AZ1 = 37.5, SZ = 43.5;
   slab('r_asphL', L0, NZ, L1, SZ);
   slab('r_asphL', L1, 29.5, RX0, AZ1);           // entry drive
@@ -690,19 +707,19 @@ export function* buildG(b) {
   slab('r_asphY', Y1, -47, RX0, -38);
   slab('r_asphY', Y0, bz0, bx0, -8);
   // walks
-  slab('r_conc', px0, pz1, px1, NZ, 0.06);
+  slab('r_conc', ARCH[2][2] - AW / 2, pz1, ARCH[2][2] + AW / 2, NZ, 0.06);   // the entry walk; the rest of the block front is the bed (planting below) and lawn
   for (const [, , u] of ARCH.slice(0, 2)) slab('r_conc', u - 0.8, bz1, u + 0.8, NZ, 0.06);   // the courtyard walks lead to the wing arches
   slab('r_conc', bx0, 15, px0, 16.6, 0.06); slab('r_conc', px1, 14.1, bx1, 15.7, 0.06);
   slab('r_conc', gc - 1.1, gz1 + pd, gc + 1.1, 29.5, 0.06);
   // curbs: light concrete with joints every 3 m; yellow paint on two street stretches
   const curb = { p, m: 'r_conc', s: false, e: false };
   const run = (x0, z0, x1, z1) => b.wall(curb, x0, z0, x1, z1, 0.15, 0.25);
-  run(L0, NZ, L1, NZ); run(L0, NZ, L0, RZ0); run(XE, SZ + XR, XE, RZ0);   // the south row meets the lawn flush, no curb
+  run(L0, NZ, BX0 - 0.125, NZ); run(BX1 + 0.125, NZ, L1, NZ); run(L0, NZ, L0, RZ0); run(XE, SZ + XR, XE, RZ0);   // the lot meets the bed flush (BX0..BX1); the south row meets the lawn flush, no curb
   run(L1, NZ, L1, 29.5); run(L1, AZ1, L1, SZ); run(L1, 29.5, RX0, 29.5); run(L1, AZ1, RX0, AZ1);
   run(-700, RZ0, L0, RZ0); run(XE, RZ0, RX0 - CR, RZ0); run(RX0, -700, RX0, -47); run(RX0, -38, RX0, 29.5); run(RX0, AZ1, RX0, RZ0 - CR);
   // kerb foot AO on the asphalt side (the lot's two kerbs and the street kerbs)
   const kao = (x0, z0, x1, z1, nx, nz) => aoStrip(b, p, x0 + nx * 0.125, z0 + nz * 0.125, x1 + nx * 0.125, z1 + nz * 0.125, 0.052, nx * 0.55, 0, nz * 0.55);
-  kao(L0, NZ, L1, NZ, 0, 1); kao(-62, RZ0, L0, RZ0, 0, 1); kao(XE, RZ0, RX0 - CR, RZ0, 0, 1); kao(RX0, -70, RX0, RZ0 - CR, 1, 0);
+  kao(L0, NZ, BX0, NZ, 0, 1); kao(BX1, NZ, L1, NZ, 0, 1); kao(-62, RZ0, L0, RZ0, 0, 1); kao(XE, RZ0, RX0 - CR, RZ0, 0, 1); kao(RX0, -70, RX0, RZ0 - CR, 1, 0);
   const arc = (cx, cz, R, a0, n) => { for (let i = 0; i < n; i++) {   // a quarter-circle curb in n chords from angle a0
     const a = a0 + ((i + 0.5) / n) * (Math.PI / 2);
     b.box(curb, 0.25, 0.15, 2 * R * Math.sin(Math.PI / (4 * n)) + 0.1, cx + R * Math.sin(a), 0, cz + R * Math.cos(a), a + Math.PI / 2);
@@ -1019,7 +1036,7 @@ export function* buildG(b) {
     b.ico(f('r_skin'), 0.115 * tall, x, 1.63 * tall, z, 1);   // head
     b.contact(p, x, z, 0.6, 0.45, ry, 0.25);
   };
-  person(-1.4, 26.4, 0.2); person(1.1, 25.9, -0.4, 0.97); person(9.5, 25.5, Math.PI / 2, 1.03); person(14.2, 25.4, Math.PI / 2 + 0.2, 0.96); person(-26.6, 10.1, 0.3);   // two walking along the front walk
+  person(-1.4, 26.4, 0.2); person(1.1, 25.9, -0.4, 0.97); person(-26.6, 10.1, 0.3);
 
   // r9 M33 (Street View 13): clipped shrubs in a mulch bed each side of the three front arches, and a sign post at the head of each
   // accessible stall (white post, plain blue plate: no lettering)
@@ -1033,7 +1050,39 @@ export function* buildG(b) {
       }
     }
   };
-  planting(ARCH[2][2], pz1, 8.6); planting(ARCH[0][2], bz1 + 0.2, 5.0); planting(ARCH[1][2], bz1 + 0.2, 5.0);
+  // the block-front bed (C14): grey river rock against the wall from BX0 to BX1 (the walk at the arch apart), the lot flush with it; rounded
+  // broadleaf evergreens 1.35-1.65 m under the windows (the upper half of the glass stays clear), grey-green dwarf conifers in front, a bare
+  // red-stem shrub at each end
+  const W0 = ARCH[2][2] - AW / 2, W1 = ARCH[2][2] + AW / 2, RK = { p, m: 'r_stone' };
+  b.box(RK, W0 - BX0, 0.03, NZ - pz1, (BX0 + W0) / 2, 0, (pz1 + NZ) / 2); b.box(RK, BX1 - W1, 0.03, NZ - pz1, (W1 + BX1) / 2, 0, (pz1 + NZ) / 2);
+  const rock = [{ p, m: 'r_conc', e: false, s: false }, { p, m: 'r_copW', e: false, s: false }];
+  for (let i = 0; i < 48; i++) {   // loose rocks, most along the lot edge: 20 faces each, two tones on two existing keys
+    let x = BX0 + 0.2 + tr() * (BX1 - BX0 - 0.4); if (x > W0 - 0.15 && x < W1 + 0.15) x += x < ARCH[2][2] ? -AW / 2 - 0.2 : AW / 2 + 0.2;
+    const z = i < 32 ? NZ - 0.12 - tr() * 0.35 : pz1 + 0.3 + tr() * (NZ - pz1 - 0.6), r = 0.09 + tr() * 0.08;
+    const g = lumpProto[0].clone().scale(r, r * 0.55, r * (0.8 + tr() * 0.4)).rotateY(tr() * 6.2832).translate(x, 0.03, z); g.computeVertexNormals();
+    b.push(rock[i % 3 ? 0 : 1], g);
+  }
+  const shrub = (x, h, w, hex, z = pz1 + 0.75) => lump(SHRUB, x, h * 0.48, z, w / 2, h * 0.5, [x, h * 0.4, z], h * 0.65, hex);
+  for (const [x, h, w] of [[-8.3, 1.35, 1.3], [-6.4, 1.45, 1.35], [-4.3, 1.5, 1.3], [-2.3, 1.65, 1.4], [3.3, 1.65, 1.4], [5.1, 1.5, 1.35], [7.3, 1.4, 1.3]]) {
+    shrub(x, h, w, h > 1.45 ? '#3d5f2f' : '#46683a');
+    lump(SHRUB, x + (tr() - 0.5) * 0.5, h * 0.8, pz1 + 0.85, w * 0.28, h * 0.22, [x, h * 0.4, pz1 + 0.75], h * 0.65, '#46683a', true);   // a shoulder: no two alike
+  }
+  for (const x of [-7.4, -3.3, 4.2, 6.3]) shrub(x, 0.62, 0.8, '#67796b', pz1 + 1.45);
+  const stems = (x) => {   // red twigs fanning up from the base, coloured on the shrub key (no new key); 5 cm at the base, 4 cm at the tip
+    const red = new THREE.Color('#8c3528');
+    for (let i = 0; i < 9; i++) {
+      const a = tr() * 6.2832, l = 1.1 + tr() * 0.45, lean = 0.12 + tr() * 0.28, z = pz1 + 0.7;
+      _td.set(Math.cos(a) * lean, 1, Math.sin(a) * lean * 0.7).normalize();
+      const g = new THREE.CylinderGeometry(0.02, 0.025, l, 5, 1, true).deleteAttribute('uv');
+      g.applyMatrix4(_tm.compose(_tp.set(x + _td.x * l / 2, _td.y * l / 2, z + _td.z * l / 2), _tq.setFromUnitVectors(_tu, _td), _ts));
+      const n = g.attributes.position.count, col = new Float32Array(n * 3);
+      for (let k = 0; k < n; k++) { const t = 0.55 + 0.45 * (g.attributes.position.getY(k) / (l * 0.95)); col.set([red.r * t, red.g * t, red.b * t], k * 3); }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      b.push(SHRUB, g);
+    }
+  };
+  stems(BX0 + 0.5); stems(BX1 - 0.45);
+  planting(ARCH[0][2], bz1 + 0.2, 5.0); planting(ARCH[1][2], bz1 + 0.2, 5.0);
   for (const s of slots) if (s.row === rows[0] && ada.has(s) && !s.taken) {
     const sx = s.mid + (NZ - s.row.z) * TAN, post = { p, m: 'r_white', e: false, s: false, fine: true };
     b.cyl(post, 0.03, 2.1, sx, 0.06, NZ - 0.45, 'y', 6);
