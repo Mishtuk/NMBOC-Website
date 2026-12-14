@@ -162,9 +162,10 @@ export function bed(b, p, x0, z0, x1, z1, every = 1.4, r = 0.55, y = 0) {
   b.box({ p, m: 'r_mulch', e: false, s: false, a: 'fade' }, Math.abs(x1 - x0), 0.05, Math.abs(z1 - z0), (x0 + x1) / 2, y, (z0 + z1) / 2);
   const along = Math.abs(x1 - x0) >= Math.abs(z1 - z0), len = along ? Math.abs(x1 - x0) : Math.abs(z1 - z0), n = Math.max(1, Math.floor(len / every));
   for (let i = 0; i < n; i++) {
-    const t = (i + 0.5) / n, jx = Math.sin(i * 12.9) * 0.12;
-    if (along) shrub(b, p, Math.min(x0, x1) + len * t, (z0 + z1) / 2 + jx, r * (0.85 + 0.3 * ((i * 7) % 3) / 2), 0.7 + 0.15 * (i % 2), y);
-    else shrub(b, p, (x0 + x1) / 2 + jx, Math.min(z0, z1) + len * t, r * (0.85 + 0.3 * ((i * 7) % 3) / 2), 0.7 + 0.15 * (i % 2), y);
+    const t = (i + 0.5) / n, jx = Math.sin(i * 12.9) * 0.12, jun = i % 3 === 2;   // C50: every third plant a low, wide juniper
+    const sr = jun ? r * 1.45 : r * (0.85 + 0.3 * ((i * 7) % 3) / 2), sh = jun ? 0.45 : 0.7 + 0.15 * (i % 2);
+    if (along) shrub(b, p, Math.min(x0, x1) + len * t, (z0 + z1) / 2 + jx, sr, sh, y);
+    else shrub(b, p, (x0 + x1) / 2 + jx, Math.min(z0, z1) + len * t, sr, sh, y);
   }
 }
 /** The world beyond the site (r10, owner: "a seamless map", no "circular things"): the lawn runs on to the horizon as one piece of land

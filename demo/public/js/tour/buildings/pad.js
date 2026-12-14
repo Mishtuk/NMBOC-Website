@@ -156,15 +156,20 @@ export function* buildG(b) {
   b.wall({ p: 4, m: 'wall', solid: true }, X0, -2.5, -5, -2.5, 3, 0.15).wall({ p: 4, m: 'wall', solid: true }, -5, Z0, -5, -3.6, 3, 0.15);
   // paving and curbs
   const PV = b.photo ? 5 : 4;   // photo: a compacted crushed-stone base at phase 4, asphalt, kerbs and striping from phase 5
-  if (b.photo) b.box({ p: [4, 4], m: 'r_gravel', e: false, s: false, a: 'fade' }, 62, 0.05, 53.5, 0, 0, 4.25);
-  b.box({ p: PV, m: 'asphalt', e: false, s: false, a: 'fade' }, 62, 0.05, 53.5, 0, 0, 4.25);
+  // C44 (photo): paved only where it is driven on: the lot and the exit drive (x 13-22), and a band round the building for the side aisle
+  // and the drive-thru lanes; lawn buffers east, west and rear behind a kerb (was one 62 x 53.5 m sheet, about 1,100 m2 of it unused)
+  const PAVE = b.photo ? [[-31, 22, 8, 31], [-20, 19, -18.5, 8]] : [[-31, 31, -22.5, 31]];   // the seam at z 8 sits under the front curb (z 5-8.2): at 8.2 the slab's end face shared the curb face's plane
+  for (const [x0, x1, z0, z1] of PAVE) {
+    if (b.photo) b.box({ p: [4, 4], m: 'r_gravel', e: false, s: false, a: 'fade' }, x1 - x0, 0.05, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2);
+    b.box({ p: PV, m: 'asphalt', e: false, s: false, a: 'fade' }, x1 - x0, 0.05, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2);
+  }
   const curb = { p: PV, m: 'concrete', s: false };
   b.box(curb, 21, 0.15, 3.2, -0.5, 0, 6.6).box(curb, 2.4, 0.15, 13.5, -10.2, 0, -0.5);
   b.box(curb, 0.6, 0.2, 20, 15.4, 0, -0.5).box(curb, 30, 0.2, 0.6, 0, 0, -18.2);
   b.box(curb, 21, 0.15, 1.6, -0.5, 0, -7.6);
-  if (b.photo) {   // a tree well flush with the asphalt: a kerb ring round turf
-    for (const [w, d, x, z] of [[6, 0.3, 22, -12], [6, 0.3, 22, -8], [0.3, 4, 19, -10], [0.3, 4, 25, -10]]) b.box({ p: PV, m: 'concrete', s: false, e: false }, w, 0.15, d, x, 0, z);
-    b.box({ p: PV, m: 'r_grass', s: false, e: false }, 5.6, 0.12, 3.8, 22, 0, -10);
+  if (b.photo) {   // the kerb round the cut-back paving, on the lawn side, its ends butted to the drive-thru curb and the street's apron kerb
+    for (const [w, d, x, z] of [[0.3, 26.7, -20.15, -5.15], [11, 0.3, -25.8, 8.05], [0.3, 22.8, -31.15, 19.6], [5.3, 0.3, -17.65, -18.65], [4.3, 0.3, 17.15, -18.65],
+      [0.3, 26.7, 19.15, -5.15], [3, 0.3, 20.8, 8.05], [0.3, 22.8, 22.15, 19.6]]) b.box(curb, w, 0.15, d, x, 0, z);
   } else b.box({ p: 4, m: 'tree', e: false, s: false }, 6, 0.3, 4, 22, 0, -10);
 
   yield;
@@ -185,6 +190,14 @@ export function* buildG(b) {
   else {
     b.box({ p: 5, m: 'accent', a: 'drop' }, 4.8, 1.5, 0.14, -6.4, 4.9, 5.86);
     b.box({ p: 5, m: 'accent', a: 'drop' }, 10, 0.55, 0.12, 2.5, 3.55, Z1 + 0.2);
+  }
+  if (b.photo) {   // C44: three 0.95 m metal awnings over the front glass, tipped out 7 degrees, with a fascia; a blank monument by the exit drive
+    const A = { p: 5, m: 'r_frame', e: false, a: 'drop' };
+    for (const [cx, w] of [[-1.3, 3.2], [2.5, 2.4], [6.3, 3.2]]) { b.box(A, w, 0.06, 0.95, cx, 3.19, Z1 + 0.62, 0, 0, 0.12); b.box(A, w, 0.16, 0.05, cx, 3.0, Z1 + 1.115); }
+    const mx = 26, mz = 29.2, K = { p: 4, m: 'r_brick', a: 'drop' };
+    b.box(K, 2.9, 0.5, 0.8, mx, 0, mz); for (const sx of [-1, 1]) b.box(K, 0.35, 1.45, 0.6, mx + sx * 1.2, 0.5, mz);   // brick base and piers
+    signBand(b, 5, mx, 0.75, 1.9, 1.05, mz, 'r_accent');   // the accent panel, no name
+    b.box({ p: 4, m: 'roof', e: false, a: 'drop' }, 3.0, 0.14, 0.75, mx, 1.95, mz);   // cap
   }
   if (b.photo) {   // generic drive-thru gear (no brand): menu board cabinet with a canopy, order-point speaker post 3.5 m ahead, height-clearance bar at the lane entry
     const o = { p: 5, e: false, a: 'drop' }, D = { ...o, m: 'r_dark' }, mx = 16.7, mz = -6.5;
@@ -225,12 +238,12 @@ export function* buildG(b) {
   }
   for (const x of [-6, -1, 4]) b.box({ p: 5, m: 'light', e: false, s: false, a: 'fade' }, 1.2, 0.04, 0.6, x, 2.95, 2.2);
   // poles: on the lot's head line (mid island, door-side cap) and at the paving edge facing in; never in a lane or a stall
-  for (const [x, z] of [[-11.6, 19.8], [6.4, 19.8], [-30.4, -8], [30.4, 20], [30.4, -16]]) lightPole(b, 5, x, z, 8);
+  for (const [x, z] of [[-11.6, 19.8], [6.4, 19.8], ...(b.photo ? [[-21.1, -8], [23.1, 20], [20.1, -16]] : [[-30.4, -8], [30.4, 20], [30.4, -16]])]) lightPole(b, 5, x, z, 8);   // C44: the edge poles follow the cut-back paving
 
   yield;
   // ---- 6 Opening day ----
   // one head-to-head bay between a 6.1 m front aisle and a 5.7 m back aisle; islands and curbs come with the paving
-  const lot = bay(b, b.photo ? 5 : 6, b.photo ? 5 : 4, -29.6, 6.4, 19.8, { islands: [-11.6], ada: 1, adaAt: 6.4 });
+  const lot = bay(b, b.photo ? 5 : 6, b.photo ? 5 : 4, -29.6, 6.4, 19.8, { islands: [-11.6], ada: 1, adaAt: 6.4, adaSign: [5, 6] });
   const lane = { p: b.photo ? 5 : 6, m: 'stripe', e: false, s: false, a: 'fade' };
   b.box(lane, 0.12, 0.012, 22, 12.0 - 2.4, 0.06, -3.5);
   b.box(lane, 26, 0.012, 0.12, 0, 0.06, -13.8);
@@ -260,10 +273,12 @@ export function* buildG(b) {
     roofCap(b, -52, -2, 18, 14, 5.5); roofCap(b, 54, -6, 24, 16, 6.5);
     entryGlow(b, 6, 2.5, Z1 + 0.3, 10.4, 3.5, { d: 3 });   // r10b (owner: light under the banner at the main entrance): the storefront under the sign band, from opening day
     bed(b, 6, -2.9, 5.5, -1.0, 6.4, 1.1, 0.45, 0.15); bed(b, 6, 8.2, 5.5, 9.9, 6.4, 1.1, 0.45, 0.15);
+    bed(b, 6, 19.5, -13, 20.7, 6.5, 2.0, 0.55); bed(b, 6, -12, -20.2, 12, -19.1, 2.4, 0.55); bed(b, 6, 24.4, 29.7, 27.6, 30.4, 1.1, 0.4);   // C44: shrub rows in the east and rear buffers, a low bed at the monument
+    for (const [x, z] of [[26.5, 15], [-26.5, -2]]) b.tree({ p: 6 }, x, z, 4.5, 'deciduous');   // C44: buffer trees (with the one at x 22, the old tree well's)
     [[10.9, 3.4, -1.6], [-1.2, 8.2, 0.4], [4.8, 8.6, 2.0]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.43) % 1, 0.97 + 0.04 * i));
     yield;   // a step of its own: the build is sliced (Stage.warm)
     toilet(b, [1, 5], -14, -10, 0.2);
-    pickup(b, [1, 5], -20, 9, Math.PI / 2, '#d9dadb'); pickup(b, [2, 5], 24, 10, -Math.PI / 2 + 0.2, '#3d4a63');
+    pickup(b, [1, 5], -20, 9, Math.PI / 2, '#d9dadb'); pickup(b, [2, 5], 19.5, 10, -Math.PI / 2 + 0.2, '#3d4a63');
     crew(b, [1, 1], [[7, 4, 3.2], [-4, -2, 1.4], [12, -8, 0.6], [18, 3, 2.4], [-12, 6, 4.6]]);
     pallet(b, [1, 1], -17, -4, 0.1, 'rebar');
     crew(b, [2, 2], [[-3, 0.5, 0.4, 0.15], [4, -3, 2.2, 0.15], [-8, 3, 3.4], [-6.4, 8, 1.2], [10, -3, 2]]);

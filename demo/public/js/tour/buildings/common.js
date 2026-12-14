@@ -20,10 +20,10 @@ const ISLAND = 2.75;   // one stall wide
 /** A parking bay along x between end caps at x0 and x1 (island centres), head line at z = zc. rows: 'both' (head to head),
  *  'n' (one row on +z) or 's' (one row on -z). islands: interior island centres. Paint and the stall runs come in phase p
  *  (runP: a phase per stall run instead, e.g. [0, 6]: the neighbours' run is already striped, the store's own comes with opening day);
- *  the curbed islands are part of the lot (phase isl). Returns { slots, islands }: slots [{ x, z, ry, row, run }] where a
+ *  the curbed islands are part of the lot (phase isl). adaSign [post phase, plate phase] (retail): mark the stalls beside each access aisle (symbol, sign; kept free). Returns { slots, islands }: slots [{ x, z, ry, row, run }] where a
  *  car sits centred and nose-in (row -1 / +1, run = stall run index); islands [{ x, z, end }]. */
-export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 0, adaAt = x0, runP } = {}) {
-  const curb = { p: isl, m: 'concrete', s: false, e: false };
+export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 0, adaAt = x0, runP, adaSign = null } = {}) {
+  const curb = b.retail ? { p: isl, m: 'r_cast', e: false } : { p: isl, m: 'concrete', s: false, e: false };   // RE-M2: retail island curbs on the pole pedestals' key, so the face casts its shadow line
   const sides = rows === 'both' ? [-1, 1] : rows === 'n' ? [1] : [-1];
   const zl = rows === 'n' ? zc : zc - DEPTH, zh = rows === 's' ? zc : zc + DEPTH;
   const stops = [x0, ...islands, x1];
@@ -52,8 +52,40 @@ export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 
     if (!hatch) break;
     hatch.taken = true;
     for (let h = -1; h <= 1; h += 0.5) b.box({ p: runP ? runP[hatch.run] : p, m: 'stripe' }, 0.08, 0.01, 1.8, hatch.x + h * 0.9, 0.04, zc + sides[0] * 2.75, Math.PI / 4);
+    if (adaSign && b.retail) for (const sx of [-1, 1]) {   // C48 (B, C): the two stalls either side of the aisle: access symbol in the paint, a sign post at the head
+      const s = slots.find((q) => q.row === hatch.row && q.run === hatch.run && Math.abs(q.x - hatch.x - sx * STALL) < 0.1);
+      if (!s) continue;
+      s.ada = true;
+      adaMark(b, { p: runP ? runP[s.run] : p, m: 'stripe' }, s.x, zc + s.row * 3.4, -s.row);
+      adaPost(b, adaSign, s.x, zc + s.row * 0.25, s.row);
+    }
   }
   return { slots, islands: isles };
+}
+
+/** The access symbol (ISA) in white lot paint, about 1.3 m tall, upright for a driver in the aisle; up = +1 when the stall's head is toward +z. */
+const ISA = [   // [u, v, w, d, rot] in metres: u to the figure's front, v up
+  [-0.12, 1.08, 0.22, 0.22, 0], [-0.17, 0.66, 0.14, 0.58, 0.12], [0.08, 0.74, 0.36, 0.11, 0], [0.12, 0.42, 0.56, 0.13, 0],
+  [0.4, 0.22, 0.13, 0.46, -0.2], [0.56, 0.02, 0.32, 0.12, 0],
+];
+export function adaMark(b, o, x, z, up) {
+  const put = (u, v, w, d, ry) => b.box(o, w, 0.01, d, x - u * up, 0.04, z + v * up, ry);   // (u, v) to (x, z) is a mirror, so a local turn r is a world turn -r
+  for (const [u, v, w, d, r] of ISA) put(u, v, w, d, -r);
+  for (let k = 0; k < 12; k++) {   // the wheel: an open ring, 0.42 m radius, broken where the seat joins it
+    const a = (k / 12) * Math.PI * 2;
+    if (a > 0.2 && a < 1.3) continue;
+    put(-0.08 + Math.cos(a) * 0.42, 0.2 + Math.sin(a) * 0.42, 0.24, 0.1, a + Math.PI / 2);
+  }
+}
+/** A reserved-parking sign: a 2.3 m post on the light poles' shaft key, a white plate on its face side f (+-1 along z) with the blue
+ *  symbol square and two text-mass bars (car-paint tints on that phase's car key; no letters). [pp, sp]: post and plate phases (the
+ *  plate needs a phase with a car group). */
+export function adaPost(b, [pp, sp], x, z, f) {
+  b.cyl({ p: pp, m: 'r_frame', e: false }, 0.04, 2.3, x, 0, z, 'y', 8);
+  const c = { p: sp, m: 'r_car', a: 'drop', e: false }, zp = z + f * 0.055;   // the plate's back on the post's face
+  b.box({ ...c, tint: '#e6e6e1' }, 0.32, 0.46, 0.03, x, 1.78, zp);
+  b.box({ ...c, tint: '#2456a4' }, 0.24, 0.22, 0.02, x, 1.98, zp + f * 0.02);
+  for (const y of [1.88, 1.82]) b.box({ ...c, tint: '#24272b' }, 0.22, 0.05, 0.02, x, y, zp + f * 0.02);
 }
 
 /** Park cars in slots: share full by each slot's distance from the door (near 80 %, far 15 %). seed: rng.
@@ -73,6 +105,7 @@ export function* parkG(b, p, r, slots, door, near = 12, far = 60, lod = 40, lod2
     if (real) {
       const a = [s.x + (r() - 0.5) * 0.5, s.z + (r() - 0.5) * 0.5, s.ry + (r() - 0.5) * 0.087, bodies[Math.floor(r() * bodies.length)], RKINDS[Math.floor(r() * KINDS.length)]];   // yaw +-2.5 deg, offset +-0.25 m
       if (d > lod2 + 4 && !b.near(a[0], a[1], 34) && Math.abs(Math.sin(s.x * 3.7 + s.z * 1.9) * 99) % 1 < 0.5) continue;   // aerial-only cars well past the lot's edge: thin them (budget), after the draws so the others do not move
+      if (s.ada) continue;   // C48: the marked access stalls stay free (after the draws, so the other cars do not move)
       b.car({ p, a: 'drop' }, ...a, d > lod2 ? 2 : d > lod ? 1 : 0);
     }
     else b.car({ p, a: 'drop' }, s.x, s.z, s.ry, bodies[Math.floor(r() * bodies.length)]);
@@ -104,6 +137,7 @@ export function lightPole(b, p, x, z, h = 9) {
   if (b.retail) {   // dark bronze tapered pole on a concrete pedestal, two flat heads on arms
     b.cyl({ p, m: 'r_frame', e: false }, 0.1, h - 0.6, x, 0.6, z, 'y', 8, 0.07);   // r9 M29: 0.2 m at the base (was 0.34 m: a black column)
     b.box({ p, m: 'r_cast', e: false }, 0.75, 0.6, 0.75, x, 0, z);
+    b.box({ p, m: 'r_conc', e: false, s: false }, 1.3, 0.21, 1.3, x, 0, z);   // RE-M2: a concrete pad round the pedestal, 3 cm over the island turf
     for (const sd of [-1, 1]) {
       b.box({ p, m: 'r_frame', e: false, s: false }, 1.0, 0.14, 0.42, x + sd * 0.6, h - 0.12, z);
       b.box({ p, m: 'r_lamp', e: false, s: false }, 0.9, 0.03, 0.36, x + sd * 0.6, h - 0.16, z);

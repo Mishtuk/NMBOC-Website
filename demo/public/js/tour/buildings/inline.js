@@ -66,6 +66,7 @@ export function* buildG(b) {
   b.box({ p: 0, m: 'asphalt', ...ctx, a: 'fade' }, 72, 0.04, 31.5, 0, 0, 19.75);
   b.box({ p: 0, m: 'asphalt', ...ctx, a: 'fade' }, 72, 0.04, 8.5, 0, 0, -28.25);   // r9 M19: paved up to the rear wall (a sliver of lawn showed)
   b.box({ p: 0, m: 'concrete', s: false }, 64, 0.15, 4, 0, 0, 2);
+  if (b.photo) b.box({ p: 0, m: 'r_yel2', e: false, s: false }, 64, 0.14, 0.18, 0, 0.03, 3.94);   // C50: the fire lane's kerb in faded yellow, over its face (3 cm proud) and top edge (2 cm up)
   for (const sx of [-1, 1]) {
     b.box({ p: 0, m: R('ghost', sx < 0 ? 'r_nbr' : 'r_brick') }, 23.85, 6.8, 24, sx * 18.075, 0, -12);
     for (const cx of [12, 24]) {
@@ -109,7 +110,7 @@ export function* buildG(b) {
   // the centre's lot (existing): sidewalk z 0..4, fire lane z 4..11, a head-to-head bay (11..22), a 7.3 m aisle and a
   // single row along the far edge, nose to the edge; curbed islands at the row ends and x +-11, poles on those islands
   const runP = b.photo ? [0, 6, 0] : undefined;   // r9 M13: the neighbours' stalls are striped and in use in every phase; the run in front of the unit is restriped for opening day
-  const lot = [bay(b, 6, 0, -32.4, 32.4, 16.5, { islands: [-11, 11], ada: 1, adaAt: 0, runP }), bay(b, 6, 0, -32.4, 32.4, 34.8, { rows: 's', islands: [-11, 11], runP })];
+  const lot = [bay(b, 6, 0, -32.4, 32.4, 16.5, { islands: [-11, 11], ada: 1, adaAt: 0, runP, adaSign: [5, 6] }), bay(b, 6, 0, -32.4, 32.4, 34.8, { rows: 's', islands: [-11, 11], runP })];
   for (const x of [-11, 11]) for (const z of [16.5, 32]) lightPole(b, 0, x, z, 8);
 
   yield;
@@ -202,6 +203,7 @@ export function* buildG(b) {
   b.box({ p: 5, m: 'wall', solid: true }, 1.6, 0.8, 1.0, -2.8, 0.15, -2.8);
   for (let x = -4.2; x <= 4.21; x += 2.8) for (let z = -14.2; z <= -2; z += 3.6)
     b.box({ p: 5, m: 'light', e: false, s: false, a: 'fade' }, 0.6, 0.04, 1.2, x, CEIL - 0.05, z);
+  if (b.photo) b.box({ p: 5, m: 'light', e: false, s: false, a: 'fade' }, 10.6, 0.04, 0.25, 0, CEIL - 0.05, -1.3);   // C50: a warm strip 1 m behind the glass head, so the store reads open from the walk
   b.box({ p: 5, m: 'steel' }, 3.6, 2.4, 0.6, 0, 0.15, -23.4);
 
   yield;
