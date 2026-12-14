@@ -112,6 +112,8 @@ const hashObj = (root) => {
 // x +-26.6, the arch glow moved to the dark-theme lamp. The host and decoration hashes did not move.
 // O10 re-recorded the decoration hashes only (9699bfba decorations, 8d115d6c host with them): the light cone's thick strands and round
 // warm bulbs, no star. The D build hashes did not move.
+// O11 re-recorded the decoration hashes only (b6379c70 decorations, e1f84299 host with them): the holiday display rebuilt from the
+// owner photos (lofted reindeer, sleigh and standing Santa, reins as lofted tubes, no line wire). The D build hashes did not move.
 const buildD = (season) => {
   globalThis.document ??= { documentElement: { dataset: {} }, createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) };
   globalThis.Image ??= class {};
@@ -135,8 +137,8 @@ test('D finish wrapper, loaded in the season: decorations built in the slot, ide
   const { host, slot } = buildD('christmas');
   assert.equal(slot.visible, true);
   assert.equal(slot.userData.build ?? null, null);
-  assert.equal(hashObj(slot), '9699bfba07c9fab5');
-  assert.equal(hashObj(host), '8d115d6c5598149b');   // O4: the pole and flag at the plaza; plus the decorations (O10: the light cone)
+  assert.equal(hashObj(slot), 'b6379c70e5626842');
+  assert.equal(hashObj(host), 'e1f84299d7e9c554');   // O4: the pole and flag at the plaza; plus the decorations (O10: the light cone; O11: the display)
 });
 test('D Christmas hook (Stage.growSeason): the group it returns hashes like the old christmas(), built in several steps', () => {
   const { slot } = buildD('');
@@ -145,5 +147,21 @@ test('D Christmas hook (Stage.growSeason): the group it returns hashes like the 
   while (!(r = it.next()).done) steps++;
   assert.ok(steps >= 8, 'a yield per figure group: ' + steps);
   slot.add(r.value);
-  assert.equal(hashObj(slot), '9699bfba07c9fab5');
+  assert.equal(hashObj(slot), 'b6379c70e5626842');
+});
+// O11: the holiday display along the lawn's street edge west of the plaza (x < -4.3): every piece between z 53.0 and 55.1 (1 m or
+// more inside the curb at 56.1), at most 12k triangles, and the lead 1.5-1.6x as tall as a white.
+test('D Christmas display: on the lawn edge inside the curb, within 12k triangles, the lead 1.5-1.6x a white', () => {
+  const p = buildD('christmas').slot.children[0].children[0].geometry.attributes.position;
+  let tris = 0, z0 = Infinity, z1 = -Infinity, lead = 0, white = 0;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (x >= -4.3) continue;
+    if (i % 3 === 0) tris++;
+    z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+    if (x > -7.1) lead = Math.max(lead, y); else if (x > -9.5 && x < -8.2) white = Math.max(white, y);
+  }
+  assert.ok(z0 >= 53 && z1 <= 55.1, `z ${z0} to ${z1}`);
+  assert.ok(tris <= 12000, 'triangles ' + tris);
+  assert.ok(lead / white >= 1.5 && lead / white <= 1.6, 'lead / white ' + lead / white);
 });

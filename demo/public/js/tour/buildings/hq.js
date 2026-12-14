@@ -282,9 +282,9 @@ function logoTexture() {
 }
 
 // ---------- Christmas decorations (season 'christmas', D26) ----------
-// Built as three plain meshes (lit plastic, glowing bulbs, light strings) that ride on the wall group and show only in
-// that season; stage.applyPalette switches anything carrying userData.seasons. Bulbs glow steadily (no flashing).
-const RED = '#c8262c', WHITE = '#f4f1ea', GOLD = '#e2b33c', GREEN = '#2f7a3b', TAN = '#b07a46', BROWN = '#5a3a22', SKIN = '#f1c7a5', BLACK = '#1d1d1d';
+// Built as two plain meshes (lit matte figures, glowing bulbs) that ride on the wall group and show only in that season;
+// stage.applyPalette switches anything carrying userData.seasons. Bulbs glow steadily (no flashing).
+const RED = '#c8262c', GREEN = '#2f7a3b';
 const BULBS = ['#ff4040', '#3dff6a', '#ffd23a', '#4aa8ff', '#ffffff'];
 const _m4 = new THREE.Matrix4(), _q4 = new THREE.Quaternion(), _e4 = new THREE.Euler(), _v4 = new THREE.Vector3(), _s4 = new THREE.Vector3();
 function piece(list, geo, hex, x, y, z, { rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1 } = {}) {
@@ -301,11 +301,167 @@ export function coneStrands(FX, FZ, FH) {
   const top = [FX, FH - 1.55, FZ];
   return Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; return [top, [FX + 3 * Math.cos(a), 0.1, FZ + 3 * Math.sin(a)]]; });
 }
-/** The decorations as a generator: a yield per group of pieces (the strings, the sleigh, each reindeer, the wreath) so no task runs long; returns the group.
+
+const _col = new Map(), colour = (hex) => { let c = _col.get(hex); if (!c) _col.set(hex, (c = new THREE.Color(hex))); return c; };
+/** A lofted tube through stations [x, y, z, a, b = a, d = a]: half-size a toward the frame's normal (d on the opposite side), b across it. The frame is
+ *  carried along the path from a first normal toward `up` (a path in one vertical plane keeps a and d in that plane). col(i, k) colours the quad of
+ *  segment i, side k (k 0 starts across, then toward the normal; -1 for an end cap). An end over 3 mm is capped. Smooth normals, no uv, non-indexed. */
+function loft(list, st, sides, col, up = [0, 1, 0]) {
+  const n = st.length, pos = [], idx = [], tc = [], t = new THREE.Vector3(), t0 = new THREE.Vector3(), nm = new THREE.Vector3(), bn = new THREE.Vector3(), q = new THREE.Quaternion();
+  for (let i = 0; i < n; i++) {
+    const a = st[Math.max(0, i - 1)], c = st[Math.min(n - 1, i + 1)];
+    t.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]).normalize();
+    if (i) nm.applyQuaternion(q.setFromUnitVectors(t0, t));
+    else {   // first normal: up across the path, or a level axis when the path runs along up
+      nm.set(...up).addScaledVector(t, -nm.dot(t));
+      if (nm.length() < 0.3) nm.set(...(Math.abs(t.x) < 0.9 ? [1, 0, 0] : [0, 0, 1])).addScaledVector(t, -nm.dot(t));
+      nm.normalize();
+    }
+    t0.copy(t); bn.crossVectors(t, nm);
+    const [x, y, z, A, B = A, D = A] = st[i];
+    for (let k = 0; k < sides; k++) {
+      const w = (k / sides) * Math.PI * 2, s = Math.sin(w), r = (s > 0 ? A : D) * s, b = Math.cos(w) * B;
+      pos.push(x + nm.x * r + bn.x * b, y + nm.y * r + bn.y * b, z + nm.z * r + bn.z * b);
+    }
+  }
+  for (let i = 0; i < n - 1; i++) for (let k = 0; k < sides; k++) {
+    const a = i * sides + k, b = i * sides + ((k + 1) % sides), h = col(i, k);
+    idx.push(a, a + sides, b, b, a + sides, b + sides); tc.push(h, h);
+  }
+  for (const [e, i] of [[0, 0], [n - 1, n - 2]]) {
+    const [x, y, z, A, B = A] = st[e];
+    if (Math.max(A, B) < 0.003) continue;
+    const m = pos.length / 3, h = col(i, -1);
+    pos.push(x, y, z);
+    for (let k = 0; k < sides; k++) { const a = e * sides + k, b = e * sides + ((k + 1) % sides); idx.push(m, e ? b : a, e ? a : b); tc.push(h); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const out = g.toNonIndexed(), ca = new Float32Array(out.attributes.position.count * 3);
+  tc.forEach((h, j) => { const c = colour(h); for (let v = 0; v < 3; v++) ca.set([c.r, c.g, c.b], (j * 3 + v) * 3); });
+  out.setAttribute('color', new THREE.BufferAttribute(ca, 3));
+  list.push(out);
+}
+const tube = (list, pts, r, sides, hex) => loft(list, pts.map((p) => [p.x, p.y, p.z, r]), sides, () => hex);
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// A white reindeer at scale 1, facing +x (its left side toward -z): spine stations [x, y, up, down, half-width] from the rump to the nose (deep chest,
+// withers hump, broad blunt muzzle; the neck and head lift about the neck base, station 12), leg chains [x, y, r] from inside the body to the hoof
+// (knobbed knee and hock, big hooves), antler branches [x, y, z, r] on the +z side.
+const DEER = [[-0.6, 0.78, 0.002, 0.002, 0.002], [-0.585, 0.775, 0.06, 0.07, 0.06], [-0.55, 0.765, 0.12, 0.15, 0.115], [-0.47, 0.75, 0.15, 0.2, 0.15],
+  [-0.36, 0.735, 0.155, 0.21, 0.16], [-0.24, 0.72, 0.155, 0.2, 0.155], [-0.2, 0.72, 0.157, 0.2, 0.155], [-0.02, 0.72, 0.165, 0.215, 0.165], [0.14, 0.73, 0.175, 0.235, 0.165],
+  [0.18, 0.735, 0.178, 0.24, 0.163], [0.29, 0.75, 0.185, 0.25, 0.155], [0.37, 0.78, 0.16, 0.24, 0.135], [0.43, 0.84, 0.125, 0.2, 0.11], [0.48, 0.91, 0.1, 0.15, 0.09],
+  [0.53, 0.99, 0.085, 0.115, 0.08], [0.575, 1.06, 0.08, 0.09, 0.074], [0.615, 1.1, 0.082, 0.085, 0.075], [0.68, 1.11, 0.078, 0.08, 0.07], [0.76, 1.08, 0.06, 0.07, 0.056],
+  [0.83, 1.045, 0.05, 0.058, 0.05], [0.865, 1.03, 0.042, 0.048, 0.043], [0.875, 1.025, 0.025, 0.03, 0.028]];
+const NECK = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3, 0.6, 0.85];   // share of the head lift per spine station (1 past the list)
+const LEG = {
+  F: [[0.29, 0.72, 0.085], [0.3, 0.52, 0.062], [0.31, 0.33, 0.042], [0.31, 0.29, 0.04], [0.315, 0.1, 0.031], [0.325, 0.05, 0.036], [0.335, 0, 0.045]],
+  H: [[-0.4, 0.76, 0.1], [-0.33, 0.52, 0.07], [-0.43, 0.33, 0.045], [-0.425, 0.29, 0.04], [-0.41, 0.1, 0.031], [-0.4, 0.05, 0.036], [-0.395, 0, 0.045]],
+  P: [[0.29, 0.72, 0.085], [0.34, 0.54, 0.062], [0.5, 0.48, 0.042], [0.51, 0.44, 0.04], [0.48, 0.28, 0.031], [0.49, 0.235, 0.036], [0.5, 0.19, 0.045]],   // a front leg raised (prance)
+};
+const ANT = {
+  beam: [[0.64, 1.15, 0.035, 0.031], [0.62, 1.24, 0.08, 0.03], [0.58, 1.35, 0.13, 0.029], [0.56, 1.46, 0.16, 0.028], [0.585, 1.55, 0.168, 0.028], [0.645, 1.61, 0.152, 0.027]],
+  brow: [[0.632, 1.205, 0.058, 0.028], [0.7, 1.255, 0.052, 0.027], [0.745, 1.325, 0.046, 0.027]],
+  mid: [[0.573, 1.375, 0.138, 0.028], [0.635, 1.44, 0.125, 0.027], [0.665, 1.505, 0.118, 0.027]],
+  rear: [[0.563, 1.475, 0.162, 0.028], [0.505, 1.545, 0.19, 0.027]],
+  top: [[0.59, 1.56, 0.168, 0.028], [0.585, 1.645, 0.195, 0.027]],
+};
+// Looks (photos): off-white greige with dark antlers, a red saddle blanket trimmed white and a dark collar; the lead grey-brown with a cream belly and
+// throat ruff (fuller throat), pale lower legs, dark hooves, a dark harness (collar and girth), pale antlers 1.12x with a fourth tine.
+// Body quads: segment i between spine stations (5-8 the saddle, 12 the collar, 17-18 the face, 19-20 the nose), k 0-5 the upper half (2-3 the back),
+// 6 and 11 just under the flanks, 7-10 the belly.
+const DEER_W = { body: '#d2cbc0', legMid: '#d2cbc0', legLow: '#cdc6ba', hoof: '#2b2622', tail: '#e6e1d8', antler: '#4a3a2c', ruff: 1, ant: 1, ar: 1, tines: ['beam', 'brow', 'mid', 'top'],
+  col: (i, k) => (i >= 19 ? '#2a2420' : i === 18 ? '#b9b0a3' : i === 12 ? '#2c2622' : (i === 5 || i === 8) && k !== 8 && k !== 9 ? '#efebe3'
+    : (i === 6 || i === 7) && (k <= 6 || k === 11) ? '#902a2c' : (i === 6 || i === 7) && (k === 7 || k === 10) ? '#efebe3' : i >= 2 && i <= 10 && k >= 7 && k <= 10 ? '#ddd8ce' : '#d2cbc0') };
+const DEER_L = { body: '#7a6a5c', legMid: '#6c5d50', legLow: '#cdc2ae', hoof: '#2b2622', tail: '#d9cfbc', antler: '#c2b39b', ruff: 1.35, ant: 1.12, ar: 0.8, tines: ['beam', 'brow', 'mid', 'rear', 'top'],
+  col: (i, k) => (i >= 19 ? '#1f1a17' : i >= 17 ? '#5f5246' : i === 12 || i === 9 ? '#3a2622' : i >= 10 && i <= 15 && k >= 6 ? '#ddd2bc' : i >= 2 && i <= 8 && k >= 7 && k <= 10 ? '#d6cab2' : '#7a6a5c') };
+
+/** A reindeer (C7) at scale s, facing +x, standing on y 0 at the origin: one lofted barrel body with the neck and head, four tapered legs, ears, a tail and
+ *  branched antlers, detail in vertex colour only. pose 'prance' (front left leg raised, head up) or 'walkL' / 'walkR' (that front leg forward). */
+function deer(s, pose, look = DEER_W) {
+  const out = [], lift = pose === 'prance' ? 0.22 : 0.04;
+  const head = (x, y, w = 1) => { const a = lift * w, c = Math.cos(a), sn = Math.sin(a), dx = x - 0.43, dy = y - 0.79; return [0.43 + dx * c - dy * sn, 0.79 + dx * sn + dy * c]; };   // pivot: the neck base (the body sits 5 cm lower than the tables)
+  loft(out, DEER.map(([x, y, a, d, b], i) => { const f = i >= 12 ? 1.18 : 1.06; return [...head(x, y - 0.05, NECK[i] ?? 1), 0, a * f, b * (i >= 12 ? 1.22 : 1.1), d * f * (i >= 12 && i <= 15 ? look.ruff : 1)]; }), 12, look.col);
+  const swing = { prance: [0, 0, 0.05, -0.04], walkL: [0.16, -0.04, -0.06, 0.1], walkR: [-0.04, 0.16, 0.1, -0.06] }[pose];   // per leg: front left, front right, hind left, hind right
+  [['F', -1], ['F', 1], ['H', -1], ['H', 1]].forEach(([t, sd], j) => {
+    const ch = pose === 'prance' && !j ? LEG.P : LEG[t], [px, py] = ch[0], c = Math.cos(swing[j]), sn = Math.sin(swing[j]);
+    loft(out, ch.map(([x, y, r]) => [px + (x - px) * c - (y - py) * sn, (py + (x - px) * sn + (y - py) * c) * 0.93, sd * (t === 'F' ? 0.085 : 0.095), r * 1.08]), 8,
+      (i) => (i < 1 ? look.body : i < 2 ? look.legMid : i < 5 ? look.legLow : look.hoof), [1, 0, 0]);
+  });
+  for (const sd of [-1, 1]) {
+    for (const n of look.tines) loft(out, ANT[n].map(([x, y, z, r]) => [...head(0.64 + (x - 0.64) * look.ant, 1.12 + (y - 1.15) * look.ant), sd * (0.035 + (z - 0.035) * look.ant), r * look.ar]), 5, () => look.antler);
+    const [ex, ey] = head(0.605, 1.115);
+    piece(out, new THREE.ConeGeometry(0.028, 0.11, 4).translate(0, 0.055, 0).scale(0.45, 1, 1).rotateX(sd * 1.15).rotateZ(lift), look.body, ex, ey, sd * 0.06);
+  }
+  piece(out, new THREE.ConeGeometry(0.035, 0.1, 4).translate(0, 0.05, 0).rotateZ(1.75), look.tail, -0.6, 0.75, 0);
+  for (const g of out) g.scale(s, s, s);
+  return out;
+}
+
+/** The sleigh (C7) at the size of a 2.1 x 1.25 m set, facing +x on y 0 at the origin: red side panels with ochre rims, seat, high back and dash between
+ *  them, ochre runners curling up at the front, struts and scrolls, a lighter gold rail along each top edge, a lantern post at the rear corner (-z side). */
+function sleigh() {
+  const out = [], RD = '#9c2b22', OC = '#9a6e30', LT = '#c09444';
+  const slab = (pts, d, z, cap, rim, smooth = 0) => {   // a profile extruded d along z, centred on z; caps one colour, rim faces another
+    const v = pts.map(([x, y]) => new THREE.Vector2(x, y)), g = new THREE.ExtrudeGeometry(new THREE.Shape(smooth ? new THREE.SplineCurve(v).getPoints(smooth) : v), { depth: d, bevelEnabled: false, curveSegments: 1 });
+    g.deleteAttribute('uv'); g.translate(0, 0, z - d / 2);
+    const ca = new Float32Array(g.attributes.position.count * 3);
+    for (const gr of g.groups) { const c = colour(gr.materialIndex ? rim : cap); for (let i = gr.start; i < gr.start + gr.count; i++) ca.set([c.r, c.g, c.b], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(ca, 3)); g.clearGroups();
+    out.push(g);
+  };
+  const SIDE = [[-0.92, 0.38], [0.4, 0.38], [0.62, 0.48], [0.74, 0.66], [0.77, 0.84], [0.71, 0.93], [0.62, 0.9], [0.58, 0.82], [0.5, 0.72], [0.22, 0.64], [-0.28, 0.6],
+    [-0.58, 0.7], [-0.8, 0.98], [-0.92, 1.2], [-0.98, 1.25], [-1.04, 1.21], [-1.03, 0.9], [-0.97, 0.55], [-0.92, 0.38]];
+  for (const sd of [-1, 1]) slab(SIDE, 0.045, sd * 0.4525, RD, OC, 28);   // panels 8 cm thick at size, inner faces at z +-0.43
+  slab([[-0.62, 0.4], [-0.66, 0.7], [-0.8, 0.98], [-0.93, 1.2], [-0.99, 1.22], [-0.86, 0.98], [-0.72, 0.7], [-0.7, 0.4]], 0.85, 0, RD, RD);   // high back (ends 5 mm clear of the panels)
+  slab([[-0.64, 0.4], [-0.3, 0.4], [-0.27, 0.56], [-0.33, 0.61], [-0.62, 0.62]], 0.85, 0, '#721e26', '#721e26');   // seat
+  slab([[0.36, 0.39], [0.6, 0.5], [0.7, 0.68], [0.72, 0.84], [0.66, 0.88], [0.58, 0.8], [0.48, 0.7], [0.4, 0.56]], 0.85, 0, RD, RD);   // dash
+  piece(out, new THREE.BoxGeometry(1.4, 0.04, 0.85), '#5a121a', -0.25, 0.4, 0);   // floor
+  const TOP = [[0.5, 0.72], [0.22, 0.645], [-0.28, 0.605], [-0.58, 0.705], [-0.8, 0.985], [-0.92, 1.205], [-0.985, 1.255]];
+  const RUN = [[-1.02, 0.09], [-0.96, 0.03], [-0.8, 0.026], [0.5, 0.026], [0.82, 0.07], [1.02, 0.25], [1.1, 0.55], [1.08, 0.85], [0.98, 1], [0.86, 0.98], [0.8, 0.88], [0.84, 0.78], [0.92, 0.8], [0.93, 0.87]];   // the swan curl in front of the dash
+  const scroll = (cx, cy, z, r0, dir) => tube(out, Array.from({ length: 9 }, (_, j) => { const t = j / 8, a = dir * t * 1.2 * Math.PI * 2, r = r0 * (1 - 0.75 * t); return V3(cx + r * Math.cos(a), cy + r * Math.sin(a), z); }), 0.016, 4, OC);
+  for (const sd of [-1, 1]) {
+    tube(out, new THREE.CatmullRomCurve3(TOP.map(([x, y]) => V3(x, y + 0.008, sd * 0.46)), false, 'centripetal').getPoints(12), 0.018, 4, LT);   // the lighter band
+    tube(out, new THREE.CatmullRomCurve3(RUN.map(([x, y]) => V3(x, y, sd * 0.38)), false, 'centripetal').getPoints(16), 0.026, 4, OC);   // runner
+    for (const x of [-0.72, -0.15, 0.4]) tube(out, [V3(x, 0.03, sd * 0.38), V3(x + 0.04, 0.2, sd * 0.38), V3(x, 0.39, sd * 0.38)], 0.018, 4, OC);   // struts
+    tube(out, [V3(-0.92, 0.39, sd * 0.475), V3(0.42, 0.39, sd * 0.475)], 0.018, 4, OC);   // bottom rail on the panel's lower edge
+    scroll(-0.5, 0.5, sd * 0.491, 0.11, 1); scroll(0.12, 0.5, sd * 0.491, 0.11, -1); scroll(-0.91, 0.95, sd * 0.491, 0.08, 1);
+  }
+  tube(out, [V3(-1, 0.9, -0.5), V3(-1, 1.33, -0.5)], 0.018, 4, OC);   // lantern post and lantern (unlit)
+  piece(out, new THREE.CylinderGeometry(0.055, 0.055, 0.025, 6), '#2a2420', -1, 1.34, -0.5);
+  piece(out, new THREE.CylinderGeometry(0.048, 0.048, 0.13, 6), '#e6d6a8', -1, 1.415, -0.5);
+  piece(out, new THREE.ConeGeometry(0.068, 0.07, 6), '#2a2420', -1, 1.515, -0.5);
+  return out;
+}
+
+/** Santa (C7) standing, 1.85 m at scale 1, facing +x (right side +z) on y 0: one lofted coat-to-hat body, legs with boots, the right arm raised and waving,
+ *  the left hand forward on the reins; white fur, black belt and boots, white beard. */
+function santa() {
+  const out = [], RD = '#ac2e2a', FUR = '#f2efe9', SKIN = '#e3ae90', BLK = '#1d1b1b';
+  const T = [[0.7, 0.25, 0.235, 0.265], [0.79, 0.24, 0.225, 0.255], [0.81, 0.24, 0.222, 0.252], [0.95, 0.262, 0.205, 0.25], [1, 0.266, 0.198, 0.248], [1.07, 0.262, 0.192, 0.244],
+    [1.22, 0.225, 0.175, 0.235], [1.37, 0.175, 0.155, 0.235], [1.45, 0.105, 0.105, 0.17], [1.51, 0.072, 0.072, 0.078], [1.55, 0.105, 0.095, 0.098], [1.65, 0.112, 0.1, 0.1],
+    [1.73, 0.104, 0.1, 0.1], [1.745, 0.118, 0.118, 0.118], [1.81, 0.116, 0.116, 0.116], [1.83, 0.104, 0.104, 0.104], [1.95, 0.068, 0.068, 0.068, -0.03], [2.04, 0.036, 0.036, 0.036, -0.1], [2.07, 0.002, 0.002, 0.002, -0.15]];
+  const front = (k) => k >= 2 && k <= 5, centre = (k) => k === 3 || k === 4;   // ring side k of 16: 0-7 the front half (normal +x)
+  loft(out, T.map(([y, a, d, b, x = 0], i) => { const f = i <= 8 ? 1.12 : 1; return [x, y, 0, a * f, b * (i <= 8 ? 1.18 : 1), d * f]; }), 16, (i, k) => (i === 0 || i === 13 || i === 9 || i === 10 ? FUR : i === 4 ? (centre(k) ? '#a07c38' : BLK)
+    : i <= 6 && centre(k) ? FUR : i === 7 && front(k) ? FUR : i === 8 && k <= 7 ? FUR : (i === 11 || i === 12) ? (front(k) ? SKIN : FUR) : RD), [1, 0, 0]);
+  for (const sd of [-1, 1]) {
+    const z = sd * 0.11;
+    loft(out, [[0, 0.78, z, 0.1], [0, 0.38, z, 0.088], [0, 0.355, z, 0.1], [0.005, 0.3, z, 0.1], [0.01, 0.28, z, 0.086], [0.03, 0.08, z, 0.11, 0.09, 0.085], [0.07, 0, z, 0.12, 0.075, 0.07]], 8,
+      (i) => (i < 1 ? RD : i < 3 ? FUR : BLK), [1, 0, 0]);
+  }
+  const cuffs = (i) => (i < 2 ? RD : FUR);
+  loft(out, [[0, 1.39, 0.2, 0.085], [0.05, 1.58, 0.39, 0.075], [0.04, 1.86, 0.45, 0.066], [0.04, 1.92, 0.455, 0.072], [0.04, 1.96, 0.455, 0.072], [0.04, 2.04, 0.455, 0.062], [0.045, 2.11, 0.45, 0.03]], 6, cuffs);   // waving
+  loft(out, [[0, 1.39, -0.2, 0.085], [0.1, 1.14, -0.29, 0.075], [0.27, 1.03, -0.25, 0.066], [0.31, 1.02, -0.245, 0.072], [0.34, 1.015, -0.24, 0.072], [0.41, 1, -0.23, 0.06], [0.46, 0.99, -0.225, 0.03]], 6, cuffs);   // on the reins
+  piece(out, new THREE.SphereGeometry(0.11, 8, 6), FUR, 0.075, 1.5, 0, { sx: 0.55, sy: 1.3 });   // beard
+  piece(out, new THREE.IcosahedronGeometry(0.04, 0), FUR, -0.15, 2.07, 0);   // pom-pom
+  return out;
+}
+
+/** The decorations as a generator: a yield per group of pieces (the light cone, each figure, the reins and wreath) so no task runs long; returns the group.
  *  lit(): 0 in the light theme, 1 in the dark at rest (eased with the entrance glow); shown(): false once the host has faded out of a building swap;
  *  depth(): the host's shadow-pass material (the stage gives it one), shared so the figures' shadows add no shader program. */
 function* christmasG({ FX, FZ, FH, wreath, lit = () => 0, shown = () => true, depth = () => undefined }) {
-  const solid = [], bulbs = [], wire = [];
+  const solid = [], bulbs = [];
   let k = 0;
   const bulb = (x, y, z, r = 0.07) => piece(bulbs, new THREE.OctahedronGeometry(r), BULBS[k++ % BULBS.length], x, y, z);
   // flagpole light cone (owner photos): dark-green wire 4.4 cm thick (16 in a less inky green: sub-pixel at orbit, so fewer and softer keeps the blink at its old level) from under the flag to stakes, 6 warm-clear round bulbs on each; no star
@@ -317,54 +473,26 @@ function* christmasG({ FX, FZ, FH, wreath, lit = () => 0, shown = () => true, de
     for (let i = 1; i <= 6; i++) { const t = (i - 0.3) / 6.4; piece(bulbs, new THREE.IcosahedronGeometry(0.06), '#ffe0a6', a[0] + (e[0] - a[0]) * t, a[1] + (e[1] - a[1]) * t, a[2] + (e[2] - a[2]) * t); }
   }
   yield;
-  // blow-mold Santa in his sleigh, two pairs of reindeer pulling east (Empire-style lawn set: red sleigh with gold trim,
-  // Santa in red with white fur, a green sack; tan reindeer with white chests, red harness and gold bells)
-  const SX = FX + 5.2, SZ = FZ - 1.6, S = 1.4;   // sleigh origin, scale (a little larger than life so it reads in the model)
-  const at = (x, y, z) => [SX + x * S, y * S, SZ + z * S];
-  const put = (list, geo, hex, x, y, z, o = {}) => { const [px, py, pz] = at(x, y, z); piece(list, geo, hex, px, py, pz, { ...o, sx: (o.sx || 1) * S, sy: (o.sy || 1) * S, sz: (o.sz || 1) * S }); };
-  for (const z of [-0.4, 0.4]) {
-    put(solid, new THREE.BoxGeometry(2.1, 0.07, 0.08), GOLD, 0, 0.08, z);
-    put(solid, new THREE.TorusGeometry(0.22, 0.04, 6, 10, Math.PI), GOLD, 1.05, 0.3, z, { rz: -Math.PI / 2 });
-    for (const x of [-0.6, 0.5]) put(solid, new THREE.BoxGeometry(0.06, 0.25, 0.06), GOLD, x, 0.2, z);
-  }
-  put(solid, new THREE.BoxGeometry(1.7, 0.45, 0.95), RED, -0.05, 0.55, 0);
-  put(solid, new THREE.CylinderGeometry(0.48, 0.48, 0.95, 12, 1, false, 0, Math.PI), RED, 0.78, 0.78, 0, { rx: Math.PI / 2, rz: -Math.PI / 2 });   // curled dash
-  put(solid, new THREE.BoxGeometry(0.25, 1.05, 0.95), RED, -0.82, 0.85, 0);   // high back
-  for (const z of [-0.5, 0.5]) put(solid, new THREE.BoxGeometry(1.75, 0.07, 0.04), GOLD, -0.05, 0.8, z);
-  put(solid, new THREE.CylinderGeometry(0.3, 0.34, 0.65, 12), RED, -0.25, 1.05, 0);         // Santa: coat
-  put(solid, new THREE.CylinderGeometry(0.35, 0.35, 0.08, 12), BLACK, -0.25, 0.95, 0);       // belt
-  put(solid, new THREE.SphereGeometry(0.19, 10, 8), SKIN, -0.22, 1.55, 0);                   // face
-  put(solid, new THREE.SphereGeometry(0.17, 10, 8), WHITE, -0.12, 1.45, 0, { sy: 1.2 });     // beard
-  put(solid, new THREE.CylinderGeometry(0.21, 0.21, 0.07, 12), WHITE, -0.22, 1.7, 0);        // hat fur
-  put(solid, new THREE.ConeGeometry(0.19, 0.42, 12), RED, -0.27, 1.93, 0, { rz: 0.35 });
-  put(solid, new THREE.SphereGeometry(0.07, 8, 6), WHITE, -0.36, 2.12, 0);
-  put(solid, new THREE.CylinderGeometry(0.08, 0.08, 0.55, 8), RED, -0.05, 1.45, 0.28, { rz: -0.9 });   // waving arm
-  put(solid, new THREE.SphereGeometry(0.08, 8, 6), WHITE, 0.17, 1.66, 0.28);
-  put(solid, new THREE.SphereGeometry(0.34, 10, 8), GREEN, -0.62, 1.12, -0.15);             // sack
-  for (const x of [-0.85, -0.4, 0.05, 0.5, 0.9]) bulb(...at(x, 0.82, 0.5)), bulb(...at(x, 0.82, -0.5));
+  // the holiday display (C7, owner photos): a grey-brown lead reindeer prancing, three side-by-side pairs of white reindeer with red saddles, the red sleigh
+  // with Santa standing behind its high back, waving, dark-green reins; along the lawn's street edge west of the plaza (z 53.0-55.0: every piece 1 m or more
+  // inside the curb at 56.1), all facing east toward the pole. Sizes from the 1619 view against the planter and the pole (GEO-M6), not a life-size guess:
+  // a white 1.63 m to its antler tips, the lead 1.55x as tall (1.49x the scale: its antlers are bigger), the sleigh 1.68x a 2.1 x 1.25 m set, Santa 3.25 m. No bulbs, no red nose, no sack.
+  const place = (geos, x, z, s = 1, ry = 0) => { _m4.compose(_v4.set(x, 0, z), _q4.setFromEuler(_e4.set(0, ry, 0)), _s4.set(s, s, s)); for (const g of geos) solid.push(g.applyMatrix4(_m4)); };
+  const WS = 1, LS = WS * 1.49, SS = 1.68, Z0 = 53.95, ZP = [Z0 - 0.45, Z0 + 0.45], LX = -6.3, PX = [-8.95, -11.5, -14.05], SX = -18.6, SZ = 54;
+  place(deer(LS, 'prance', DEER_L), LX, Z0);
   yield;
-  // reindeer: two pairs ahead of the sleigh
-  const deer = (x, z, nose) => {
-    put(solid, new THREE.SphereGeometry(0.5, 12, 8), TAN, x, 0.82, z, { sx: 1.25, sy: 0.55, sz: 0.5 });
-    put(solid, new THREE.SphereGeometry(0.2, 8, 6), WHITE, x + 0.38, 0.78, z, { sy: 1.2, sz: 0.9 });   // chest
-    for (const [dx, dz] of [[-0.38, -0.12], [-0.38, 0.12], [0.38, -0.12], [0.38, 0.12]]) {
-      put(solid, new THREE.BoxGeometry(0.08, 0.6, 0.08), TAN, x + dx, 0.32, z + dz);
-      put(solid, new THREE.BoxGeometry(0.1, 0.08, 0.1), BLACK, x + dx, 0.04, z + dz);
-    }
-    put(solid, new THREE.CylinderGeometry(0.09, 0.12, 0.5, 8), TAN, x + 0.58, 1.1, z, { rz: -0.6 });   // neck
-    put(solid, new THREE.SphereGeometry(0.15, 8, 6), TAN, x + 0.78, 1.35, z, { sx: 1.5 });
-    put(nose ? bulbs : solid, new THREE.SphereGeometry(nose ? 0.06 : 0.045, 8, 6), nose ? '#ff2a2a' : BLACK, x + 0.99, 1.33, z);
-    for (const dz of [-0.09, 0.09]) {
-      put(solid, new THREE.BoxGeometry(0.04, 0.4, 0.04), BROWN, x + 0.7, 1.62, z + dz, { rx: dz * 4, rz: 0.3 });
-      put(solid, new THREE.BoxGeometry(0.2, 0.04, 0.04), BROWN, x + 0.66, 1.72, z + dz * 1.6);
-    }
-    put(solid, new THREE.CylinderGeometry(0.29, 0.29, 0.07, 10), RED, x + 0.12, 0.82, z, { rz: Math.PI / 2, sz: 1, sy: 1 });   // harness band
-    put(solid, new THREE.SphereGeometry(0.06, 8, 6), GOLD, x + 0.25, 0.6, z);   // bell
-    put(solid, new THREE.SphereGeometry(0.07, 8, 6), WHITE, x - 0.62, 0.95, z);   // tail
-    for (const dx of [-0.4, 0, 0.4]) bulb(...at(x + dx, 1.12, z));
-  };
-  for (const [x, z, nose] of [[2.0, -0.35, false], [2.0, 0.35, false], [3.4, -0.35, true], [3.4, 0.35, false]]) { deer(x, z, nose); yield; }
-  for (const z of [-0.35, 0.35]) wire.push(...at(0.6, 1.0, z * 0.8), ...at(3.6, 0.9, z));   // reins
+  for (const [p, x] of PX.entries()) for (const [j, z] of ZP.entries()) { place(deer(WS, (p + j) % 2 ? 'walkR' : 'walkL'), x, z); yield; }
+  place(sleigh(), SX, SZ, SS);
+  yield;
+  place(santa(), SX - 2.35, SZ + 0.3, 3.25 / 1.85, Math.PI / 4);   // west of the high back, turned toward the lot (north-east), so the back hides his legs from there
+  yield;
+  // reins (4.6 cm): from the dash to each pair's chest and on to the lead's, along the outside of each flank, sagging between
+  const rein = (a, b) => { const sag = 0.08 + 0.03 * Math.hypot(b[0] - a[0], b[2] - a[2]); loft(solid, Array.from({ length: 7 }, (_, j) => { const t = j / 6; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t, 0.023]; }), 4, () => '#2a4430'); };
+  const chest = (x, z, s, sd) => [x + 0.36 * s, 0.86 * s, z + sd * 0.17 * s];
+  for (const [j, sd] of [-1, 1].entries()) {
+    const pts = [[SX + 0.7 * SS, 0.8 * SS, SZ + sd * 0.38 * SS], ...[...PX].reverse().map((x) => chest(x, ZP[j], WS, sd)), chest(LX, Z0, LS, sd)];
+    for (let i = 1; i < pts.length; i++) rein(pts[i - 1], pts[i]);
+  }
   // wreath on the blue building's portico pediment
   if (wreath) {
     const [wx, wy, wz] = wreath;
@@ -375,7 +503,7 @@ function* christmasG({ FX, FZ, FH, wreath, lit = () => 0, shown = () => true, de
   yield;
   const g = new THREE.Group();
   Object.defineProperty(g, 'visible', { get: () => !g.parent || shown(), set() {} });   // SM-X3: leaves with its host in a building swap (no transparency on the figures); seen whole while compiled
-  const body = new THREE.Mesh(mergeGeometries(solid, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }));
+  const body = new THREE.Mesh(mergeGeometries(solid, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72 }));   // matte resin
   body.castShadow = true;   // PF-P3: real shadows on the lawn (the season switch marks the shadow map dirty)
   Object.defineProperty(body, 'customDepthMaterial', { get: depth, set() {} });
   g.add(body);
@@ -383,10 +511,6 @@ function* christmasG({ FX, FZ, FH, wreath, lit = () => 0, shown = () => true, de
   const bm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false }), lamps = new THREE.Mesh(mergeGeometries(bulbs, false), bm);
   lamps.onBeforeRender = () => bm.color.setScalar(0.55 + 0.35 * lit());   // steady: dim by day, glow in the dark theme (0.9, not 1: brighter specks raised the orbit blink)
   g.add(lamps);
-  yield;
-  const lg = new THREE.BufferGeometry();
-  lg.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3));
-  g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x24352a })));
   return g;
 }
 
