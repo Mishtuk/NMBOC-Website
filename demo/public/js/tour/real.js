@@ -282,12 +282,12 @@ export const asphaltTex = slow(asphalt);
  *  fine per-pixel noise (+-7 %) and 1 px vertical streaks. Tile 20 x 20 m. */
 function* grass(seed = 6, S = 1024, lush = false) {   // lush: summer turf for the retail buildings (the HQ shows late autumn)
   const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), ppm = S / 20;
-  x.fillStyle = lush ? '#6e8e35' : '#707245'; x.fillRect(0, 0, S, S);   // C56: real summer turf, renders about hue 88 (was #55893a, blue-green)
-  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(96,133,41,A)' : 'rgba(99,111,61,A)', lush ? 0.6 : 0.9, S, S);    yield fl(x); // green patches #6c7a42 (rendered)
-  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(125,142,62,A)' : 'rgba(122,108,73,A)', lush ? 0.45 : 0.85, S, S);   // straw / brown #867650
-  for (let i = 0; i < 24; i++) { blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? (lush ? 'rgba(96,116,40,A)' : 'rgba(96,110,60,A)') : (lush ? 'rgba(133,142,60,A)' : 'rgba(124,116,80,A)'), 0.1 + rand() * 0.12, S, S); if (i % 6 === 5) yield fl(x); }
+  x.fillStyle = lush ? '#658a39' : '#707245'; x.fillRect(0, 0, S, S);   // C56: real summer turf, renders about hue 88 (was #55893a, blue-green); O25: 6 deg greener, S x0.92, as the neutral fill no longer adds blue
+  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(87,129,45,A)' : 'rgba(99,111,61,A)', lush ? 0.6 : 0.9, S, S);    yield fl(x); // green patches #6c7a42 (rendered)
+  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(116,139,65,A)' : 'rgba(122,108,73,A)', lush ? 0.45 : 0.85, S, S);   // straw / brown #867650
+  for (let i = 0; i < 24; i++) { blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? (lush ? 'rgba(88,113,43,A)' : 'rgba(96,110,60,A)') : (lush ? 'rgba(123,139,63,A)' : 'rgba(124,116,80,A)'), 0.1 + rand() * 0.12, S, S); if (i % 6 === 5) yield fl(x); }
   for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, 22 + rand() * 36, 'rgba(100,84,56,A)', lush ? 0.12 : 0.4, S, S);   // a few worn bare spots
-  const blades = lush ? ['#748731', '#86953d', '#65782c', '#959f47', '#7c8f37'] : ['#6a7040', '#79784a', '#5f6a38', '#82774d', '#6e7243'];
+  const blades = lush ? ['#6a8434', '#7c9141', '#5c752f', '#8a9b4b', '#728b3b'] : ['#6a7040', '#79784a', '#5f6a38', '#82774d', '#6e7243'];
   for (let i = 0; i < 18000; i++) {
     const px = rand() * S, py = rand() * S, a = -Math.PI / 2 + (rand() - 0.5) * 1.6, l = 3 + rand() * 6;
     x.strokeStyle = blades[Math.floor(rand() * blades.length)]; x.globalAlpha = 0.18 + rand() * 0.2; x.lineWidth = 1;
@@ -493,7 +493,8 @@ function* sky(renderer, sunDir, dark = false, clear = false) {
     return out.set(c0).lerp(new THREE.Color(c1), t);
   };
   const envScene = new THREE.Scene();
-  envScene.add(new THREE.Mesh(sph(60, at), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const grey = new THREE.Color(), envAt = (y, out) => { at(y, out); return out.lerp(grey.setScalar(out.r * 0.2126 + out.g * 0.7152 + out.b * 0.0722), 0.5); };   // O25 (C57): the fill keeps the sky's brightness at half its blue (the full blue was the cool cast on lots and roofs)
+  envScene.add(new THREE.Mesh(sph(60, envAt), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
   const sun = new THREE.Mesh(new THREE.SphereGeometry(5, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.93, 0.8).multiplyScalar(dark ? 6 : 10) }));
   sun.position.set(sunDir[0] * 50, sunDir[1] * 50, sunDir[2] * 50);
   envScene.add(sun);
@@ -505,9 +506,10 @@ function* sky(renderer, sunDir, dark = false, clear = false) {
   // background (2048 x 1024 equirect canvas): dark = the same gradient as the env; light = broken cumulus over blue gaps with a hazy
   // horizon band (photos 100711 / 100736). The env map above stays a uniform overcast so the lighting stays soft.
   const W = dark ? 4 : 3072, H = 1536, K = W / 2048, c0 = cv(W, H), x0 = c0.getContext('2d'), rand = rng(21);
-  const bgStops = dark || clear ? null : [[-1, '#dfe3e6'], [0.1, '#dcdfe3'], [0.3, '#d3d6dc'], [1, '#d3d6dc']];   // overcast deck #d3d6dc over the dome, hazy at the horizon (photos 100711 / 100736)
+  const bgStops = dark ? null : clear ? [[-1, '#8f9478'], [-0.02, '#b8bea6'], [0, '#cfe4f6'], [0.1, '#98c6f0'], [0.4, '#5b9ae0'], [1, '#2f6fc4']]   // O25 (RE-M1/CV-M4): a deeper clear-day zenith on the background only (horizon unchanged for the fog seam; the env keeps `stops`, so the fill does not turn bluer)
+    : [[-1, '#dfe3e6'], [0.1, '#dcdfe3'], [0.3, '#d3d6dc'], [1, '#d3d6dc']];   // overcast deck #d3d6dc over the dome, hazy at the horizon (photos 100711 / 100736)
   const bgAt = (y, out) => {
-    if (dark || clear) return at(y, out);
+    if (dark) return at(y, out);
     let i = 0; while (i < bgStops.length - 2 && y > bgStops[i + 1][0]) i++;
     const [y0, c0_] = bgStops[i], [y1, c1] = bgStops[i + 1], t = Math.min(1, Math.max(0, (y - y0) / (y1 - y0)));
     return out.set(c0_).lerp(new THREE.Color(c1), t);
@@ -520,8 +522,8 @@ function* sky(renderer, sunDir, dark = false, clear = false) {
     // fair-weather cumulus: sparse flat-based puffs low over the horizon (white tops, a soft blue-grey base), blue sky between
     const layer = cv(W, H), lx = layer.getContext('2d');
     let lo = H, hi = 0;   // rows the clouds reach
-    for (let i = 0; i < 34; i++) {   // r10: fewer and a little higher (was 70 from 4 degrees up: the low sky read white, not blue)
-      const el = 7 + Math.pow(rand(), 1.3) * 30, cx = rand() * W, cy = H * (0.5 - el / 180), sc = (0.5 + rand()) * (1.2 - el / 60) * K;
+    for (let i = 0; i < 24; i++) {   // r10: fewer and a little higher (was 70 from 4 degrees up: the low sky read white, not blue); O25: 24 smaller, crisper puffs (was 34)
+      const el = 7 + Math.pow(rand(), 1.3) * 30, cx = rand() * W, cy = H * (0.5 - el / 180), sc = (0.5 + rand()) * (1.2 - el / 60) * K * 0.75;
       for (let j = 0; j < 7; j++) {
         const dx = (rand() - 0.5) * 220 * sc, dy = -rand() * 30 * sc, r = (26 + rand() * 34) * sc;
         lo = Math.max(0, Math.min(lo, cy + dy - r)); hi = Math.min(H, Math.max(hi, cy + dy + r));
@@ -533,8 +535,8 @@ function* sky(renderer, sunDir, dark = false, clear = false) {
       yield fl(lx);
     }
     lx.globalAlpha = 1;
-    x0.filter = 'blur(6px)';
-    yield* wrapBlur(x0, layer, 6, BAND, Math.floor(lo) - 40, Math.ceil(hi) + 40);   // margin 40 > blur reach 20
+    x0.filter = 'blur(3px)';
+    yield* wrapBlur(x0, layer, 3, BAND, Math.floor(lo) - 40, Math.ceil(hi) + 40);   // margin 40 > blur reach 20
     x0.filter = 'none';
   }
   if (!dark && !clear) {

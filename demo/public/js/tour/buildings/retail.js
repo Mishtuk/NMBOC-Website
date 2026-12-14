@@ -31,12 +31,12 @@ export const REMAP = {
 export const KEEP_UV = ['r_blob', 'r_ao', 'r_leafc', 'r_tlineC', 'r_pile', 'r_pileG'];   // r_leafc, r_tlineC: opaque crowns, no UVs at all
 
 // ---- lighting rig (stage.applyRig): a clear summer day (owner r6 T2: "more vibrant, not so gloomy"): blue sky, a warm key sun with
-// crisper shadows, sky-blue fill; the dark theme is a blue-hour dusk (r6 ad-1 #8: one step brighter and greener than r6 T2). The retail lots are fresher, so the paint is less worn ----
+// crisper shadows, near-white sky fill (O25: the sky-blue fill was a cool cast); the dark theme is a blue-hour dusk (r6 ad-1 #8: one step brighter and greener than r6 T2). The retail lots are fresher, so the paint is less worn ----
 export const RIG = {
   sky: 'clear',
   env: { light: 0.9, dark: 0.75 },
-  hemi: { light: ['#cfe3f8', '#7d8f55', 1.0], dark: ['#6a88c0', '#3d4a2a', 1.1] },
-  sun: { light: ['#ffe0b0', 2.65], dark: ['#e2c8a8', 1.7] },
+  hemi: { light: ['#dde6ee', '#8a8474', 1.0], dark: ['#7f8ca6', '#3f4436', 1.1] },   // O25 (C57, CV-M1): near-white sky fill and warm-grey ground bounce, no cool cast; a calmer dusk fill (was #6a88c0, violet greys)
+  sun: { light: ['#ffe0b0', 2.65], dark: ['#d9caab', 1.7] },   // O25: dusk sun a touch less red (was #e2c8a8), so dark-theme greys stay neutral, not violet
   amb: { light: 0.03, dark: 0.15 },
   exposure: { light: 1.08, dark: 1.42 },
   shadowR: 3, bg: 1, paint: 0.92,

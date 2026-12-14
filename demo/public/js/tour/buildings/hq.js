@@ -42,8 +42,8 @@ export const config = {
   rig: {
     sky: 'clear',
     env: { light: 0.9, dark: 0.75 },
-    hemi: { light: ['#cfe3f8', '#7d8f55', 1.0], dark: ['#6a88c0', '#3d4a2a', 1.1] },
-    sun: { light: ['#ffe0b0', 2.65], dark: ['#e2c8a8', 1.7] },
+    hemi: { light: ['#dde6ee', '#8a8474', 1.0], dark: ['#7f8ca6', '#3f4436', 1.1] },   // O25 (C57, CV-M1): near-white sky fill and warm-grey ground bounce, no cool cast; a calmer dusk fill (was #6a88c0, violet greys)
+    sun: { light: ['#ffe0b0', 2.65], dark: ['#d9caab', 1.7] },   // O25: dusk sun a touch less red (was #e2c8a8), so dark-theme greys stay neutral, not violet
     amb: { light: 0.03, dark: 0.15 },
     exposure: { light: 1.08, dark: 1.42 },
     shadowR: 3,
