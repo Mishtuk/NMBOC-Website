@@ -27,10 +27,10 @@ const EXPECT = {
   'C photo=true fine=false': '77d9ffe62606cc47',
   'C photo=false fine=true': 'a711303491a99d7d',
   'C photo=false fine=false': 'f7b82cca0113ef09',
-  'D photo=true fine=true': 'dce1fa47b4c8dc1a',
-  'D photo=true fine=false': '470f7f60d34be67d',
-  'D photo=false fine=true': 'dce1fa47b4c8dc1a',
-  'D photo=false fine=false': '470f7f60d34be67d',
+  'D photo=true fine=true': '441926970adceb90',
+  'D photo=true fine=false': '0ba475f45f47f733',
+  'D photo=false fine=true': '441926970adceb90',
+  'D photo=false fine=false': '0ba475f45f47f733',
   'E photo=true fine=true': 'e61c4713979194e0',
   'E photo=true fine=false': '1db4cc76e991440d',
   'E photo=false fine=true': 'e61c4713979194e0',
@@ -114,6 +114,9 @@ const hashObj = (root) => {
 // warm bulbs, no star. The D build hashes did not move.
 // O11 re-recorded the decoration hashes only (b6379c70 decorations, e1f84299 host with them): the holiday display rebuilt from the
 // owner photos (lofted reindeer, sleigh and standing Santa, reins as lofted tubes, no line wire). The D build hashes did not move.
+// O12 re-recorded all of D's once: the rear dock wall (docks, doors, louvres, packs, sign moved to the middle docks: host d1253eba),
+// fleet, courtyard walks, the gable's outline, heights, windows and a second portico, the site placements; the wreath follows the
+// south portico to the new gable face (decorations 166a0eeb, host with them d95849ee).
 const buildD = (season) => {
   globalThis.document ??= { documentElement: { dataset: {} }, createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) };
   globalThis.Image ??= class {};
@@ -131,14 +134,14 @@ test('D finish wrapper, outside the season: logo decals only, an empty Christmas
   assert.equal(slot.visible, false);
   assert.equal(slot.children.length, 0);
   assert.equal(typeof slot.userData.build, 'function');
-  assert.equal(hashObj(host), 'd20a23767afcd5ad');
+  assert.equal(hashObj(host), 'd1253eba2f6f2499');
 });
 test('D finish wrapper, loaded in the season: decorations built in the slot, identical to the old christmas()', () => {
   const { host, slot } = buildD('christmas');
   assert.equal(slot.visible, true);
   assert.equal(slot.userData.build ?? null, null);
-  assert.equal(hashObj(slot), 'b6379c70e5626842');
-  assert.equal(hashObj(host), 'e1f84299d7e9c554');   // O4: the pole and flag at the plaza; plus the decorations (O10: the light cone; O11: the display)
+  assert.equal(hashObj(slot), '166a0eeb6fe33861');
+  assert.equal(hashObj(host), 'd95849eea1233ab5');   // O4: the pole and flag at the plaza; plus the decorations (O10: the light cone; O11: the display)
 });
 test('D Christmas hook (Stage.growSeason): the group it returns hashes like the old christmas(), built in several steps', () => {
   const { slot } = buildD('');
@@ -147,7 +150,7 @@ test('D Christmas hook (Stage.growSeason): the group it returns hashes like the 
   while (!(r = it.next()).done) steps++;
   assert.ok(steps >= 8, 'a yield per figure group: ' + steps);
   slot.add(r.value);
-  assert.equal(hashObj(slot), 'b6379c70e5626842');
+  assert.equal(hashObj(slot), '166a0eeb6fe33861');
 });
 // O11: the holiday display along the lawn's street edge west of the plaza (x < -4.3): every piece between z 53.0 and 55.1 (1 m or
 // more inside the curb at 56.1), at most 12k triangles, and the lead 1.5-1.6x as tall as a white.

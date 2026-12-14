@@ -57,8 +57,8 @@ export const config = {
 // ---------- materials: textures are built on first use (the HQ only), shared by every material clone ----------
 const lazy = (f) => { let v; return () => (v ||= f()); };
 export const T = {
-  tan: lazy(() => blockTex('#927c66', 1, '#897561', true)), blue: lazy(() => ribbedTex({ base: '#42587f', ribs: 4, pitch: 0.3, th: 6.8 })),   // full wall height: real panels run floor to parapet
-  mroof: lazy(() => ribbedTex({ base: '#c9ccd0', ribs: 3, pitch: 0.4, th: 4, W: 384, H: 512, seed: 9, dirt: 0.05 })),
+  tan: lazy(() => blockTex('#927c66', 1, '#897561', true)), blue: lazy(() => ribbedTex({ base: '#546578', ribs: 4, pitch: 0.3, th: 6.8 })),   // full wall height: real panels run floor to parapet; slate blue (CV-M2: the street views read S 0.13-0.15)
+  mroof: lazy(() => ribbedTex({ base: '#d0ccc3', ribs: 3, pitch: 0.4, th: 4, W: 384, H: 512, seed: 9, dirt: 0.05 })),
   stone: lazy(() => stoneTex()), conc: lazy(() => concreteTex()), grass: lazy(() => grassTex(6, 1024, true)),
   asphL: lazy(() => asphaltTex({ base: '#3a3b3e', m: 8, cracks: 3, patches: 2, blotches: 8, seed: 5, tracks: true })),   // fresh lot, as in 100736
   asphR: lazy(() => asphaltTex({ base: '#403d3a', m: 12, cracks: 4, patches: 2, blotches: 14, seed: 15, tracks: true, lightPatches: 3, stains: 8, sealed: 3 })),   // warm dark street, old patching, wet stains, sealed cracks (photos)
@@ -86,7 +86,7 @@ export const materials = {
   r_asphL: textured('asphL', 0.93, 0, 1.2), r_asphR: textured('asphR', 0.93, 0, 1.2), r_asphY: textured('asphY', 0.93, 0, 1.0),
   r_grass: textured('grass', 1, 0, 0, { snow: '#e8eef5' }),
   r_roof: textured('roof', 0.6, 0, 0, { snow: '#dde4ec' }), r_roofF: textured('roofF', 0.6, 0, 0, { snow: '#e4eaf0' }),
-  r_mroof: textured('mroof', 0.34, 0.5, 1.0, { snow: '#eef2f6' }),
+  r_mroof: textured('mroof', 0.45, 0, 1.0, { snow: '#eef2f6' }),   // GEO-M3: near-white painted steel, a neutral grey base (same lightness) under the blue sky fill; at metalness 0.5 it mirrored the sky as pale blue
   r_door: textured('door', 0.5, 0.2, 0, { weather: { ...WALL, topY: 4.5, band: 0, streak: 0, base: 0.2 } }),
   // chain-link: a faint grey haze (about 20 % wire coverage at 45 % opacity), cars behind it stay clearly visible
   r_chain: () => { const m = maps(std('#6f7479', 0.5, 0.3), T.chain()); Object.assign(m, { alphaTest: 0.02, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide }); m.userData.color = '#6f7479';
@@ -702,9 +702,11 @@ export function* buildG(b) {
     b.push(o, mergeVertices(g.translate(x, y, z - (d - 0.08) / 2 - 0.0)));
   };
   const bol = [];
-  const docks = [19, 11, -4.4, -9.5, -16.8, -21.2, -24.1];
+  const docks = [23.1, 15.9, 1.7, -1.9, -12.4, -16.0, -19.6];   // C19: positions off the rear views and the aerial
+  const open = new Set([15.9, -1.9]);   // these two read dark: door rolled up most of the way, the dark dock inside
   for (const u of docks) {
-    b.box({ p, m: 'r_door' }, 2.7, 3, 0.1, u, 1.1, bz0 - 0.07);
+    if (open.has(u)) { b.box({ p, m: 'r_door' }, 2.7, 0.55, 0.1, u, 3.55, bz0 - 0.07); b.box({ p, m: 'r_void', e: false, s: false }, 2.7, 2.45, 0.1, u, 1.1, bz0 - 0.03); }
+    else b.box({ p, m: 'r_door' }, 2.7, 3, 0.1, u, 1.1, bz0 - 0.07);
     for (const sd of [-1, 1]) {   // side seals: foam pads 0.30 m deep, bevelled, a yellow guide stripe low on the face
       foam(seal, 0.25, 3.2, 0.3, u + sd * 1.525, 1.1, bz0 - 0.15);
       b.box({ p, m: 'r_void', e: false, s: false }, 0.33, 3.24, 0.04, u + sd * 1.525, 1.08, bz0 - 0.02);   // 4 cm shadow line where the pad meets the wall
@@ -732,10 +734,21 @@ export function* buildG(b) {
     [x, z, ry] = on('N', bz0, u, 0.22);
     b.box(pipeW, 0.5, 0.5, 0.36, x, H - 0.55, z, ry);
   }
-  for (const u of [15, -13, -20, 28]) pack('N', bz0, u, 5.3);
-  b.box({ p, m: 'r_dark' }, 3.12, 1.52, 0.08, -9.8, 4.44, bz0 - 0.04);   // sign frame, then the 3.0 x 1.4 m panel with the NMBOC mark, over a dock door, clear of the downspout
-  b.box({ p, m: 'r_white' }, 3.0, 1.4, 0.1, -9.8, 4.5, bz0 - 0.05);
-  decal(2.5, 1.37, -9.8, 5.2, bz0 - 0.11, Math.PI, 0);
+  for (const u of [32.1, 23.1, 15.9, 1.7, -1.9, -12.4, -16, -19.6, -32.9]) pack('N', bz0, u, 6.3);   // a pack high over almost every door bay
+  for (const u of [19.3, -9.7]) {   // man doors: white leaf in a white frame, a dark lever, a concrete stoop
+    b.box(trimW, 1.12, 2.26, 0.08, u, 0, bz0 - 0.04);   // fronts 2.5 cm clear of the base trim's
+    b.box({ p, m: 'r_lamp', e: false, s: false }, 0.94, 2.14, 0.06, u, 0, bz0 - 0.08);
+    b.box({ p, m: 'r_dark', e: false, s: false }, 0.14, 0.05, 0.06, u + 0.32, 1.02, bz0 - 0.13);
+    b.box({ p, m: 'r_conc', e: false, s: false, a: 'fade' }, 1.6, 0.1, 1.2, u, 0, bz0 - 0.6);
+  }
+  for (const u of [12.2, -23.3]) {   // louvre panels: a dark recess behind four steel blades in a steel frame
+    b.box({ p, m: 'r_void', e: false, s: false }, 1.5, 1.2, 0.06, u, 3.0, bz0 - 0.02);
+    b.box({ p, m: 'r_steel', e: false, s: false }, 1.62, 1.32, 0.04, u, 2.94, bz0 + 0.005);
+    for (let i = 0; i < 4; i++) b.box({ p, m: 'r_steel', e: false, s: false }, 1.5, 0.08, 0.08, u, 3.1 + i * 0.28, bz0 - 0.07);
+  }
+  b.box({ p, m: 'r_dark' }, 3.12, 1.52, 0.08, -0.2, 4.44, bz0 - 0.04);   // sign frame, then the 3.0 x 1.4 m panel with the NMBOC mark, over the two middle docks
+  b.box({ p, m: 'r_white' }, 3.0, 1.4, 0.1, -0.2, 4.5, bz0 - 0.05);
+  decal(2.5, 1.37, -0.2, 5.2, bz0 - 0.11, Math.PI, 0);
 
   yield;
   // roof equipment at the spec's positions: 15 packaged units (warm grey, one condenser fan; four turned along z), round
@@ -770,9 +783,9 @@ export function* buildG(b) {
 
   yield;
   // ===== blue gable building: ribbed metal, stone wainscot, white trim, light grey metal roof =====
-  const gx0 = 38.2, gx1 = 57.7, gz0 = -23.7, gz1 = 23;   // 19.5 m wide, 1.7 m off the bar
+  const gx0 = 39.4, gx1 = 57.55, gz0 = -22.4, gz1 = 22.55;   // C21: walls 0.5 m inside the aerial's roof edge (x 38.9..58.05, z -22.9..23.05)
   const gc = (gx0 + gx1) / 2, gw = gx1 - gx0, gl = gz1 - gz0, gzc = (gz0 + gz1) / 2;
-  const EAVE = 5.3, RIDGE = 8.5, slope = (RIDGE - EAVE) / (gw / 2);
+  const EAVE = 4.6, RIDGE = 7.4, slope = (RIDGE - EAVE) / (gw / 2);   // street-view heights (rise / eave 0.61)
   prism(b, { p, m: 'r_blue' }, [[-gw / 2, 0], [gw / 2, 0], [gw / 2, EAVE], [0, RIDGE], [-gw / 2, EAVE]], gl, gc, 0, gzc, 0);
   b.box({ p, m: 'r_stone', solid: true }, gw + 0.16, 0.9, gl + 0.16, gc, 0, gzc);
   b.box({ p, m: 'r_copW', e: false }, gw + 0.26, 0.07, gl + 0.26, gc, 0.9, gzc);   // wainscot cap
@@ -787,23 +800,34 @@ export function* buildG(b) {
   for (const x of [gx0 - ov + 0.1, gx1 + ov - 0.1]) b.box(trim, 0.2, 0.22, gl + 2 * ov, x, ye - 0.22, gzc);   // gutters
   for (const z of [gz0 - 0.06, gz1 + 0.06]) b.box(trim, gw, 0.14, 0.06, gc, EAVE - 0.07, z);   // eave-line band across each gable
   for (const f of [0, 0.38, 0.72, 1]) { const z = gz1 - f * gl + (f === 0 ? -0.3 : f === 1 ? 0.3 : 0); spout('E', gx1, z, EAVE); spout('W', gx0, z, EAVE); }
-  // high band of small horizontal windows on the long sides (white vinyl, six lights)
+  // high band of horizontal windows on the long sides (white vinyl, 2.0 x 0.7 m, eight lights); none on the west side's open south stretch
   for (const f of [0.09, 0.21, 0.32, 0.43, 0.54, 0.65, 0.76, 0.86, 0.95]) {
-    const z = gz1 - f * gl;
-    win('E', gx1, z, { w: 1.5, h: 0.75, y: 2.95, cols: 3, rows: 2, frame: 'r_white', fw: 0.05 });
-    win('W', gx0, z, { w: 1.5, h: 0.75, y: 2.95, cols: 3, rows: 2, frame: 'r_white', fw: 0.05 });
+    const z = gz1 - f * gl, o = { w: 2.0, h: 0.7, y: 2.6, cols: 4, rows: 2, frame: 'r_white', fw: 0.05 };
+    win('E', gx1, z, o);
+    if (z < bz1) win('W', gx0, z, o);
   }
   // south gable: four 6-light windows and a small gabled entry portico with glass doors
   for (const f of [0.13, 0.29, 0.63, 0.81]) win('S', gz1, gx0 + f * gw, { w: 1.0, h: 1.6, y: 1.3, cols: 2, rows: 3, frame: 'r_white', fw: 0.05 });
-  const pd = 2.4, pzc = gz1 + pd / 2;
-  b.box({ p, m: 'r_white' }, 2.2, 2.6, 0.1, gc, 0, gz1 + 0.06);
-  b.box({ p, m: 'r_glass' }, 1.8, 2.3, 0.12, gc, 0, gz1 + 0.1);
-  b.box({ p, m: 'r_frame', e: false }, 0.08, 2.3, 0.14, gc, 0, gz1 + 0.1);
-  for (const x of [gc - 1.7, gc + 1.7]) b.cyl({ p, m: 'r_white', e: false }, 0.12, 3, x, 0, gz1 + pd - 0.2, 'y', 8);
-  prism(b, { p, m: 'r_white' }, [[-1.95, 0], [1.95, 0], [0, 1.1]], 0.1, gc, 3, gz1 + pd - 0.1, 0);   // pediment
-  prism(b, { p, m: 'r_mroof', a: 'drop' }, [[-2.2, -0.08], [0, 1.18], [2.2, -0.08], [2.2, 0.06], [0, 1.32], [-2.2, 0.06]], pd + 0.3, gc, 3, pzc, 0);
-  b.box({ p, m: 'r_conc', e: false, s: false }, 4.4, 0.12, pd, gc, 0, pzc);
-  entryGlow(b, p, gc, gz1 + 0.18, 2.0, 2.95, { m: 0.6, d: pd + 0.6, y0: 0.13, lamps: 1, lz: 1.1 });   // r10b: the portico light is on
+  const pd = 2.4;
+  const portico = (x, z, ry, y = 3) => {   // (x, z) the wall face at the doors, ry which way it faces (0 south), y the eave of its little roof
+    const c = Math.cos(ry), s = Math.sin(ry), P = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz];
+    const at = (o, w, h, d, lx, y0, lz) => { const [px, pz] = P(lx, lz); b.box({ p, ...o }, w, h, d, px, y0, pz, ry); };
+    at({ m: 'r_white' }, 2.2, 2.6, 0.1, 0, 0, 0.06);
+    at({ m: 'r_glass' }, 1.8, 2.3, 0.12, 0, 0, 0.1);
+    at({ m: 'r_frame', e: false }, 0.08, 2.3, 0.14, 0, 0, 0.1);
+    for (const lx of [-1.7, 1.7]) { const [px, pz] = P(lx, pd - 0.2); b.cyl({ p, m: 'r_white', e: false }, 0.12, y, px, 0, pz, 'y', 8); }
+    let [px, pz] = P(0, pd - 0.1);
+    prism(b, { p, m: 'r_white' }, [[-1.95, 0], [1.95, 0], [0, 1.1]], 0.1, px, y, pz, ry);   // pediment
+    [px, pz] = P(0, pd / 2);
+    prism(b, { p, m: 'r_mroof', a: 'drop' }, [[-2.2, -0.08], [0, 1.18], [2.2, -0.08], [2.2, 0.06], [0, 1.32], [-2.2, 0.06]], pd + 0.3, px, y, pz, ry);
+    at({ m: 'r_conc', e: false, s: false }, 4.4, 0.12, pd, 0, 0, pd / 2);
+    [px, pz] = P(0, 0.18);
+    entryGlow(b, p, px, pz, 2.0, y - 0.05, { ry, m: 0.6, d: pd + 0.6, y0: 0.13, lamps: 1, lz: 1.1 });   // r10b: the portico light is on
+  };
+  portico(gc, gz1, 0);
+  // C21: the west side's open south stretch faces the east courtyard: a second portico (its roof under the eave gutter) and two tall narrow white windows
+  portico(gx0, 14, -Math.PI / 2, 2.85);
+  for (const z of [10.4, 18.9]) win('W', gx0, z, { w: 0.6, h: 1.7, y: 1.0, cols: 1, rows: 2, frame: 'r_white', fw: 0.08 });
   // north gable: two overhead doors onto the yard
   for (const dx of [-4.5, 4.5]) {
     b.box({ p, m: 'r_door' }, 3.6, 3.9, 0.12, gc + dx, 0, gz0 - 0.07);
@@ -842,8 +866,10 @@ export function* buildG(b) {
   slab('r_asphY', Y0, bz0, bx0, -8);
   // walks
   slab('r_conc', ARCH[2][2] - AW / 2, pz1, ARCH[2][2] + AW / 2, NZ, 0.06);   // the entry walk; the rest of the block front is the bed (planting below) and lawn
-  for (const [, , u] of ARCH.slice(0, 2)) slab('r_conc', u - 0.8, bz1, u + 0.8, NZ, 0.06);   // the courtyard walks lead to the wing arches
-  slab('r_conc', bx0, 15, px0, 16.6, 0.06); slab('r_conc', px1, 14.1, bx1, 15.7, 0.06);
+  // C20: the courtyard walks (1.36 m) run from the lot to the wing arches; a cross walk butts onto each and runs only to the block's side arch
+  const CW = 0.68;
+  for (const u of [-27.1, 26.8]) slab('r_conc', u - CW, bz1, u + CW, NZ, 0.06);
+  slab('r_conc', -27.1 + CW, 15.2 - CW, px0, 15.2 + CW, 0.06); slab('r_conc', px1, 15.1 - CW, 26.8 - CW, 15.1 + CW, 0.06);
   slab('r_conc', gc - 1.1, gz1 + pd, gc + 1.1, 29.5, 0.06);
   // curbs: light concrete with joints every 3 m; yellow paint on two street stretches
   const curb = { p, m: 'r_conc', s: false, e: false };
@@ -867,7 +893,7 @@ export function* buildG(b) {
   edge(-62, RZ0 - 0.35, RX0 - CR, RZ0 - 0.35); edge(RX0 - 0.35, -70, RX0 - 0.35, 29.5); edge(RX0 - 0.35, AZ1 + 2, RX0 - 0.35, RZ0 - CR);
   const manhole = (x, z, ring, disc, rr, rd, y) => { b.cyl({ p, m: ring, s: false, e: false, a: 'fade' }, rr, 0.012, x, y, z, 'y', 18); b.cyl({ p, m: disc, s: false, e: false, a: 'fade' }, rd, 0.02, x, y, z, 'y', 18); };
   manhole(12, 60.2, 'r_mhR', 'r_mh', 0.45, 0.4, 0.04); manhole(-14, 62.5, 'r_mhR', 'r_mh', 0.45, 0.4, 0.04);   // street: a cast-iron lid in a dark ring
-  manhole(14, 50.5, 'r_mhC', 'r_mh', 0.6, 0.45, 0);   // front lawn: a lid in a concrete collar
+  manhole(40, 52.4, 'r_mhC', 'r_mh', 0.6, 0.45, 0);   // front lawn: a lid in a concrete collar
 
   yield;
   // paint: 60-degree stalls (both rows lean with the westbound aisle), hatched access aisles, arrows, the exit stop bar
@@ -936,10 +962,16 @@ export function* buildG(b) {
   const truck = (x, z, ry, box = 'r_white') => {   // box truck: cab, raised box, the wordmark on both sides
     const c = Math.cos(ry), s = Math.sin(ry);
     b.contact(p, x, z, 2.6, 7.6, ry, 0.8);
-    b.box({ p, m: 'r_dark', e: false, a: 'drop' }, 1.8, 0.6, 7, x, 0.3, z, ry);
-    b.box({ p, m: box, a: 'drop' }, 2.4, 2.6, 5, x + s * 1, 0.9, z + c * 1, ry);
-    b.box({ p, m: 'r_white', a: 'drop' }, 2.2, 2.1, 1.9, x - s * 2.6, 0.5, z - c * 2.6, ry);
-    b.box({ p, m: 'r_glass', e: false, a: 'drop' }, 2.1, 0.8, 0.9, x - s * 3.1, 1.6, z - c * 3.1, ry);
+    const P = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz], at = (o, w, h, d, lz, y, lx = 0) => { const [px, pz] = P(lx, lz); b.box({ p, a: 'drop', ...o }, w, h, d, px, y, pz, ry); };
+    at({ m: 'r_void', e: false, s: false, a: undefined }, 1.8, 0.6, 7, 0, 0.3);   // chassis (RE-M5: darker; in the existing r_void group)
+    at({ m: box }, 2.4, 2.6, 5, 1, 0.9);
+    at({ m: 'r_white' }, 2.2, 2.1, 1.9, -2.6, 0.5);
+    at({ m: 'r_glass', e: false }, 2.1, 0.8, 0.9, -3.1, 1.6);
+    const AL = { m: 'r_duct', e: false };   // RE-M5: aluminium bottom rail and two panel posts on the box, roll-up door seams, a cab door seam
+    at(AL, 2.46, 0.12, 5.04, 1, 0.9);
+    for (const lz of [-1, 3]) at(AL, 2.44, 2.5, 0.05, lz, 0.95);
+    for (const y of [1.75, 2.6]) at(AL, 2.2, 0.05, 0.03, 3.51, y);
+    at({ m: 'r_trim', e: false, s: false }, 2.24, 1.3, 0.05, -2.15, 0.75);
     for (const sd of [-1, 1]) decal(3.6, 1.8, x + s * 1 + c * sd * 1.22, 2.3, z + c * 1 - s * sd * 1.22, ry + sd * Math.PI / 2, 1);
   };
   const van = (x, z, ry) => {
@@ -949,6 +981,15 @@ export function* buildG(b) {
     b.box({ p, m: 'r_white', a: 'drop' }, 2.05, 1.1, 1.2, x - s * 2.1, 0.35, z - c * 2.1, ry);
     b.box({ p, m: 'r_glass', e: false, a: 'drop' }, 1.9, 0.75, 0.5, x - s * 1.55, 1.5, z - c * 1.55, ry);
   };
+  const pickup = (x, z, ry) => {   // white pickup, as plain as the vans: chassis, body, cab with a glass band, the open bed's dark floor
+    const c = Math.cos(ry), s = Math.sin(ry), at = (m, w, h, d, lz, y, o = {}) => b.box({ p, m, a: 'drop', ...o }, w, h, d, x + s * lz, y, z + c * lz, ry);
+    b.contact(p, x, z, 2.3, 5.8, ry, 0.7);
+    at('r_dark', 1.7, 0.4, 4.8, 0, 0.05, { e: false });
+    at('r_white', 2.0, 0.75, 5.5, 0, 0.45);
+    at('r_white', 1.9, 0.72, 1.8, 0.35, 1.2);
+    at('r_glass', 1.94, 0.48, 1.6, 0.35, 1.32, { e: false });
+    at('r_dark', 1.8, 0.04, 2.3, -1.5, 1.2, { e: false });
+  };
   // nose north (ry = 0: the cab end points to -z)
   const FR = YZ0 + 3.9;
   truck(-21.5, FR, 0); truck(-18, FR, 0); truck(-14.5, FR, 0, 'r_bluepaint');
@@ -956,7 +997,7 @@ export function* buildG(b) {
   yield;
   for (const x of [15, 18, 23, 26, 29, 35, 38, 44, 47.5, 51, 54.5]) { park(x, FR + 1, Math.PI, bodies[Math.floor(r() * bodies.length)], KINDS[Math.floor(r() * KINDS.length)]); yield; }
   // more of the fleet backed up to the building
-  truck(-27, bz0 - 6, 0); truck(-23.5, bz0 - 6, 0); van(-19.5, bz0 - 5.5, 0);
+  truck(-18, bz0 - 6, 0); truck(-14.8, bz0 - 6, 0); pickup(-11.8, bz0 - 4.1, Math.PI);   // C19: two box trucks at the wall, a pickup backed in
   // storage on the yard's west edge: containers and material stacks; sheds outside the fence's north-west corner
   const store = (m, w, h, d, x, z) => { b.box({ p, m, a: 'drop' }, w, h, d, x, 0, z); b.contact(p, x, z, w + 0.4, d + 0.4, 0, 0.6); };
   store('r_wood', 2.4, 2.6, 6.1, -44.5, -42); store('r_cont', 2.4, 2.6, 6.1, -44.5, -34.5); store('r_contR', 2.4, 2.6, 6.1, -44.5, -27);
@@ -984,9 +1025,10 @@ export function* buildG(b) {
       prev = pt;
     }
   }
-  b.cyl({ p, m: 'r_red', e: false }, 0.14, 0.62, 66.8, 0, 22, 'y', 10);   // fire hydrant: body, cap, two nozzles
-  b.cyl({ p, m: 'r_white', e: false }, 0.16, 0.08, 66.8, 0.62, 22, 'y', 10);
-  b.cyl({ p, m: 'r_red', e: false }, 0.06, 0.4, 66.8, 0.4, 22, 'x', 8);
+  const HX = 65.5, HZ = -24;   // C22: the north end of the east lawn, by the yard fence
+  b.cyl({ p, m: 'r_red', e: false }, 0.14, 0.62, HX, 0, HZ, 'y', 10);   // fire hydrant: body, cap, two nozzles
+  b.cyl({ p, m: 'r_white', e: false }, 0.16, 0.08, HX, 0.62, HZ, 'y', 10);
+  b.cyl({ p, m: 'r_red', e: false }, 0.06, 0.4, HX, 0.4, HZ, 'x', 8);
 
   yield;
   // trees (photos 100711 / 100736, Earth 9/2025): 15 to 17 m shade trees with a low fork and a tapered branching skeleton (6 levels, each
@@ -1226,12 +1268,12 @@ export function* buildG(b) {
 
   // corner monument sign on the lawn by the entry drive (owner photo 112834): cream face, dark blue frame and posts
   const navy = { p, m: 'r_navy' };
-  const MX = 63.5, MZ = 40.5;
+  const MX = 58.9, MZ = 44.1;   // C22: panel on two posts facing the south street
   for (const dx of [-1.35, 1.35]) b.box(navy, 0.16, 1.9, 0.16, MX + dx, 0, MZ);
   b.box(navy, 2.7, 1.38, 0.12, MX, 0.46, MZ);
   for (const sd of [1, -1]) decal(2.5, 1.25, MX, 1.15, MZ + sd * 0.065, sd > 0 ? 0 : Math.PI, 2);
-  for (let i = 1; i <= 4; i++) b.cyl({ p, m: 'r_pine', e: false }, 0.06, 1.1, MX + 1.6 + i * 0.75, 0, MZ - i * 0.75, 'y', 6);   // green posts toward the entry drive, clear of the east street's curb
-  b.box({ p, m: 'r_conc', e: false, s: false, a: 'fade' }, 1.6, 0.06, 1.6, 60.5, 0, 39.6);   // vault lid on the lawn
+  for (let i = 1; i <= 4; i++) b.cyl({ p, m: 'r_pine', e: false }, 0.06, 1.1, MX + 2.4 + i * 0.8, 0, MZ - 0.5 - i * 0.25, 'y', 6);   // green posts running east from the sign, in front of the pad
+  b.box({ p, m: 'r_conc', e: false, s: false, a: 'fade' }, 5, 0.06, 3.8, 62.2, 0, 39.9);   // flat concrete pad beside the entry drive
 
   yield;
   // front-lawn plaza on the walk axis (owner photos 1615-1619): a round block planter with the flagpole, a paver ring widened east and west
