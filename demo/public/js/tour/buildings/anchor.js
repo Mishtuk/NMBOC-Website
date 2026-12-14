@@ -60,10 +60,13 @@ export function* buildG(b) {
   // a 10 m spine aisle from the door (x -5..5); curbed islands at every row end and mid-run; poles on the head line at the
   // spine-side caps and the mid islands (27.6 m apart), trees in the outer caps and along the far edge (phase 6)
   const BAYS = [17.5, 35.8, 54.1], SIDES = [[-61.6, -34, -6.4], [6.4, 34, 61.6]];
-  const lot = [];
+  const lot = [], isle = [];   // isle: C40 island trees (photo build only, so the Home hero is unchanged)
   for (const zc of BAYS) for (const [x0, mid, x1] of SIDES) {
     lot.push(bay(b, 6, 0, x0, x1, zc, { islands: [mid], ada: zc === BAYS[0] ? 2 : 0, adaAt: Math.abs(x0) < Math.abs(x1) ? x0 : x1, runP: b.photo ? (x0 < 0 ? [0, 6] : [6, 0]) : undefined }));   // r9 M13: the neighbours' half of the lot is in use in every phase; the store's own frontage is striped for opening day
-    for (const x of [mid, Math.abs(x0) < Math.abs(x1) ? x0 : x1]) lightPole(b, 0, x, zc);
+    for (const x of [mid, Math.abs(x0) < Math.abs(x1) ? x0 : x1]) {   // C40: pole at one end of the island, a shade tree at the other, 7 m apart (parking-lots.md: 4.5 m or more)
+      lightPole(b, 0, x, b.photo ? zc - 3.75 : zc);
+      if (b.photo && (zc < 50 || x === mid)) isle.push([x, zc + 3.25]);   // the far bay's spine caps stay bare: the pylon sign stays clear and A within +15 % tris
+    }
   }
   for (const sx of [-1, 1]) b.box({ p: 0, m: 'concrete', s: false }, 59, 0.15, 0.4, sx * 34.5, 0, 60.6);   // far curb, open at the spine
 
@@ -489,6 +492,7 @@ export function* buildG(b) {
   yield;   // a step of its own: the build is sliced (Stage.warm)
   // trees: shade trees in the end caps and the far strip
   for (const x of [-61.6, 61.6]) for (const z of BAYS) b.tree({ p: 6, a: 'grow' }, x, z, 5, 'deciduous');   // outer end caps (r10b owner: smaller)
+  for (const [x, z] of isle) b.tree({ p: 6, a: 'grow' }, x, z, 5, 'deciduous');   // C40: 10 interior islands, crowns clear of the aisles
   for (const x of [-59, -47, -35, -23, -11, 11, 23, 35, 47, 59]) b.tree({ p: 6, a: 'grow' }, x, 65.5, 5.5, 'deciduous');   // far landscape strip: the lawn between the lot's kerb (z 60.8) and the street's sidewalk (z 71); r10b: smaller, clear of the kerb and the stalls
   // r10b (owner: no trees on the sidewalk): the two on the storefront walk are gone; the shrub beds against the wall stay
   // seasons: snow on the canopies and the unit tops; at Christmas wreaths on the pilasters and warm bulbs along the canopy

@@ -111,7 +111,7 @@ export function* buildG(b) {
   // single row along the far edge, nose to the edge; curbed islands at the row ends and x +-11, poles on those islands
   const runP = b.photo ? [0, 6, 0] : undefined;   // r9 M13: the neighbours' stalls are striped and in use in every phase; the run in front of the unit is restriped for opening day
   const lot = [bay(b, 6, 0, -32.4, 32.4, 16.5, { islands: [-11, 11], ada: 1, adaAt: 0, runP, adaSign: [5, 6] }), bay(b, 6, 0, -32.4, 32.4, 34.8, { rows: 's', islands: [-11, 11], runP })];
-  for (const x of [-11, 11]) for (const z of [16.5, 32]) lightPole(b, 0, x, z, 8);
+  for (const x of [-11, 11]) for (const z of [16.5, 32]) lightPole(b, 0, x, b.photo && z < 20 ? z - 3.75 : z, 8);   // C40: the double islands' pole to one end, a tree at the other
 
   yield;
   // ---- 1 Interior demolition ----
@@ -212,7 +212,8 @@ export function* buildG(b) {
   reserve(slots, 2.75, 19.15);   // phase 7: the service SUV's stall
   if (b.photo) for (const sx of [-1, 1]) yield* regularsG(b, rng(31 + sx), slots.filter((s) => s.x * sx > 11), [sx * 18, 2], 5);   // r9 M13: five cars at each side's open stores, phases 1 to 7
   yield* parkG(b, 6, rng(9), slots, [0, 2], 8, 40, 20, 52);
-  for (const x of [-32.4, 32.4]) b.tree({ p: 6 }, x, 16.5, 4.5, 'deciduous');   // end caps (the far row's caps keep the poles' light clear)
+  for (const x of [-32.4, 32.4]) b.tree({ p: 6 }, x, 16.5, 4.5, 'deciduous');   // end caps
+  if (b.photo) for (const x of [-32.4, -11, 11, 32.4]) b.tree({ p: 6 }, x, Math.abs(x) > 20 ? 32.05 : 19.75, 4.5, 'deciduous');   // C40: the double islands (7 m from the pole) and the far row's end caps
   for (const x of [-9, 9]) b.cyl({ p: 6, m: 'concrete' }, 0.5, 0.7, x, 0.15, 3.4, 'y', 16, 0.6);   // C47: round tapered planters (were bare cubes)
 
   yield;

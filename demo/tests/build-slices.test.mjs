@@ -15,12 +15,12 @@ import * as F from '../public/js/tour/buildings/oceancity.js';
 import * as G from '../public/js/tour/buildings/statenisland.js';
 
 const EXPECT = {
-  'A photo=true fine=true': '23769ea5d8f167d5',
-  'A photo=true fine=false': '4ac34090a6af55cd',
+  'A photo=true fine=true': '8066fb222d767475',
+  'A photo=true fine=false': '1b4fa73591b81d6d',
   'A photo=false fine=true': '3fec1239d134f721',
   'A photo=false fine=false': '476ef1f2e07ebb79',
-  'B photo=true fine=true': 'fd105033505d4fe4',
-  'B photo=true fine=false': '66c825150de3a5f2',
+  'B photo=true fine=true': '6d2c6fef280d9531',
+  'B photo=true fine=false': '04e92fcdc32133f5',
   'B photo=false fine=true': '42583e6571925ae8',
   'B photo=false fine=false': 'd5cddc31e2580ecf',
   'C photo=true fine=true': 'db8608c1e160bde4',
