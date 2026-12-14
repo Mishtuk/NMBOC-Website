@@ -39,10 +39,10 @@ const EXPECT = {
   'F photo=true fine=false': 'ddfe67794b88906a',
   'F photo=false fine=true': 'f19820ec11e5a4a4',
   'F photo=false fine=false': 'ddfe67794b88906a',
-  'G photo=true fine=true': 'd1bf3cf10f177973',
-  'G photo=true fine=false': 'b6674613f659ec53',
-  'G photo=false fine=true': 'd1bf3cf10f177973',
-  'G photo=false fine=false': 'b6674613f659ec53',
+  'G photo=true fine=true': '692a79b093b4a888',
+  'G photo=true fine=false': 'abd9a817359fc49a',
+  'G photo=false fine=true': '692a79b093b4a888',
+  'G photo=false fine=false': 'abd9a817359fc49a',
 };
 
 function hash(res) {

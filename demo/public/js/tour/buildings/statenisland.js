@@ -59,7 +59,7 @@ export const materials = {
   r_lotN: () => { const m = std('#ffffff', 0.92, 0); m.map = lotTex(); m.userData.color = '#ffffff'; return m; },
   r_mull: plain('#3a3d40', 0.45, 0.5),        // dark grey storefront frames
   r_signF: plain('#1f5bd1', 0.5, 0.05),       // the recessed sign field
-  r_signBx: plain('#eef0f1', 0.45, 0),        // the face of the generic sign cabinet in it (blank white acrylic: no name or logo)
+  r_signBx: plain('#3a6ec8', 0.45, 0),        // the face of the sign cabinet in it: blue on blue, a little lighter than the field (C37)
   r_vinB: glow('#2459c9', 0.25),              // plain vinyl panels behind the glass (no text)
   r_vinW: glow('#f2f2ee', 0.3),
   r_frost: glow('#e6e8e8', 0.35),             // frosted film on the neighbours' glass
@@ -67,7 +67,7 @@ export const materials = {
   r_nsign: plain('#c9c6bd', 0.6, 0.05),       // blank neighbour sign boxes
   r_nsign2: plain('#4b5157', 0.6, 0.1),
   r_stake: plain('#a88a5c', 0.9),
-  r_side: plain('#c8c2b2', 0.9), r_side2: plain('#a9b2b6', 0.9), r_side3: plain('#d9d2c0', 0.9),   // houses beyond
+  r_side: plain('#c8c2b2', 0.9), r_side2: plain('#aeb0ac', 0.9), r_side3: plain('#d9d2c0', 0.9),   // houses beyond (RE-M3: muted, no baby blue)
   r_shingle: plain('#55524e', 0.95),
 };
 
@@ -95,7 +95,7 @@ export function build(b) {
   foot(b, p, XA, 0.02, XB, 0.02, 0, 1, 1.0);
 
   // ---- neighbour units: glazing 0..3.1 with mullions, a dark band, stucco to the parapet; film, dark or lit behind the glass ----
-  const UNITS = [[-56, -44, 'frost'], [-44, -32, 'lit'], [-32, -20, 'dark'], [-20, TX0, 'frost'], [TX1, 21, 'frost'], [21, 33, 'lit'], [33, 45, 'dark'], [45, 56, 'lit']];
+  const UNITS = [[-56, -44, 'frost'], [-44, -32, 'lit'], [-32, -14.5, 'dark'], [-14.5, TX0, 'film'], [TX1, 11, 'film'], [11, 33, 'lit'], [33, 45, 'dark'], [45, 56, 'lit']];   // C38: the store's wing bays run to the pale caps
   const GH = 3.1, BAND = 0.35;
   UNITS.forEach(([a, c, kind], i) => {
     const w = c - a, cx = (a + c) / 2, g0 = a + 0.5, g1 = c - 0.5, gw = g1 - g0;
@@ -103,16 +103,16 @@ export function build(b) {
     b.box(o('r_coping', S), w + 0.02, 0.1, 0.4, cx, HW, -0.15);
     b.box(o('r_coping', S), w, BAND, 0.34, cx, GH, -0.13);                                                 // dark band over the glass
     for (const x of [a + 0.25, c - 0.25]) b.box(o('r_eifs'), 0.5, GH, 0.34, x, 0, -0.13);                // piers between units
-    b.box(o('r_glassS', S), gw, GH - 0.35, 0.03, cx, 0.35, -0.2);
+    b.box(o(kind === 'film' ? 'r_frost' : 'r_glassS', S), gw, GH - 0.35, 0.03, cx, 0.35, -0.2);           // the store's wing bays: frosted film is the glass
     b.box(o('r_mull', S), gw, 0.35, 0.12, cx, 0, -0.2);                                                    // kick plate
     const bays = Math.round(gw / 1.8);
     for (let k = 1; k < bays; k++) b.box(o('r_mull', S), 0.07, GH - 0.35, 0.12, g0 + (gw * k) / bays, 0.35, -0.2);
     b.box(o('r_mull', S), gw, 0.07, 0.12, cx, 2.45, -0.2);                                                 // transom bar
     const door = kind === 'frost' ? g0 + 1.2 : cx + (i % 2 ? 2.5 : -2.5);
-    b.box(o('r_mull', S), 1.9, 0.08, 0.14, door, 2.3, -0.18); for (const d of [-0.9, 0, 0.9]) b.box(o('r_mull', S), 0.07, 2.3, 0.14, door + d, 0, -0.18);
+    if (kind !== 'film') { b.box(o('r_mull', S), 1.9, 0.08, 0.14, door, 2.3, -0.18); for (const d of [-0.9, 0, 0.9]) b.box(o('r_mull', S), 0.07, 2.3, 0.14, door + d, 0, -0.18); }
     // behind the glass
     if (kind === 'frost') b.box(o('r_frost', S), gw, GH - 0.45, 0.03, cx, 0.4, -0.3);                      // vacant: frosted film
-    else {
+    else if (kind !== 'film') {
       b.box(o(kind === 'lit' ? 'r_inside' : 'r_insideD', S), gw, 0.02, FZ - 0.4, cx, 0.01, -FZ / 2 - 0.2);
       b.box(o(kind === 'lit' ? 'r_inside' : 'r_insideD', S), gw, 0.05, FZ - 0.4, cx, 3.0, -FZ / 2 - 0.2);
       b.box(o('r_insideD', S), gw, GH, 0.04, cx, 0, -FZ + 0.03);
@@ -122,9 +122,9 @@ export function build(b) {
     for (const x of [g0 + 0.6, g1 - 0.6]) b.box(o('r_lamp', S), 0.25, 0.18, 0.12, x, GH + BAND + 0.3, 0.05);   // wall packs
   });
   // taller end and divider pieces (pale panel caps, as at the photo's edges), roof units over each tenant
-  for (const [a, c] of [[-56, -53], [-33.5, -30.5], [31.5, 34.5], [53, 56]]) {
-    b.box(o('r_tile'), c - a, 1.4, 1.2, (a + c) / 2, HW, -0.5); b.box(o('r_tile'), c - a, HW, 0.2, (a + c) / 2, 0, 0.12);
-    b.box(o('r_coping', S), c - a + 0.08, 0.1, 1.28, (a + c) / 2, HW + 1.4, -0.5);
+  for (const [a, c, h = 1.4] of [[-56, -53], [-33.5, -30.5], [31.5, 34.5], [53, 56], [-15.5, -13.5, 0.9], [10, 12, 0.9]]) {   // C38: the last two frame the store's unit
+    b.box(o('r_tile'), c - a, h, 1.2, (a + c) / 2, HW, -0.5); b.box(o('r_tile'), c - a, HW, 0.2, (a + c) / 2, 0, 0.12);
+    b.box(o('r_coping', S), c - a + 0.08, 0.1, 1.28, (a + c) / 2, HW + h, -0.5);
   }
   for (const [x, z] of [[-50, -14], [-38, -22], [-26, -12], [-14, -18], [15, -16], [27, -24], [39, -13], [50, -20]]) b.rtuUnit({ p, e: false }, x, ROOF + 0.06, z, 2.4, 1.5, 1.2, Math.PI / 2);
 
@@ -140,19 +140,23 @@ export function build(b) {
   b.box(o('r_signF'), 14.2, ST - SB, 1.05, 0, SB, (TF - 0.15 + FZT) / 2);                                  // sign field, recessed 0.15
   for (const [w, h, x, y] of [[14.3, 0.07, 0, SB], [14.3, 0.07, 0, ST - 0.07], [0.07, ST - SB, -7.12, SB], [0.07, ST - SB, 7.12, SB]]) b.box(o('r_coping', S), w, h, 0.06, x, y, TF - 0.15);   // its dark edge
   // the generic sign cabinet (blank: no name or logo). r9 M37: it was a box a shade lighter than the field, 7 cm proud, and read as a
-  // ghost image; now a real cabinet: aluminium returns standing 0.3 m off the field (they cast a shadow on it), a white face set in their frame
+  // ghost image; now a real cabinet: aluminium returns standing 0.3 m off the field (they cast a shadow on it), a face set in their frame
   b.box(o('r_steel'), 9.0, 2.3, 0.3, 0.2, 3.95, TF);
   b.box(o('r_signBx', S), 8.76, 2.06, 0.04, 0.2, 4.07, TF + 0.15);
+  // C37: white text mass only (D24: no letters), a line of two words over a thinner line of four, 1.5 cm proud of the face
+  for (const [x0, x1, y, h] of [[-3.6, -0.4, 4.9, 0.62], [-0.15, 4.45, 4.95, 0.52], [-1.95, -1.1, 4.35, 0.24], [-1.0, 0.27, 4.35, 0.24], [0.45, 1.45, 4.35, 0.24], [1.56, 2.95, 4.35, 0.24]])
+    b.box(o('r_vinW', S), x1 - x0, h, 0.02, (x0 + x1) / 2, y, TF + 0.175);   // lit white, as channel letters
   b.box(o('r_coping', S), TX1 - TX0 + 0.1, 0.14, 1.3, 0, TH, (TF + FZT) / 2);                              // dark coping cap
   for (const x of [TX0, TX1]) b.box(T, 0.3, TH - HW, -FZT + 0.2, x + (x < 0 ? 0.15 : -0.15), HW, FZT / 2 - 0.1);   // tower returns over the wing roofs
   b.box(o('r_tile'), TX1 - TX0, TH - ROOF, 0.3, 0, ROOF, FZT - 0.15);                                      // the tower's back (seen from the roof side)
   b.box(o('r_eifs'), TX1 - TX0, ROOF - SB, IN + FZT, 0, SB, (FZT - IN) / 2);                                // plenum over the sales floor
   foot(b, p, TX0, TF + 0.02, TX1, TF + 0.02, 0, 1, 1.2);
-  // storefront: sky-reflecting glass, dark frames, a transom, the double door at the left with two wall lights over it
+  // storefront: sky-reflecting glass, dark frames, a transom, the double door at the left with a red alarm bell on the pier beside it
   const GZ = 0.05;
   b.box(o('r_glassS', S), GR - GL, SF - 0.3, 0.03, (GL + GR) / 2, 0.3, GZ);
   b.box(M, GR - GL, 0.3, 0.14, (GL + GR) / 2, 0, GZ);
-  for (let k = 0; k <= 7; k++) b.box(M, 0.09, SF - 0.3, 0.16, GL + ((GR - GL) * k) / 7, 0.3, GZ);
+  const NB = 10, bay = (GR - GL) / NB;                                                                    // C38: 10 bays of about 1.28 m
+  for (let k = 0; k <= NB; k++) b.box(M, 0.09, SF - 0.3, 0.16, GL + bay * k, 0.3, GZ);
   b.box(M, GR - GL, 0.09, 0.16, (GL + GR) / 2, 2.35, GZ);
   b.box(M, GR - GL, 0.1, 0.16, (GL + GR) / 2, SF - 0.1, GZ);
   b.box(o('r_glassS', S), DR - DL, SF, 0.03, (DL + DR) / 2, 0, GZ - 0.6);                                  // entry glass, set back 0.6 in the pier depth
@@ -160,14 +164,9 @@ export function build(b) {
   b.box(M, DR - DL, 0.1, 0.14, (DL + DR) / 2, 2.3, GZ - 0.6); b.box(M, DR - DL, 0.1, 0.14, (DL + DR) / 2, SF - 0.1, GZ - 0.6);
   for (const x of [-6.6, -6.1]) b.box(o('r_steel', FN), 0.04, 0.9, 0.05, x, 0.8, GZ - 0.5);              // pull handles
   entryGlow(b, p, (DL + GR) / 2, TF + 0.03, GR - DL, SF - 0.03, { d: 2.9, m: 0.9, lamps: 6, lz: -0.14 });   // r10b (owner: light under the banner at the main entrance): soffit lights under the sign band
-  for (const x of [DL + 0.2, DR - 0.2]) { b.box(o('r_mull', S), 0.2, 0.28, 0.16, x, SF + 0.12, TF + 0.08); b.box(o('r_lamp', S), 0.16, 0.03, 0.12, x, SF + 0.1, TF + 0.1); }   // wall lights over the door
+  b.cyl({ p, m: 'car', e: false, tint: '#b8252c' }, 0.15, 0.1, (TX0 + DL) / 2, 2.65, TF + 0.04, 'z', 12);   // C38: a static red alarm bell (the car paint key: no new draw)
   // plain vinyl behind the glass: alternating blue / white panels low, a plain blue banner with a white strip over the right bays (no text)
-  const bay = (GR - GL) / 7;
-  for (let k = 0; k < 7; k++) {
-    const x = GL + bay * (k + 0.5);
-    b.box(o(k % 2 ? 'r_vinW' : 'r_vinB', S), bay - 0.25, 1.05, 0.02, x, 0.32, GZ - 0.06);
-    if (k === 0 || k === 6) b.box(o('r_frost', S), bay - 0.2, 1.0, 0.02, x, 1.4, GZ - 0.06);
-  }
+  for (let k = 0; k < NB; k++) b.box(o(k % 2 ? 'r_vinW' : 'r_vinB', S), bay - 0.2, 1.1, 0.02, GL + bay * (k + 0.5), 0.32, GZ - 0.06);   // blank posters
   b.box(o('r_vinB', S), 5.9, 1.2, 0.02, 0.6, 1.6, GZ - 0.07); b.box(o('r_vinW', S), 5.6, 0.22, 0.02, 0.6, 1.85, GZ - 0.075);
   // the sales floor (lit), ceiling light rows, gondolas in the store's colours, the cash wrap by the door, the back wall at z -IN
   b.box(o('r_inside', S), TX1 - TX0 - 0.4, 0.02, IN - 0.4, 0, 0.01, -IN / 2);
@@ -194,7 +193,7 @@ export function build(b) {
     b.box(o('r_cast', S), 2.0, 0.22, 1.2, x, 0, 1.25); b.box(o('r_mulch', S), 1.8, 0.24, 1.0, x, 0, 1.25);
     for (const d of [-0.45, 0.45]) shrub(b, p, x + d, 1.25, 0.42, 0.75, 0.24);   // r10b (owner: no trees on the sidewalk): two shrubs in each bed (were staked saplings)
   }
-  // lot: fresh asphalt, fire lane, three stall rows (90 degrees, 2.75 x 5.5 m), a planted island row with light poles, ADA stalls by the store
+  // lot: fresh asphalt, fire lane, three stall rows (90 degrees, 2.75 x 5.5 m), a planted island row with light poles, ADA stalls at the east end
   const LZ1 = 48;
   b.box(o('r_lotN', S), 140, 0.04, LZ1 - SW, 0, 0, (SW + LZ1) / 2);
   const rows = [[10, 15.5], [22.5, 28], [29.5, 35], [42, 47.5]];
@@ -206,8 +205,7 @@ export function build(b) {
     for (const d of [-1, 1]) { b.strut(o('r_steel', S), [x, 8.8, 28.75], [x, 8.8, 28.75 + d * 1.2], 0.07); b.box(o('r_lamp', S), 0.5, 0.15, 0.8, x, 8.7, 28.75 + d * 1.5); }
   }
   for (const x of [-30, -10, 10, 30]) { b.box(o('r_mulch', S), 2.5, 0.2, 1.3, x, 0.1, 28.75); b.tree({ p }, x, 28.75, 4, 'deciduous'); }   // r10b: smaller, the crown over the island and the stalls' noses only
-  for (let k = 0; k < 7; k++) b.box(o('r_white', S), 0.4, 0.012, 5.4, -1.5 + k * 0.5, 0.046, 6.4);         // crosswalk over the fire lane to the store
-  for (const x of [-3.875, 3.875]) b.box(o('r_bluepaint', S), 1.2, 0.012, 1.2, x, 0.046, 11.2);           // ADA stall markings (plain blue squares)
+  for (const x of [42.875, 48.375]) b.box(o('r_bluepaint', S), 1.2, 0.012, 1.2, x, 0.046, 11.2);          // ADA stall markings (plain blue squares), east of the photographed frame (GEO-M5; the fire lane is plain asphalt, no zebra)
   // road round the lot, grass beyond
   b.box(o('r_asphR', S), 1400, 0.04, 11, 0, 0, LZ1 + 6.5);   // r10: on to the horizon
   b.box(o('r_cast', S), 170, 0.17, 0.25, 0, 0, LZ1 + 0.5);
@@ -220,7 +218,8 @@ export function build(b) {
   // grass): a row facing the road in front, streets behind the store and beyond, and the blocks to either side past the cross streets =====
   town(b, p, r, { sides: ['r_side', 'r_side2', 'r_side3', 'r_white'], doors: [o('r_coping', S), o('r_stake', S), o('r_steel', S), o('r_mulch', S)],
     cross: [-80, 80], blocks: [[-166, -85.5], [-74.5, 74.5], [85.5, 166]], eye: [0, -2], far: 160, tall: 0, zs: [-14, 290],
-    streets: [[LZ1 + 6.5, 11, [-1], null, true], [LZ1 + 6.5, 11, [1], [0, 2], true], [-13, 8, [-1, 1], [0, 2]], [-80, 8], [113, 8], [-138, 8, [-1]]] });
+    streets: [[LZ1 + 6.5, 11, [-1], null, true], [LZ1 + 6.5, 11, [1], [0, 2], true], [-13, 8, [-1, 1], [0, 2]], [-80, 8], [113, 8], [-138, 8, [-1]]],
+    roofs: ['r_shingle', 'r_mulch', 'r_trim'] });   // RE-M3: three roof tones from keys G draws anyway, unshadowed like the town (grey, dark brown, charcoal)
   // r10b (owner: smaller trees, none on a walk or a drive): one small tree in each front yard over the road, between the house's corner and its front walk
   // (they stood in a row at the sidewalk's edge, over walks and drives); the rear line stands back from the service drive
   for (let i = 0; i < 11; i++) b.tree({ p }, -74.5 + (i + 0.5) * (149 / 11) - 1.18 - 2.6, 63.4, 4, r() < 0.3 ? 'evergreen' : 'deciduous');
