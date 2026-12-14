@@ -546,6 +546,7 @@ export function* buildG(b) {
   const r = rng(11), tr = rng(77);
   // the kit's own pieces (cars, rooftop units, light poles) ask for palette keys: map them to this building's materials
   b.remap = { trim: 'r_trim', rim: 'r_rim', steel: 'r_steel', line: 'r_dark', concrete: 'r_conc', light: 'r_lamp', car: 'r_car', blob: 'r_blob', ao: 'r_ao', tint: 'r_tintg', wall: 'r_white', duct: 'r_duct', glass: 'r_glass', stone: 'r_stone' };
+  b.rcars = true;   // C52 step 1: the retail car spec (as A-C), kinds sedan3 / sedan3b below
   b.uvSwap.add('r_mroof');
   b.keepUV.add('r_blob'); b.keepUV.add('r_ao');   // ground blobs and AO strips carry their own UVs (alpha maps)
   b.keepUV.add('r_twig');   // crown cards use their own 0..1 UVs
@@ -945,8 +946,8 @@ export function* buildG(b) {
   // visitors' and staff cars: fuller nearer the entry; ADA stalls mostly free
   const bodies = [...Array(7).fill('rBlack'), ...Array(5).fill('rGrey'), ...Array(3).fill('rWhite'), ...Array(2).fill('rSilver'), ...Array(2).fill('rRed'), 'rSlate'];   // 35 / 25 / 15 / 10 / 10 / 5 %
   // front row left to right as in photo 100711: black sedan, dark-grey SUV, red compact SUV, white compact SUV
-  const front = { 6: ['rBlack', 'sedan'], 7: ['rGrey', 'suv'], 8: ['rRed', 'csuv'], 9: ['rWhite', 'csuv'] };
-  const KINDS = ['sedan', 'sedan2', 'suv', 'csuv', 'xsuv'];   // two sedan and three crossover shapes
+  const front = { 6: ['rBlack', 'sedan3'], 7: ['rGrey', 'suv'], 8: ['rRed', 'csuv'], 9: ['rWhite', 'csuv'] };
+  const KINDS = ['sedan3', 'sedan3b', 'suv', 'csuv', 'xsuv'];   // two notchback sedans and three crossover shapes (the retail kinds)
   const park = (x, z, ry, paintKey, kind) => b.car({ p, a: 'drop' }, x + (r() - 0.5) * 0.5, z + (r() - 0.5) * 0.5, ry + (r() - 0.5) * 0.087, paintKey, kind);   // yaw +-2.5 deg, offset +-0.25 m
   for (const s of slots) {
     const f = s.row === rows[1] && front[s.i];

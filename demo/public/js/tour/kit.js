@@ -234,6 +234,7 @@ export class Builder {
     this.uvSwap = new Set();  // r_ materials whose flat faces get (z, x) UVs (roof ribs running across the ridge)
     this.cams = [];           // [[x, y, z], ...] real tour cameras (orbit, walk, shot cams): near() also measures the 3D distance to these, at 0.4 of the radius (a low camera sees every car in a short reach; a fixed hero point stands for a wide view)
     this.hero = [];           // [[x, z], ...] ground points under the hero cameras (retail builds): cars within 24 m get the near model (15 m: full), crowns within 20 m denser cards
+    this.rcars = false;       // a non-retail photo build (D) opts in to the retail car spec (notchback sedans, blunt noses, rear bumper band)
   }
 
   /** True when (x, z) is within r metres of a hero camera point (retail builds). */
@@ -423,10 +424,11 @@ export class Builder {
    *  as a lofted skin (see carLoft) and cloned per car: arched roof, glass in painted pillars, cladding, wheels in arches. About one
    *  crossover in six carries roof rails. Placement jitter (yaw, offset) comes from the caller. */
   carReal(o, x, z, ry, body, kind, lo = false) {
-    if (lo && this.retail) { const d = this.near(x, z, 15) ? 0 : this.near(x, z, 24) ? 3 : lo; lo = d; }   // camera-relative LOD: cars in front of a hero shot get the full (12 m) or near (25 m) model
+    const rc = this.retail || this.rcars;
+    if (lo && rc) { const d = this.near(x, z, 15) ? 0 : this.near(x, z, 24) ? 3 : lo; lo = d; }   // camera-relative LOD: cars in front of a hero shot get the full (12 m) or near (25 m) model
     const h = Math.abs((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1), h2 = Math.abs((Math.sin(x * 7.13 + z * 3.31) * 1000) % 1);
     kind = kind || (h < 0.4 ? 'sedan' : h < 0.75 ? 'suv' : 'csuv');
-    const tint = PAINT[LEGACY[body] || body] || PAINT.wall, parts = carParts(kind, h2 < 1 / 6 && !kind.startsWith('sedan') && (lo === 0 || lo === 3 || lo === false), lo, this.retail);
+    const tint = PAINT[LEGACY[body] || body] || PAINT.wall, parts = carParts(kind, h2 < 1 / 6 && !kind.startsWith('sedan') && (lo === 0 || lo === 3 || lo === false), lo, rc);
     const paint = { ...o, m: 'car', e: false, tint }, tail = { ...o, m: 'car', e: false, tint: PAINT.rTail };
     const M = {
       paint, tail, trim: { ...o, m: 'trim', e: false, s: false }, under: { ...o, m: 'line', e: false, s: false },

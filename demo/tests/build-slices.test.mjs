@@ -27,10 +27,10 @@ const EXPECT = {
   'C photo=true fine=false': '714408f9097098f6',
   'C photo=false fine=true': 'a711303491a99d7d',
   'C photo=false fine=false': 'f7b82cca0113ef09',
-  'D photo=true fine=true': '40fb2ad6b2c505b4',
-  'D photo=true fine=false': '9198f9953da60ff7',
-  'D photo=false fine=true': '40fb2ad6b2c505b4',
-  'D photo=false fine=false': '9198f9953da60ff7',
+  'D photo=true fine=true': '3e5b2221c9a03a25',
+  'D photo=true fine=false': 'ffe87bf5f14a9d64',
+  'D photo=false fine=true': '3e5b2221c9a03a25',
+  'D photo=false fine=false': 'ffe87bf5f14a9d64',
   'E photo=true fine=true': '306a1d737453105a',
   'E photo=true fine=false': 'cb6f3dbe578e7744',
   'E photo=false fine=true': '306a1d737453105a',
@@ -63,6 +63,7 @@ function hash(res) {
 const mods = { A, B, C, D, E, F, G };   // E-G recorded at HEAD 3a28782 (3D round, order 2)
 // O24 re-recorded every realistic build hash once: car paint colours only (the r_car vertex colours; positions, groups and
 // the rng draws unchanged). The drawn builds (A-C photo=false) and the D host and decoration hashes did not move.
+// O27 re-recorded D only: the retail car spec (notchback sedans, blunt noses, rear bumper band); A-C and E-G did not move.
 const got = {};
 for (const [id, mod] of Object.entries(mods)) for (const photo of [true, false]) for (const fine of [true, false]) {
   const name = `${id} photo=${photo} fine=${fine}`;
