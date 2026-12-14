@@ -3,12 +3,12 @@
 // runs with a clerestory row between white piers, a charcoal head band, a red upper wall with a maroon top, a white corner pier and a white stucco entry bay
 // with an arched transom. Sizes are ESTIMATES read off the job photos (no plan, no map: D24). Generic sign box only, no
 // name or logo on the building. Street, sidewalks and the neighbours are plain massing.
-// Local frame (metres): the storefront faces +z on z = 0, the store spans x -30..30, z -45..0; sidewalk z 0..5, street z 5..17.
+// Local frame (metres): the storefront faces +z on z = 0, the store spans x -30..30, z -45..0; sidewalk z 0..5, main road z 5..28.
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from './common.js';
 import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, person, shrub, entryGlow, ground as lawn } from './retail.js';
-import { brickTex, blockTex, membraneTex, weather, std } from '../real.js';
+import { brickTex, blockTex, membraneTex, weather, std, drain } from '../real.js';
 
 const lazy = (f) => { let v; return () => (v ||= f()); };
 const roofTex = lazy(() => membraneTex('#8b8a86', 29));
@@ -87,7 +87,7 @@ export const materials = {
   r_insideD: () => { const m = std('#6a6c70', 0.9, 0, { emissive: '#6a6c70', emissiveIntensity: 0.3 }); m.userData.color = '#6a6c70'; return m; },
   r_rack: () => { const m = std('#b4bac4', 0.7, 0.1, { emissive: '#b4bac4', emissiveIntensity: 0.3 }); m.userData.color = '#b4bac4'; return m; },
   r_tank: () => { const m = std('#6f5a44', 0.95, 0); m.userData.color = '#6f5a44'; return m; },
-  r_green: () => { const m = std('#2f6b3c', 0.5, 0.3); m.userData.color = '#2f6b3c'; return m; },
+  r_green: () => { const m = std('#3a7a46', 0.8, 0.05); m.userData.color = '#3a7a46'; return m; },   // painted green (bike lanes, dumpsters, FDC caps): rough, not metallic
 };
 
 /** A flat plate with an arched top (a segmental arch rising `rise` over width w) or its inverse (a lintel with an arched underside),
@@ -110,7 +110,8 @@ function archPlate(cx, w, y0, y1, rise, t, z0, under = false) {
   return { g: mergeVertices(g), top: (x) => { const k = x - cx; return Math.abs(k) >= hw ? y1 - rise : yc + Math.sqrt(R * R - k * k); } };
 }
 
-export function build(b) {
+export const build = (b) => drain(buildG(b));
+export function* buildG(b) {
   const p = 0, r = rng(23);
   b.remap = { ...REMAP, wall: 'r_white', glass: 'r_glass' };
   for (const k of KEEP_UV) b.keepUV.add(k);
@@ -122,9 +123,10 @@ export function build(b) {
   // ===== store (x -30..30, z -45..0) =====
   const X0 = -30, X1 = 30, Z0 = -45, H = 9.4, PAR = 10.3;
   const IN = 2.5;                                                                          // the sales floor seen through the windows
+  const E0 = -13.6, E1 = -0.4;                                                             // C31: the entry bay, about 15 m from the corner (was the east end)
   b.box(o('r_panel', { solid: true }), X1 - X0, H, -Z0 - IN, 0, 0, (Z0 - IN) / 2);       // smooth red masonry shell
   b.box(o('r_panel'), X1 - X0, H - 4.4, IN, 0, 4.4, -IN / 2);                             // the upper wall over the glazed front
-  b.box(o('r_maroon', S), 45.4, PAR - 7.1, 0.08, -6.3, 7.1, -0.01);                       // C29: maroon top of the upper wall, 3 cm proud (the mid-height red band waits for the street pass)
+  for (const [a, c] of [[-29, E0], [E1, X1]]) b.box(o('r_maroon', S), c - a, PAR - 7.1, 0.08, (a + c) / 2, 7.1, -0.01);   // C29: maroon top of the upper wall, 3 cm proud (no mid-height band: not confirmed)
   // ---- inside the glass (r6 t4b): floor, ceiling with light rows, back wall, gondola shelving ----
   b.box(o('r_inside', S), 59, 0.02, IN, 0, 0.01, -IN / 2);
   b.box(o('r_inside', S), 59, 0.08, IN, 0, 4.15, -IN / 2);
@@ -144,14 +146,17 @@ export function build(b) {
 
   // ---- facade, block zone (y 0..4.4) with window runs ----
   const BR = o('r_brick'), Z = 0.22;                                                      // ground-face block skin proud of the shell (C28; key name kept)
-  const groups = [[-27.6, -18.7], [-17.8, -8.9], [-8.0, 0.9], [1.8, 10.7], [11.6, 15.2]];   // window runs (x); run lengths wait for the street pass (C31)
+  // C31 lengths (shortcut: provisional, read off the job photos; replace after a Street View read of the facade): run 1 from the corner
+  // pier to the bay, about 13 m; run 2 from the bay to the tenant line, about 14 m; run 3 the next tenant's, behind a white pier
+  const groups = [[-27.6, E0 - 0.8], [E1 + 0.8, 14.4], [15.4, 29.2]];
   const WY0 = 1.15, WT = 3.3, WY1 = 4.15, BAND = 4.4;
-  b.box(o('r_brick', { solid: true }), 46, WY0, Z, -6.5, 0, Z / 2);                     // block base under the windows (the walk stops at the glass)
-  // block piers at the two ends of the frontage; white piers between the runs (C31), 4 cm proud of the block so no face is shared
-  b.box(BR, groups[0][0] + 29.5, WY1 - WY0, Z + 0.5, (groups[0][0] - 29.5) / 2, WY0, (Z - 0.5) / 2);
-  b.box(BR, 16.4 - groups[4][1], WY1 - WY0, Z + 0.5, (16.4 + groups[4][1]) / 2, WY0, (Z - 0.5) / 2);
-  for (let i = 1; i < groups.length; i++) { const a = groups[i - 1][1], c = groups[i][0]; b.box(o('r_eifs'), c - a, BAND, Z + 0.54, (a + c) / 2, 0, (Z + 0.04 - 0.5) / 2); }
-  b.frustum(o('r_trim', S), 46, 0.42, 46, 0.22, BAND + 0.26 - WY1, -6.5, WY1, 0.2, 0, -0.1);   // C29: charcoal sloped metal fascia straight on the window head (p5-1), on E's dark trim key
+  for (const [a, c] of [[-29.5, E0 + 0.1], [E1 - 0.1, 30.4]]) {
+    b.box(o('r_brick', { solid: true }), c - a, WY0, Z, (a + c) / 2, 0, Z / 2);         // block base under the windows (the walk stops at the glass)
+    b.frustum(o('r_trim', S), c - a, 0.42, c - a, 0.22, BAND + 0.26 - WY1, (a + c) / 2, WY1, 0.2, 0, -0.1);   // C29: charcoal sloped metal fascia straight on the window head (p5-1), on E's dark trim key
+  }
+  // block piers at the corner, either side of the bay and at the party wall; a white pier at the tenant line, 4 cm proud of the block
+  for (const [a, c] of [[-29.5, groups[0][0]], [groups[0][1], E0], [E1, groups[1][0]], [groups[2][1], 30.4]]) b.box(BR, c - a, WY1 - WY0, Z + 0.5, (a + c) / 2, WY0, (Z - 0.5) / 2);
+  b.box(o('r_eifs'), groups[2][0] - groups[1][1], BAND, Z + 0.54, (groups[1][1] + groups[2][0]) / 2, 0, (Z + 0.04 - 0.5) / 2);
   for (const [a, c] of groups) {
     const w = c - a, cx = (a + c) / 2;
     b.box(o('r_glassS', S), w, WY1 - WY0, 0.03, cx, WY0, 0.05);
@@ -162,10 +167,10 @@ export function build(b) {
     for (const x of [a + 0.075, c - 0.075]) b.box(F, 0.15, WY1 - WY0, 0.14, x, WY0, 0.12);
     for (let i = 1; i < big; i++) b.box(F, 0.09, WT - WY0, 0.14, a + (w * i) / big, WY0, 0.12);
     for (let i = 1; i < small; i++) b.box(F, 0.06, WY1 - WT, 0.12, a + (w * i) / small, WT, 0.12);
-    // window posters inside the glass (flat colour panels, no names): a few blue, one orange
-    if (w > 5) for (let i = 0; i < 2; i++) { const qx = a + w * (0.25 + 0.5 * i) + (r() - 0.5) * 0.6; b.box(o(i && r() < 0.4 ? 'r_posterO' : 'r_poster', S), 1.05, 1.25, 0.02, qx, 1.75, 0.09); }
+    // window posters inside the glass (flat colour panels, no names): blue, and orange in run 1 (p5-1)
+    if (w > 5) for (let i = 0; i < 2; i++) { const qx = a + w * (0.25 + 0.5 * i) + (r() - 0.5) * 0.6; b.box(o(i && (r() < 0.4 || a < -20) ? 'r_posterO' : 'r_poster', S), 1.05, 1.25, 0.02, qx, 1.75, 0.09); }
   }
-  foot(b, p, X0, 0.4, 16.4, 0.4, 0, 1, 1.2);
+  foot(b, p, X0, 0.4, E0, 0.4, 0, 1, 1.2); foot(b, p, E1, 0.4, X1, 0.4, 0, 1, 1.2);
 
   // ---- white corner pier (x -31..-29) with the fire-department connection and a camera ----
   const W = o('r_eifs');
@@ -179,8 +184,8 @@ export function build(b) {
   b.box(o('r_white', S), 0.36, 0.14, 0.18, -28.75, 3.6, 0.32);                            // security camera on an arm
   b.box(o('r_white', S), 0.36, 0.5, 0.02, -27.6, 1.8, 0.24);                              // "fire dept connection" sign on the brick
 
-  // ---- entry bay (x 16.4..29.6): white stucco surround, arched transom, storefront ----
-  const E0 = 16.4, E1 = 29.6, EC = (E0 + E1) / 2, PW = 1.25, TOP = 11.3, SF = 4.7, SPR = 9.0, RISE = 1.1;
+  // ---- entry bay (x E0..E1): white stucco surround, arched transom, storefront ----
+  const EC = (E0 + E1) / 2, PW = 1.25, TOP = 11.3, SF = 4.7, SPR = 9.0, RISE = 1.1;
   for (const x of [E0 + PW / 2, E1 - PW / 2]) b.box(W, PW, TOP, 0.75, x, 0, 0.3);          // pilasters, proud of the wall
   const iw = E1 - E0 - 2 * PW;
   const lintel = archPlate(EC, iw, SPR, TOP, RISE, 0.55, 0.05, true);
@@ -211,8 +216,6 @@ export function build(b) {
   for (const qx of [g0 + 0.9, g1 - 1.0]) b.box(o('r_poster', S), 1.2, 1.6, 0.02, qx, 0.7, 0.14);   // window posters (no names)
   b.box(o('r_white', S), 0.36, 0.14, 0.18, sx1 - 0.2, SF - 0.6, 0.6);                    // camera at the door
   entryGlow(b, p, EC, 0.27, gw, SF - 0.1, { d: 3.4, m: 0.6, lamps: 4, lz: 0.2 });          // r10b (owner: light under the banner at the main entrance): downlights under the ledge
-  // brick from the bay to the party wall, and the store's own short end of the frontage
-  b.box(BR, X1 - E1 + 0.4, BAND, Z, (E1 + X1) / 2 + 0.2, 0, Z / 2);
   foot(b, p, E0, 0.75, E1, 0.75, 0, 1, 1.2);
 
   // ===== roofs (r9 M20: the neighbours' roofs were blank grey planes, a third of the default frame) =====
@@ -283,10 +286,11 @@ export function build(b) {
   // Streets every 142 m east-west (12 m wide; the store's side street is one) and every 89.5 m north-south (13 m; the store's street is one).
   // One asphalt base under everything; each block is a kerb-high concrete pad (its sidewalks and yards) carrying two rows of buildings back
   // to back over a rear yard. Heights are whole floors of the facade tile, low inside the camera's orbit, taller further out.
-  const XS = [-359, -217, -75, 67, 209, 351], ZS = [-346.5, -257, -167.5, -78, 11.5, 101, 190.5, 280];
+  const XS = [-359, -217, -75, 67, 209, 351], RZ = 16.5, ZS = [-346.5, -257, -167.5, -78, RZ, 101, 190.5, 280];   // RZ: the main road's centre line
+  const hw = (z) => (z === RZ ? 11.5 : 6.5);                                                // half widths: the main road 23 m (C30), the rest 13 m
   b.box(o('r_asphR', S), 734, 0.04, 654, -4, 0, -33.25);
   for (const x of XS) b.box(o('r_asphR', S), 12, 0.04, 1400, x, 0, 0);   // r10: the grid's streets run on to the horizon past the last blocks (they stopped at the base's edge)
-  for (const z of ZS) b.box(o('r_asphR', S), 1400, 0.04, 13, 0, 0, z);
+  for (const z of ZS) b.box(o('r_asphR', S), 1400, 0.04, 2 * hw(z), 0, 0, z);
   const FAC = ['r_facA', 'r_facB', 'r_facC', 'r_facD'], ROOFT = ['#dcd6ca', '#bdb8ae', '#9d9991'];   // RE-M3: three muted warm tones (were five, cool)
   /** One building x0..x1, z0..z1 of n floors. Near (inside 150 m): parapet, textured membrane and roof kit; far: a plain roof one tone, a bulkhead. */
   const building = (x0, x1, z0, z1, n, m) => {
@@ -302,6 +306,8 @@ export function build(b) {
     if (n >= 6) { const tx = cx + (r() - 0.5) * w * 0.4, tz = cz + (r() - 0.5) * d * 0.4;                                      // a timber water tank on a steel stand (the city's rooftops)
       b.box(o('r_steel', S), 2.6, 1.6, 2.6, tx, deck + 0.6, tz); b.cyl(o('r_tank', S), 1.5, 3.2, tx, deck + 2.2, tz, 'y', 10); b.cyl(o('r_roofN', { ...S, tint: '#6f6e6b' }), 1.6, 0.9, tx, deck + 5.4, tz, 'y', 10, 0.05); }
   };
+  /** An open asphalt lot on a block pad (top 0.15), lifted clear of it by distance (SM-X6: 5 cm within 150 m, up to 0.3 m at 400 m). */
+  const lot = (a, c, z0, z1) => { const lift = Math.min(0.3, Math.max(0.05, 0.05 + (Math.hypot((a + c) / 2 - 6, (z0 + z1) / 2 + 6) - 150) * 0.001)); b.box(o('r_asphR', S), c - a, 0.15 + lift, z1 - z0, (a + c) / 2, 0, (z0 + z1) / 2); };
   /** A row of buildings x0..x1 between z0 and z1, party wall to party wall, now and then a yard gap. */
   const row = (x0, x1, z0, z1, maxFl = 99) => {
     for (let x = x0; x < x1 - 8;) {
@@ -312,29 +318,60 @@ export function build(b) {
     }
   };
   for (let i = 0; i < XS.length - 1; i++) for (let j = 0; j < ZS.length - 1; j++) {
-    const x0 = XS[i] + 6, x1 = XS[i + 1] - 6, z0 = ZS[j] + 6.5, z1 = ZS[j + 1] - 6.5, mid = (z0 + z1) / 2;
+    const x0 = XS[i] + 6, x1 = XS[i + 1] - 6, z0 = ZS[j] + hw(ZS[j]), z1 = ZS[j + 1] - hw(ZS[j + 1]), mid = (z0 + z1) / 2;
     b.box(o('r_conc', S), x1 - x0, 0.15, z1 - z0, (x0 + x1) / 2, 0, mid);                                                      // the block's pad: sidewalks and yards
     if (i === 2 && j === 3) { row(-65, 57, z0 + 4, -48.5, 3); continue; }                                                    // the store's own block: only the row on the street behind
-    if (i === 2 && j === 4) { row(x0 + 4, x1 - 4, mid + 6, z1 - 4, 2); continue; }                                            // the block opposite: its far row, low (the orbit camera flies over it)
+    if (j === 4 && i > 0 && i < 4) {                                                                                          // across the main road the walk-ups thin out (C30): a car lot west of the next side street, low shops east of it, one low row behind
+      if (i === 1) lot(x0 + 4, x1 - 4, z0 + 4, mid - 2); else if (i === 3) row(x0 + 4, x1 - 4, z0 + 4, mid - 4, 2);
+      row(x0 + 4, x1 - 4, mid + 6, z1 - 4, 2); continue;
+    }
     row(x0 + 4, x1 - 4, z0 + 4, mid - 4); row(x0 + 4, x1 - 4, mid + 4, z1 - 4);
   }
-  // opposite the store: one-storey shops (low: the orbit looks over them) and a taller corner block, each with a real roof
-  const AWN = ['r_green', 'r_tank', 'r_red', 'r_black', 'r_posterO'];   // RE-M3: a brown awning for the saturated blue one
-  for (const [x, w, h, m, i] of [[-55.5, 23, 9.9, 'r_facA', 0], [-31, 26, 4.6, 'r_nbr', 1], [-5, 26, 4.2, 'r_brick2', 2], [20, 24, 4.6, 'r_nbr', 3], [44.5, 25, 4.4, 'r_brick2', 4]]) {
-    b.box(o(m, { solid: true }), w, h, 16, x, 0, 30);
-    roofKit(x, 30, w, 16, h, m, { bays: 2, bulk: h > 6, units: 0.75 });
-    b.box(o('r_glass'), w - 3, 2.6, 0.06, x, 0.5, 21.97);
-    b.box(o('r_black', S), w, 0.6, 0.2, x, 3.3, 21.95);
-    b.box(o(AWN[i], S), w * 0.4, 0.08, 1.3, x - w * 0.2, 2.95, 21.3);                     // a shop awning (plain colour, no name)
+  // ===== across the main road (C30; plain massing, no signs or badges): open dealer lots flush to the far walk (z 28..32), a low white-roofed
+  // showroom 29 x 19 m set 8 m back behind its front lot, and a fuel canopy with a small pad building on the east corner
+  const flat = (x0, x1, z0, z1, h, m) => {   // a plain flat-roofed box: white membrane, a 0.6 m parapet in the wall material, pale coping
+    const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    b.box(o(m, { solid: true }), w, h, d, cx, 0, cz);
+    b.box(o('r_tpo', S), w - 0.5, 0.05, d - 0.5, cx, h, cz);
+    for (const [bw, bd, bx, bz] of [[w, 0.3, cx, z0 + 0.15], [w, 0.3, cx, z1 - 0.15], [0.3, d - 0.6, x0 + 0.15, cz], [0.3, d - 0.6, x1 - 0.15, cz]]) {
+      b.box(o(m), bw, 0.6, bd, bx, h, bz); b.box(o('r_cast', S), bw + 0.12, 0.08, bd + 0.12, bx, h + 0.6, bz);
+    }
+  };
+  for (const [a, c, z1] of [[-66, -33, 58], [-33, 2, 40], [2, 31, 56], [34, 60, 60]]) lot(a, c, 32, z1);
+  const SX0 = -31, SX1 = -2, SZ0 = 40;
+  flat(SX0, SX1, SZ0, SZ0 + 19, 5.6, 'r_eifs');
+  b.box(o('r_glass'), SX1 - SX0 - 2, 3.9, 0.06, (SX0 + SX1) / 2, 0.45, SZ0 - 0.07);             // the showroom's glass front, toward the road
+  for (let i = 0; i <= 9; i++) b.box(o('r_trim', S), 0.1, 3.9, 0.12, SX0 + 1 + (i * (SX1 - SX0 - 2)) / 9, 0.45, SZ0 - 0.08);
+  b.box(o('r_rtu'), 2.4, 1.1, 1.5, -22, 5.65, 50); b.box(o('r_rtu'), 2.4, 1.1, 1.5, -11, 5.65, 52);
+  const FX = 47, FZ = 41;                                                                       // fuel canopy 18 x 10 m, 5.2 m clear, deep white fascia
+  b.box(o('r_white'), 18, 0.9, 10, FX, 5.2, FZ);
+  for (const dx of [-5.5, 5.5]) {
+    for (const dz of [-2.5, 2.5]) b.box(o('r_steel'), 0.45, 5.0, 0.45, FX + dx, 0.2, FZ + dz);
+    b.box(o('r_conc', S), 1.2, 0.2, 6.5, FX + dx, 0.2, FZ);                                     // pump island
+    for (const dz of [-1.6, 1.6]) b.box(o('r_white', S), 0.6, 1.7, 0.9, FX + dx, 0.4, FZ + dz); // pumps, blank
   }
-  foot(b, p, -67, 22, 57, 22, 0, -1, 1.2);
-  // ===== street: kerbs, markings (the roadway is the city's asphalt base, the sidewalks its block pads) =====
-  b.box(o('r_cast', S), 130, 0.18, 0.25, -4, 0, 5.0);                                    // kerbs along the store's street
-  b.box(o('r_cast', S), 130, 0.18, 0.25, -4, 0, 18);
+  flat(41.5, 52.5, 51, 58, 3.6, 'r_nbr');                                                       // its pad building
+  // dealer-lot cars in the far model, C55 shares (white, black and grey about a quarter each, then silver, blue, red); one build slice each
+  const LOTP = ['rWhite', 'rBlack', 'rGrey', 'rSilver', 'rWhite', 'rBlack', 'rGrey', 'rSlate', 'rWhite', 'rRed', 'rGrey', 'rBlack', 'rSilver', 'rWhite'];
+  const LOTC = [[-63, 35], [-60.3, 35], [-57.6, 35], [-54.9, 35], [-52.2, 35], [-27, 34.6], [-24.3, 34.6], [-21.6, 34.6], [-12.4, 34.6], [-9.7, 34.6], [6, 35], [8.7, 35], [11.4, 35]];   // 14 with the one at the pumps (tris budget)
+  for (let i = 0; i < LOTC.length; i++) { b.carReal({ p }, LOTC[i][0], LOTC[i][1], Math.PI, LOTP[i], undefined, 1); yield; }   // noses to the road
+  b.carReal({ p }, FX - 3.9, FZ - 0.5, 0, LOTP[13], undefined, 1); yield;                    // one at the pumps
+
+  // ===== main road (C30; shortcut: provisional plan from satellite, about 23 m kerb to kerb, 3 lanes each way; replace after a Street View read):
+  // per side a kerb-protected green bike lane 1.8 m, a 0.4 m separator kerb, a parking lane 2.4 m and two 3.4 m travel lanes; double yellow centre
+  b.box(o('r_cast', S), 130, 0.18, 0.25, -4, 0, RZ - 11.5);                              // kerbs along the main road
+  b.box(o('r_cast', S), 130, 0.18, 0.25, -4, 0, RZ + 11.5);
   b.box(o('r_cast', S), 0.25, 0.18, 76, 61, 0, -33);                                     // and the side street
-  for (let i = 0; i < 10; i++) b.box(o('r_white', S), 0.55, 0.01, 3.2, 61.9 + i * 1.15, 0.045, 2.5);   // crosswalk over the side street
-  for (let i = 0; i < 11; i++) b.box(o('r_white', S), 3.2, 0.01, 0.55, 58.5, 0.045, 5.9 + i * 1.15);   // and over the store's street at the corner
-  b.box(o('r_white', S), 60, 0.01, 0.12, -4, 0.045, 7.6);                                 // parking lane line
+  for (const sd of [-1, 1]) {
+    b.box(o('r_green', S), 124, 0.07, 1.75, -5, 0, RZ + sd * 10.5);                      // green bike lane, 3 cm over the asphalt
+    b.box(o('r_cast', S), 124, 0.15, 0.4, -5, 0, RZ + sd * 9.4);                          // its separator kerb
+  }
+  b.box(o('r_yel2', S), 124, 0.015, 0.3, -5, 0.05, RZ);                                  // the double yellow as one 0.3 m band (two 10 cm lines shimmered at orbit range)
+  const PT = { p, m: 'stripe' };                                                           // white marks in the baked lot paint
+  for (const z of [RZ - 6.8, RZ + 6.8]) for (let x = -67; x < 57; x += 12.4) b.box(PT, 12.4, 0.01, 0.12, x + 6.2, 0.04, z);   // parking lane edge lines, in 12 m pieces (the bake sizes its canvas by each piece's longest side)
+  for (const z of [RZ - 3.4, RZ + 3.4]) for (let x = -66; x < 55; x += 12.2) b.box(PT, 3.05, 0.01, 0.12, x + 1.5, 0.04, z);   // lane dashes, 3 m every 12 m
+  for (let i = 0; i < 10; i++) b.box(PT, 0.55, 0.01, 3.2, 61.9 + i * 1.15, 0.04, 2.5);   // crosswalk over the side street
+  for (let i = 0; i < 19; i++) b.box(PT, 3.2, 0.01, 0.55, 58.5, 0.04, 6.1 + i * 1.15);   // and over the main road at the corner
   // the service alley behind the store (3.5 m, on the block pad): rear doors with wall packs, two dumpsters, downspouts
   for (const x of [-22, -2, 18]) { b.box(o('r_black', S), 1.0, 2.2, 0.06, x, 0.15, Z0 - 0.03); b.box(o('r_lamp', S), 0.3, 0.2, 0.15, x, 2.9, Z0 - 0.08); }
   b.box(o('r_trim', S), 3.0, 3.2, 0.08, 8, 0.15, Z0 - 0.04);                               // a roll-up receiving door
@@ -342,7 +379,7 @@ export function build(b) {
   for (const x of [-28, -9, 10, 28]) b.cyl(o('r_trim', S), 0.07, H - 0.3, x, 0.15, Z0 - 0.1, 'y', 6);
 
   // steel-edged kerbside planters every 9 m (beside the walking path, 2.9 m clear to the storefront), the post box, the street kiosk, poles, cars, people
-  for (const x of [-56, -47, -38, -25, -16, -7, 2, 11, 34, 43, 52]) {
+  for (const x of [-56, -47, -38, -25, -16, 2, 11, 20, 34, 43, 52]) {
     b.box(o('r_dirt', S), 1.3, 0.16, 1.3, x, 0, 3.6);
     b.box(o('r_steel', S), 1.4, 0.17, 0.06, x, 0, 2.93); b.box(o('r_steel', S), 1.4, 0.17, 0.06, x, 0, 4.27);
     shrub(b, p, x, 3.6, 0.55, 0.85, 0.16);   // r10b (owner: no trees on the sidewalk): a low shrub in each kerbside planter; the 9.5 m trees covered the walk and hung over the parked cars
@@ -355,7 +392,7 @@ export function build(b) {
     b.box(o('r_white'), 0.6, 0.45, 0.03, x, 2.6, z + 0.05);
   }
   b.cyl(o('r_post', S), 0.04, 3.4, 5.6, 0.15, 4.55, 'y', 6); b.box(o('r_white'), 0.45, 0.8, 0.03, 5.6, 2.45, 4.6);   // C33: bus-stop pole, blank plate
-  for (const x of [-44, -8, 31]) {   // street lights: a tall grey pole at the kerb with a cobra head over the roadway
+  for (const x of [-44, -18, 24]) {   // street lights: a tall grey pole at the kerb with a cobra head over the roadway (none in front of the bay)
     b.cyl(o('r_steel'), 0.11, 8.6, x, 0.15, 4.65, 'y', 8, 0.07);
     b.strut(o('r_steel', S), [x, 8.4, 4.65], [x, 8.9, 6.6], 0.08);
     b.box(o('r_steel', S), 0.45, 0.18, 0.95, x, 8.75, 7.0);
@@ -364,9 +401,9 @@ export function build(b) {
   b.cyl(o('r_red', S), 0.14, 0.7, 30.6, 0.15, 4.5, 'y', 8);                               // hydrant
   const paints = ['rSilver', 'rWhite', 'rBlack', 'rNavy', 'rGrey', 'rWhite', 'rRed', 'rSlate', 'rBlack', 'rSilver', 'rWhite'];   // the realistic US mix (was the flat legacy paints)
   let ci = 0;
-  for (const x of [-52, -45.6, -39, -24, -17.6, 3.5, 9.8, 36, 42.5, 49]) b.carReal({ p }, x, 6.4, Math.PI / 2, paints[ci++ % paints.length], undefined, 3);   // the store's kerb: near model (mirrors, bumper trim)
-  for (const x of [-30, -6, 20, 40]) b.carReal({ p }, x, 16.4, Math.PI / 2, paints[ci++ % paints.length], undefined, 1);
-  for (const x of [-60, 6]) b.carReal({ p }, x, 11.5, Math.PI / 2, paints[ci++ % paints.length], undefined, 1);   // traffic
-  [[-22, 1.8, 0.3], [-4, 3.2, 3.4], [8.5, 1.6, 1.6], [21.8, 2.4, 3.0], [23.4, 2.0, 2.9], [38, 2.6, -1.5], [-36, 2.2, 1.7]]
+  for (const x of [-52, -45.6, -39, -24, -17.6, 36, 42.5, 49]) b.carReal({ p }, x, RZ - 8, -Math.PI / 2, paints[ci++ % paints.length], undefined, 3);   // the store side's parking lane (none at the bus stop): near model (mirrors, bumper trim), with the traffic
+  for (const x of [-30, -6, 20, 40]) b.carReal({ p }, x, RZ + 8, Math.PI / 2, paints[ci++ % paints.length], undefined, 1);
+  b.carReal({ p }, 6, RZ - 1.7, -Math.PI / 2, paints[ci++ % paints.length], undefined, 1); b.carReal({ p }, -60, RZ + 1.7, Math.PI / 2, paints[ci++ % paints.length], undefined, 1);   // traffic, one each way
+  [[-22, 1.8, 0.3], [-4, 3.2, 3.4], [8.5, 1.6, 1.6], [-7.8, 2.4, 3.0], [-6.2, 2.0, 2.9], [38, 2.6, -1.5], [-36, 2.2, 1.7]]
     .forEach(([x, z, ry], i) => person(b, p, x, z, ry, (i * 0.37 + 0.11) % 1, 1, 0.15));
 }
