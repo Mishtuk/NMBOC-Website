@@ -157,8 +157,20 @@ const _blob = lazy(() => { const g = new THREE.IcosahedronGeometry(1, 1); g.dele
 export function shrub(b, p, x, z, r = 0.6, h = 0.8, y = 0) {
   b.push({ p, m: 'r_shrub', e: false, a: 'grow' }, _blob().clone().scale(r, h * 0.6, r).translate(x, y + h * 0.5, z));
 }
-/** A planting bed: mulch (r_mulch) with a row of shrubs along its length. */
-export function bed(b, p, x0, z0, x1, z1, every = 1.4, r = 0.55, y = 0) {
+/** C47: a clump of annuals about 0.5 m across: a low leafy mound dotted with blooms, muted red, yellow or warm white (no pink or violet).
+ *  On the shade trees' leaf key (r_leafc, vertex colour, season normal), so at phase 6 it costs no draw call and is gone in snow like the leaves. */
+const BLOOM = ['#9a4632', '#c9a640', '#dcd8cc', '#8e3e2e', '#bf9c3c', '#d4cfc2'];   // reds leaning orange, so a shaded side under the blue sky never turns magenta
+const _dot = lazy(() => { const g = new THREE.IcosahedronGeometry(1, 0); g.deleteAttribute('uv'); g.deleteAttribute('normal'); const m = mergeVertices(g); m.computeVertexNormals(); return m; });
+export function flowers(b, p, x, z, i, y = 0) {
+  const o = { p, m: 'r_leafc', e: false, season: ['normal'] }, c = BLOOM[i % BLOOM.length];
+  b.push({ ...o, tint: '#4e7a36' }, _blob().clone().scale(0.25, 0.14, 0.22).translate(x, y + 0.11, z));
+  for (let k = 0; k < 6; k++) {   // blooms over the top, 8-9 cm (over the 6 cm thin-things floor)
+    const a = k * 2.4 + i, r = k ? 0.15 : 0;
+    b.push({ ...o, tint: c }, _dot().clone().scale(0.085, 0.065, 0.085).translate(x + r * Math.cos(a), y + 0.23 - r * 0.15, z + r * 0.9 * Math.sin(a)));
+  }
+}
+/** A planting bed: mulch (r_mulch) with a row of shrubs along its length, and `fl` flower clumps along its front (+z, or +x) edge. */
+export function bed(b, p, x0, z0, x1, z1, every = 1.4, r = 0.55, y = 0, fl = 0) {
   b.box({ p, m: 'r_mulch', e: false, s: false, a: 'fade' }, Math.abs(x1 - x0), 0.05, Math.abs(z1 - z0), (x0 + x1) / 2, y, (z0 + z1) / 2);
   const along = Math.abs(x1 - x0) >= Math.abs(z1 - z0), len = along ? Math.abs(x1 - x0) : Math.abs(z1 - z0), n = Math.max(1, Math.floor(len / every));
   for (let i = 0; i < n; i++) {
@@ -167,28 +179,47 @@ export function bed(b, p, x0, z0, x1, z1, every = 1.4, r = 0.55, y = 0) {
     if (along) shrub(b, p, Math.min(x0, x1) + len * t, (z0 + z1) / 2 + jx, sr, sh, y);
     else shrub(b, p, (x0 + x1) / 2 + jx, Math.min(z0, z1) + len * t, sr, sh, y);
   }
+  for (let j = 0; j < fl; j++) {
+    const u = Math.min(along ? x0 : z0, along ? x1 : z1) + len * (j + 0.5) / fl, e = (along ? Math.max(z0, z1) : Math.max(x0, x1)) - 0.25;
+    flowers(b, p, along ? u : e, along ? e : u, j, y + 0.05);
+  }
 }
 /** The world beyond the site (r10, owner: "a seamless map", no "circular things"): the lawn runs on to the horizon as one piece of land
- *  (the stage's ground plane; the fog closes where it ends), and hedgerows stand along straight field lines parallel to the streets, 215 m
- *  out and beyond: runs of rounded crowns with a soft shade band under each. Was a farmland ring (a hard circle 90 m out once it had
- *  landed) and nine hedgerows set in a circle. st: the streets() of this site, so no crown stands on a roadway. */
+ *  (the stage's ground plane; the fog closes where it ends), and tree lines stand along straight field lines parallel to the streets, 215 m
+ *  out and beyond, with a soft shade band under each. C53: no two runs alike: a woodlot (two staggered rows, 12-19 m, darker) or a hedgerow
+ *  (6-10 m), its canopy rising and falling along the run with now and then a taller tree; and beyond them, 470-560 m out in the haze,
+ *  wide low masses of far woods (fogged, no shadow). st: the streets() of this site, so no crown stands on a roadway. */
 export function farContext(b, cx, cz, rng, st) {
-  const p = 0, ts = rng(5), col = new THREE.Color();
-  const road = (x, z) => st && ((z > st.z0 - 9 && z < st.z0 + (st.w || 11) + 9) || (x > st.x0 - 9 && x < st.x0 + (st.w || 11) + 9));
+  const p = 0, ts = rng(5), col = new THREE.Color(), T = { p, m: 'r_tlineC', e: false, s: false, a: 'fade' };
+  const road = (x, z, m = 9) => st && ((z > st.z0 - m && z < st.z0 + (st.w || 11) + m) || (x > st.x0 - m && x < st.x0 + (st.w || 11) + m));
+  const crown = (x, z, h, w, d, c) => b.push({ ...T, tint: '#' + c.getHexString() }, _blob().clone().scale(w, h * 0.62, d).translate(x, h * 0.42, z));
   for (const [alongX, off] of [[1, -225], [1, -345], [1, 250], [1, 370], [0, -235], [0, -360], [0, 255], [0, 380]]) {
     for (let run = 0, at = -400 + ts() * 60; run < 3 && at < 380; run++) {
-      const len = 55 + ts() * 95, n = Math.round(len / 6.5), mid = at + len / 2, pts = [];
+      const len = 55 + ts() * 95, mid = at + len / 2, wood = ts() < 0.45, pts = [];
+      const base = wood ? 12 + ts() * 7 : 6 + ts() * 4, pitch = wood ? 13 : 8.5, rows = wood ? 2 : 1, ph = ts() * 6, tone = wood ? '#3f5e35' : ts() < 0.3 ? '#566b3a' : '#4a6a3a';
+      const n = Math.round(len / pitch);
       at += len + 70 + ts() * 150;
-      for (let k = 0; k < n; k++) {
-        const t = (k + 0.5) / n - 0.5, h = 7 + ts() * 6, w = 5 + ts() * 4.5, o2 = (ts() - 0.5) * 5, u = mid + len * t, hue = (ts() - 0.5) * 0.04, lum = (ts() - 0.5) * 0.06;
-        pts.push([alongX ? cx + u : cx + off + o2, alongX ? cz + off + o2 : cz + u, h, w, hue, lum]);
+      for (let r = 0; r < rows; r++) for (let k = 0; k < n; k++) {
+        if (r && (k * 7 + n) % 5 > 2) continue;   // the back row is broken: about 3 crowns in 5
+        const t = (k + 0.5 + r * 0.5) / n - 0.5, u = mid + len * t, o2 = (rows > 1 ? (r - 0.5) * 9 : 0) + (ts() - 0.5) * 5;
+        const h = base * (0.78 + 0.3 * Math.sin(u * 0.07 + ph)) * (ts() < 0.12 ? 1.35 : 0.9 + ts() * 0.2), w = (wood ? 8.5 : 6) + ts() * 4;
+        pts.push([alongX ? cx + u : cx + off + o2, alongX ? cz + off + o2 : cz + u, h, w, (ts() - 0.5) * 0.04, (ts() - 0.5) * 0.06]);
       }
       if (pts.some(([x, z]) => road(x, z))) continue;   // a run that would cross a street is left out whole
-      b.push({ p, m: 'r_blob', e: false, s: false, a: 'fade' }, new THREE.PlaneGeometry(alongX ? len + 14 : 16, alongX ? 16 : len + 14).rotateX(-Math.PI / 2).translate(alongX ? cx + mid : cx + off, 0.07, alongX ? cz + off : cz + mid));   // shade under the run
-      for (const [x, z, h, w, hue, lum] of pts) {
-        col.set('#4a6a3a').offsetHSL(hue, 0, lum);
-        b.push({ p, m: 'r_tlineC', e: false, s: false, a: 'fade', tint: '#' + col.getHexString() }, _blob().clone().scale(alongX ? w : w * 0.9, h * 0.62, alongX ? w * 0.9 : w).translate(x, h * 0.42, z));
-      }
+      const dep = rows > 1 ? 26 : 16;
+      b.push({ p, m: 'r_blob', e: false, s: false, a: 'fade' }, new THREE.PlaneGeometry(alongX ? len + 14 : dep, alongX ? dep : len + 14).rotateX(-Math.PI / 2).translate(alongX ? cx + mid : cx + off, 0.07, alongX ? cz + off : cz + mid));   // shade under the run
+      for (const [x, z, h, w, hue, lum] of pts) crown(x, z, h, alongX ? w : w * 0.9, alongX ? w * 0.9 : w, col.set(tone).offsetHSL(hue, 0, lum));
+    }
+  }
+  for (const [alongX, off] of [[1, -500], [1, 530], [0, -515], [0, 545]]) {   // far woods: broad, merged domes of uneven height (5k tris or fewer)
+    for (let u = -330 + ts() * 40; u < 330;) {   // past about 330 m along (600 m away) the haze has them
+      const w = 32 + ts() * 18, h = 14 + ts() * 10, x = alongX ? cx + u : cx + off + (ts() - 0.5) * 30, z = alongX ? cz + off + (ts() - 0.5) * 30 : cz + u;
+      u += w * (1.05 + ts() * 0.5);
+      if (road(x, z, w + 9)) continue;
+      const g = _blob().clone(), q = g.attributes.position;   // a lumpy top, not a smooth lens: each vertex in or out by up to 18 %
+      for (let i = 0; i < q.count; i++) { const k = 1 + (ts() - 0.5) * 0.36 * Math.max(0, q.getY(i) + 0.3); q.setXYZ(i, q.getX(i) * k, q.getY(i) * k, q.getZ(i) * k); }
+      g.computeVertexNormals();
+      b.push({ ...T, tint: '#' + col.set('#3d5a3a').offsetHSL((ts() - 0.5) * 0.03, -0.05, (ts() - 0.5) * 0.05).getHexString() }, g.scale(alongX ? w : w * 0.7, h * 0.62, alongX ? w * 0.7 : w).translate(x, h * 0.12, z));   // sunk to below its waist: a dome, never a lens with pointed ends
     }
   }
 }

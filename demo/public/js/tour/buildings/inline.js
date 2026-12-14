@@ -2,7 +2,7 @@
 // (x -6..6, z -24..0); four dimmed neighbour bays share the walkway canopy. The interior is the point.
 import { rng, bay, parkG, reserve, regularsG, lightPole } from './common.js';
 import { pickup, toilet, crew, pallet, joist, hung, mullions, signBand, rolloff, board, pile } from './site.js';
-import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, streets, roofCap, entryGlow, roofGear, parapetSteps, pylon } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, flowers, shrub, farContext, streets, roofCap, entryGlow, roofGear, parapetSteps, pylon } from './retail.js';
 import { drain } from '../real.js';
 
 export const config = {
@@ -213,7 +213,7 @@ export function* buildG(b) {
   if (b.photo) for (const sx of [-1, 1]) yield* regularsG(b, rng(31 + sx), slots.filter((s) => s.x * sx > 11), [sx * 18, 2], 5);   // r9 M13: five cars at each side's open stores, phases 1 to 7
   yield* parkG(b, 6, rng(9), slots, [0, 2], 8, 40, 20, 52);
   for (const x of [-32.4, 32.4]) b.tree({ p: 6 }, x, 16.5, 4.5, 'deciduous');   // end caps (the far row's caps keep the poles' light clear)
-  for (const x of [-9, 9]) b.box({ p: 6, m: 'concrete' }, 1.2, 0.7, 1.2, x, 0.15, 3.4);
+  for (const x of [-9, 9]) b.cyl({ p: 6, m: 'concrete' }, 0.5, 0.7, x, 0.15, 3.4, 'y', 16, 0.6);   // C47: round tapered planters (were bare cubes)
 
   yield;
   // ---- 7 Ongoing care ----
@@ -230,7 +230,12 @@ export function* buildG(b) {
     yield;   // a step of its own: the build is sliced (Stage.warm)
     roofGear(b, 6.88, [[-1, 24.1], [-1, 12.1], [1, 12.1], [1, 24.1]]);   // rooftop gear on the neighbour roofs, two bays per side
     yield;   // a step of its own: the build is sliced (Stage.warm)
-    bed(b, 6, 11.5, 2.9, 15.5, 3.8, 1.4, 0.5, 0.15); bed(b, 6, -15.5, 2.9, -11.5, 3.8, 1.4, 0.5, 0.15);
+    bed(b, 6, 11.5, 2.9, 15.5, 3.8, 1.4, 0.5, 0.15, 4); bed(b, 6, -15.5, 2.9, -11.5, 3.8, 1.4, 0.5, 0.15, 4);
+    for (const x of [-9, 9]) {   // C47: the entry pots planted: soil, a shrub, a ring of flowers
+      b.cyl({ p: 6, m: 'r_mulch', e: false, s: false, a: 'fade' }, 0.52, 0.05, x, 0.82, 3.4, 'y', 16);
+      shrub(b, 6, x, 3.4, 0.36, 0.7, 0.87);
+      for (let k = 0; k < 4; k++) flowers(b, 6, x + 0.4 * Math.cos(k * 1.571 + 0.785), 3.4 + 0.4 * Math.sin(k * 1.571 + 0.785), k, 0.85);
+    }
     [[-2.6, 3.0, 0.4], [1.6, 2.6, 2.6], [10.2, 2.2, 1.0]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.41) % 1, 0.97 + 0.05 * (i % 3)));
     toilet(b, [1, 5], -17, 8.5, 0.1);
     pickup(b, [1, 5], -8.5, 7.4, Math.PI / 2, '#d9dadb'); pickup(b, [2, 5], 20, 7.4, -Math.PI / 2, '#3d4a63');

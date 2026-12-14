@@ -22,7 +22,7 @@ const ISLAND = 2.75;   // one stall wide
  *  (runP: a phase per stall run instead, e.g. [0, 6]: the neighbours' run is already striped, the store's own comes with opening day);
  *  the curbed islands are part of the lot (phase isl). adaSign [post phase, plate phase] (retail): mark the stalls beside each access aisle (symbol, sign; kept free). Returns { slots, islands }: slots [{ x, z, ry, row, run }] where a
  *  car sits centred and nose-in (row -1 / +1, run = stall run index); islands [{ x, z, end }]. */
-export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 0, adaAt = x0, runP, adaSign = null } = {}) {
+export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 0, adaAt = x0, runP, adaSign = null, wear = isl } = {}) {
   const curb = b.retail ? { p: isl, m: 'r_cast', e: false } : { p: isl, m: 'concrete', s: false, e: false };   // RE-M2: retail island curbs on the pole pedestals' key, so the face casts its shadow line
   const sides = rows === 'both' ? [-1, 1] : rows === 'n' ? [1] : [-1];
   const zl = rows === 'n' ? zc : zc - DEPTH, zh = rows === 's' ? zc : zc + DEPTH;
@@ -59,6 +59,13 @@ export function bay(b, p, isl, x0, x1, zc, { rows = 'both', islands = [], ada = 
       adaMark(b, { p: runP ? runP[s.run] : p, m: 'stripe' }, s.x, zc + s.row * 3.4, -s.row);
       adaPost(b, adaSign, s.x, zc + s.row * 0.25, s.row);
     }
+  }
+  // C46 (retail): stall wear, an oil-drip smear under each engine in the baked contact layer of phase `wear` (0 tris; one that exists, so 0 dc).
+  // A pad smaller than its blur bakes faint, so the size varies the strength; about one stall in four is left clean.
+  if (b.retail) for (const s of slots) {
+    const h = (k) => Math.abs(Math.sin(s.x * (12.9 + k) + s.z * (78.2 - k)) * 43758.5) % 1;
+    if (h(0) < 0.25 || s.ada || s.taken) continue;   // taken here: the hatched access aisles
+    b.contact(wear, s.x + (h(1) - 0.5) * 0.4, s.z - s.row * (0.9 + 0.5 * h(2)), 0.45 + 0.35 * h(3), 1.2 + 1.0 * h(4), 0, 0.5 + 0.35 * h(5));
   }
   return { slots, islands: isles };
 }

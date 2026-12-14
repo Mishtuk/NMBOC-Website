@@ -514,7 +514,7 @@ export function* buildG(b) {
     footRect(b, 2, -W, D, W, 0);
     footRect(b, 0, 25.2, -40, 64, 0, 'W'); footRect(b, 0, -64, -40, -25.2, 0, 'E');
     // planting beds flanking the storefront, shrubs along the walk, and people for scale by the doors
-    bed(b, 6, -24.3, 0.7, -10.9, 2.4, 1.4, 0.55, 0.15); bed(b, 6, 10.9, 0.7, 24.3, 2.4, 1.4, 0.55, 0.15);
+    bed(b, 6, -24.3, 0.7, -10.9, 2.4, 1.4, 0.55, 0.15, 8); bed(b, 6, 10.9, 0.7, 24.3, 2.4, 1.4, 0.55, 0.15, 8);   // C47: flowers along the lot edge
     [[-3.2, 6.4, 0.3], [2.6, 7.6, -0.5], [-9.4, 3.2, 1.2], [5.4, 3.0, 2.2], [13.2, 8.2, 0.8]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.37) % 1, 0.96 + 0.05 * (i % 3)));
     for (const sx of [-1, 1]) roofCap(b, sx * 44.6, -20, 38.8, 40, 7);
     // r10b (owner: light under the banner at the main entrance): the canopy's soffit lights are on from opening day; the open neighbours' in every phase

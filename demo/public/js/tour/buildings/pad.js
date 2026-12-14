@@ -243,7 +243,7 @@ export function* buildG(b) {
   yield;
   // ---- 6 Opening day ----
   // one head-to-head bay between a 6.1 m front aisle and a 5.7 m back aisle; islands and curbs come with the paving
-  const lot = bay(b, b.photo ? 5 : 6, b.photo ? 5 : 4, -29.6, 6.4, 19.8, { islands: [-11.6], ada: 1, adaAt: 6.4, adaSign: [5, 6] });
+  const lot = bay(b, b.photo ? 5 : 6, b.photo ? 5 : 4, -29.6, 6.4, 19.8, { islands: [-11.6], ada: 1, adaAt: 6.4, adaSign: [5, 6], wear: 6 });   // wear from opening day, in the cars' contact layer
   const lane = { p: b.photo ? 5 : 6, m: 'stripe', e: false, s: false, a: 'fade' };
   b.box(lane, 0.12, 0.012, 22, 12.0 - 2.4, 0.06, -3.5);
   b.box(lane, 26, 0.012, 0.12, 0, 0.06, -13.8);
@@ -272,7 +272,7 @@ export function* buildG(b) {
     footRect(b, 2, X0, Z0, X1, Z1);
     roofCap(b, -52, -2, 18, 14, 5.5); roofCap(b, 54, -6, 24, 16, 6.5);
     entryGlow(b, 6, 2.5, Z1 + 0.3, 10.4, 3.5, { d: 3 });   // r10b (owner: light under the banner at the main entrance): the storefront under the sign band, from opening day
-    bed(b, 6, -2.9, 5.5, -1.0, 6.4, 1.1, 0.45, 0.15); bed(b, 6, 8.2, 5.5, 9.9, 6.4, 1.1, 0.45, 0.15);
+    bed(b, 6, -2.9, 5.5, -1.0, 6.4, 1.1, 0.45, 0.15, 3); bed(b, 6, 8.2, 5.5, 9.9, 6.4, 1.1, 0.45, 0.15, 3);   // C47: flowers at the front edge
     bed(b, 6, 19.5, -13, 20.7, 6.5, 2.0, 0.55); bed(b, 6, -12, -20.2, 12, -19.1, 2.4, 0.55); bed(b, 6, 24.4, 29.7, 27.6, 30.4, 1.1, 0.4);   // C44: shrub rows in the east and rear buffers, a low bed at the monument
     for (const [x, z] of [[26.5, 15], [-26.5, -2]]) b.tree({ p: 6 }, x, z, 4.5, 'deciduous');   // C44: buffer trees (with the one at x 22, the old tree well's)
     [[10.9, 3.4, -1.6], [-1.2, 8.2, 0.4], [4.8, 8.6, 2.0]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.43) % 1, 0.97 + 0.04 * i));
