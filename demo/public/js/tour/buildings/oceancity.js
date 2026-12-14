@@ -59,31 +59,33 @@ export const materials = {
   ...Object.fromEntries(['r_glassS', 'r_insideD', 'r_facA', 'r_facB', 'r_facC', 'r_facD', 'r_roofN', 'r_black'].map((k) => [k, SS[k]])),
   r_bb: () => { const m = std('#f1efe8', 0.85, 0); m.map = bbMap(); m.bumpMap = bbBump(); m.bumpScale = 1.2; m.userData.color = '#f1efe8'; return m; },
   r_timber: plain('#b99c74', 0.75),
-  r_chair: plain('#9a6d3c', 0.9),
+  r_chair: glow('#6b2a33', '#86281a', 0.55),   // C35: burgundy bentwood (also the column's maroon band); lit from inside, so the sky in the glass never turns it violet
   r_awn: plain('#ece3cc', 0.95),
   r_signG: plain('#24515c', 0.5, 0.1),
   r_terr: glow('#d3ccbf', '#d3ccbf', 0.3),     // terrazzo floor
   r_ship: glow('#f3f1ec', '#f3f1ec', 0.32),    // white shiplap inside
-  r_table: glow('#f2f2ef', '#f2f2ef', 0.3),
+  r_table: glow('#e4e1da', '#e4e1da', 0.3),   // C35: pale marble tops
+  r_banq: glow('#4a2a2e', '#5c2a18', 0.6),     // C35: red-brown banquettes (never violet); F's own key, plain std (no new program)
   r_rattan: glow('#a9753d', '#ffb468', 0.9),   // the rattan pendants, lit
   r_bulb: () => { const m = new THREE.MeshBasicMaterial({ color: '#ffe2b0' }); m.userData.color = '#ffe2b0'; return m; },
   r_umb: plain('#f2ede2', 0.95),
   r_umbS: plain('#2c6e8f', 0.9),
   r_paver: plain('#c4bcae', 0.95),
   r_sand: plain('#d9ccaa', 1),
-  r_sideA: () => { const m = std('#9fc0c9', 0.85, 0); m.map = bbMap(); m.userData.color = '#9fc0c9'; return m; },   // pastel siding round about
-  r_sideB: () => { const m = std('#e7d6a8', 0.85, 0); m.map = bbMap(); m.userData.color = '#e7d6a8'; return m; },
-  r_sideC: () => { const m = std('#c9d3c2', 0.85, 0); m.map = bbMap(); m.userData.color = '#c9d3c2'; return m; },
+  r_sideA: () => { const m = std('#a3b0b3', 0.85, 0); m.map = bbMap(); m.userData.color = '#a3b0b3'; return m; },   // RE-M3: muted siding round about (was baby blue)
+  r_sideB: () => { const m = std('#d6caa9', 0.85, 0); m.map = bbMap(); m.userData.color = '#d6caa9'; return m; },
+  r_sideC: () => { const m = std('#b8bea9', 0.85, 0); m.map = bbMap(); m.userData.color = '#b8bea9'; return m; },
   r_shingle: plain('#5d5a55', 0.95),
   r_dune: () => { const m = std('#ffffff', 1); m.side = THREE.DoubleSide; m.userData.color = '#ffffff'; return m; },   // dune grass: solid clumps shaded by vertex colour (r9 M21: was an alpha card)
 };
 
 /** Gable roof (ridge along x) over a w x d box whose top is y: a triangular prism rising h. */
-function gable(b, o, w, d, h, x, y, z) {
+function gable(b, o, w, d, h, x, y, z, idx = false) {
   const s = new THREE.Shape([new THREE.Vector2(-d / 2 - 0.3, 0), new THREE.Vector2(d / 2 + 0.3, 0), new THREE.Vector2(0, h)]);
   const g = new THREE.ExtrudeGeometry(s, { depth: w + 0.4, bevelEnabled: false });
   g.deleteAttribute('uv');
   g.rotateY(Math.PI / 2).translate(x - w / 2 - 0.2, y, z);
+  if (idx) g.setIndex([...Array(g.attributes.position.count).keys()]);   // to merge with the indexed boxes of another key
   b.push(o, g);
 }
 
@@ -92,13 +94,13 @@ function gable(b, o, w, d, h, x, y, z) {
  *  one east-west street each, with a row of lots on the sides in `faces` (1: the row whose fronts look +z) in the blocks `only` (indices;
  *  all when unset); eye: the orbit target (houses within `low` of it stay two storeys, under the camera's ring; none beyond `far`).
  *  Materials by name from the caller's table: r_shingle, r_white, r_glass, r_conc, r_cast, r_asphR, the sidings and the door paints. */
-export function town(b, p, r, { sides, doors, cross, blocks, streets, eye, far = 138, low = 48, tall = 0.35, zs = [-16, 300] }) {
+export function town(b, p, r, { sides, doors, cross, blocks, streets, eye, far = 138, low = 48, tall = 0.35, zs = [-16, 300], roofs = ['r_shingle'] }) {
   const o = (m, x = {}) => ({ p, m, e: false, s: false, ...x }), W = o('r_white'), G = o('r_glass'), C = o('r_conc'), ASPH = o('r_asphR');
   /** One house: siding, a shingle gable, windows that run right through it so every side has them (one box serves two walls), and on its
    *  street side (face 1 looks +z) a door in a white casing, now and then a porch, a front walk, and a concrete drive down to the kerb at zk. */
   const house = (x, z, w, d, fl, face, zk) => {
     const h = fl * 3, near = Math.hypot(x - eye[0], z - eye[1]) < 78, zf = z + (face * d) / 2;
-    b.box(o(sides[Math.floor(r() * sides.length)]), w, h, d, x, 0, z); gable(b, o('r_shingle'), w, d, 2.4, x, h, z);
+    b.box(o(sides[Math.floor(r() * sides.length)]), w, h, d, x, 0, z); const rk = roofs[Math.abs(Math.round(x * 0.37 + z * 0.61)) % roofs.length]; gable(b, o(rk), w, d, 2.4, x, h, z, rk !== 'r_shingle');   // roof tone by position (no r() draw: G's town is unchanged)
     for (let f = 0; f < fl; f++) {
       const wy = 0.9 + f * 3;
       for (let i = 0; i < 3; i++) {
@@ -144,11 +146,11 @@ export function build(b) {
   b.cams = [config.cam, [-3, 1.7, 8], [-13, 1.6, -1]];
   const o = (m, x = {}) => ({ p, m, e: false, ...x });
   const S = { s: false };
-  const chair = (x, y, z, side) => {   // a bistro chair facing the table: four legs, a seat, a back on the far side
-    const C = o('r_chair', S);
-    b.box(C, 0.42, 0.05, 0.42, x, y + 0.44, z);
-    b.box(C, 0.05, 0.42, 0.4, x + side * 0.2, y + 0.49, z);
-    for (const [dx, dz] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) b.box(C, 0.03, 0.44, 0.03, x + dx, y, z + dz);
+  const chair = (x, y, z, side, m = 'r_chair') => {   // C35: a bentwood chair facing the table: round seat, front legs, the back legs rising into a hoop
+    const C = o(m, S), bx = x + side * 0.17;
+    b.cyl(C, 0.21, 0.05, x, y + 0.42, z, 'y', 6);
+    for (const dz of [-0.15, 0.15]) { b.box(C, 0.04, 0.43, 0.04, x - side * 0.15, y, z + dz); b.box(C, 0.04, 0.88, 0.04, bx, y, z + dz * 0.9); }
+    b.box(C, 0.04, 0.2, 0.34, bx, y + 0.7, z);   // the back hoop, seen side-on as a band
   };
 
   // ===== the restaurant (x -9..9, z -14..0): walls 0.25 thick round a real dining room, parapet to 4.6 =====
@@ -218,18 +220,23 @@ export function build(b) {
   // ===== inside: terrazzo, shiplap, white pedestal tables, rattan pendants, bulb sconces, the kitchen wall at z -9 =====
   b.box(o('r_terr', S), X1 - X0 - 0.5, 0.02, -Z0 - 0.5, 0, 0.3, Z0 / 2);
   b.box(o('r_ship', S), X1 - X0 - 0.5, 0.06, -Z0 - 0.5, 0, 3.4, Z0 / 2);                                       // ceiling
-  b.box(o('r_ship', S), X1 - X0 - 0.5, 3.1, 0.15, 0, 0.3, -9);                                                   // kitchen wall
+  // C35: white board wainscot to 1.9 m under an oak chair rail, smooth white above (kitchen wall, east wall)
+  b.box(o('r_bb', S), X1 - X0 - 0.5, 1.9, 0.15, 0, 0.3, -9); b.box(o('r_ship', S), X1 - X0 - 0.5, 1.2, 0.15, 0, 2.2, -9);   // kitchen wall
+  for (const [a, c] of [[X0 + 0.25, 0.8], [3.2, X1 - 0.25]]) b.box(TM, c - a, 0.07, 0.2, (a + c) / 2, 2.17, -9);        // chair rail (stops at the pass-through)
+  b.box(TM, 0.06, 0.07, 8.6, X1 - T - 0.04, 2.17, -4.6); b.box(o('r_ship', S), 0.04, 1.14, 8.6, X1 - T - 0.04, 2.24, -4.6);
   b.box(o('r_insideD', S), 2.4, 1.2, 0.17, 2, 1.3, -9);                                                         // pass-through
   b.box(o('r_timber', S), 6, 1.05, 0.6, 3.5, 0.3, -8.4);                                                        // counter
-  for (const [x, z] of [[-6.5, -2.2], [-4, -2.2], [-6.5, -5], [-4, -5], [-6.5, -7.4], [-1.5, -4.2], [4, -2.2], [6.5, -2.2], [5.2, -5]]) {
-    b.cyl(o('r_table', S), 0.08, 0.72, x, 0.3, z, 'y', 6);
-    b.cyl(o('r_table', S), 0.38, 0.04, x, 1.02, z, 'y', 12);
-    for (const d of [-1, 1]) chair(x + d * 0.6, 0.3, z, d);
-  }
-  for (const [x, z] of [[-5.2, -3.6], [5.2, -3.6], [-5.2, -6.3], [0, -5.5]]) {
-    b.pipe(o('r_black', S), [x, 3.4, z], [x, 2.75, z], 0.01, 4);
-    b.cyl(o('r_rattan', S), 0.48, 0.32, x, 2.45, z, 'y', 12, 0.06);                                                // cone pendant
-  }
+  const table = (x, z) => {   // C35: rectangular marble top on a white pedestal and round foot
+    b.box(o('r_table', S), 0.7, 0.04, 0.62, x, 1.0, z);
+    b.cyl(o('r_ship', S), 0.05, 0.7, x, 0.3, z, 'y', 6); b.cyl(o('r_ship', S), 0.24, 0.04, x, 0.31, z, 'y', 6);
+  };
+  for (const [x, z] of [[-6.5, -2.2], [-4, -2.2], [-6.5, -5], [-4, -5], [-6.5, -7.4], [-1.5, -4.2], [3.8, -2.6], [3.8, -5.4]]) { table(x, z); for (const d of [-1, 1]) chair(x + d * 0.6, 0.3, z, d); }
+  // banquettes, two runs on the east wall, a row of tables along them with a chair opposite each
+  for (const [a, c] of [[-8.6, -4.85], [-4.75, -0.9]]) { b.box(o('r_banq', S), 0.66, 0.45, c - a, X1 - 0.79, 0.3, (a + c) / 2); b.box(o('r_banq', S), 0.16, 0.72, c - a, X1 - 0.37, 0.75, (a + c) / 2); }
+  for (const z of [-1.6, -3.1, -4.6, -6.1, -7.6]) { table(7.55, z); chair(6.85, 0.3, z, -1); }
+  b.pipe(o('r_black', S), [-4.6, 3.4, -4.4], [-4.6, 2.75, -4.4], 0.02, 4);
+  b.cyl(o('r_rattan', S), 0.55, 0.34, -4.6, 2.43, -4.4, 'y', 12, 0.06);                                           // the one cone rattan pendant
+  b.box(o('r_ship', S), 0.55, 3.1, 0.55, -1.4, 0.3, -6.9); b.box(o('r_chair', S), 0.59, 0.14, 0.59, -1.4, 2.12, -6.9);   // white tiled column, maroon band
   for (let x = -7.5; x <= 7.5; x += 2.5) b.ico(o('r_bulb', S), 0.07, x, 3.3, -1.2 - Math.abs(x) * 0.3, 0);
   for (let z = -7.5; z <= -1; z += 2.2) b.ico(o('r_bulb', S), 0.06, 8.55, 2.3, z, 0);                            // sconces on the east wall
 
@@ -237,7 +244,7 @@ export function build(b) {
   b.box(o('r_paver', S), 6.2, 0.12, 9, -12.2, 0, -4.5);                                                          // paver terrace
   for (const [x, z, c] of [[-12.4, -1.8, 'r_umb'], [-12.4, -5.0, 'r_umbS'], [-12.4, -8.1, 'r_umb']]) {
     b.cyl(o('r_table', S), 0.5, 0.04, x, 0.85, z, 'y', 12); b.cyl(o('r_black', S), 0.05, 0.73, x, 0.12, z, 'y', 6);
-    for (const d of [-1, 1]) chair(x + d * 0.8, 0.12, z, d);
+    for (const d of [-1, 1]) chair(x + d * 0.8, 0.12, z, d, 'r_black');   // black metal bistro chairs outside
     b.cyl(o('r_steel', S), 0.03, 2.4, x, 0.12, z, 'y', 5);
     b.cyl(o(c), 1.35, 0.45, x, 2.25, z, 'y', 8, 0.04);                                                             // market umbrella
   }
@@ -251,12 +258,12 @@ export function build(b) {
   // and read as saw-teeth from above)
   const tuft = (x, z, hh) => {
     const warm = r() * 0.12;
-    for (const [rt, rb, h] of [[0.5, 0.1, hh * 0.62], [0.36, 0.08, hh * 0.86], [0.17, 0.05, hh * 1.1]]) {   // three rings of six blades: tips out and up, notches between
-      const g = new THREE.CylinderGeometry(rt, rb, h, 12, 1, true), P = g.attributes.position, col = new Float32Array(P.count * 3);
+    for (const [rt, rb, h] of [[0.3, 0.06, hh * 0.62], [0.22, 0.05, hh * 0.86], [0.1, 0.03, hh * 1.1]]) {   // C36 interim: 0.6 of the old footprint; three rings of four blades as wide as before (narrower ones shimmered)
+      const g = new THREE.CylinderGeometry(rt, rb, h, 8, 1, true), P = g.attributes.position, col = new Float32Array(P.count * 3);
       for (let i = 0; i < P.count; i++) {
-        const top = i < 13, tip = top && i % 2 === 1, k = tip ? 0.85 + ((i * 7) % 5) * 0.08 : 0.45;
+        const top = i < 9, tip = top && i % 2 === 1, k = tip ? 0.85 + ((i * 7) % 5) * 0.08 : 0.45;
         if (top) P.setXYZ(i, P.getX(i) * k, tip ? P.getY(i) * (0.75 + ((i * 3) % 4) * 0.17) : P.getY(i) * 0.1, P.getZ(i) * k);
-        col.set(tip ? [0.6 + warm, 0.58, 0.33] : top ? [0.4 + warm, 0.44, 0.23] : [0.22, 0.27, 0.13], i * 3);   // straw tips over olive roots
+        col.set(tip ? [0.72 + warm, 0.64, 0.4] : top ? [0.46 + warm, 0.46, 0.25] : [0.22, 0.27, 0.13], i * 3);   // straw tips over olive roots
       }
       g.setAttribute('color', new THREE.BufferAttribute(col, 3));
       g.computeVertexNormals();
@@ -266,7 +273,7 @@ export function build(b) {
   const dune = (x0, z0, x1, z1) => {
     b.box(o('r_sand', S), Math.abs(x1 - x0) + 0.6, 0.1, Math.abs(z1 - z0) + 0.6, (x0 + x1) / 2, 0.05, (z0 + z1) / 2);
     const n = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.55));
-    for (let i = 0; i <= n; i++) { const t = i / n; tuft(x0 + (x1 - x0) * t + (r() - 0.5) * 0.25, z0 + (z1 - z0) * t + (r() - 0.5) * 0.25, 0.75 + r() * 0.4); }
+    for (let i = 0; i <= n; i++) { const t = i / n; tuft(x0 + (x1 - x0) * t + (r() - 0.5) * 0.25, z0 + (z1 - z0) * t + (r() - 0.5) * 0.25, (0.75 + r() * 0.4) * 0.6); }   // C36: 40 % lower
   };
   dune(-15.1, -8.6, -15.1, -0.6); dune(-14.8, -0.4, -9.6, -0.4);
   dune(-8.4, 0.35, -2.6, 0.35); dune(2.6, 0.35, 8.4, 0.35);
@@ -299,7 +306,8 @@ export function build(b) {
   // Blocks between the cross streets; three streets run east-west behind the avenue and two beyond it, a row of lots along each side of every one.
   const BLK = [[-176, -137.5], [-126.5, -47.5], [-36.5, 42.5], [53.5, 132.5], [143.5, 180]];
   town(b, p, r, { sides: ['r_sideA', 'r_sideB', 'r_sideC', 'r_bb'], doors: [o('r_timber'), o('r_black', S), o('r_steel', S), o('r_sand', S)],
-    cross: [-132, -42, 48, 138], blocks: BLK, streets: [[-144.5, 8], [-93.5, 8], [-42.5, 8], [58.4, 8], [109.4, 8]], eye: [-1.5, -5] });
+    cross: [-132, -42, 48, 138], blocks: BLK, streets: [[-144.5, 8], [-93.5, 8], [-42.5, 8], [58.4, 8], [109.4, 8]], eye: [-1.5, -5],
+    roofs: ['r_shingle', 'r_asphL', 'r_roofN'] });   // RE-M3: three roof tones from keys F draws anyway (a dark window reveal quad was tried: 5 cm shimmered, blink +10 %)
   b.box(o('r_asphL', S), 79, 0.04, 6, 3, 0, -18.5);                                        // the alley behind the avenue's shops
   // the avenue's other shops: across the street, and both sides of it in the next blocks (flat-roofed, two storeys at most, no signs)
   const shop = (x, w, zc, d, front, tall) => {
