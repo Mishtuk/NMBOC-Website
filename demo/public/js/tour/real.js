@@ -282,12 +282,12 @@ export const asphaltTex = slow(asphalt);
  *  fine per-pixel noise (+-7 %) and 1 px vertical streaks. Tile 20 x 20 m. */
 function* grass(seed = 6, S = 1024, lush = false) {   // lush: summer turf for the retail buildings (the HQ shows late autumn)
   const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), ppm = S / 20;
-  x.fillStyle = lush ? '#55893a' : '#707245'; x.fillRect(0, 0, S, S);   // r10: a richer summer green
-  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(70,128,46,A)' : 'rgba(99,111,61,A)', lush ? 0.6 : 0.9, S, S);    yield fl(x); // green patches #6c7a42 (rendered)
-  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(112,142,62,A)' : 'rgba(122,108,73,A)', lush ? 0.45 : 0.85, S, S);   // straw / brown #867650
-  for (let i = 0; i < 24; i++) { blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? (lush ? 'rgba(74,112,44,A)' : 'rgba(96,110,60,A)') : (lush ? 'rgba(108,138,64,A)' : 'rgba(124,116,80,A)'), 0.1 + rand() * 0.12, S, S); if (i % 6 === 5) yield fl(x); }
+  x.fillStyle = lush ? '#6e8e35' : '#707245'; x.fillRect(0, 0, S, S);   // C56: real summer turf, renders about hue 88 (was #55893a, blue-green)
+  for (let i = 0; i < 4; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(96,133,41,A)' : 'rgba(99,111,61,A)', lush ? 0.6 : 0.9, S, S);    yield fl(x); // green patches #6c7a42 (rendered)
+  for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, ppm * (3 + rand() * 3), lush ? 'rgba(125,142,62,A)' : 'rgba(122,108,73,A)', lush ? 0.45 : 0.85, S, S);   // straw / brown #867650
+  for (let i = 0; i < 24; i++) { blotch(x, rand() * S, rand() * S, 30 + rand() * 90, rand() < 0.5 ? (lush ? 'rgba(96,116,40,A)' : 'rgba(96,110,60,A)') : (lush ? 'rgba(133,142,60,A)' : 'rgba(124,116,80,A)'), 0.1 + rand() * 0.12, S, S); if (i % 6 === 5) yield fl(x); }
   for (let i = 0; i < 3; i++) blotch(x, rand() * S, rand() * S, 22 + rand() * 36, 'rgba(100,84,56,A)', lush ? 0.12 : 0.4, S, S);   // a few worn bare spots
-  const blades = lush ? ['#5a8236', '#6c9042', '#4f7430', '#7a9a4c', '#628a3c'] : ['#6a7040', '#79784a', '#5f6a38', '#82774d', '#6e7243'];
+  const blades = lush ? ['#748731', '#86953d', '#65782c', '#959f47', '#7c8f37'] : ['#6a7040', '#79784a', '#5f6a38', '#82774d', '#6e7243'];
   for (let i = 0; i < 18000; i++) {
     const px = rand() * S, py = rand() * S, a = -Math.PI / 2 + (rand() - 0.5) * 1.6, l = 3 + rand() * 6;
     x.strokeStyle = blades[Math.floor(rand() * blades.length)]; x.globalAlpha = 0.18 + rand() * 0.2; x.lineWidth = 1;

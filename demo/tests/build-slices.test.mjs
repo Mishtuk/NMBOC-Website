@@ -15,34 +15,34 @@ import * as F from '../public/js/tour/buildings/oceancity.js';
 import * as G from '../public/js/tour/buildings/statenisland.js';
 
 const EXPECT = {
-  'A photo=true fine=true': '347f961d9837d668',
-  'A photo=true fine=false': '985782f5f56a504b',
+  'A photo=true fine=true': '23769ea5d8f167d5',
+  'A photo=true fine=false': '4ac34090a6af55cd',
   'A photo=false fine=true': '3fec1239d134f721',
   'A photo=false fine=false': '476ef1f2e07ebb79',
-  'B photo=true fine=true': '56c44d9af43f0ddd',
-  'B photo=true fine=false': 'c61f6d5ae8330e93',
+  'B photo=true fine=true': 'fd105033505d4fe4',
+  'B photo=true fine=false': '66c825150de3a5f2',
   'B photo=false fine=true': '42583e6571925ae8',
   'B photo=false fine=false': 'd5cddc31e2580ecf',
-  'C photo=true fine=true': '8f5c8ce6a785a59f',
-  'C photo=true fine=false': 'e7d57da6a0df1350',
+  'C photo=true fine=true': 'db8608c1e160bde4',
+  'C photo=true fine=false': '714408f9097098f6',
   'C photo=false fine=true': 'a711303491a99d7d',
   'C photo=false fine=false': 'f7b82cca0113ef09',
-  'D photo=true fine=true': '850f5428ed329099',
-  'D photo=true fine=false': 'a9a73bdafba773ee',
-  'D photo=false fine=true': '850f5428ed329099',
-  'D photo=false fine=false': 'a9a73bdafba773ee',
-  'E photo=true fine=true': 'e43d9dbecac1980c',
-  'E photo=true fine=false': 'd5ce2904b99ba939',
-  'E photo=false fine=true': 'e43d9dbecac1980c',
-  'E photo=false fine=false': 'd5ce2904b99ba939',
-  'F photo=true fine=true': '0abb3d388123cb6e',
-  'F photo=true fine=false': 'e8edd3df85206960',
-  'F photo=false fine=true': '0abb3d388123cb6e',
-  'F photo=false fine=false': 'e8edd3df85206960',
-  'G photo=true fine=true': '692a79b093b4a888',
-  'G photo=true fine=false': 'abd9a817359fc49a',
-  'G photo=false fine=true': '692a79b093b4a888',
-  'G photo=false fine=false': 'abd9a817359fc49a',
+  'D photo=true fine=true': '40fb2ad6b2c505b4',
+  'D photo=true fine=false': '9198f9953da60ff7',
+  'D photo=false fine=true': '40fb2ad6b2c505b4',
+  'D photo=false fine=false': '9198f9953da60ff7',
+  'E photo=true fine=true': '306a1d737453105a',
+  'E photo=true fine=false': 'cb6f3dbe578e7744',
+  'E photo=false fine=true': '306a1d737453105a',
+  'E photo=false fine=false': 'cb6f3dbe578e7744',
+  'F photo=true fine=true': '805938e4a1c2c02c',
+  'F photo=true fine=false': '9231eab6f9ae43a2',
+  'F photo=false fine=true': '805938e4a1c2c02c',
+  'F photo=false fine=false': '9231eab6f9ae43a2',
+  'G photo=true fine=true': 'c70cdae5631e533f',
+  'G photo=true fine=false': 'd6d1730d610c1834',
+  'G photo=false fine=true': 'c70cdae5631e533f',
+  'G photo=false fine=false': 'd6d1730d610c1834',
 };
 
 function hash(res) {
@@ -61,6 +61,8 @@ function hash(res) {
 }
 
 const mods = { A, B, C, D, E, F, G };   // E-G recorded at HEAD 3a28782 (3D round, order 2)
+// O24 re-recorded every realistic build hash once: car paint colours only (the r_car vertex colours; positions, groups and
+// the rng draws unchanged). The drawn builds (A-C photo=false) and the D host and decoration hashes did not move.
 const got = {};
 for (const [id, mod] of Object.entries(mods)) for (const photo of [true, false]) for (const fine of [true, false]) {
   const name = `${id} photo=${photo} fine=${fine}`;

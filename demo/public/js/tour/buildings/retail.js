@@ -58,7 +58,7 @@ export function makeMaterials(o = {}) {
     road: memo('road', () => asphaltTex({ base: '#403d3a', m: 24, cracks: 9, patches: 4, blotches: 10, seed: 15, lightPatches: 4, stains: 8, sealed: 4 })),   // the street: the HQ's recipe on a 24 m tile, no track bands
    // M19: a warm grey, so a lane in shade does not go navy under the blue sky
     deck: memo('deck', () => ribbedTex({ base: '#aeb3b8', ribs: 4, pitch: 0.15, th: 1.2, W: 256, H: 256, seed: 8, dirt: 0.04 })),
-    tpo: memo('tpo', () => membraneTex('#a7aaa7', 27)), cast: memo('cast', () => concreteTex('#a4a198', 14, false)), floor: memo('floor', () => concreteTex('#b8b6ae', 24)),
+    tpo: memo('tpo', () => membraneTex('#c8cac6', 27)), cast: memo('cast', () => concreteTex('#a4a198', 14, false)), floor: memo('floor', () => concreteTex('#b8b6ae', 24)),
     farm: memo('farm', () => farmTex(41, true)), cmu: memo('cmu', () => blockTex('#9a9893', 4, '#7f7b74')),
   };
   const WALL = { topY, base: 0.36, baseH: 0.7, band: 0.1, streak: 0.12 };
@@ -93,7 +93,7 @@ export function makeMaterials(o = {}) {
     r_asphR: () => hash(tex('road', 1, 0, 1.2)(), DETILE, 'outgoingLight = mix(outgoingLight, vec3(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.03, 1.0, 0.97), 0.7);'),
     r_dirt: () => hash(tex('soil', 1, 0, 1.2)(), DETILE), r_gravel: () => hash(tex('gravel', 1, 0, 1.4)(), DETILE), r_pile: tex('soil', 1, 0, 1.2), r_pileG: tex('gravel', 1, 0, 1.4),   // piles bring planar world UVs
     r_deck: tex('deck', 0.45, 0.7, 0.6),   // galvanized 1.5 in metal deck
-    r_tpo: tex('tpo', 0.55, 0, 0, { snow: '#eef2f6' }),   // white single-ply roof
+    r_tpo: tex('tpo', 0.55, 0, 0, { snow: '#eef2f6' }),   // white single-ply roof (C41: base #c8cac6, reads white in sun; was #a7aaa7, blue-grey)
     // r7 K2: the ghosted deck over a roof cut-away (phases 4-5): the closed deck's ribs, faint, so the roof reads closed and the
     // work inside shows through. Always blended, no depth, no shadow; drawn after the interior and its edge lines.
     r_ghost: () => {

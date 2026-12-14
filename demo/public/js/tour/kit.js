@@ -14,8 +14,9 @@ const FLAT = new Set(['ground', 'earth', 'asphalt', 'concrete', 'floor']);
 // car paints (sRGB) as multipliers on the scheme's wall colour, carried as vertex colours: every car body is one mesh, and
 // the paints follow the light, dark and colour schemes (US shares: white, grey and silver, black, blue, red)
 const PAINT = { wall: '#ffffff', carSilver: '#c3c7cc', carDark: '#5e646c', carBlue: '#6f87a7', carRed: '#ad6259', tail: '#c23a30',
-  // realistic mix (US lot, owner photo 100711): used by buildings that set b.remap
-  rBlack: '#1a1b1e', rGrey: '#6b6f74', rWhite: '#d9dadb', rSilver: '#a9adb2', rRed: '#a81f1f', rNavy: '#1d3a74', rSlate: '#3f6088', rTail: '#7a1212' };
+  // realistic mix (US lot, owner photo 100711): used by buildings that set b.remap. C55: a real car red, a mid metallic blue, dark green, beige
+  rBlack: '#1a1b1e', rGrey: '#6b6f74', rWhite: '#d9dadb', rSilver: '#a9adb2', rRed: '#9e2a2b', rNavy: '#1d3a74', rSlate: '#3f6088', rTail: '#7a1212',
+  rBlue: '#2f5d9e', rGreen: '#2f4a3c', rBeige: '#b5a384' };
 const LEGACY = { steel: 'carDark', concrete: 'carSilver' };   // old car bodies -> car paints
 const SNOWY = ['snow', 'christmas'];
 

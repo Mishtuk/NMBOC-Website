@@ -101,8 +101,8 @@ const KINDS = ['sedan', 'sedan2', 'suv', 'csuv', 'xsuv'];   // two sedan and thr
 const RKINDS = ['sedan3', 'sedan3b', 'suv', 'csuv', 'xsuv'];   // retail lots: two notchback sedans and three crossovers
 export function* parkG(b, p, r, slots, door, near = 12, far = 60, lod = 40, lod2 = Infinity) {   // beyond lod m: far model; beyond lod2: the aerial-only model
   const real = !!b.remap;   // realistic build: lofted cars, real-world paint, far cars (beyond lod metres of the door) in the cheap model
-  // US paint shares (white ~25 %, grey and silver ~30 %, black ~20 %, blue and red ~10 % each), tuned to the palette in theme.js
-  const bodies = real ? [...Array(6).fill('rBlack'), ...Array(5).fill('rGrey'), ...Array(4).fill('rWhite'), ...Array(3).fill('rSilver'), ...Array(2).fill('rRed'), 'rNavy', 'rSlate'] : ['wall', 'wall', 'wall', 'wall', 'wall', 'carSilver', 'carSilver', 'carSilver', 'carSilver', 'carSilver', 'carSilver',
+  // C55: a 2020s US lot in 32 parts: white 25 %, black 22 %, grey 22 %, silver 9 %, blue 9 %, red 6 %, dark green and beige 3 % each
+  const bodies = real ? [...Array(8).fill('rWhite'), ...Array(7).fill('rBlack'), ...Array(6).fill('rGrey'), 'rSlate', ...Array(3).fill('rSilver'), 'rBlue', 'rBlue', 'rNavy', 'rRed', 'rRed', 'rGreen', 'rBeige'] : ['wall', 'wall', 'wall', 'wall', 'wall', 'carSilver', 'carSilver', 'carSilver', 'carSilver', 'carSilver', 'carSilver',
     'carDark', 'carDark', 'carDark', 'carDark', 'carBlue', 'carBlue', 'carRed', 'carRed'];
   for (const s of slots) {
     if (s.taken) continue;
