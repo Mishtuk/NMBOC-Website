@@ -18,7 +18,8 @@ import * as G from '../public/js/tour/buildings/statenisland.js';
 
 const SLACK = 2;
 // [groups, material keys]: a new material key (a possible new shader program) is allowed no slack, a group two.
-const BASE = { A: [115, 51], 'A p4': [103, 58], B: [96, 49], C: [90, 47], D: [90, 60], E: [58, 51], F: [60, 54], G: [54, 52], 'D christmas': [3, 0] };
+const BASE = { A: [115, 51], 'A p4': [103, 58], B: [96, 49], C: [90, 47], D: [90, 60], E: [58, 52], F: [60, 54], G: [54, 52], 'D christmas': [3, 0] };
+// E keys 51 -> 52: ruling C29 grants E only its own maroon band key r_maroon (plain, no new program); the head band reuses r_trim.
 const PHASE = { 'A p4': 4 };
 
 globalThis.document ??= { documentElement: { dataset: {} }, createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) };   // D's finish hangs a logo canvas
