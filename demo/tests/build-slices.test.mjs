@@ -110,6 +110,8 @@ const hashObj = (root) => {
 // hashed; positions unchanged). The host and decoration hashes did not move.
 // O7 re-recorded the four D build hashes only: the arches at 3.5 x 3.3 m with a new door set, the wing arches and their walks at
 // x +-26.6, the arch glow moved to the dark-theme lamp. The host and decoration hashes did not move.
+// O10 re-recorded the decoration hashes only (9699bfba decorations, 8d115d6c host with them): the light cone's thick strands and round
+// warm bulbs, no star. The D build hashes did not move.
 const buildD = (season) => {
   globalThis.document ??= { documentElement: { dataset: {} }, createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) };
   globalThis.Image ??= class {};
@@ -133,8 +135,8 @@ test('D finish wrapper, loaded in the season: decorations built in the slot, ide
   const { host, slot } = buildD('christmas');
   assert.equal(slot.visible, true);
   assert.equal(slot.userData.build ?? null, null);
-  assert.equal(hashObj(slot), 'fdc9322b324612d6');
-  assert.equal(hashObj(host), '6d16cf35c7bc1c1f');   // O4: the pole and flag at the plaza; plus the decorations
+  assert.equal(hashObj(slot), '9699bfba07c9fab5');
+  assert.equal(hashObj(host), '8d115d6c5598149b');   // O4: the pole and flag at the plaza; plus the decorations (O10: the light cone)
 });
 test('D Christmas hook (Stage.growSeason): the group it returns hashes like the old christmas(), built in several steps', () => {
   const { slot } = buildD('');
@@ -143,5 +145,5 @@ test('D Christmas hook (Stage.growSeason): the group it returns hashes like the 
   while (!(r = it.next()).done) steps++;
   assert.ok(steps >= 8, 'a yield per figure group: ' + steps);
   slot.add(r.value);
-  assert.equal(hashObj(slot), 'fdc9322b324612d6');
+  assert.equal(hashObj(slot), '9699bfba07c9fab5');
 });

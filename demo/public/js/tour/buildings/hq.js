@@ -296,22 +296,26 @@ function piece(list, geo, hex, x, y, z, { rx = 0, ry = 0, rz = 0, sx = 1, sy = 1
   geo.setAttribute('color', new THREE.BufferAttribute(a, 3));
   list.push(geo);
 }
-/** The decorations as a generator: a yield per group of pieces (the strings, the sleigh, each reindeer, the wreath) so no task runs long; returns the group. */
-function* christmasG({ FX, FZ, FH, wreath }) {
+/** The light cone's strands (C6) as [apex, stake] pairs: 16 from 0.2 m under the flag's lower edge (FH - 1.35) at the pole to stakes 3 m out. */
+export function coneStrands(FX, FZ, FH) {
+  const top = [FX, FH - 1.55, FZ];
+  return Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; return [top, [FX + 3 * Math.cos(a), 0.1, FZ + 3 * Math.sin(a)]]; });
+}
+/** The decorations as a generator: a yield per group of pieces (the strings, the sleigh, each reindeer, the wreath) so no task runs long; returns the group.
+ *  lit(): 0 in the light theme, 1 in the dark at rest (eased with the entrance glow); shown(): false once the host has faded out of a building swap;
+ *  depth(): the host's shadow-pass material (the stage gives it one), shared so the figures' shadows add no shader program. */
+function* christmasG({ FX, FZ, FH, wreath, lit = () => 0, shown = () => true, depth = () => undefined }) {
   const solid = [], bulbs = [], wire = [];
   let k = 0;
   const bulb = (x, y, z, r = 0.07) => piece(bulbs, new THREE.OctahedronGeometry(r), BULBS[k++ % BULBS.length], x, y, z);
-  const strand = (a, b, n) => {   // a light string from a to b with n bulbs
-    wire.push(...a, ...b);
-    for (let i = 0; i <= n; i++) { const t = i / n; bulb(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t); }
-  };
-  // flagpole tree: 18 strings from below the flag to a 3.4 m ring on the ground, a star on top
-  const top = FH - 1.4, R = 3.4;
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 18) * Math.PI * 2;
-    strand([FX, top, FZ], [FX + R * Math.cos(a), 0.15, FZ + R * Math.sin(a)], 16);
+  // flagpole light cone (owner photos): dark-green wire 4.4 cm thick (16 in a less inky green: sub-pixel at orbit, so fewer and softer keeps the blink at its old level) from under the flag to stakes, 6 warm-clear round bulbs on each; no star
+  const up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), q = new THREE.Quaternion();
+  for (const [a, e] of coneStrands(FX, FZ, FH)) {
+    d.set(e[0] - a[0], e[1] - a[1], e[2] - a[2]);
+    const L = d.length();
+    piece(solid, new THREE.CylinderGeometry(0.022, 0.022, L, 4, 1, true).applyQuaternion(q.setFromUnitVectors(up, d.normalize())), '#2a4430', (a[0] + e[0]) / 2, (a[1] + e[1]) / 2, (a[2] + e[2]) / 2);
+    for (let i = 1; i <= 6; i++) { const t = (i - 0.3) / 6.4; piece(bulbs, new THREE.IcosahedronGeometry(0.06), '#ffe0a6', a[0] + (e[0] - a[0]) * t, a[1] + (e[1] - a[1]) * t, a[2] + (e[2] - a[2]) * t); }
   }
-  piece(bulbs, new THREE.OctahedronGeometry(0.32), '#ffe27a', FX, FH + 0.45, FZ, { sy: 1.3 });
   yield;
   // blow-mold Santa in his sleigh, two pairs of reindeer pulling east (Empire-style lawn set: red sleigh with gold trim,
   // Santa in red with white fur, a green sack; tan reindeer with white chests, red harness and gold bells)
@@ -370,9 +374,15 @@ function* christmasG({ FX, FZ, FH, wreath }) {
   }
   yield;
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(mergeGeometries(solid, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 })));
+  Object.defineProperty(g, 'visible', { get: () => !g.parent || shown(), set() {} });   // SM-X3: leaves with its host in a building swap (no transparency on the figures); seen whole while compiled
+  const body = new THREE.Mesh(mergeGeometries(solid, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }));
+  body.castShadow = true;   // PF-P3: real shadows on the lawn (the season switch marks the shadow map dirty)
+  Object.defineProperty(body, 'customDepthMaterial', { get: depth, set() {} });
+  g.add(body);
   yield;
-  g.add(new THREE.Mesh(mergeGeometries(bulbs, false), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false })));
+  const bm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false }), lamps = new THREE.Mesh(mergeGeometries(bulbs, false), bm);
+  lamps.onBeforeRender = () => bm.color.setScalar(0.55 + 0.35 * lit());   // steady: dim by day, glow in the dark theme (0.9, not 1: brighter specks raised the orbit blink)
+  g.add(lamps);
   yield;
   const lg = new THREE.BufferGeometry();
   lg.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3));
@@ -1156,12 +1166,12 @@ export function* buildG(b) {
     mesh.onBeforeRender = () => { const m = host.mesh.material; if (m) mat.opacity = m.opacity; };
     host.mesh.add(mesh);
     const glow = res.groups.find((g) => g.mat === 'r_glow');
+    const on = () => { const m = glow && glow.mesh.material, u = m && m.userData; return u && u.dusk ? Math.min(1, Math.max(0, (m.opacity / u.opacity - 1) / (u.dusk - 1))) : 0; };   // 0 in the light theme (no dusk factor), 1 in the dark at rest
     if (glow) {   // the flag uplight: dark theme only, eased with the entrance glow (its opacity carries the stage's k and its dusk factor)
       const gm = materials.r_glow();
       Object.assign(gm, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.FrontSide });   // front only: one draw (a double-sided blend draws twice), the host's front-pass program
       const lamp = new THREE.Mesh(mergeGeometries(uplight, false), gm);
       lamp.renderOrder = gm.userData.order + 0.01;   // after the flag decals
-      const on = () => { const m = glow.mesh.material, u = m && m.userData; return u && u.dusk ? Math.min(1, Math.max(0, (m.opacity / u.opacity - 1) / (u.dusk - 1))) : 0; };   // 0 in the light theme (no dusk factor), 1 in the dark at rest
       Object.defineProperty(lamp, 'visible', { get: () => on() > 0, set() {} });   // read when the frame is listed: no draw call in the light theme
       lamp.onBeforeRender = () => { gm.opacity = glow.mesh.material.opacity * on(); };
       glow.mesh.add(lamp);
@@ -1172,7 +1182,7 @@ export function* buildG(b) {
     const slot = new THREE.Group();
     slot.userData.seasons = ['christmas'];
     slot.visible = document.documentElement.dataset.season === 'christmas';
-    const build = () => christmasG({ FX, FZ: FZ2, FH, wreath: [gc, 3.5, gz1 + pd + 0.02] });
+    const build = () => christmasG({ FX, FZ: FZ2, FH, wreath: [gc, 3.5, gz1 + pd + 0.02], lit: on, shown: () => host.mesh.material.opacity >= 0.5, depth: () => host.mesh.customDepthMaterial });
     host.mesh.add(slot);
     if (slot.visible) slot.add(yield* build()); else slot.userData.build = build;
     return res;
