@@ -2,7 +2,7 @@
 // Units are metres. The storefront faces +z; the box spans x -25..25, z -46..0.
 import { rng, bay, parkG, reserve, regularsG, lightPole } from './common.js';
 import { excavator, crane, pickup, boxTruck, toilet, crew, pallet, fence, hung, mullions, signBand, pile, board } from './site.js';
-import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, aoStrip, footRect, person, bed, farContext, streets, roofCap, entryGlow } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, aoStrip, footRect, person, bed, farContext, streets, roofCap, entryGlow, parapetSteps, pylon } from './retail.js';
 import { drain } from '../real.js';
 
 export const config = {
@@ -50,7 +50,8 @@ export function* buildG(b) {
   for (const sx of [-1, 1]) {
     const cx = sx * 45;
     b.box({ p: 0, m: 'ghost' }, 38.8, 7, 40, cx - sx * 0.4, 0, -20);   // r9 M15: the neighbours abut the anchor (a 1 m strip of lawn showed between them)
-    b.box({ p: 0, m: 'ghost' }, 14, 1.6, 1.2, cx + sx * 4, 7, -0.4);
+    if (b.photo) parapetSteps(b, { p: 0, m: 'ghost' }, { p: 0, m: 'r_cop', e: false, s: false }, 0, 7, 0.8, [[sx * 25.2, sx * 31.5, 1.0], [sx * 42, sx * 56, 1.6]]);   // C42: a step up from the anchor's side and the raised centre bay, capped
+    else b.box({ p: 0, m: 'ghost' }, 14, 1.6, 1.2, cx + sx * 4, 7, -0.4);
     b.box({ p: 0, m: 'ghostGlass', e: false }, 28, 3.2, 0.1, cx, 0.15, 0.05);
     if (b.photo) { mullions(b, 0, cx, 28, 0.15, 3.2, 0.05); signBand(b, 0, cx, 4.3, 10, 1.1, 0.07, 'r_sign', 'fade'); }
     b.box({ p: 0, m: 'ghost' }, 34, 0.3, 2.6, cx, 3.7, 1.3);
@@ -286,8 +287,13 @@ export function* buildG(b) {
   b.box({ p: 4, m: R('wall', 'r_eifs'), a: 'drop' }, 20.2, 6.6, 1.6, 0, 5.4, 1.0);
   for (const x of [-9.6, 9.6]) b.box({ p: 4, m: R('wall', 'r_eifs') }, 1.4, 12, 1.8, x, 0, 0.9);
   b.box({ p: 4, m: R('roof', 'r_trimP'), a: 'drop' }, 20.8, 0.4, 2.2, 0, 12, 0.9);
+  if (b.photo) b.box({ p: 4, m: 'r_trimP', a: 'drop' }, 21.4, 0.22, 2.8, 0, 12.4, 0.9);   // C42: a second, wider cornice step
   b.box({ p: [4, 4], m: R('wall', 'r_prim'), a: 'drop' }, 17.6, 0.35, 3.4, 0, 4.9, 2.4);
-  b.box({ p: 5, m: 'accent', a: 'fade' }, 17.6, 0.35, 3.4, 0, 4.9, 2.4);   // canopy takes the accent with the storefront
+  if (b.photo) {   // C43: a metal canopy, the accent only on a 0.45 m fascia round its three free edges
+    b.box({ p: 5, m: 'steel', e: false }, 17.6, 0.35, 3.4, 0, 4.9, 2.4);
+    b.box({ p: 5, m: 'accent', a: 'fade' }, 17.76, 0.45, 0.08, 0, 4.85, 4.14);
+    for (const sx of [-1, 1]) b.box({ p: 5, m: 'accent', a: 'fade' }, 0.08, 0.45, 3.4, sx * 8.84, 4.85, 2.4);
+  } else b.box({ p: 5, m: 'accent', a: 'fade' }, 17.6, 0.35, 3.4, 0, 4.9, 2.4);   // canopy takes the accent with the storefront
   if (b.photo) {   // the front opening is closed in temporarily: plywood below, clear poly sheet above with battens (the glazing replaces it in phase 5)
     board(b, [4, 4], -8.9, 8.9, 0.15, 1.6, 0.14);
     b.box({ p: [4, 4], m: 'r_glass', e: false, s: false, a: 'fade' }, 17.8, 3.2, 0.02, 0, 1.6, 0.15);
@@ -307,6 +313,7 @@ export function* buildG(b) {
     b.box({ ...cope, m: R('roof', 'r_trimP') }, 14.9, 0.45, 0.3, sx * 17.7, 7.9, 0.3);       // cornice band
     b.box({ ...C4, m: R('concrete', 'r_block') }, 14.9, R(0.9, 1.2), 0.1, sx * 17.7, 0.15, 0.22);   // wainscot
     for (const x of [17.5, 24.55]) b.box({ p: 4, m: R('wall', 'r_trimP'), e: false }, 1.2, 9.3, 0.36, sx * x, 0, 0.32);   // pilasters
+    if (b.photo) b.box({ ...C4, m: 'r_block' }, 1.5, 1.25, 1.85, sx * 9.6, 0.15, 0.925);   // C42: the split-face wainscot round the tower pylons, 5 cm proud, its top 5 cm over the wings' (the wing reveals were dropped: 5 cm lines shimmer at orbit, blink 18.2 -> 19.1)
   }
   // overflow scuppers with conductor heads and downspouts on the rear (primary drains are inside; the sides abut the
   // neighbours)
@@ -534,6 +541,7 @@ export function* buildG(b) {
     yield;   // a step of its own: the build is sliced (Stage.warm)
     // r10: the centre stands on a street corner: its spine aisle runs out to the street in front, a lot aisle and the rear service lane to the side street
     farContext(b, 0, -10, rng, streets(b, { z0: 73, x0: 81, drives: [[-5, 5, 61]], lanes: [[23.3, 30.3, 68], [-59, -49, 68]] }));
+    pylon(b, 7, 66.5, Math.PI / 2);   // C45: the centre's pylon sign on the lawn by the spine drive, its panels to the street's traffic
   }
 
   // contact shadows: store (from the frame), entry tower, dimmed neighbours

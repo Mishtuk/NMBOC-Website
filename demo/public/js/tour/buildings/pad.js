@@ -2,7 +2,7 @@
 // front faces +z toward the road; the drive-thru lane wraps the rear and right side to a pickup window.
 import { rng, bay, parkG, reserve, lightPole } from './common.js';
 import { excavator, pickup, toilet, crew, pallet, hung, joist, signBand, pile } from './site.js';
-import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, streets, roofCap, entryGlow } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, streets, roofCap, entryGlow, parapetSteps } from './retail.js';
 import { drain } from '../real.js';
 
 export const config = {
@@ -125,6 +125,11 @@ export function* buildG(b) {
   b.box({ p: 4, m: 'wall', a: 'drop' }, 11, 1.4, 0.3, 2.5, H - 0.8, Z1);
   b.box({ p: 4, m: R('steel', 'r_brick'), solid: true }, 6.4, 7.4, 2.6, -6.4, 0, 4.5);
   b.box({ p: 4, m: 'roof', a: 'drop' }, 6.8, 0.3, 3.0, -6.4, 7.4, 4.5);
+  if (b.photo) {   // C42: a second, wider cornice step on the tower, a 0.15 m cast-stone band under its sign, a raised parapet over the east bay
+    b.box({ p: 4, m: 'roof', a: 'drop' }, 7.2, 0.2, 3.4, -6.4, 7.7, 4.5);
+    b.box({ p: 4, m: 'r_cast', a: 'drop' }, 6.5, 0.15, 2.7, -6.4, 4.45, 4.5);
+    parapetSteps(b, { p: 4, m: 'wall' }, { p: 4, m: 'roof', e: false, a: 'drop' }, Z1 + 0.25, H + 0.85, 1.0, [[3.8, X1 + 0.25, 0.9]]);
+  }
   const cope = { p: 4, m: 'roof', e: false, a: 'drop' };
   b.wall(cope, X0, Z0, X1, Z0, 0.25, 0.5, H + 0.6).wall(cope, X0, Z1, X1, Z1, 0.25, 0.5, H + 0.6);
   b.wall(cope, X0, Z0, X0, Z1, 0.25, 0.5, H + 0.6).wall(cope, X1, Z0, X1, Z1, 0.25, 0.5, H + 0.6);

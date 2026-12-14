@@ -2,7 +2,7 @@
 // (x -6..6, z -24..0); four dimmed neighbour bays share the walkway canopy. The interior is the point.
 import { rng, bay, parkG, reserve, regularsG, lightPole } from './common.js';
 import { pickup, toilet, crew, pallet, joist, hung, mullions, signBand, rolloff, board, pile } from './site.js';
-import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, streets, roofCap, entryGlow } from './retail.js';
+import { REMAP, KEEP_UV, RIG, FOG, ground, makeMaterials, footRect, person, bed, farContext, streets, roofCap, entryGlow, roofGear, parapetSteps, pylon } from './retail.js';
 import { drain } from '../real.js';
 
 export const config = {
@@ -75,6 +75,12 @@ export function* buildG(b) {
     }
   }
   b.box({ p: 0, m: R('roof', 'r_trimP') }, 60.4, 0.35, 3, 0, 4.0, 1.5);
+  if (b.photo) {   // C43: the walkway canopy's fascia, 0.7 m deep on the front and both ends, under a 0.1 m coping cap
+    b.box({ p: 0, m: 'r_trimP' }, 60.64, 0.7, 0.12, 0, 3.7, 3.06);   // hangs 0.3 m under the slab, so its cap stays under the sign bands
+    for (const sx of [-1, 1]) b.box({ p: 0, m: 'r_trimP' }, 0.12, 0.7, 3, sx * 30.26, 3.7, 1.5);
+    b.box({ p: 0, m: 'r_cop', e: false, s: false }, 60.84, 0.1, 0.32, 0, 4.4, 3.04);
+    for (const sx of [-1, 1]) b.box({ p: 0, m: 'r_cop', e: false, s: false }, 0.32, 0.1, 2.88, sx * 30.26, 4.4, 1.44);
+  }
   for (let x = -30; x <= 30; x += 6) b.cyl({ p: 0, m: R('wall', 'r_trimP'), e: false }, 0.16, 4.0, x, 0.15, 2.8, 'y', 8);
   b.box({ p: 0, m: R('concrete', 'r_slab'), s: false }, 11.75, 0.15, 23.75, 0, 0, -12);   // the old slab: worn grey concrete (r9 M18: as asphalt it was a near-black void; pale concrete showed as a veil under the joists)
   const so = { p: 0, m: R('wall', 'r_brick'), solid: true };
@@ -82,6 +88,12 @@ export function* buildG(b) {
   b.wall(so, -6, Z, -6, 0, 6.8, 0.25);
   b.wall(so, 6, Z, 6, 0, 6.8, 0.25);
   b.box({ p: 0, m: R('wall', 'r_eifs') }, 12.25, 2.3, 0.3, 0, 4.5, 0);
+  if (b.photo) {   // C42: parapet steps, every second bay: the unit's own front and the two end bays, each in its own finish
+    const cap = { p: 0, m: 'r_cop', e: false, s: false };
+    parapetSteps(b, { p: 0, m: 'r_eifs' }, cap, 0.15, 6.8, 0.7, [[-6.125, 6.125, 1.0]]);
+    parapetSteps(b, { p: 0, m: 'r_nbr' }, cap, 0, 6.8, 0.8, [[-30, -18, 1.4]]);
+    parapetSteps(b, { p: 0, m: 'r_brick' }, cap, 0, 6.8, 0.8, [[18, 30, 1.4]]);
+  }
   if (b.photo) {   // grey CMU on the party walls and the rear wall's inner face; open-web bar joists across the 12 m span at 1.5 m centres (gone from the finished model)
     for (const sx of [-1, 1]) b.box({ p: 0, m: 'r_cmu', e: false, s: false }, 0.06, 6.7, 23.7, sx * 5.845, 0, -12);
     b.box({ p: 0, m: 'r_cmu', e: false, s: false }, 11.6, 6.7, 0.06, 0, 0, Z + 0.15);
@@ -214,21 +226,7 @@ export function* buildG(b) {
     entryGlow(b, 6, 0, 0.26, 10.6, 3.97, { d: 3.4, m: 0.4, lamps: 4, lz: 1.3 });
     for (const cx of [-24, -12, 12, 24]) entryGlow(b, 0, cx, 0.32, 9.4, 3.97, { d: 3.4, m: 0.4, lamps: 3, lz: 1.3 });
     yield;   // a step of its own: the build is sliced (Stage.warm)
-    // rooftop gear on the neighbour roofs, two bays per side: 2 RTUs on curbs per bay, a yellow gas line with a branch to each, exhaust stubs, 2 drains per bay, a hatch on one bay each side
-    const ry = 6.88, rs = { p: 0, e: false, s: false };
-    [[-1, 24.1], [-1, 12.1], [1, 12.1], [1, 24.1]].forEach(([sx, ax], k) => {
-      const bx = sx * ax, u = (d) => bx + sx * d;   // bay centre, and an offset that mirrors across the strip
-      const rt = (x, z, L, W, H) => b.rtuUnit({ p: 0, a: 'fade' }, x, ry, z, L, W, H, 0);
-      rt(u(-1.8), -7 - (k % 2) * 1.5, 2.4, 1.5, 1.15); if (k % 2 === 0) rt(u(1.5), -16 + (k % 3) * 1.2, 2.0, 1.3, 1.05);   // 1 to 2 per bay
-      const gx = u(3.9), gz0 = -4, gz1 = -16 + (k % 3) * 1.2;
-      b.pipe({ ...rs, m: 'r_yellowm', fine: true }, [gx, ry + 0.25, gz0], [gx, ry + 0.25, gz1], 0.05, 6);
-      for (const z of [-5.5, -9, -12.5, gz1]) b.box({ ...rs, m: 'r_dark' }, 0.16, 0.2, 0.16, gx, ry, z);   // pipe supports
-      b.pipe({ ...rs, m: 'r_yellowm', fine: true }, [gx, ry + 0.25, -7 - (k % 2) * 1.5], [u(-1.8 + 0.7), ry + 0.25, -7 - (k % 2) * 1.5], 0.04, 6);
-      b.pipe({ ...rs, m: 'r_yellowm', fine: true }, [gx, ry + 0.25, gz1], [u(1.5 + 0.5), ry + 0.25, gz1], 0.04, 6);
-      for (const [x, z, h] of [[u(-4.6), -5, 0.55], [u(-4.2), -19.5, 0.7], [u(4.6), -21, 0.5]]) { b.cyl({ ...rs, m: 'r_steel' }, 0.14, h, x, ry, z, 'y', 6); b.cyl({ ...rs, m: 'r_dark' }, 0.22, 0.05, x, ry + h, z, 'y', 6); }   // exhaust stubs with caps
-      for (const [x, z] of [[u(-4), -11.5], [u(4), -11.5]]) { b.cyl({ ...rs, m: 'r_dark' }, 0.34, 0.025, x, ry, z, 'y', 10); b.cyl({ ...rs, m: 'r_steel' }, 0.19, 0.12, x, ry, z, 'y', 8, 0.05); }   // drains
-      if (k % 2 === 0) { b.box({ ...rs, m: 'r_steel' }, 0.95, 0.4, 1.15, u(-0.5), ry, -20.5); b.box({ ...rs, m: 'r_steel' }, 1.05, 0.08, 1.25, u(-0.5), ry + 0.4, -20.5); }   // roof hatch
-    });
+    roofGear(b, 6.88, [[-1, 24.1], [-1, 12.1], [1, 12.1], [1, 24.1]]);   // rooftop gear on the neighbour roofs, two bays per side
     yield;   // a step of its own: the build is sliced (Stage.warm)
     bed(b, 6, 11.5, 2.9, 15.5, 3.8, 1.4, 0.5, 0.15); bed(b, 6, -15.5, 2.9, -11.5, 3.8, 1.4, 0.5, 0.15);
     [[-2.6, 3.0, 0.4], [1.6, 2.6, 2.6], [10.2, 2.2, 1.0]].forEach(([x, z, ry], i) => person(b, 6, x, z, ry, (i * 0.41) % 1, 0.97 + 0.05 * (i % 3)));
@@ -248,6 +246,7 @@ export function* buildG(b) {
     yield;   // a step of its own: the build is sliced (Stage.warm)
     // r10: a street past the front and one down the east side; the lot's aisle, its fire lane and the rear service lane open onto the side street
     farContext(b, 0, -8, rng, streets(b, { z0: 39, x0: 40, lanes: [[22.2, 29.1, 36], [4.4, 10.8, 36], [-31.5, -25, 36]] }));
+    pylon(b, 36.9, 33, 0, 2.2, 6.2, 4);   // C45: the centre's pylon sign on the corner lawn by the east lane, its panels to the side street's traffic
   }
 
   // contact shadow: the strip

@@ -6,7 +6,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { plasterTex, brickTex, soilTex, ribbedTex, membraneTex, concreteTex, grassTex, farmTex, blockTex, asphaltTex, weather, std } from '../real.js';
 import { materials as HQM } from './hq.js';
 export { entryGlow } from './hq.js';
-import { worker } from './site.js';
+import { worker, local } from './site.js';
 
 const lazy = (f) => { let v; return () => (v ||= f()); };
 const TEX = {}, memo = (k, f) => () => (TEX[k] ||= f());   // one texture per recipe for all the buildings (each used to bake its own copy on its first visit)
@@ -226,4 +226,48 @@ export function roofCap(b, cx, cz, w, d, y) {
   b.box({ p: 0, m: 'r_tpo', e: false, s: false }, w - 0.3, 0.08, d - 0.3, cx, y, cz);
   for (const [bw, bd, bx, bz] of [[w, 0.3, cx, cz - d / 2 + 0.15], [w, 0.3, cx, cz + d / 2 - 0.15], [0.3, d, cx - w / 2 + 0.15, cz], [0.3, d, cx + w / 2 - 0.15, cz]])
     b.box({ p: 0, m: 'r_cop', e: false, s: false }, bw, 0.25, bd, bx, y, bz);   // coping round the edge
+}
+/** Rooftop gear on a strip centre's neighbour roofs (C49, was inline.js): per bay [sx, ax] (side, bay centre |x|) 1 to 2 RTUs on curbs,
+ *  a yellow gas line with a branch to each, exhaust stubs with caps, 2 drains and, on every second bay, a hatch. y: the roof top.
+ *  The z positions fit a 24 m deep roof (z -24..0). p0 'fade' option sets, so a build that already has them pays no draw call. */
+export function roofGear(b, ry, bays) {
+  const rs = { p: 0, e: false, s: false };
+  bays.forEach(([sx, ax], k) => {
+    const bx = sx * ax, u = (d) => bx + sx * d;   // bay centre, and an offset that mirrors across the strip
+    const rt = (x, z, L, W, H) => b.rtuUnit({ p: 0, a: 'fade' }, x, ry, z, L, W, H, 0);
+    rt(u(-1.8), -7 - (k % 2) * 1.5, 2.4, 1.5, 1.15); if (k % 2 === 0) rt(u(1.5), -16 + (k % 3) * 1.2, 2.0, 1.3, 1.05);   // 1 to 2 per bay
+    const gx = u(3.9), gz0 = -4, gz1 = -16 + (k % 3) * 1.2;
+    b.pipe({ ...rs, m: 'r_yellowm', fine: true }, [gx, ry + 0.25, gz0], [gx, ry + 0.25, gz1], 0.05, 6);
+    for (const z of [-5.5, -9, -12.5, gz1]) b.box({ ...rs, m: 'r_dark' }, 0.16, 0.2, 0.16, gx, ry, z);   // pipe supports
+    b.pipe({ ...rs, m: 'r_yellowm', fine: true }, [gx, ry + 0.25, -7 - (k % 2) * 1.5], [u(-1.8 + 0.7), ry + 0.25, -7 - (k % 2) * 1.5], 0.04, 6);
+    b.pipe({ ...rs, m: 'r_yellowm', fine: true }, [gx, ry + 0.25, gz1], [u(1.5 + 0.5), ry + 0.25, gz1], 0.04, 6);
+    for (const [x, z, h] of [[u(-4.6), -5, 0.55], [u(-4.2), -19.5, 0.7], [u(4.6), -21, 0.5]]) { b.cyl({ ...rs, m: 'r_steel' }, 0.14, h, x, ry, z, 'y', 6); b.cyl({ ...rs, m: 'r_dark' }, 0.22, 0.05, x, ry + h, z, 'y', 6); }   // exhaust stubs with caps
+    for (const [x, z] of [[u(-4), -11.5], [u(4), -11.5]]) { b.cyl({ ...rs, m: 'r_dark' }, 0.34, 0.025, x, ry, z, 'y', 10); b.cyl({ ...rs, m: 'r_steel' }, 0.19, 0.12, x, ry, z, 'y', 8, 0.05); }   // drains
+    if (k % 2 === 0) { b.box({ ...rs, m: 'r_steel' }, 0.95, 0.4, 1.15, u(-0.5), ry, -20.5); b.box({ ...rs, m: 'r_steel' }, 1.05, 0.08, 1.25, u(-0.5), ry + 0.4, -20.5); }   // roof hatch
+  });
+}
+/** Raised parapet blocks (C42): for each [x0, x1, rise], a block in the wall's own finish from y up `rise`, 5 cm proud of the face at z
+ *  and of both ends, d deep, under a coping cap that overhangs it 10 cm. Its foot is an exact abutment; no face is coplanar with another. */
+export function parapetSteps(b, wall, cap, z, y, d, steps) {
+  for (const [a, c, rise] of steps) {
+    const x0 = Math.min(a, c), x1 = Math.max(a, c), zc = z + 0.05 - d / 2;
+    b.box(wall, x1 - x0 + 0.1, rise, d, (x0 + x1) / 2, y, zc);
+    b.box(cap, x1 - x0 + 0.3, 0.18, d + 0.2, (x0 + x1) / 2, y + rise, zc);
+  }
+}
+/** A shopping-centre pylon sign (C45), panels facing local +-z: a plinth and two piers in the centre's own wall finish, a dark cabinet
+ *  between them holding n blank tenant panels on both faces in two off-white tones (the top one larger; never letters), and a
+ *  two-step cornice. Only option sets every retail centre already has at p0 (signBand's frame, the neighbour walls, roofCap's coping). */
+export function pylon(b, x, z, ry, w = 2.6, h = 7.5, n = 5) {
+  const f = local(b, x, z, ry), W = { p: 0, m: 'ghost' }, C = { p: 0, m: 'r_cop', e: false, s: false }, pw = 0.45, d = 0.9, y0 = 1.2, y1 = h - 0.75, cw = w - 2 * pw;
+  f.box(W, w + 0.1, y0, d + 0.1, 0, 0, 0);                                              // plinth, 5 cm proud of the piers
+  for (const s of [-1, 1]) f.box(W, pw, y1 - y0, d, s * (cw + pw) / 2, y0, 0);          // piers
+  f.box({ p: 0, m: 'r_frame', e: false, a: 'fade' }, cw, y1 - y0, 0.5, 0, y0, 0);       // cabinet: abuts the piers, 0.2 m back from their faces
+  const gap = 0.08, ph = (y1 - y0 - gap * (n + 1)) / (n + 0.6);
+  for (let i = 0, y = y1 - gap; i < n; i++) {
+    const hh = i ? ph : ph * 1.6; y -= hh;
+    f.box({ p: 0, m: i % 2 ? 'r_lamp' : 'r_white', e: false, s: false }, cw - 0.16, hh, 0.58, 0, y, 0);   // panel, 4 cm proud of the cabinet
+    y -= gap;
+  }
+  f.box(C, w + 0.2, 0.22, d + 0.2, 0, y1, 0); f.box(C, w + 0.5, 0.3, d + 0.5, 0, y1 + 0.22, 0);   // cornice band, then the wider cap
 }

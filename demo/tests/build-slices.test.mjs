@@ -15,16 +15,16 @@ import * as F from '../public/js/tour/buildings/oceancity.js';
 import * as G from '../public/js/tour/buildings/statenisland.js';
 
 const EXPECT = {
-  'A photo=true fine=true': '91bd3cbe8cc21c28',
-  'A photo=true fine=false': 'b43818e5064333b5',
+  'A photo=true fine=true': 'b7eccd22eca5a5f9',
+  'A photo=true fine=false': '9ae0a6a0c8ec2e29',
   'A photo=false fine=true': '3fec1239d134f721',
   'A photo=false fine=false': '476ef1f2e07ebb79',
-  'B photo=true fine=true': '0dba164faf79fb61',
-  'B photo=true fine=false': 'da997c6e6d5b858f',
+  'B photo=true fine=true': 'ae087fefe0f8a7b8',
+  'B photo=true fine=false': '877072a9378e39f8',
   'B photo=false fine=true': '8a6b25613e9c9335',
   'B photo=false fine=false': '94ab64747364e8a0',
-  'C photo=true fine=true': '163d3e493e641bb5',
-  'C photo=true fine=false': '77d9ffe62606cc47',
+  'C photo=true fine=true': '4b727dff57d9a0b3',
+  'C photo=true fine=false': '3050d8e98b8698be',
   'C photo=false fine=true': 'a711303491a99d7d',
   'C photo=false fine=false': 'f7b82cca0113ef09',
   'D photo=true fine=true': '850f5428ed329099',
