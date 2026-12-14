@@ -843,8 +843,18 @@ export function* buildG(b) {
   // the corner; they used to stop at the lot's edge
   slab('r_asphR', -700, RZ0, 700, RZ1);
   slab('r_asphR', RX0, -700, RX1, RZ0); slab('r_asphR', RX0, RZ1, RX1, 700);
-  for (const [x0, z0, x1, z1] of [[-700, RZ1, RX0, RZ1 + 0.25], [RX1, RZ1, 700, RZ1 + 0.25], [RX1, RZ0 - 0.25, 700, RZ0], [RX1, -700, RX1 + 0.25, RZ0], [RX1, RZ1, RX1 + 0.25, 700], [RX0 - 0.25, RZ1, RX0, 700]])
-    b.box({ p, m: 'r_conc', s: false, e: false }, x1 - x0, 0.15, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2);   // kerbs on the far sides
+  for (const [x0, z0, x1, z1] of [[-700, RZ1, -90, RZ1 + 0.25], [-82, RZ1, -16, RZ1 + 0.25], [-8, RZ1, RX0, RZ1 + 0.25], [RX1, RZ1, 700, RZ1 + 0.25], [RX1, RZ0 - 0.25, 700, RZ0],
+    [RX1, -700, RX1 + 0.25, -48.8], [RX1, -41.9, RX1 + 0.25, RZ0], [RX1, RZ1, RX1 + 0.25, 700], [RX0 - 0.25, RZ1, RX0, 700]])
+    b.box({ p, m: 'r_conc', s: false, e: false }, x1 - x0, 0.15, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2);   // kerbs on the far sides (open at the neighbours' drives)
+  // C26 roads (aerial top and left edges, Earth maps/01): a north road teeing off the east road at z -75 and running west-north-west (south
+  // curb z -71.7 at x 59, -77.8 at x 18), and a west road from the south street north to z 22, then bending north-west into the west
+  // neighbour's truck yard. Each sits 2 cm over the street it laps (no coplanar asphalt).
+  const NA = Math.atan2(6.1, 40.8), NC = Math.cos(NA), NS = Math.sin(NA);   // the north road heads 8.5 deg north of west
+  const nroad = (t, off) => [RX0 - t * NC - off * NS, -75 - t * NS + off * NC];   // t m west along its centre line, off m to its south side
+  const [nrx, nrz] = nroad(259.3, 0);
+  b.box({ p, m: 'r_asphR', s: false, e: false, a: 'fade' }, 520, 0.06, 9, nrx, 0, nrz, -NA);   // its east end laps the east road by under 1.4 m
+  slab('r_asphR', -63.5, 22, -55.7, RZ0);
+  b.box({ p, m: 'r_asphR', s: false, e: false, a: 'fade' }, 10, 0.06, 37, -68.8, 0, 10, 0.522);
   // a curb return's asphalt: the square between two kerb lines meeting at (x, z) less the lawn's quarter disc of radius R, one flat piece at
   // the slabs' height (ry turns it: 0 opens toward +x +z)
   const fillet = (m, x, z, R, ry) => b.push({ p, m, s: false, e: false, a: 'fade' }, new THREE.ShapeGeometry(new THREE.Shape().moveTo(0, 0).lineTo(R, 0)
@@ -863,7 +873,7 @@ export function* buildG(b) {
   const Y0 = -47, Y1 = 59.8, YZ0 = -55.5;
   slab('r_asphY', Y0, YZ0, Y1, bz0);
   slab('r_asphY', Y1, -47, RX0, -38);
-  slab('r_asphY', Y0, bz0, bx0, -8);
+  slab('r_asphY', Y0, bz0, bx0, -19);   // the west annex ends at z -19 (aerial): lawn south of it
   // walks
   slab('r_conc', ARCH[2][2] - AW / 2, pz1, ARCH[2][2] + AW / 2, NZ, 0.06);   // the entry walk; the rest of the block front is the bed (planting below) and lawn
   // C20: the courtyard walks (1.36 m) run from the lot to the wing arches; a cross walk butts onto each and runs only to the block's side arch
@@ -876,10 +886,10 @@ export function* buildG(b) {
   const run = (x0, z0, x1, z1) => b.wall(curb, x0, z0, x1, z1, 0.15, 0.25);
   run(L0, NZ, BX0 - 0.125, NZ); run(BX1 + 0.125, NZ, L1, NZ); run(L0, NZ, L0, RZ0); run(XE, SZ + XR, XE, RZ0);   // the lot meets the bed flush (BX0..BX1); the south row meets the lawn flush, no curb
   run(L1, NZ, L1, 29.5); run(L1, AZ1, L1, SZ); run(L1, 29.5, RX0, 29.5); run(L1, AZ1, RX0, AZ1);
-  run(-700, RZ0, L0, RZ0); run(XE, RZ0, RX0 - CR, RZ0); run(RX0, -700, RX0, -47); run(RX0, -38, RX0, 29.5); run(RX0, AZ1, RX0, RZ0 - CR);
+  run(-700, RZ0, -63.5, RZ0); run(-55.7, RZ0, L0, RZ0); run(XE, RZ0, RX0 - CR, RZ0); run(RX0, -700, RX0, -79.6); run(RX0, -70.4, RX0, -47); run(RX0, -38, RX0, 29.5); run(RX0, AZ1, RX0, RZ0 - CR);
   // kerb foot AO on the asphalt side (the lot's two kerbs and the street kerbs)
   const kao = (x0, z0, x1, z1, nx, nz) => aoStrip(b, p, x0 + nx * 0.125, z0 + nz * 0.125, x1 + nx * 0.125, z1 + nz * 0.125, 0.052, nx * 0.55, 0, nz * 0.55);
-  kao(L0, NZ, BX0, NZ, 0, 1); kao(BX1, NZ, L1, NZ, 0, 1); kao(-62, RZ0, L0, RZ0, 0, 1); kao(XE, RZ0, RX0 - CR, RZ0, 0, 1); kao(RX0, -70, RX0, RZ0 - CR, 1, 0);
+  kao(L0, NZ, BX0, NZ, 0, 1); kao(BX1, NZ, L1, NZ, 0, 1); kao(-55.7, RZ0, L0, RZ0, 0, 1); kao(XE, RZ0, RX0 - CR, RZ0, 0, 1); kao(RX0, -70, RX0, RZ0 - CR, 1, 0);
   const arc = (cx, cz, R, a0, n) => { for (let i = 0; i < n; i++) {   // a quarter-circle curb in n chords from angle a0
     const a = a0 + ((i + 0.5) / n) * (Math.PI / 2);
     b.box(curb, 0.25, 0.15, 2 * R * Math.sin(Math.PI / (4 * n)) + 0.1, cx + R * Math.sin(a), 0, cz + R * Math.cos(a), a + Math.PI / 2);
@@ -890,7 +900,7 @@ export function* buildG(b) {
 
   // turf edge strips (0.4 m, darker, 2 cm proud of the lawn) along the kerbs and walks; manholes on the street and the front lawn
   const edge = (x0, z0, x1, z1) => b.wall({ p, m: 'r_edge', s: false, e: false, a: 'fade' }, x0, z0, x1, z1, 0.02, 0.4);
-  edge(-62, RZ0 - 0.35, RX0 - CR, RZ0 - 0.35); edge(RX0 - 0.35, -70, RX0 - 0.35, 29.5); edge(RX0 - 0.35, AZ1 + 2, RX0 - 0.35, RZ0 - CR);
+  edge(-55.7, RZ0 - 0.35, RX0 - CR, RZ0 - 0.35); edge(RX0 - 0.35, -70, RX0 - 0.35, 29.5); edge(RX0 - 0.35, AZ1 + 2, RX0 - 0.35, RZ0 - CR);
   const manhole = (x, z, ring, disc, rr, rd, y) => { b.cyl({ p, m: ring, s: false, e: false, a: 'fade' }, rr, 0.012, x, y, z, 'y', 18); b.cyl({ p, m: disc, s: false, e: false, a: 'fade' }, rd, 0.02, x, y, z, 'y', 18); };
   manhole(12, 60.2, 'r_mhR', 'r_mh', 0.45, 0.4, 0.04); manhole(-14, 62.5, 'r_mhR', 'r_mh', 0.45, 0.4, 0.04);   // street: a cast-iron lid in a dark ring
   manhole(40, 52.4, 'r_mhC', 'r_mh', 0.6, 0.45, 0);   // front lawn: a lid in a concrete collar
@@ -958,7 +968,7 @@ export function* buildG(b) {
   };
   const FZ = YZ0 - 0.4;
   fence(Y0 - 0.3, FZ, Y1 + 0.4, FZ); fence(Y1 + 0.4, FZ, Y1 + 0.4, -47); fence(Y1 + 0.4, -38, Y1 + 0.4, gz0);
-  fence(Y0 - 0.3, FZ, Y0 - 0.3, -8); fence(Y0 - 0.3, -8, bx0, -8);
+  fence(Y0 - 0.3, FZ, Y0 - 0.3, -19); fence(Y0 - 0.3, -19, bx0, -19);
   const truck = (x, z, ry, box = 'r_white') => {   // box truck: cab, raised box, the wordmark on both sides
     const c = Math.cos(ry), s = Math.sin(ry);
     b.contact(p, x, z, 2.6, 7.6, ry, 0.8);
@@ -1001,7 +1011,7 @@ export function* buildG(b) {
   // storage on the yard's west edge: containers and material stacks; sheds outside the fence's north-west corner
   const store = (m, w, h, d, x, z) => { b.box({ p, m, a: 'drop' }, w, h, d, x, 0, z); b.contact(p, x, z, w + 0.4, d + 0.4, 0, 0.6); };
   store('r_wood', 2.4, 2.6, 6.1, -44.5, -42); store('r_cont', 2.4, 2.6, 6.1, -44.5, -34.5); store('r_contR', 2.4, 2.6, 6.1, -44.5, -27);
-  store('r_wood', 2.4, 2.6, 12, -44.5, -15);
+  store('r_wood', 2.4, 2.6, 3.6, -44.5, -21.7);
   for (const [x, z, h] of [[-40, -46, 1.2], [-40, -40, 0.8], [-40.5, -31, 1.4], [-40, -24, 0.9]]) store('r_duct', 2.6, h, 4, x, z);
   store('r_wood', 3, 3, 9, -34, -61); store('r_wood', 3, 3, 9, -26, -61); store('r_conc', 4, 1.2, 6, -30, -61);
 
@@ -1009,22 +1019,7 @@ export function* buildG(b) {
   // light poles on the lot's south edge and along the yard fence
   for (const x of [-20, 14, 42]) lightPole(b, p, x, SZ + 1, 8);
   for (const x of [-10, 30]) lightPole(b, p, x, FZ - 1, 8);
-  // utility poles with three wires along the west edge (the rear reference photo), a hydrant on the east lawn
-  const upole = [[-61, -52], [-61, -22], [-61, 8]];
-  for (const [x, z] of upole) {
-    b.cyl({ p, m: 'r_wood', e: false }, 0.17, 10.5, x, 0, z, 'y', 8, 0.13);
-    b.box({ p, m: 'r_wood', e: false, s: false }, 2.4, 0.12, 0.14, x, 9.7, z);
-    for (const dx of [-1, 0, 1]) b.cyl({ p, m: 'r_dark', e: false, s: false }, 0.04, 0.16, x + dx * 1.05, 9.82, z, 'y', 5);
-  }
-  for (let i = 0; i < upole.length - 1; i++) for (const dx of [-1.05, 0, 1.05]) {
-    const [ax, az] = upole[i], [cx, cz] = upole[i + 1];
-    let prev = [ax + dx, 10.0, az];
-    for (let s = 1; s <= 8; s++) {
-      const u = s / 8, pt = [ax + dx, 10.0 - 1.1 * 4 * u * (1 - u), az + (cz - az) * u];
-      b.pipe({ p, m: 'r_dark', e: false, s: false, fine: true }, prev, pt, 0.012, 4);
-      prev = pt;
-    }
-  }
+  // a hydrant on the east lawn (the utility poles are in the context block at the end)
   const HX = 65.5, HZ = -24;   // C22: the north end of the east lawn, by the yard fence
   b.cyl({ p, m: 'r_red', e: false }, 0.14, 0.62, HX, 0, HZ, 'y', 10);   // fire hydrant: body, cap, two nozzles
   b.cyl({ p, m: 'r_white', e: false }, 0.16, 0.08, HX, 0.62, HZ, 'y', 10);
@@ -1143,7 +1138,7 @@ export function* buildG(b) {
   // r9 M26: a spruce is a stack of drooping bough skirts, not three cones: each tier a fan from the stem out to a jagged rim (long boughs
   // and short ones in turn, the long ones hanging lower), smooth-shaded, dark at the stem and under the tier above, lighter at the tips,
   // closed underneath by a dark cap. tiers x 4 x segs triangles.
-  const spruce = (o, x, z, h, tiers = 10, segs = 9, shade = 1, wide = 1) => {
+  const spruce = (o, x, z, h, tiers = 10, segs = 9, shade = 1, wide = 1, tint = [1, 1, 1]) => {   // tint: a per-channel factor (far haze)
     const y0 = h * 0.09, R0 = h * (0.19 + tr() * 0.035) * wide, step = (h - y0) / tiers, n = segs * 2;
     for (let i = 0; i < tiers; i++) {
       const f = i / tiers, r = R0 * Math.pow(1 - f, 0.9) + h * 0.012, yr = y0 + step * i, ya = Math.min(h, yr + step * (i === tiers - 1 ? 1 : 2.15)), a0 = tr() * 6.2832;
@@ -1159,7 +1154,7 @@ export function* buildG(b) {
       for (let k = 0; k < n; k++) I.push(c0 + n, c0 + k, c0 + ((k + 1) % n));
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
-      g.setAttribute('color', new THREE.Float32BufferAttribute(C.map((c) => c * shade * (0.9 + 0.2 * f)), 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(C.map((c, j) => c * shade * (0.9 + 0.2 * f) * tint[j % 3]), 3));
       b.push({ ...o, vcol: true }, g.translate(x, 0, z));
     }
   };
@@ -1168,7 +1163,8 @@ export function* buildG(b) {
     b.cyl({ p, m: 'r_bark', e: false, a: 'drop' }, 0.03 * k, k * 0.22, x, 0, z, 'y', 6, 0.02 * k);
     spruce({ p, m: 'r_pine', e: false, a: 'drop' }, x, z, k);
   };
-  for (const [x, z, h] of [[-55, -30, 9], [-57, -22, 11], [-54, -14, 8], [-58, -6, 10], [-55, 2, 9], [-57, 10, 11], [-54, 18, 8], [-56, -38, 10], [-58, -46, 9]]) pine(x, z, h * 0.7);   // r10 owner: smaller
+  // C24: the evergreens stand in a cluster north-west of the yard's corner (aerial); west of the building is open mown lawn
+  for (const [x, z, h] of [[-58, -52, 9], [-53, -58, 11], [-60, -62, 8], [-55, -66, 10], [-49, -62, 9], [-45, -69, 11], [-58, -72, 8], [-51, -74, 10], [-44, -76, 9]]) pine(x, z, h * 0.7);   // r10 owner: smaller
 
 
   yield;
@@ -1177,20 +1173,29 @@ export function* buildG(b) {
   // r10: no farmland ring any more (a round change of ground 100 m out): the lawn is one piece of land to the horizon (stage ground plane)
   const ts = rng(5);
   const FAR = { p, m: 'r_crown', e: false, s: false, a: 'fade', vcol: true };
+  // a broadleaf tree as four lumps (r9: was three or four flat discs over a dark one): two for the crown, a small one on its shoulder, a
+  // shaded one to the ground (left out on a trunk); a2 turns the shoulder
+  const farTree = (tx, tz, th, a2, hex, trunk = false) => {
+    const cen = [tx, th * 0.55, tz];
+    lump(FAR, tx, th * 0.6, tz, th * 0.36, th * 0.34, cen, th * 0.5, hex);
+    lump(FAR, tx + Math.cos(a2) * th * 0.27, th * 0.5, tz + Math.sin(a2) * th * 0.27, th * 0.29, th * 0.27, cen, th * 0.5, hex);
+    lump(FAR, tx - Math.cos(a2) * th * 0.2, th * 0.8, tz - Math.sin(a2) * th * 0.2, th * 0.2, th * 0.18, cen, th * 0.5, hex, !trunk);   // full detail when seen near
+    if (!trunk) lump(FAR, tx, th * 0.2, tz, th * 0.24, th * 0.22, cen, th * 0.5, hex, true);
+  };
+  // C53: aerial perspective on the ring (colour only): each tree is mixed toward a pale grey-green haze, more the farther out, so the
+  // horizon reads as distance and meets the fog instead of standing as one dark wall
+  const HAZE = new THREE.Color('#9faea3'), TL = new THREE.Color('#3a4632');
   for (let i = 0; i < 230; i++) {   // tree line 250 to 400 m out, in clumps with gaps
     if (i % 23 === 0) yield;
     const a = ts() * Math.PI * 2, d = 250 + ts() * 150;
     if (Math.sin(a * 5 + 1) + Math.sin(a * 11) * 0.5 < -0.6) continue;   // gaps
-    const tx = cx0 + Math.cos(a) * d, tz = cz0 + Math.sin(a) * d, th = 5 + ts() * 3.5, conifer = ts() < 0.34;
+    let tx = cx0 + Math.cos(a) * d, tz = cz0 + Math.sin(a) * d;
+    const th = 5 + ts() * 3.5, conifer = ts() < 0.34, k = 0.12 + 0.28 * (d - 250) / 150;
     if (Math.abs(tz - 61.5) < 30 || Math.abs(tx - 75.35) < 30) continue;   // r10: not on the two streets
-    if (conifer) spruce({ p, m: 'r_tline', e: false, s: false, a: 'fade' }, tx, tz, th * 1.25, 3, 5, 1.1, 1.45);   // r9 M26: the near spruces' bough tiers, three of them and fuller (was a cone on a darker ring)
-    else {   // a broadleaf tree as four lumps (r9: was three or four flat discs over a dark one): two for the crown, a small one on its shoulder, a shaded one to the ground
-      const a2 = ts() * 6.2832, cen = [tx, th * 0.55, tz], hex = ts() < 0.5 ? '#44592f' : '#4c6133';
-      lump(FAR, tx, th * 0.6, tz, th * 0.36, th * 0.34, cen, th * 0.5, hex);
-      lump(FAR, tx + Math.cos(a2) * th * 0.27, th * 0.5, tz + Math.sin(a2) * th * 0.27, th * 0.29, th * 0.27, cen, th * 0.5, hex);
-      lump(FAR, tx - Math.cos(a2) * th * 0.2, th * 0.8, tz - Math.sin(a2) * th * 0.2, th * 0.2, th * 0.18, cen, th * 0.5, hex, true);
-      lump(FAR, tx, th * 0.2, tz, th * 0.24, th * 0.22, cen, th * 0.5, hex, true);
-    }
+    const off = -(tx - RX0) * NS + (tz + 75) * NC;   // C26: off the north road (stepped aside, so the tree count and its random draws stay)
+    if (tx < RX0 && Math.abs(off) < 14) { const sg = off < 0 ? -1 : 1; tx -= NS * sg * 16; tz += NC * sg * 16; }
+    if (conifer) spruce({ p, m: 'r_tline', e: false, s: false, a: 'fade' }, tx, tz, th * 1.25, 3, 5, 1.1, 1.45, ['r', 'g', 'b'].map((c) => 1 - k + k * HAZE[c] / TL[c]));   // r9 M26: the near spruces' bough tiers, three of them and fuller (was a cone on a darker ring)
+    else { const a2 = ts() * 6.2832, hex = ts() < 0.5 ? '#44592f' : '#4c6133'; farTree(tx, tz, th, a2, new THREE.Color(hex).lerp(HAZE, k)); }
   }
   for (const [x, z, w, d] of [[225, -5, 40, 60], [235, 112, 36, 50], [30, -175, 60, 40], [-75, -190, 60, 40]]) {   // light-grey warehouses, 6 m tall
     b.box({ p, m: 'r_neigh', e: false, s: false, a: 'fade' }, w, 6, d, x, 0, z);
@@ -1318,6 +1323,70 @@ export function* buildG(b) {
 
   b.contact(p, (bx0 + bx1) / 2, (bz0 + bz1) / 2, bx1 - bx0, bz1 - bz0, 0, 3).contact(p, (px0 + px1) / 2, (bz1 + pz1) / 2, px1 - px0, pz1 - bz1, 0, 2)
     .contact(p, gc, gzc, gw, gl, 0, 3);
+
+  yield;
+  // ===== the neighbours, pole lines and trees round the site (O13: C24-C26, GEO-M1, GEO-M7; aerial 100621, Earth maps/01, owner photos 1615-1619) =====
+  // C26: the building across the south street, plain (no sign, name or coloured door): one long storey on the HQ's own split-face key, its
+  // lower section at the east end set back 2 m, a membrane roof inside a coped parapet, a few rooftop units; entries and paired slot windows
+  // only as dark plates 7 cm proud; its own front walk and lot (7 cm up), a lawn strip to the street. Placed from the 1618 / 1619 bearings.
+  const nb = (x0, x1, z0, z1, h) => {
+    const w = { p, m: 'r_tan' }, t = 0.3, cop = { p, m: 'r_copW', e: false, a: 'drop' };
+    b.box(w, x1 - x0, h + 0.6, t, (x0 + x1) / 2, 0, z0 + t / 2); b.box(w, x1 - x0, h + 0.6, t, (x0 + x1) / 2, 0, z1 - t / 2);
+    for (const x of [x0 + t / 2, x1 - t / 2]) b.box(w, t, h + 0.6, z1 - z0 - 2 * t, x, 0, (z0 + z1) / 2);
+    b.box({ p, m: 'r_roof', e: false, s: false, a: 'drop' }, x1 - x0 - 2 * t, 0.06, z1 - z0 - 2 * t, (x0 + x1) / 2, h - 0.06, (z0 + z1) / 2);
+    b.wall(cop, x0 + t / 2, z0 + t / 2, x1 - t / 2, z0 + t / 2, 0.16, 0.5, h + 0.6); b.wall(cop, x0 + t / 2, z1 - t / 2, x1 - t / 2, z1 - t / 2, 0.16, 0.5, h + 0.6);
+    for (const x of [x0 + t / 2, x1 - t / 2]) b.wall(cop, x, z0 + t / 2, x, z1 - t / 2, 0.16, 0.5, h + 0.6);
+  };
+  // front wall and roof heights fitted in the 1619 pose against the planter and pole: about 5.8 m to the coping, the lower section 4.1 m
+  const SN = 92, SH = 5.0, LH = 3.3;
+  nb(-105, -7.5, SN, SN + 42, SH); nb(-7.5, 14, SN + 2, SN + 30, LH);
+  const plate = { p, m: 'r_dark', e: false, s: false };
+  for (const [x, z] of [[-24, SN], [-52, SN], [-84, SN], [7, SN + 2]]) b.box(plate, 2.0, 2.6, 0.1, x, 0, z - 0.02);   // entries
+  for (const [x, z] of [[-13, SN], [-34, SN], [-42, SN], [-63, SN], [-73, SN], [-95, SN], [1, SN + 2]])
+    for (const d of [-0.6, 0.6]) b.box(plate, 0.7, 1.3, 0.1, x + d, 1.5, z - 0.02);   // paired slot windows
+  for (const [x, z] of [[-90, 104], [-62, 112], [-36, 100], [-15, 121], [6, 110]]) b.box({ p, a: 'drop', e: false, m: 'r_rtu' }, 2.3, 1.2, 1.6, x, x > -7.5 ? LH : SH, z);
+  slab('r_conc', -105, SN - 1.6, -7.5, SN, 0.09); slab('r_conc', -7.5, SN + 0.4, 14, SN + 2, 0.09);   // front walks
+  slab('r_asphL', -107, 71, 16, SN - 1.6, 0.07); slab('r_asphL', -7.5, SN - 1.6, 16, SN + 0.4, 0.07);   // front lot
+  for (const [x0, x1] of [[-90, -82], [-16, -8]]) slab('r_asphL', x0, RZ1 + 0.25, x1, 71, 0.07);   // its two drives
+  for (const x of [-67.8, -38.5, -11, 3]) { b.car({ p, a: 'drop' }, x + (r() - 0.5) * 0.5, SN - 4.4, (r() - 0.5) * 0.087, bodies[Math.floor(r() * bodies.length)], KINDS[Math.floor(r() * KINDS.length)], 1); yield; }   // a few cars nose in, the far-car loft (1.2k tris)
+
+  // GEO-M1 (Earth maps/01): east, across the east road, a long plain warehouse (west wall x 109, z -47..17) with a two-row lot and a drive
+  // in from the road; west, past the west road, a pale-roofed building with its north-east corner cut on the diagonal and a truck yard
+  // along that face. The far warehouses' keys (light grey walls, grey roof, dark doors), no signs.
+  const far = (m) => ({ p, m, e: false, s: false, a: 'fade' });
+  b.box(far('r_neigh'), 52, 6.2, 64, 135, 0, -14.6); b.box(far('r_neighR'), 51, 0.3, 63, 135, 6.2, -14.6); b.box(far('r_neighR'), 52.1, 0.7, 64.1, 135, 5.6, -14.6);
+  for (const z of [-36, -12, 8]) b.box(far('r_dark'), 0.3, 3.2, 3, 109, 0, z);
+  for (const [x, z] of [[122, -30], [140, -4], [150, -30]]) b.box(far('r_neighR'), 3, 1.2, 2, x, 6.5, z);
+  slab('r_asphL', 88.8, -41.9, 108.8, 24.6, 0.06); slab('r_asphL', RX1 + 0.25, -48.8, 108.8, -41.9, 0.06);
+  const west = (m, h, y) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape([[-116, -3], [-84.3, -3], [-67.7, 17], [-67.7, 24.2], [-116, 24.2]].map(([x, z]) => new THREE.Vector2(x, -z))), { depth: h, bevelEnabled: false });
+    g.deleteAttribute('uv'); b.push(far(m), mergeVertices(g).rotateX(-Math.PI / 2).translate(0, y, 0)); };   // plan outline (x, z) extruded up
+  west('r_neigh', 6, 0); west('r_neighR', 0.3, 6);
+  for (const u of [0.3, 0.5, 0.7]) b.box(far('r_dark'), 3, 3.2, 0.3, -84.3 + 16.6 * u, 0, -3 + 20 * u, -0.878);   // dock doors on the cut face
+  slab('r_asphL', -110, 28.7, -63.5, 52, 0.06);   // its lot, south of it
+
+  yield;
+  // C25: wooden pole lines (weathered grey-brown, a cross-arm, two insulators) on the north road's south verge, the east road's east side and
+  // the south street's far side, and a guyed pole on the near side west of the exit drive (aerial shadow, 1618); none across from the plaza
+  // (1619). No line wires: at orbit range they are sub-pixel, and with them the Tour blink rose by 1-2 in both themes (X1)
+  const wood = { p, m: 'r_bark', e: false, a: 'drop' };
+  const poles = (pts, n = pts.length) => pts.slice(0, n).forEach(([x, z], i) => {   // the first n of pts
+    const [nx, nz] = pts[i + 1] || pts[i - 1], ry = Math.atan2(nx - x, nz - z);   // the arm across the line
+    b.cyl(wood, 0.14, 10.2, x, 0, z, 'y', 7, 0.11); b.box(wood, 2.4, 0.12, 0.14, x, 9.4, z, ry);
+    for (const s of [-0.95, 0.95]) b.cyl({ p, m: 'r_dark', e: false, s: false }, 0.05, 0.16, x + Math.cos(ry) * s, 9.52, z - Math.sin(ry) * s, 'y', 5);
+  });
+  poles([31, 71, 111, 151].map((t) => nroad(t, 7)));
+  poles([-117, -78, -39, 1, 28, 68, 108].map((z) => [81.5, z]));
+  poles([[-178, 67.6], [-138, 67.6], [-98, 67.6], [-58, 67.6]]); poles([[26, 67.6], [54, 67.6]]);
+  poles([[-52, 55.75], [-58, 67.6]], 1);   // the near-side pole, its arm across the street
+  b.pipe({ p, m: 'r_steel', e: false, s: false, fine: true }, [-52, 8.9, 55.75], [-49, 0.05, 49.75], 0.02, 4);   // its guy (4 cm, mid grey)
+  b.pipe({ p, m: 'r_yellow', s: false, e: false }, [-49.8, 2.4, 51.34], [-49, 0.05, 49.75], 0.05, 6);   // and the guy's yellow guard
+
+  // C24 / GEO-M7: two trees between the yard's north fence and the north road, a large one on the east road's east side: the far ring's
+  // lump tree on a bark trunk (never bigTree, the heaviest tree in the scene)
+  for (const [x, z, th, hex] of [[11.6, -70, 9, '#4c6133'], [50.5, -68, 7, '#44592f'], [89, 26, 14, '#4a5f30']]) {
+    b.cyl({ p, m: 'r_bark', e: false, a: 'drop' }, 0.025 * th, 0.5 * th, x, 0, z, 'y', 7, 0.015 * th);
+    farTree(x, z, th, tr() * 6.2832, hex, true);
+  }
 
   // logos: one mesh with the shared texture, riding on a white-painted group (its phase, motion and fade)
   // (b.finish() runs this too: Builder.finish drains this.finishG)

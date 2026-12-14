@@ -27,10 +27,10 @@ const EXPECT = {
   'C photo=true fine=false': '77d9ffe62606cc47',
   'C photo=false fine=true': 'a711303491a99d7d',
   'C photo=false fine=false': 'f7b82cca0113ef09',
-  'D photo=true fine=true': '441926970adceb90',
-  'D photo=true fine=false': '0ba475f45f47f733',
-  'D photo=false fine=true': '441926970adceb90',
-  'D photo=false fine=false': '0ba475f45f47f733',
+  'D photo=true fine=true': '850f5428ed329099',
+  'D photo=true fine=false': 'a9a73bdafba773ee',
+  'D photo=false fine=true': '850f5428ed329099',
+  'D photo=false fine=false': 'a9a73bdafba773ee',
   'E photo=true fine=true': 'e61c4713979194e0',
   'E photo=true fine=false': '1db4cc76e991440d',
   'E photo=false fine=true': 'e61c4713979194e0',
@@ -117,6 +117,9 @@ const hashObj = (root) => {
 // O12 re-recorded all of D's once: the rear dock wall (docks, doors, louvres, packs, sign moved to the middle docks: host d1253eba),
 // fleet, courtyard walks, the gable's outline, heights, windows and a second portico, the site placements; the wreath follows the
 // south portico to the new gable face (decorations 166a0eeb, host with them d95849ee).
+// O13 re-recorded the four D build hashes only (850f5428 / a9a73bda): the context round the site (the neighbour across the south street,
+// the east and west neighbours, north and west roads, pole lines, the pine cluster moved north-west, the annex trimmed, three lump trees,
+// the far ring hazed). The host and decoration hashes did not move.
 const buildD = (season) => {
   globalThis.document ??= { documentElement: { dataset: {} }, createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) };
   globalThis.Image ??= class {};
