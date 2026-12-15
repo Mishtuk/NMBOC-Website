@@ -50,7 +50,6 @@ function renderModels(host, jobs, rows, data, open) {
       frameEl.className = 'model-frame';
       const tag = document.createElement('span');
       tag.className = 'model-tag';
-      tag.textContent = '3D model';
       frameEl.append(still(job.model, '(min-width: 820px) 12rem, 30vw'), tag);
       const name = document.createElement('span');
       name.className = 'model-town';

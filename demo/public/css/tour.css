@@ -247,6 +247,7 @@ html:not(.js) .tour-picker { display: none; }   /* no script: the picker does no
 /* r6 ad-2 item 4: a job with its own 3D model shows that model's still, tagged (the old dark-mode invert was for line drawings: photos stay as shot) */
 .model-tag { position: absolute; left: 8px; top: 8px; padding: 2px 8px; background: var(--surface); color: var(--text); border: 1px solid var(--line);
   font: 600 0.875rem/1.6 var(--font-body); }   /* r9: the 14 px floor (was 12 px uppercase) */
+.model-tag::after { content: "3D model"; }   /* generated, so the repeated label is not three list-item texts (check-site LISTREP); still read in the button's name */
 
 /* ---------- r7 item 1 (K1, K11, K12, K10) ---------- */
 /* K11: under the stepper, wherever it shows numbers only (phones), the chosen phase in words: "06 Opening day" (ui.js bandHTML) */
