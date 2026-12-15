@@ -225,10 +225,15 @@ export function concreteTex(base = '#aaa79c', seed = 4, joints = true) {   // jo
   return { map: tex(c, { w: 3, h: 3 }), bump: tex(bc, { w: 3, h: 3, srgb: false }) };
 }
 
-/** Asphalt: aggregate speckle, soft dark repair blobs, faint short cracks, optional worn tyre tracks. Tile `m` metres square. */
+/** Asphalt: aggregate speckle, soft dark repair blobs, faint short cracks, optional worn tyre tracks. Tile `m` metres square.
+ *  Every mark wraps: one that crosses the tile edge is drawn again one tile over, so no tile line shows (no tone step, no cut crack). */
 const clipR = (x, X, Y, w, h, sg) => { const g = 3 * sg + 2; x.beginPath(); x.rect(X - g, Y - g, w + 2 * g, h + 2 * g); x.clip(); };   // blur reaches ~3 sigma: clip the filtered fill to its area + margin (same pixels, far less blur work)
+const ext = (p, g) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (let i = 0; i < p.length; i += 2) { a = Math.min(a, p[i]); c = Math.max(c, p[i]); b = Math.min(b, p[i + 1]); d = Math.max(d, p[i + 1]); } return [a - g, b - g, c + g, d + g]; };   // box of x,y pairs + margin
+const tiles = ([X0, Y0, X1, Y1], S) => [0, -S, S].flatMap((ox) => [0, -S, S].filter((oy) => X1 + ox > 0 && X0 + ox < S && Y1 + oy > 0 && Y0 + oy < S).map((oy) => [ox, oy]));   // tile offsets a box touches, (0, 0) first
 function* asphalt({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks = 5, patches = 3, blotches = 12, tracks = false, lightPatches = 0, stains = 0, sealed = 0 } = {}) {
   const rand = rng(seed), c = cv(S, S), x = c.getContext('2d'), bc = cv(S, S), bx = bc.getContext('2d'), [r0, g0, b0] = hex(base), ppm = S / m;
+  const path = (p) => { x.beginPath(); for (let i = 0; i < p.length; i += 2) i ? x.lineTo(p[i], p[i + 1]) : x.moveTo(p[i], p[i + 1]); };
+  const blob = (cx, cy, rw, rh, k, j0, jr) => { const p = []; for (let q = 0; q < k; q++) { const a = (q / k) * Math.PI * 2, j = j0 + rand() * jr; p.push(cx + Math.cos(a) * rw * j, cy + Math.sin(a) * rh * j); } return p; };
   x.fillStyle = base; x.fillRect(0, 0, S, S); bx.fillStyle = '#707070'; bx.fillRect(0, 0, S, S);
   for (let i = 0; i < blotches; i++) { blotch(x, rand() * S, rand() * S, 60 + rand() * 200, 'rgba(5,5,6,A)', 0.06 + rand() * 0.08, S, S); yield fl(x); }
   for (let i = 0; i < blotches; i++) { blotch(x, rand() * S, rand() * S, 60 + rand() * 180, 'rgba(120,120,125,A)', 0.04 + rand() * 0.05, S, S); yield fl(x); }
@@ -237,22 +242,24 @@ function* asphalt({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks = 5, pat
     x.fillRect(0, S * f - ppm * 0.3, S, ppm * 0.6); x.restore(); yield fl(x);
   }
   for (let i = 0; i < patches; i++) {   // repair patches: irregular soft blobs, a touch darker than the surface (base x 0.85, blur 10 px)
-    const cx = rand() * S, cy = rand() * S, rw = 40 + rand() * 90, rh = 30 + rand() * 70, k = 10 + Math.floor(rand() * 5);
-    x.save(); clipR(x, cx - rw * 1.2, cy - rh * 1.2, rw * 2.4, rh * 2.4, 10); x.filter = 'blur(10px)';
-    x.fillStyle = rgb(r0 * 0.85, g0 * 0.85, b0 * 0.86); x.beginPath();
-    for (let q = 0; q < k; q++) { const a = (q / k) * Math.PI * 2, j = 0.7 + rand() * 0.5, px = cx + Math.cos(a) * rw * j, py = cy + Math.sin(a) * rh * j; q ? x.lineTo(px, py) : x.moveTo(px, py); }
-    x.closePath(); x.fill(); x.restore(); yield fl(x);
+    const cx = rand() * S, cy = rand() * S, rw = 40 + rand() * 90, rh = 30 + rand() * 70, k = 10 + Math.floor(rand() * 5), p = blob(cx, cy, rw, rh, k, 0.7, 0.5);
+    for (const [ox, oy] of tiles(ext(p, 32), S)) {   // a copy per tile the blur reaches (3 sigma + 2, as clipR: 32 px here, 44 for stains), a yield after each
+      x.save(); x.translate(ox, oy); clipR(x, cx - rw * 1.2, cy - rh * 1.2, rw * 2.4, rh * 2.4, 10); x.filter = 'blur(10px)';
+      x.fillStyle = rgb(r0 * 0.85, g0 * 0.85, b0 * 0.86); path(p); x.fill(); x.restore(); yield fl(x);
+    }
   }
   for (let i = 0; i < lightPatches; i++) {   // old patching: big slightly rotated lighter rectangles, soft 3 px edge
-    const cx = rand() * S, cy = rand() * S, rw = ppm * (1 + rand() * 1.8), rh = ppm * (0.7 + rand() * 1.2);
-    x.save(); x.translate(cx, cy); x.rotate((rand() - 0.5) * 0.3); clipR(x, -rw / 2, -rh / 2, rw, rh, 3); x.filter = 'blur(3px)';
-    x.fillStyle = rgb(r0 * 1.14, g0 * 1.14, b0 * 1.14); x.globalAlpha = 0.5 + rand() * 0.3; x.fillRect(-rw / 2, -rh / 2, rw, rh); x.restore(); yield fl(x);
+    const cx = rand() * S, cy = rand() * S, rw = ppm * (1 + rand() * 1.8), rh = ppm * (0.7 + rand() * 1.2), rot = (rand() - 0.5) * 0.3, al = 0.5 + rand() * 0.3, R = Math.hypot(rw, rh) / 2 + 11;
+    for (const [ox, oy] of tiles([cx - R, cy - R, cx + R, cy + R], S)) {
+      x.save(); x.translate(cx + ox, cy + oy); x.rotate(rot); clipR(x, -rw / 2, -rh / 2, rw, rh, 3); x.filter = 'blur(3px)';
+      x.fillStyle = rgb(r0 * 1.14, g0 * 1.14, b0 * 1.14); x.globalAlpha = al; x.fillRect(-rw / 2, -rh / 2, rw, rh); x.restore(); yield fl(x);
+    }
   }
   for (let i = 0; i < stains; i++) {   // dark wet-look stains: irregular blurred blotches
-    const cx = rand() * S, cy = rand() * S, rw = ppm * (0.8 + rand() * 2), rh = ppm * (0.5 + rand() * 1.2), k = 9 + Math.floor(rand() * 5);
-    x.save(); clipR(x, cx - rw * 1.2, cy - rh * 1.2, rw * 2.4, rh * 2.4, 14); x.filter = 'blur(14px)'; x.fillStyle = 'rgba(47,45,43,0.5)'; x.beginPath();
-    for (let q = 0; q < k; q++) { const a = (q / k) * Math.PI * 2, j = 0.6 + rand() * 0.6, px = cx + Math.cos(a) * rw * j, py = cy + Math.sin(a) * rh * j; q ? x.lineTo(px, py) : x.moveTo(px, py); }
-    x.closePath(); x.fill(); x.restore(); yield fl(x);
+    const cx = rand() * S, cy = rand() * S, rw = ppm * (0.8 + rand() * 2), rh = ppm * (0.5 + rand() * 1.2), k = 9 + Math.floor(rand() * 5), p = blob(cx, cy, rw, rh, k, 0.6, 0.6);
+    for (const [ox, oy] of tiles(ext(p, 44), S)) {
+      x.save(); x.translate(ox, oy); clipR(x, cx - rw * 1.2, cy - rh * 1.2, rw * 2.4, rh * 2.4, 14); x.filter = 'blur(14px)'; x.fillStyle = 'rgba(47,45,43,0.5)'; path(p); x.fill(); x.restore(); yield fl(x);
+    }
   }
   if (stains) for (let i = 0; i < 150; i++) { blotch(x, rand() * S, rand() * S, 8 + rand() * 40, rand() < 0.5 ? 'rgba(20,18,16,A)' : 'rgba(110,106,100,A)', 0.05 + rand() * 0.08, S, S); if (i % 25 === 24) yield fl(x); }   // mid-frequency mottling (worn surface)
   const n = Math.round(S * S / (stains ? 38 : 90));   // fine aggregate: many 1-2 px points
@@ -261,16 +268,17 @@ function* asphalt({ base = '#2b2c2f', m = 8, S = 1024, seed = 5, cracks = 5, pat
   x.lineCap = 'round';
   for (let i = 0; i < cracks; i++) {   // short faint hairline cracks (1 px, base x 0.8, alpha 0.5, under 1.5 m): wear, not lightning
     let qx = rand() * S, qy = rand() * S, qa = rand() * Math.PI * 2;
-    x.beginPath(); x.moveTo(qx, qy);
-    const steps = 4 + Math.floor(rand() * 5), len = Math.min(10, ppm * 1.5 / steps);
-    for (let q = 0; q < steps; q++) { qa += (rand() - 0.5) * 0.8; qx += Math.cos(qa) * len; qy += Math.sin(qa) * len; x.lineTo(qx, qy); }
-    x.strokeStyle = `rgba(${r0 * 0.8},${g0 * 0.8},${b0 * 0.8},0.5)`; x.lineWidth = 1; x.stroke();
+    const p = [qx, qy], steps = 4 + Math.floor(rand() * 5), len = Math.min(10, ppm * 1.5 / steps);
+    for (let q = 0; q < steps; q++) { qa += (rand() - 0.5) * 0.8; qx += Math.cos(qa) * len; qy += Math.sin(qa) * len; p.push(qx, qy); }
+    x.strokeStyle = `rgba(${r0 * 0.8},${g0 * 0.8},${b0 * 0.8},0.5)`; x.lineWidth = 1;
+    for (const [ox, oy] of tiles(ext(p, 2), S)) { x.save(); x.translate(ox, oy); path(p); x.stroke(); x.restore(); }   // strokes are cheap: no yield
   }
   for (let i = 0; i < sealed; i++) {   // sealed cracks: long, meandering, 2 px dark lines (crack sealant reads darker and wider than a hairline)
     let qx = rand() * S, qy = rand() * S, qa = rand() * Math.PI * 2;
-    x.beginPath(); x.moveTo(qx, qy);
-    for (let q = 0; q < 70; q++) { qa += (rand() - 0.5) * 0.5; qx += Math.cos(qa) * 5; qy += Math.sin(qa) * 5; x.lineTo(qx, qy); }
-    x.strokeStyle = 'rgba(42,40,38,0.85)'; x.lineWidth = 2; x.stroke();
+    const p = [qx, qy];
+    for (let q = 0; q < 70; q++) { qa += (rand() - 0.5) * 0.5; qx += Math.cos(qa) * 5; qy += Math.sin(qa) * 5; p.push(qx, qy); }
+    x.strokeStyle = 'rgba(42,40,38,0.85)'; x.lineWidth = 2;
+    for (const [ox, oy] of tiles(ext(p, 2), S)) { x.save(); x.translate(ox, oy); path(p); x.stroke(); x.restore(); }
   }
   yield fl(x, bx);
   yield* grainG(x, S, S, 9, rand);
