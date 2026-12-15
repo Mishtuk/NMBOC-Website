@@ -271,6 +271,17 @@ export function* buildG(b) {
     // AO at the wall feet, neighbour roofs, planting at the front, people (a couple at the order window, one at the door), the road round the parcel
     footRect(b, 2, X0, Z0, X1, Z1);
     roofCap(b, -52, -2, 18, 14, 5.5); roofCap(b, 54, -6, 24, 16, 6.5);
+    // D107: the neighbours' front (z 5 / 2, toward the lot and road): a muted glass band on 1.5 m mullions with a dark door, 5 cm proud, and one raised parapet step
+    const shopFront = (cx, zf, w, k) => {
+      const n = Math.round(w / 1.5), sp = w / n, x0 = cx - w / 2, o = { p: 0, m: 'r_frame', e: false, s: false };
+      b.box({ p: 0, m: 'ghostGlass', e: false }, w, 3, 0.1, cx, 0.15, zf);
+      for (let i = 0; i <= n; i++) b.box(o, 0.06, 3, 0.1, x0 + sp * i, 0.15, zf + 0.07);
+      b.box(o, w, 0.06, 0.1, cx, 2.6, zf + 0.07);   // transom over the door
+      b.box(o, sp - 0.1, 2.4, 0.2, x0 + sp * (k + 0.5), 0.15, zf + 0.05);   // entry door, front 15 cm off the wall
+    };
+    shopFront(-52, 5, 12, 6); shopFront(54, 2, 15, 2);
+    parapetSteps(b, { p: 0, m: 'ghost' }, { p: 0, m: 'r_cop', e: false, s: false }, 5, 5.5, 0.8, [[-60, -53, 0.9]]);
+    parapetSteps(b, { p: 0, m: 'ghost' }, { p: 0, m: 'r_cop', e: false, s: false }, 2, 6.5, 0.8, [[57, 64, 1.0]]);
     entryGlow(b, 6, 2.5, Z1 + 0.3, 10.4, 3.5, { d: 3 });   // r10b (owner: light under the banner at the main entrance): the storefront under the sign band, from opening day
     bed(b, 6, -2.9, 5.5, -1.0, 6.4, 1.1, 0.45, 0.15, 3); bed(b, 6, 8.2, 5.5, 9.9, 6.4, 1.1, 0.45, 0.15, 3);   // C47: flowers at the front edge
     bed(b, 6, 19.5, -13, 20.7, 6.5, 2.0, 0.55); bed(b, 6, -12, -20.2, 12, -19.1, 2.4, 0.55); bed(b, 6, 24.4, 29.7, 27.6, 30.4, 1.1, 0.4);   // C44: shrub rows in the east and rear buffers, a low bed at the monument
