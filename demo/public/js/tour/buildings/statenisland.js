@@ -52,8 +52,11 @@ export const config = {
   ground,
 };
 
+const RM = makeMaterials({ panel: '#dedbd2', trim: '#25272b', eifs: '#9a9c9c', accent: '#1f5bd1', nbr: '#9a9c9c', topY: 5.4 });
 export const materials = {
-  ...makeMaterials({ panel: '#dedbd2', trim: '#25272b', eifs: '#9a9c9c', accent: '#1f5bd1', nbr: '#9a9c9c', topY: 5.4 }),
+  ...RM,
+  // Q1 F1: retail's dark-glass gradient (0.25) on these panes raised the Tour flicker (G light 16.5 -> 19.2); 0.65 brings it back, A/B/C keep 0.25
+  r_glass: () => { const m = RM.r_glass(); m.userData.grad.value = 0.65; return m; },
   ...Object.fromEntries(['r_glassS', 'r_insideD', 'r_inside', 'r_rack', 'r_poster', 'r_posterO', 'r_black'].map((k) => [k, SS[k]])),
   r_tile: () => { const m = std('#ffffff', 0.7, 0); m.map = panelTex(); m.userData.color = '#ffffff'; return m; },   // the tower's pale panels
   r_lotN: () => { const m = std('#ffffff', 0.92, 0); m.map = lotTex(); m.userData.color = '#ffffff'; return m; },

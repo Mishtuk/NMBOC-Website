@@ -54,8 +54,11 @@ export const config = {
   ground: lawn,   // r6 ad-2 item 3: the retail clear-day lawn beyond the block (was a grey asphalt slab to the horizon)
 };
 
+const RM = makeMaterials({ panel: '#efece4', trim: '#c9a26a', eifs: '#efece4', accent: '#24515c', brick: '#9c5a48', nbr: '#d8d2c4', topY: 4.6 });
 export const materials = {
-  ...makeMaterials({ panel: '#efece4', trim: '#c9a26a', eifs: '#efece4', accent: '#24515c', brick: '#9c5a48', nbr: '#d8d2c4', topY: 4.6 }),
+  ...RM,
+  // Q1 F1: retail's dark-glass gradient (0.25) on these panes raised the Tour flicker (F light 39 -> 52); 0.65 brings it back, A/B/C keep 0.25
+  r_glass: () => { const m = RM.r_glass(); m.userData.grad.value = 0.65; return m; },
   ...Object.fromEntries(['r_glassS', 'r_insideD', 'r_facA', 'r_facB', 'r_facC', 'r_facD', 'r_roofN', 'r_black'].map((k) => [k, SS[k]])),
   r_bb: () => { const m = std('#f1efe8', 0.85, 0); m.map = bbMap(); m.bumpMap = bbBump(); m.bumpScale = 1.2; m.userData.color = '#f1efe8'; return m; },
   r_timber: plain('#b99c74', 0.75),
