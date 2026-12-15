@@ -36,9 +36,9 @@ test('R7: brand head has Request a bid and All projects; counts only as numerals
   }
 });
 
-test('R7: jobs tables read link, Status, Posted, Photos with th scope; state head says "Since YYYY"; foot row starts "All states"', () => {
+test('R7: jobs tables read link, Stage when posted, Posted, Photos with th scope; state head says "Since YYYY"; foot row starts "All states"', () => {
   const pages = [...models.brands, ...models.states].map((x) => read(x.path));
-  for (const h of pages) assert.match(h, /<thead><tr><th scope="col">(Town|Job)<\/th><th scope="col">Status<\/th><th scope="col">Posted<\/th><th scope="col">Photos<\/th><\/tr><\/thead>/);
+  for (const h of pages) assert.match(h, /<thead><tr><th scope="col">(Town|Job)<\/th><th scope="col">Stage when posted<\/th><th scope="col">Posted<\/th><th scope="col">Photos<\/th><\/tr><\/thead>/);
   for (const s of models.states) {
     const h = read(s.path);
     assert.match(h, /<dt>Posted<\/dt><dd class="word">Since \d{4}<\/dd>/);
@@ -60,7 +60,7 @@ test('R8: job rail 21rem, name and count stacked, no hyphen break, "rough-in" ke
 test('R9: "In 3D" sits in the grid (no offset bleed); order heading, sentence, still, caption, link', () => {
   for (const j of models.jobs.slice(0, 4)) {
     const h = read(j.path), sec = h.slice(h.indexOf('aria-labelledby="sp-3d"'), h.indexOf('</section>', h.indexOf('aria-labelledby="sp-3d"')));
-    assert.match(sec, /<div class="wrap sp-3d">\s*<h2 id="sp-3d">In 3D[\s\S]*<p class="sec-lede">[\s\S]*<figure class="sp-3d-fig">[\s\S]*<figcaption>(?:A typical retail store in 3D, not this building\.|This job in 3D, modelled from our job photos; sizes are estimates\.)<\/figcaption><\/figure>\s*<p class="sp-3d-go"><a class="arrow-link"/);
+    assert.match(sec.replace(/<\/?span class="nobr">|<\/?span>/g, ''), /<div class="wrap sp-3d">\s*<h2 id="sp-3d">In 3D[\s\S]*<p class="sec-lede">[\s\S]*<figure class="sp-3d-fig">[\s\S]*<figcaption>(?:A typical (?:anchor store|strip-center store|pad building) in 3D, not this building\.|This job in 3D, modelled from our job photos; sizes are estimates\.)<\/figcaption><\/figure>\s*<p class="sp-3d-go"><a class="arrow-link"/);
     assert.doesNotMatch(sec, /offset/);
   }
   assert.match(css, /\.sp-3d \{ display: grid;[^}]*grid-template-columns: minmax\(0, 30rem\); \}/);
@@ -74,4 +74,10 @@ test('R10: job "Related work" and state job cards are the shared job card with t
     assert.match(h, /<li class="jobcard"[^>]*>[\s\S]*?<p class="label"><time class="status" datetime="\d{4}-\d\d">[A-Z][a-z]{2} \d{4}<\/time>[\s\S]*?<h3><a href="\/projects\/[\w-]+\.html">[\s\S]*?<p class="pl-row"><span class="pl" role="img"/, p);
     assert.doesNotMatch(h, /sp-card/);
   }
+});
+
+test('CQ2-1: five-below brand page keeps the Staten Island post link without the short quote', () => {
+  const h = fs.readFileSync('public/brands/five-below.html', 'utf8');
+  assert.equal((h.match(/CyTLsP5Mf8r/g) || []).length, 1);
+  assert.doesNotMatch(h, /latest completion/);
 });

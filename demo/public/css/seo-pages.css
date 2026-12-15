@@ -47,7 +47,7 @@
 .bp-side .actions { margin: 0; }
 .bp-cap { margin: var(--s-4) 0 var(--s-2); color: var(--muted); white-space: normal; }
 .bp-cap:first-of-type { margin-top: var(--s-3); }
-.bp-quotes .sp-quote .label { margin: var(--s-1) 0 0; color: var(--muted); white-space: normal; }
+.bp-quotes .label { margin: var(--s-1) 0 0; color: var(--muted); white-space: normal; }
 .bp-quotes { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
 h3.label { white-space: normal; }   /* phase names wrap at 200% text instead of overflowing */
 

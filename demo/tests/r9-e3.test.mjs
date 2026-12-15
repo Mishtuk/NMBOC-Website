@@ -91,8 +91,13 @@ test('H2: news post pages: "More news" with Newer / Older, same-type links, no f
     if (m.photo) assert.equal(m.photo.slug, ownImage(rows.find((r) => r.path === m.path), media).slug, 'own picture only');
     if (m.photo?.square) assert.match(html, /<div class="offset-fig ni-sq"><div class="frame" style="--ratio:1\/1;/);
     if (m.photo && !m.photo.square) assert.doesNotMatch(html, /ni-sq/);
-    const same = rows.filter((r) => r.type === m.type && r.path !== m.path).slice(0, 3).filter((r) => r.path !== m.newer?.path && r.path !== m.older?.path);
-    for (const r of same) assert.ok(html.includes(`<li><a class="arrow-link" href="/${r.path}">`), `${m.path} -> ${r.path}`);
+    // CQ2-1: "More ... posts" = same type, same job first then nearest date, at most 3, never the Newer or Older link
+    const at = html.indexOf('<h3 class="ni-same">'), sameLinks = at < 0 ? [] : [...html.slice(at, html.indexOf('</ul>', at)).matchAll(/<li><a class="arrow-link" href="\/([^"]+)">/g)].map((x) => x[1]);
+    assert.ok(sameLinks.length <= 3, m.path);
+    for (const p of sameLinks) {
+      assert.equal(rows.find((r) => r.path === p)?.type, m.type, `${m.path} -> ${p}`);
+      assert.ok(p !== m.newer?.path && p !== m.older?.path && p !== m.path, `${m.path} -> ${p}`);
+    }
   }
   const sq = models.newsItems.filter((m) => m.photo?.square);
   assert.ok(sq.length >= 3, 'square graphics exist to test');
@@ -212,4 +217,10 @@ test('R2: a post marked graphic (logo or collage, stored cut) has no picture on 
     assert.ok(!news.includes(`/media/${n.image}-`) && !home.includes(`/media/${n.image}-`), `${n.title}: News and Home`);
   }
   assert.match(fs.readFileSync(path.join(PUBLIC, 'css', 'seo-pages.css'), 'utf8'), /\.ni-head \.offset-fig \{ margin-top: var\(--s-5\); \}/, 'a picture that stays never touches the header');
+});
+
+test('CQ2-1: posts about one job link each other (same job first, then nearest date)', () => {
+  const link = (from, to) => assert.ok(read(`news/${from}.html`).includes(`href="/news/${to}.html"`), `${from} -> ${to}`);
+  link('ross-project-in-somers-point-nj-may-8-2026', 'ross-project-in-somers-point-nj-may-27-2026');
+  link('new-ross-store-opens-in-lake-grove-ny', 'ross-project-in-lake-grove-ny');
 });

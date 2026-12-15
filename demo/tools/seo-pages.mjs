@@ -54,10 +54,10 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     const name = m.brand ? `${m.brand}, ${town}, ${st}` : `${kindName || 'Retail project'}, ${town}, ${st}`;
     const lead = m.brand ? `${m.brand} store project` : (kindName || 'Retail project');
     const title = `${lead}, ${town}, ${st} | NMBOC`;
-    const desc = `${name}: ${list.length} ${list.length === 1 ? 'photo' : 'photos'} from ${monthName(m.month)}, by NMBOC, a family-owned retail contractor in Ivyland, PA, for national brands.`;
+    const desc = `${name}: ${list.length} ${list.length === 1 ? 'photo' : 'photos'} from our project posts, by NMBOC, a family-owned retail contractor in Ivyland, PA, for national brands.`;
     const images = list.map((p) => bigVariant(p, root));
     jobModels.push({
-      kind: 'job', projectKind: m.kind || '', status: m.status || '', startPost: m.startPost || null, startQuote: m.startQuote || null, id: j.id, coverSlug: j.cover || null, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, client: m.client || null, brandSlug: m.brandSlug || null, town, state: st, storeType: j.storeType,
+      kind: 'job', projectKind: m.kind || '', status: m.status || '', startPost: m.startPost || null, startQuote: m.startQuote || null, scope: m.scope || null, id: j.id, coverSlug: j.cover || null, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, client: m.client || null, brandSlug: m.brandSlug || null, town, state: st, storeType: j.storeType,
       building: j.building, model: j.model || null, month: m.month, post: m.post, quote: m.quote, title, desc, photos: list, images,
       ogImage: images[0].path, lastmodFiles: ['data/job-meta.json', 'public/data/jobs.json'],
       trail: [{ name: 'Home', path: '' }, { name: 'Projects', path: 'projects.html' }, { name: name }],
@@ -119,10 +119,11 @@ export function newsItemModels(news, jobModels, root = PUBLIC) {
     const big = photo && bigVariant(photo, root);
     const job = n.job ? jobModels.find((j) => j.id === n.job) || null : null;
     const src = sourceOf(n.url), ref = (x) => (x ? { path: x.path, title: x.pageTitle } : null);
+    const mine = (x) => (n.job && x.job === n.job ? 0 : 1), near = (x) => Math.abs(Date.parse(x.date) - Date.parse(n.date));
     const base = `${n.text} From NMBOC's ${src} post of ${shortDate(n.date)}.`, desc = base.length + 52 <= 155 ? `${base} NMBOC builds retail stores from Ivyland, PA.` : base;
     return {
-      kind: 'newsitem', id: n.slug, slug: n.slug, path: n.path, name: n.pageTitle, pageTitle: n.pageTitle, date: n.date, type: n.type, text: n.text, url: n.url, source: src, job, photo, image: big,
-      newer: ref(rows[i - 1]), older: ref(rows[i + 1]), same: rows.filter((x) => x !== n && x.type === n.type).slice(0, 3).map(ref), title: `${n.pageTitle} | NMBOC`, desc,
+      kind: 'newsitem', see: n.see || null, id: n.slug, slug: n.slug, path: n.path, name: n.pageTitle, pageTitle: n.pageTitle, date: n.date, type: n.type, text: n.text, url: n.url, source: src, job, photo, image: big,
+      newer: ref(rows[i - 1]), older: ref(rows[i + 1]), same: rows.filter((x) => x !== n && x.type === n.type).sort((a, b) => mine(a) - mine(b) || near(a) - near(b)).slice(0, 5).map(ref), title: `${n.pageTitle} | NMBOC`, desc,
       ogImage: big ? big.path : DEFAULT_OG_IMAGE, images: big ? [big] : [], lastmodFiles: ['data/news.json'],
       trail: [{ name: 'Home', path: '' }, { name: 'News', path: 'news.html' }, { name: n.pageTitle }],
     };
@@ -239,13 +240,13 @@ export const jobCardList = (list, all) => {
 
 /** Compact facts block for a job page. Only facts the data states; an unknown one is left out, never guessed. */
 export const jobFacts = (j) => {   // r8 G12: Store, Town, Stage. The date is in the line above the title; the photo count is in the rail.
-  const rows = [['Store', j.brand], ['Town', j.town && j.state ? `${j.town}, ${j.state}` : ''], ['Stage', j.status]].filter(([, v]) => v);
+  const rows = [['Store', j.brand], ['Town', j.town && j.state ? `${j.town}, ${j.state}` : ''], ['Stage when posted', j.status]].filter(([, v]) => v);
   return rows.length ? `<dl class="facts job-facts">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="word">${esc(v)}</dd></div>`).join('')}</dl>` : '';
 };
 
 /** Service page a job belongs to, by its work kind; retail build-outs when the kind says nothing else. */
 export const serviceFor = (j) => /facility|maint|repair/i.test(j.projectKind || '') ? { path: 'facility-maintenance.html', name: 'Facility maintenance' }
-  : /commercial|office|warehouse/i.test(j.projectKind || '') ? { path: 'commercial-construction.html', name: 'Commercial construction' } : { path: 'retail-build-outs.html', name: 'Retail build-outs' };
+  : /commercial|office|warehouse/i.test(j.projectKind || '') ? { path: 'commercial-construction.html', name: 'Ground-up retail' } : { path: 'retail-build-outs.html', name: 'Retail build-outs' };
 /** Up to 3 other jobs: same brand first, then same state, then same stage, then the rest. Never the job itself, no duplicates. */
 export const relatedJobs = (j, jobs) => {
   const others = jobs.filter((x) => x.id !== j.id);
@@ -265,20 +266,25 @@ ${phaseGallery(j.photos, all.tour?.phases || [])}
   const more = relatedJobs(j, all.jobs), svc = serviceFor(j);
   const st = all.states.find((s) => s.abbr === j.state);
   const own = j.model;   // Sunnyside, Ocean City, Staten Island: the job's own as-built model (no phases), not the typical store
+  const posts = (all.newsItems || []).filter((n) => n.job?.id === j.id).sort((a, b) => b.date.localeCompare(a.date));
   const mb = `model-${String(own || j.building).toLowerCase()}-6`;
-  const still = { slug: mb, w: [480, 960, 1600], width: 1600, height: 1200, alt: own ? '3D model of this store as we handed it over' : `3D model of a typical ${String(j.storeType || 'store').toLowerCase()} at opening day` };
+  const still = { slug: mb, w: [480, 960, 1600], width: 1600, height: 1200, alt: own ? '3D model of this job, built from our job photos' : `3D model of a typical ${String(j.storeType || 'store').toLowerCase()} at opening day` };
   return `${head(j)}${splitHead(`${crumbs(j.trail)}
 <p class="label">${jobLine(j)}</p>
 <h1>${esc(j.name)}</h1>
 ${jobFacts(j)}
-<blockquote class="sp-quote"><p>${esc(`“${q(j.quote)}”`)}</p><p>${ext(j.post, 'From our post', j.name)}</p></blockquote>${j.startPost ? `
-<blockquote class="sp-quote"><p>${esc(`“${q(j.startQuote)}”`)}</p><p>${ext(j.startPost, 'From our start-of-job post', j.name)}</p></blockquote>` : ''}`, [j], j.name, j.slug)}
+${j.scope ? `<p>${esc(j.scope)}</p>` : ''}
+${wordCount(j.quote) < 4 ? `<p>${ext(j.post, 'From our post', j.name)}</p>` : `<blockquote class="sp-quote"><p>${esc(`“${q(j.quote)}”`)}</p><p>${ext(j.post, 'From our post', j.name)}</p></blockquote>`}${j.startPost ? `
+<blockquote class="sp-quote"><p>${esc(`“${q(j.startQuote)}”`)}</p><p>${ext(j.startPost, 'From our start-of-job post', j.name)}</p></blockquote>` : ''}${posts.length > 1 ? `
+<p class="label">Posts about this job</p><ul class="ni-pn">
+${posts.map((n) => `<li><time datetime="${esc(n.date)}">${esc(shortDate(n.date))}</time> <a class="arrow-link" href="/${esc(n.path)}">${esc(n.pageTitle)}</a></li>`).join('\n')}
+</ul>` : ''}`, [j], j.name, j.slug)}
 ${beforeAfter(j)}${sections}
 <section class="sec" aria-labelledby="sp-3d">
 <div class="wrap sp-3d">
-<h2 id="sp-3d">In 3D<span class="vh"> view of a store like ${esc(j.name)}</span></h2>
+<h2 id="sp-3d">In 3D<span class="vh">${own ? ` view of ${esc(j.name)}` : ` view of a typical store, on the page for ${esc(j.name)}`}</span></h2>
 <p class="sec-lede">${own ? 'See this store in 3D.' : 'Walk a 3D store from empty site to opening day.'}</p>
-<figure class="sp-3d-fig"><div class="frame" style="--ratio:4/3">${pic(still, '(min-width: 820px) 30rem, 100vw', still.alt)}</div><figcaption>${own ? 'This job in 3D, modelled from our job photos; sizes are estimates.' : 'A typical retail store in 3D, not this building.'}</figcaption></figure>
+<figure class="sp-3d-fig"><div class="frame" style="--ratio:4/3">${pic(still, '(min-width: 820px) 30rem, 100vw', still.alt)}</div><figcaption>${own ? 'This job in 3D, modelled from our job photos; sizes are estimates.' : `A typical ${esc(String(j.storeType || 'store').toLowerCase())} in 3D, not this building.`}</figcaption></figure>
 <p class="sp-3d-go"><a class="arrow-link" href="/tour.html?building=${esc(own || j.building)}${own ? '' : `&amp;phase=${lastPhase}`}">Open the virtual tour</a></p>
 </div>
 </section>
@@ -293,11 +299,11 @@ ${nextPair}
 ${foot}`;
 }
 
-/** r9 R7 (H13) jobs table: the link, Status, Posted, Photos (data-l names the column on phones, where rows stack). */
+/** r9 R7 (H13) jobs table: the link, Stage when posted, Posted, Photos (data-l names the column on phones, where rows stack). */
 const jobsTable = (list, first, link) => `<div class="sp-table-wrap"><table class="sp-table">
-<thead><tr><th scope="col">${first}</th><th scope="col">Status</th><th scope="col">Posted</th><th scope="col">Photos</th></tr></thead>
+<thead><tr><th scope="col">${first}</th><th scope="col">Stage when posted</th><th scope="col">Posted</th><th scope="col">Photos</th></tr></thead>
 <tbody>
-${list.map((j) => `<tr><th scope="row"><a href="/${esc(j.path)}">${link(j)}</a></th><td class="status" data-l="Status">${esc(j.status || '')}</td><td class="status" data-l="Posted">${esc(monthName(j.month))}</td><td data-l="Photos">${j.photos.length}</td></tr>`).join('\n')}
+${list.map((j) => `<tr><th scope="row"><a href="/${esc(j.path)}">${link(j)}</a></th><td class="status" data-l="Stage when posted">${esc(j.status || '')}</td><td class="status" data-l="Posted">${esc(monthName(j.month))}</td><td data-l="Photos">${j.photos.length}</td></tr>`).join('\n')}
 </tbody></table></div>`;
 
 export function renderStatePage(s, all) {
@@ -317,6 +323,7 @@ export function renderStatePage(s, all) {
 <div class="wrap">
 <h2 id="st-log">Jobs in ${esc(s.name)}</h2>
 ${jobsTable(sorted, 'Job', (j) => esc(j.name))}
+<p>Jobs with photos on this site, not a full count. We work nationwide, with crews based in Eastern Pennsylvania, New Jersey, Maryland and Delaware.</p>
 </div>
 </section>
 <section class="sec tint" aria-labelledby="st-photos">
@@ -375,7 +382,7 @@ const wordCount = (s) => String(s).trim().split(/\s+/).length;
 export function renderBrandPage(b, all) {
   const br = b.brand, jobs = b.jobs;
   const quotes = jobs.filter((j) => j.quote && wordCount(j.quote) <= 20).slice(0, 3);
-  const others = all.brands.filter((x) => x !== b).slice(0, 6);
+  const i = all.brands.indexOf(b), others = [...all.brands.slice(i + 1), ...all.brands.slice(0, i)].slice(0, 6);
   const visit = /^https:\/\//.test(br.url || '') ? `<div class="wrap"><p class="bp-visit"><a href="${esc(br.url)}" target="_blank" rel="noopener noreferrer">Visit the ${esc(br.name)} website<span class="vh"> (opens in a new tab)</span></a></p></div>` : '';   // r9 R7: a plain link at the end of the page, not a head button
   const photoCount = jobs.reduce((n, j) => n + j.photos.length, 0) + b.extras.length;
   const fewExtras = b.extras.length > 0 && b.extras.length < 3;   // fewer than 3 loose photos join the photo section as its last group, no section of their own
@@ -418,7 +425,7 @@ ${quotes.length ? `<section class="sec" aria-labelledby="bp-posts">
 <div class="wrap">
 <h2 id="bp-posts">From our ${esc(br.name)} posts</h2>
 <ul class="bp-quotes">
-${quotes.map((j) => `<li><blockquote class="sp-quote"><p>${esc(`“${q(j.quote)}”`)}</p><p class="label">${esc(j.name)} · ${esc(monthName(j.month))}</p><p>${ext(j.post, 'See the post', j.name)}</p></blockquote></li>`).join('\n')}
+${quotes.map((j) => wordCount(j.quote) < 4 ? `<li><p class="label">${esc(j.name)} · ${esc(monthName(j.month))}</p><p>${ext(j.post, 'See the post', j.name)}</p></li>` : `<li><blockquote class="sp-quote"><p>${esc(`“${q(j.quote)}”`)}</p><p class="label">${esc(j.name)} · ${esc(monthName(j.month))}</p><p>${ext(j.post, 'See the post', j.name)}</p></blockquote></li>`).join('\n')}
 </ul>
 </div>
 </section>` : ''}
@@ -478,6 +485,7 @@ export function renderNewsPage(n, all) {
   const projSec = cards.length ? `<section class="sec n-sec" aria-labelledby="n-proj" data-news-sec>
 <div class="wrap">
 <h2 id="n-proj">Project updates</h2>
+<p class="sec-lede">Updates with photos. Shorter project notes are listed by month under More news.</p>
 ${cards.length ? `<ul class="ncards">
 ${cards.join('\n')}
 </ul>` : ''}${more ? `
@@ -513,14 +521,16 @@ export function renderNewsItemPage(m, all = null) {
 <p class="label"><time datetime="${esc(m.date)}">${esc(shortDate(m.date))}</time> ${SEP} ${esc(NEWS_TAG[m.type])}</p>
 <h1>${esc(m.pageTitle)}</h1>
 <p class="lede">${esc(m.text)}</p>
-<p>${ext(m.url, `View the original post on ${m.source}`, m.pageTitle)}</p>`;
+<p>${ext(m.url, `View the original post on ${m.source}`, m.pageTitle)}</p>${m.type === 'hiring' ? `
+<p>This opening was posted on ${esc(shortDate(m.date))}. The roles open now are listed on our Careers page.</p>` : ''}${m.see && /^\/[a-z0-9]/.test(m.see.href) ? `
+<p><a class="arrow-link" href="${esc(m.see.href)}">${esc(m.see.text)}</a></p>` : ''}`;
   let job = '';
   if (m.job && all) {
     const row = jobLogData(all).rows.find((r) => r.id === m.job.id);
     const card = row ? jobCard(row, { root: all.root || PUBLIC, by: new Map(loadMedia(all.root || PUBLIC).map((e) => [e.slug, e])), jobs: readPublic('jobs.json'), avoid: ph?.slug }) : '';   // never the post's own picture twice
     if (card) job = `<section class="sec" aria-labelledby="ni-job">
 <div class="wrap">
-<h2 id="ni-job">See this job<span class="vh"> at ${esc(m.job.name)}</span></h2>
+<h2 id="ni-job">See this job<span class="vh"> at ${esc(m.job.name)}, from the ${esc(shortDate(m.date))} post</span></h2>
 <ul class="jobcards ni-job">${card}</ul>
 </div>
 </section>
@@ -528,7 +538,7 @@ export function renderNewsItemPage(m, all = null) {
   } else if (m.job) job = `<p class="wrap sp-links"><a class="arrow-link" href="/${esc(m.job.path)}">See this job: ${esc(m.job.name)}</a></p>\n`;
   const nav = [['Newer', m.newer], ['Older', m.older]].filter(([, x]) => x)
     .map(([k, x]) => `<li><span class="label">${k}</span> <a class="arrow-link" href="/${esc(x.path)}">${esc(x.title)}</a></li>`).join('\n');
-  const same = (m.same || []).filter((x) => x.path !== m.newer?.path && x.path !== m.older?.path);
+  const same = (m.same || []).filter((x) => x.path !== m.newer?.path && x.path !== m.older?.path).slice(0, 3);
   return `${head(m)}<div class="wrap g12 offset offset--r offset--wide sp-head sp-hero ni-head sig">
 <div class="offset-text">
 ${text}
