@@ -1300,11 +1300,11 @@ export function* buildG(b) {
     strip(bord, Math.min(xo, xb), FZ2 - 2, Math.max(xo, xb), FZ2 + 2);
     strip(bord, a0, FZ2 - 2, a1, FZ2 - 1.7); strip(bord, a0, FZ2 + 1.7, a1, FZ2 + 2);
   }
-  b.cyl({ p, m: 'r_stone' }, 1.2, PT - 0.14, FX, 0.08, FZ2, 'y', 16);                         // planter: grey block, 2.4 m across, 0.6 m tall
+  b.cyl({ p, m: 'r_conc', a: 'drop' }, 1.2, PT - 0.14, FX, 0.08, FZ2, 'y', 16);               // planter: light-grey block face (no grey coursed key on D, so plain concrete; 'drop' shares the yard store's group, no extra draw call), 2.4 m across, 0.6 m tall
   b.cyl({ p, m: 'r_trim', e: false, s: false, a: 'drop' }, 1.26, 0.06, FX, PT - 0.06, FZ2, 'y', 16);   // charcoal cap, 6 cm overhang
-  for (let i = 0; i < 7; i++) {   // dense rounded shrubs filling the planter
+  for (let i = 0; i < 7; i++) {   // cut-back perennials, dormant: low flattened clumps, straw and tan, two dark evergreens on the far side from the lot
     const a = (i / 7) * Math.PI * 2 + 0.3, sx = FX + 0.65 * Math.cos(a), sz = FZ2 + 0.65 * Math.sin(a);
-    lump(SHRUB, sx, PT + 0.22, sz, 0.42 + tr() * 0.06, 0.3 + tr() * 0.06, [FX, PT + 0.1, FZ2], 1.2, i % 2 ? '#3f6630' : '#4a5f33');
+    lump(SHRUB, sx, PT + 0.16, sz, 0.42 + tr() * 0.06, 0.22 + tr() * 0.05, [FX, PT + 0.1, FZ2], 1.2, i === 1 || i === 3 ? '#34492a' : i % 2 ? '#917856' : '#7a6442');
   }
   b.cyl({ p, m: 'r_white', e: false }, 0.09, FH - 0.6, FX, 0.6, FZ2, 'y', 8, 0.045);   // white pole, 0.18 m tapering to 0.09 m
   b.ico({ p, m: 'r_yel2', s: false, e: false }, 0.11, FX, FH + 0.1, FZ2, 1);   // gold ball, 0.22 m (r_yel2: shared with the dock stripes and the retail builds, so left as it was)
