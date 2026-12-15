@@ -216,7 +216,7 @@ export function starXY(W = 410, H = (512 * 7) / 13) {
   return out;
 }
 
-const CELL = [0, 0, 1024, 512];   // the whole cell; a rect is [x, y, w, h] in px from the cell's top left (rectangles per sign: docs/review/3d/atlas.md)
+const CELL = [0, 0, 1024, 512], MID = [80, 0, 864, 512];   // CELL: the whole cell; MID: the cell without its 80 px side strips, where the plates live; a rect is [x, y, w, h] in px from the cell's top left (rectangles per sign: docs/review/3d/atlas.md)
 
 /** A logo-texture plane facing +z before ry; cell 0 logo, 1 wordmark, 2 monument, 3 flag; flip mirrors u (a flag's reverse).
  *  rect: the part of the cell the plane shows (default the whole cell; the plane's w x h are then that part's world size). */
@@ -270,6 +270,13 @@ function logoTexture() {
     ctx[k ? 'lineTo' : 'moveTo'](sx + r * Math.sin(a), 1536 + sy - r * Math.cos(a));
   }
   ctx.fill();
+  // visitor plates (cell 0 left strip, atlas.md): white, a thin black border, four lines of text mass (no letters, D24)
+  for (const [y, lines] of [[8, [56, 26, 58, 36]], [124, [54, 24, 56, 34]]]) {
+    ctx.fillStyle = '#e6e6e2'; ctx.fillRect(4, y, 72, 108);
+    ctx.strokeStyle = '#1d1f22'; ctx.lineWidth = 2.5; ctx.strokeRect(7, y + 3, 66, 102);
+    ctx.fillStyle = '#1d1f22';
+    lines.forEach((w, i) => ctx.fillRect(40 - w / 2, y + 15 + i * 22, w, 11));
+  }
   logoTex = new THREE.CanvasTexture(c);
   logoTex.colorSpace = THREE.SRGBColorSpace;
   logoTex.anisotropy = 8;
@@ -279,6 +286,15 @@ function logoTexture() {
     img.src = `/media/brand/${n}.svg`;
   }
   return logoTex;
+}
+
+/** A sign on a galvanised post at (x, z), its plate facing +z turned by ry: post and plate back are kit pieces (shadows),
+ *  the plate face is returned as a logo-atlas plane (cell 0 rect, 0.30 x 0.45 m) for the caller's decal list. */
+function signPost(b, p, x, z, ry, rect) {
+  const fx = Math.sin(ry), fz = Math.cos(ry);
+  b.box({ p, m: 'r_duct', e: false, a: 'drop' }, 0.06, 2.2, 0.06, x, 0, z, ry);                                  // galvanised post, 6 cm, 2.2 m
+  b.box({ p, m: 'r_duct', e: false, a: 'drop' }, 0.3, 0.45, 0.05, x + fx * 0.055, 1.73, z + fz * 0.055, ry);      // aluminium plate 5 cm (thin-things rule) touching the post, top 2.18 m
+  return plane(0.3, 0.45, x + fx * 0.1, 1.955, z + fz * 0.1, ry, 0, false, 1, 1, rect);   // face 2 cm proud of the plate (standing depth rule)
 }
 
 // ---------- Christmas decorations (season 'christmas', D26) ----------
@@ -543,7 +559,8 @@ export const build = (b) => drain(buildG(b));
 /** build() a section (a car, a tree) per step: Stage.warm runs it in tasks of about 40 ms. */
 export function* buildG(b) {
   const p = 0;   // shown in every phase (as built)
-  const r = rng(11), tr = rng(77);
+  const r = rng(11), tr0 = rng(77);
+  let trSrc = tr0; const tr = () => trSrc();   // the saplings swap in their own stream (see there)
   // the kit's own pieces (cars, rooftop units, light poles) ask for palette keys: map them to this building's materials
   b.remap = { trim: 'r_trim', rim: 'r_rim', steel: 'r_steel', line: 'r_dark', concrete: 'r_conc', light: 'r_lamp', car: 'r_car', blob: 'r_blob', ao: 'r_ao', tint: 'r_tintg', wall: 'r_white', duct: 'r_duct', glass: 'r_glass', stone: 'r_stone' };
   b.rcars = true;   // C52 step 1: the retail car spec (as A-C), kinds sedan3 / sedan3b below
@@ -749,7 +766,7 @@ export function* buildG(b) {
   }
   b.box({ p, m: 'r_dark' }, 3.12, 1.52, 0.08, -0.2, 4.44, bz0 - 0.04);   // sign frame, then the 3.0 x 1.4 m panel with the NMBOC mark, over the two middle docks
   b.box({ p, m: 'r_white' }, 3.0, 1.4, 0.1, -0.2, 4.5, bz0 - 0.05);
-  decal(2.5, 1.37, -0.2, 5.2, bz0 - 0.11, Math.PI, 0);
+  decal(2.5 * 864 / 1024, 1.37, -0.2, 5.2, bz0 - 0.11, Math.PI, 0, MID);
 
   yield;
   // roof equipment at the spec's positions: 15 packaged units (warm grey, one condenser fan; four turned along z), round
@@ -983,7 +1000,7 @@ export function* buildG(b) {
     for (const lz of [-1, 3]) at(AL, 2.44, 2.5, 0.05, lz, 0.95);
     for (const y of [1.75, 2.6]) at(AL, 2.2, 0.05, 0.03, 3.51, y);
     at({ m: 'r_trim', e: false, s: false }, 2.24, 1.3, 0.05, -2.15, 0.75);
-    for (const sd of [-1, 1]) decal(3.6, 1.8, x + s * 1 + c * sd * 1.22, 2.3, z + c * 1 - s * sd * 1.22, ry + sd * Math.PI / 2, 1);
+    for (const sd of [-1, 1]) decal(3.6 * 864 / 1024, 1.8, x + s * 1 + c * sd * 1.22, 2.3, z + c * 1 - s * sd * 1.22, ry + sd * Math.PI / 2, 1, MID);
   };
   const van = (x, z, ry) => {
     const c = Math.cos(ry), s = Math.sin(ry);
@@ -1114,6 +1131,7 @@ export function* buildG(b) {
     twigCards(x, 0.62 * H, z, 0.4 * H, 0.33 * H, cards, k * 1.0);
   };
   yield; bigTree(-43, 14, 6.5); yield; bigTree(-20.7, 20.5, 6, '#465f31'); yield; bigTree(22, 20.5, 6, '#536a35'); yield;   // r10 owner: smaller trees, at the roof line (were 15 to 17 m), each on its own lawn: one stood in the lot's stalls, one on its kerb, one over the west walk
+  trSrc = rng(78);   // saplings on their own stream: the list can change without moving any later tree, figure or car
   const young = (x, z) => {
     seg([x, 0, z], [x, 2.2, z], 0.05, 0.035, 'r_birch');   // staked sapling: a trunk and four or five tapered whips, each ending in a small tuft of leaves
     const n = 4 + (tr() < 0.5 ? 1 : 0), a0 = tr() * 6.2832, cen = [x, 3.3, z];
@@ -1128,13 +1146,14 @@ export function* buildG(b) {
       const rh = 0.3 + tr() * 0.14; lump(LEAF, x + (q[0] - x) * 0.7, q[1] - 0.3, z + (q[2] - z) * 0.7, rh, rh * 1.15, cen, 1.3, '#5b7438', true);
     }
     lump(LEAF, x, 3.0, z, 0.48, 0.62, cen, 1.3, '#5b7438', true); lump(LEAF, x, 3.75, z, 0.36, 0.5, cen, 1.3, '#5b7438', true);   // an upright young crown
-    b.cyl({ p, m: 'r_mulchL', e: false, s: false, a: 'fade' }, 0.6, 0.04, x, 0, z, 'y', 12);   // a ring of brown mulch (was near-black and read as a dot from above)
-    for (const d of [-0.5, 0.5]) b.cyl({ p, m: 'r_wood', e: false, s: false, fine: true }, 0.03, 1.6, x + d, 0, z, 'y', 5);
+    b.cyl({ p, m: 'r_mulchL', e: false, s: false, a: 'fade' }, 0.6, 0.04, x, 0, z, 'y', 8);   // a ring of brown mulch (was near-black and read as a dot from above)
+    for (const d of [-0.5, 0.5]) b.cyl({ p, m: 'r_wood', e: false, s: false, fine: true }, 0.03, 1.6, x + d, 0, z, 'y', 4);
     b.box({ p, m: 'r_white', e: false, s: false, fine: true }, 1.0, 0.04, 0.03, x, 1.3, z);   // the tie between the stakes
   };
-  [-30, -18, -6, 8, 20, 32, 44, 56].forEach((x, i) => young(x, i % 2 ? 52 : 48.5));
-  for (const z of [-19, -10, -1, 8, 17]) young(65, z);
+  for (const [x, z] of [[4.2, 45.5], [8, 52.8], [15.1, 48.1], [17.6, 53.1], [20.9, 52.8], [24.6, 45.3], [28.1, 50.9], [34.1, 52.9], [36.5, 47.1], [43.3, 45.8], [46.6, 52.9]]) young(x, z);   // the aerial's staked saplings (none west of the walk)
+  for (const z of [19.8, 8.4, 0.7, -7.5, -23.4]) young(65, z);
   young(56.5, 41); young(61, 47.5);
+  trSrc = tr0; for (let i = 0; i < 1102; i++) tr0();   // skip the 1102 draws the earlier sapling list took, so later pieces stay as tuned
   yield;
   // r9 M26: a spruce is a stack of drooping bough skirts, not three cones: each tier a fan from the stem out to a jagged rim (long boughs
   // and short ones in turn, the long ones hanging lower), smooth-shaded, dark at the stem and under the tier above, lighter at the tips,
@@ -1300,6 +1319,10 @@ export function* buildG(b) {
     strip(bord, Math.min(xo, xb), FZ2 - 2, Math.max(xo, xb), FZ2 + 2);
     strip(bord, a0, FZ2 - 2, a1, FZ2 - 1.7); strip(bord, a0, FZ2 + 1.7, a1, FZ2 + 2);
   }
+  // plaza furniture (owner photos 1615-1619; benches stay out, open G2 item): a generic black receptacle west of the walk head and two visitor plates facing the lot
+  const blk = { p, m: 'r_dark', e: false, a: 'drop' };
+  b.cyl(blk, 0.225, 0.2, FX - 2.1, 0, SZ + 0.35, 'y', 8, 0.12).cyl(blk, 0.05, 0.62, FX - 2.1, 0.2, SZ + 0.35, 'y', 4).cyl(blk, 0.085, 0.23, FX - 2.1, 0.82, SZ + 0.35, 'y', 6, 0.07);   // receptacle at the walk head, 1.05 m
+  decals.push(signPost(b, p, FX + 2.4, SZ + 0.5, Math.PI, [4, 8, 72, 108]), signPost(b, p, FX - 7, SZ + 2.5, Math.PI, [4, 124, 72, 108]));
   b.cyl({ p, m: 'r_conc', a: 'drop' }, 1.2, PT - 0.14, FX, 0.08, FZ2, 'y', 16);               // planter: light-grey block face (no grey coursed key on D, so plain concrete; 'drop' shares the yard store's group, no extra draw call), 2.4 m across, 0.6 m tall
   b.cyl({ p, m: 'r_trim', e: false, s: false, a: 'drop' }, 1.26, 0.06, FX, PT - 0.06, FZ2, 'y', 16);   // charcoal cap, 6 cm overhang
   for (let i = 0; i < 7; i++) {   // cut-back perennials, dormant: low flattened clumps, straw and tan, two dark evergreens on the far side from the lot

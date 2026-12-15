@@ -27,10 +27,10 @@ const EXPECT = {
   'C photo=true fine=false': '714408f9097098f6',
   'C photo=false fine=true': 'a711303491a99d7d',
   'C photo=false fine=false': 'f7b82cca0113ef09',
-  'D photo=true fine=true': '9b24ad1eab67a375',
-  'D photo=true fine=false': 'd37e68c4dd813f57',
-  'D photo=false fine=true': '9b24ad1eab67a375',
-  'D photo=false fine=false': 'd37e68c4dd813f57',
+  'D photo=true fine=true': 'd72cf6d55539bba1',
+  'D photo=true fine=false': '4d4162d596b0aa91',
+  'D photo=false fine=true': 'd72cf6d55539bba1',
+  'D photo=false fine=false': '4d4162d596b0aa91',
   'E photo=true fine=true': '306a1d737453105a',
   'E photo=true fine=false': 'cb6f3dbe578e7744',
   'E photo=false fine=true': '306a1d737453105a',
@@ -140,14 +140,14 @@ test('D finish wrapper, outside the season: logo decals only, an empty Christmas
   assert.equal(slot.visible, false);
   assert.equal(slot.children.length, 0);
   assert.equal(typeof slot.userData.build, 'function');
-  assert.equal(hashObj(host), 'd1253eba2f6f2499');
+  assert.equal(hashObj(host), 'f845f328bbba1b70');
 });
 test('D finish wrapper, loaded in the season: decorations built in the slot, identical to the old christmas()', () => {
   const { host, slot } = buildD('christmas');
   assert.equal(slot.visible, true);
   assert.equal(slot.userData.build ?? null, null);
   assert.equal(hashObj(slot), '166a0eeb6fe33861');
-  assert.equal(hashObj(host), 'd95849eea1233ab5');   // O4: the pole and flag at the plaza; plus the decorations (O10: the light cone; O11: the display)
+  assert.equal(hashObj(host), '84036e0f2af4afb3');   // O4: the pole and flag at the plaza; plus the decorations (O10: the light cone; O11: the display)
 });
 test('D Christmas hook (Stage.growSeason): the group it returns hashes like the old christmas(), built in several steps', () => {
   const { slot } = buildD('');
