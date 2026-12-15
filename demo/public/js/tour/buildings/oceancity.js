@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { rng } from './common.js';
 import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, footRect, person, entryGlow, ground as lawn } from './retail.js';
 import { materials as SS } from './sunnyside.js';
-import { std } from '../real.js';
+import { std, drain } from '../real.js';
 
 const lazy = (f) => { let v; return () => (v ||= f()); };
 const canvasTex = (S, draw, rep, srgb = true) => {
@@ -89,7 +89,7 @@ function gable(b, o, w, d, h, x, y, z, idx = false) {
  *  one east-west street each, with a row of lots on the sides in `faces` (1: the row whose fronts look +z) in the blocks `only` (indices;
  *  all when unset); eye: the orbit target (houses within `low` of it stay two storeys, under the camera's ring; none beyond `far`).
  *  Materials by name from the caller's table: r_shingle, r_white, r_glass, r_conc, r_cast, r_asphR, the sidings and the door paints. */
-export function town(b, p, r, { sides, doors, cross, blocks, streets, eye, far = 138, low = 48, tall = 0.35, zs = [-16, 300], roofs = ['r_shingle'] }) {
+export function* townG(b, p, r, { sides, doors, cross, blocks, streets, eye, far = 138, low = 48, tall = 0.35, zs = [-16, 300], roofs = ['r_shingle'] }) {
   const o = (m, x = {}) => ({ p, m, e: false, s: false, ...x }), W = o('r_white'), G = o('r_glass'), C = o('r_conc'), ASPH = o('r_asphR');
   /** One house: siding, a shingle gable, windows that run right through it so every side has them (one box serves two walls), and on its
    *  street side (face 1 looks +z) a door in a white casing, now and then a porch, a front walk, and a concrete drive down to the kerb at zk. */
@@ -120,7 +120,9 @@ export function town(b, p, r, { sides, doors, cross, blocks, streets, eye, far =
   for (const [zc, w, faces = [-1, 1], only, noRoad] of streets) {
     const bl = only ? only.map((i) => blocks[i]) : blocks;
     if (!noRoad) for (const [x0, x1] of only ? bl : [[-705.5, 705.5]]) b.box(ASPH, x1 - x0 + 11, 0.04, w, (x0 + x1) / 2, 0, zc);
+    yield;   // a slice per street and per block row (D201): the rng draws keep their order
     for (const face of faces) for (const [x0, x1] of bl) {
+      yield;
       b.box(C, x1 - x0 + 3, 0.15, 1.5, (x0 + x1) / 2, 0, zc - face * (w / 2 + 0.75));                                   // sidewalk and kerb
       b.box(o('r_cast'), x1 - x0 + 3, 0.18, 0.2, (x0 + x1) / 2, 0, zc - face * (w / 2 + 0.1));
       const n = Math.max(1, Math.floor((x1 - x0) / 13.1)), pitch = (x1 - x0) / n, z = zc - face * (w / 2 + 10.5);
@@ -133,7 +135,8 @@ export function town(b, p, r, { sides, doors, cross, blocks, streets, eye, far =
   }
 }
 
-export function build(b) {
+export const build = (b) => drain(buildG(b));
+export function* buildG(b) {
   const p = 0, r = rng(29);
   b.remap = { ...REMAP, wall: 'r_white', glass: 'r_glass' };
   for (const k of KEEP_UV) b.keepUV.add(k);
@@ -257,7 +260,7 @@ export function build(b) {
   }
   // Blocks between the cross streets; three streets run east-west behind the avenue and two beyond it, a row of lots along each side of every one.
   const BLK = [[-176, -137.5], [-126.5, -47.5], [-36.5, 42.5], [53.5, 132.5], [143.5, 180]];
-  town(b, p, r, { sides: ['r_sideA', 'r_sideB', 'r_sideC', 'r_bb'], doors: [o('r_timber'), o('r_black', S), o('r_steel', S), o('r_conc', S)],
+  yield* townG(b, p, r, { sides: ['r_sideA', 'r_sideB', 'r_sideC', 'r_bb'], doors: [o('r_timber'), o('r_black', S), o('r_steel', S), o('r_conc', S)],
     cross: [-132, -42, 48, 138], blocks: BLK, streets: [[-144.5, 8], [-93.5, 8], [-42.5, 8], [58.4, 8], [109.4, 8]], eye: [-1.5, -5],
     roofs: ['r_shingle', 'r_asphL', 'r_roofN'] });   // RE-M3: three roof tones from keys F draws anyway (a dark window reveal quad was tried: 5 cm shimmered, blink +10 %)
   b.box(o('r_asphL', S), 79, 0.04, 3.6, 3, 0, -20.4);                                      // the service alley behind the avenue's shops

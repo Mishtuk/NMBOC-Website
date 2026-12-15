@@ -8,8 +8,8 @@ import * as THREE from 'three';
 import { rng } from './common.js';
 import { REMAP, KEEP_UV, RIG, FOG, makeMaterials, foot, footRect, person, shrub, entryGlow, ground } from './retail.js';
 import { materials as SS } from './sunnyside.js';
-import { town } from './oceancity.js';
-import { asphaltTex, std } from '../real.js';
+import { townG } from './oceancity.js';
+import { asphaltTex, std, drain } from '../real.js';
 
 const lazy = (f) => { let v; return () => (v ||= f()); };
 const canvasTex = (S, draw, rw, rh = rw) => {
@@ -71,7 +71,8 @@ export const materials = {
   r_shingle: plain('#55524e', 0.95),
 };
 
-export function build(b) {
+export const build = (b) => drain(buildG(b));
+export function* buildG(b) {
   const p = 0, r = rng(31);
   b.remap = { ...REMAP, wall: 'r_white', glass: 'r_glass' };
   for (const k of KEEP_UV) b.keepUV.add(k);
@@ -216,7 +217,7 @@ export function build(b) {
 
   // ===== houses and trees round about (no signs). r9 M36: the houses stand on lots along streets (they were blank boxes dropped on the
   // grass): a row facing the road in front, streets behind the store and beyond, and the blocks to either side past the cross streets =====
-  town(b, p, r, { sides: ['r_side', 'r_side2', 'r_side3', 'r_white'], doors: [o('r_coping', S), o('r_stake', S), o('r_steel', S), o('r_mulch', S)],
+  yield* townG(b, p, r, { sides: ['r_side', 'r_side2', 'r_side3', 'r_white'], doors: [o('r_coping', S), o('r_stake', S), o('r_steel', S), o('r_mulch', S)],
     cross: [-80, 80], blocks: [[-166, -85.5], [-74.5, 74.5], [85.5, 166]], eye: [0, -2], far: 160, tall: 0, zs: [-14, 290],
     streets: [[LZ1 + 6.5, 11, [-1], null, true], [LZ1 + 6.5, 11, [1], [0, 2], true], [-13, 8, [-1, 1], [0, 2]], [-80, 8], [113, 8], [-138, 8, [-1]]],
     roofs: ['r_shingle', 'r_mulch', 'r_trim'] });   // RE-M3: three roof tones from keys G draws anyway, unshadowed like the town (grey, dark brown, charcoal)

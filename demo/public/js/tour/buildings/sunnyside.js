@@ -218,6 +218,7 @@ export function* buildG(b) {
   entryGlow(b, p, EC, 0.27, gw, SF - 0.1, { d: 3.4, m: 0.6, lamps: 4, lz: 0.2 });          // r10b (owner: light under the banner at the main entrance): downlights under the ledge
   foot(b, p, E0, 0.75, E1, 0.75, 0, 1, 1.2);
 
+  yield;   // D201: a slice before the roofs, before the city and per city block (E's first task was 114 ms at x4)
   // ===== roofs (r9 M20: the neighbours' roofs were blank grey planes, a third of the default frame) =====
   const rr = rng(91), ROOF3 = [[1, 0.97, 0.92], [0.9, 0.875, 0.83], [0.8, 0.78, 0.745]];   // linear multipliers, as the old greys
   /** A real flat roof on a w x d box whose walls stop at `deck`: a 0.6 m parapet in the wall material under a pale coping (it casts a shadow line),
@@ -282,6 +283,7 @@ export function* buildG(b) {
   b.box(o('r_black', S), AX1 - AX0, 0.5, 0.25, (AX0 + AX1) / 2, 3.6, 0.12);
   foot(b, p, AX0, 0.2, AX1, 0.2, 0, 1, 1.2);
 
+  yield;
   // ===== the city (r9 M7): a street grid of whole blocks, not loose slabs on a lawn =====
   // Streets every 142 m east-west (12 m wide; the store's side street is one) and every 89.5 m north-south (13 m; the store's street is one).
   // One asphalt base under everything; each block is a kerb-high concrete pad (its sidewalks and yards) carrying two rows of buildings back
@@ -318,6 +320,7 @@ export function* buildG(b) {
     }
   };
   for (let i = 0; i < XS.length - 1; i++) for (let j = 0; j < ZS.length - 1; j++) {
+    yield;
     const x0 = XS[i] + 6, x1 = XS[i + 1] - 6, z0 = ZS[j] + hw(ZS[j]), z1 = ZS[j + 1] - hw(ZS[j + 1]), mid = (z0 + z1) / 2;
     b.box(o('r_conc', S), x1 - x0, 0.15, z1 - z0, (x0 + x1) / 2, 0, mid);                                                      // the block's pad: sidewalks and yards
     if (i === 2 && j === 3) { row(-65, 57, z0 + 4, -48.5, 3); continue; }                                                    // the store's own block: only the row on the street behind
