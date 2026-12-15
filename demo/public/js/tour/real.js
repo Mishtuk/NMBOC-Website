@@ -531,13 +531,16 @@ function* sky(renderer, sunDir, dark = false, clear = false) {
     const layer = cv(W, H), lx = layer.getContext('2d');
     let lo = H, hi = 0;   // rows the clouds reach
     for (let i = 0; i < 24; i++) {   // r10: fewer and a little higher (was 70 from 4 degrees up: the low sky read white, not blue); O25: 24 smaller, crisper puffs (was 34)
-      const el = 7 + Math.pow(rand(), 1.3) * 30, cx = rand() * W, cy = H * (0.5 - el / 180), sc = (0.5 + rand()) * (1.2 - el / 60) * K * 0.75;
+      // D207: from 14 deg up (was 7: one big low puff filled eye-level views to the roofline; the clear-day photos are cloudless low
+      // down); puffs below 28 deg shrink, flatten and fade toward 14 deg (lowK 0 -> 1), so the band above the horizon stays blue
+      const el = 14 + Math.pow(rand(), 1.3) * 30, cx = rand() * W, cy = H * (0.5 - el / 180), lowK = Math.min(1, (el - 14) / 14);
+      const sc = (0.5 + rand()) * (1.2 - el / 60) * K * 0.75 * (0.45 + 0.55 * lowK), fy = 0.6 + 0.4 * lowK, fa = 0.45 + 0.55 * lowK;
       for (let j = 0; j < 7; j++) {
         const dx = (rand() - 0.5) * 220 * sc, dy = -rand() * 30 * sc, r = (26 + rand() * 34) * sc;
         lo = Math.max(0, Math.min(lo, cy + dy - r)); hi = Math.min(H, Math.max(hi, cy + dy + r));
         for (const ox of [-W, 0, W]) {
-          lx.globalAlpha = 0.5; lx.fillStyle = '#c3cfdc'; lx.beginPath(); lx.ellipse(cx + dx + ox, cy + dy + r * 0.25, r * 1.5, r * 0.55, 0, 0, Math.PI * 2); lx.fill();
-          lx.globalAlpha = 0.75; lx.fillStyle = '#fbfcfd'; lx.beginPath(); lx.ellipse(cx + dx + ox, cy + dy - r * 0.2, r * 1.3, r * 0.75, 0, 0, Math.PI * 2); lx.fill();
+          lx.globalAlpha = 0.5 * fa; lx.fillStyle = '#c3cfdc'; lx.beginPath(); lx.ellipse(cx + dx + ox, cy + dy + r * 0.25 * fy, r * 1.5, r * 0.55 * fy, 0, 0, Math.PI * 2); lx.fill();
+          lx.globalAlpha = 0.75 * fa; lx.fillStyle = '#fbfcfd'; lx.beginPath(); lx.ellipse(cx + dx + ox, cy + dy - r * 0.2 * fy, r * 1.3, r * 0.75 * fy, 0, 0, Math.PI * 2); lx.fill();
         }
       }
       yield fl(lx);
