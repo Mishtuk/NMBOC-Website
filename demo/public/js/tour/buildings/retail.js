@@ -85,6 +85,10 @@ export function makeMaterials(o = {}) {
     r_block: tex('block', 0.93, 0, 1.2, { weather: { ...WALL, topY: 1.2, band: 0, streak: 0, base: 0.2, baseH: 0.4, key: 'b' } }),   // split-face wainscot
     r_brick: tex('brick', 0.9, 0, 1.0, { weather: { ...WALL, key: 'k' } }),
     r_cmu: tex('cmu', 0.93, 0, 1.0),   // grey CMU party walls (0.4 x 0.2 m coursing)
+    // D206: storefront glass read milky beige at walking range: the entrance wash laid over it by day, and the HQ glass's sky-grey
+    // gradient over 4-5 m panes. Own instances on the same programs (the HQ keeps its O7 glass); the dark-theme glow stays 0.55 x 1.3
+    r_glass: () => { const m = Object.assign(HQM.r_glass(), { envMapIntensity: 0.55, roughness: 0.08 }); m.userData.grad.value = 0.25; return m; },
+    r_glow: () => { const m = HQM.r_glow(); Object.assign(m.userData, { opacity: 0.1, dusk: 7.15 }); return m; },
     // r9 M5: tree crowns are opaque lobes (kit.leafCrown) with a soft leaf dapple: broad light and shade, and a finer one that fades out by 60 m (nothing sub-pixel to shimmer)
     r_leafc: crown('#ffffff', 'vec3 lq = vWp * 7.0; lq += 1.6 * sin(lq.yzx * 0.61 + 1.7); float l1 = sin(vWp.x * 2.3 + sin(vWp.y * 1.9) * 1.7) * sin(vWp.z * 2.1 + sin(vWp.x * 1.7) * 1.3); float l2 = sin(lq.x) * sin(lq.y + 1.3 * sin(lq.z)) * sin(lq.z + 0.7 * sin(lq.x)); diffuseColor.rgb *= 1.0 + 0.12 * l1 + 0.34 * l2 * (1.0 - smoothstep(18.0, 55.0, length(vViewPosition)));'),
     r_tlineC: plain('#ffffff', 1),   // r9 M10: the far tree line, opaque rounded crowns tinted per crown (farContext)

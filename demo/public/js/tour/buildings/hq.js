@@ -96,9 +96,11 @@ export const materials = {
   // glass: near black, Fresnel reflection of the sky (bright at grazing, dark head-on)
   r_glass: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#1c2329', roughness: 0.04, metalness: 0, envMapIntensity: 1.0, ior: 1.5, reflectivity: 0.5 }); m.userData.color = '#1c2329';
     m.customProgramCacheKey = () => 'glassgrad';   // a vertical reflection gradient: sky-grey toward the top of the pane, dark at the sill (windows stop reading as flat black)
+    m.userData.grad = { value: 0.75 };   // the gradient's strength: a uniform, so retail's own glass tunes it on the same program
     m.onBeforeCompile = (sh) => {
+      sh.uniforms.gradK = m.userData.grad;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.235, 0.27), smoothstep(0.9, 3.4, vWp.y) * 0.75);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;\nuniform float gradK;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.235, 0.27), smoothstep(0.9, 3.4, vWp.y) * gradK);');
     };
     return m; },
   r_tintg: () => { const m = new THREE.MeshPhysicalMaterial({ color: '#1c232b', roughness: 0.05, metalness: 0, envMapIntensity: 1.4, ior: 1.5, reflectivity: 0.5 }); m.userData.color = '#1c232b'; return m; },
