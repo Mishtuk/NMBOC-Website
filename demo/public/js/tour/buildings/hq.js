@@ -232,10 +232,11 @@ function plane(w, h, x, y, z, ry, cell, flip = false, sx = 1, sy = 1, rect = CEL
 }
 
 /** The flag's two faces on a pole at (FX, FZ), top FH: canton at the pole on both, flying west, a static droop and folds.
- *  The offset depends on world x/y only, so both faces move alike and stay 2 cm apart. 8 x 3 segments (+92 tris). */
-export function flagFaces(FX, FZ, FH) {
+ *  The offset depends on world x/y only, so both faces move alike and stay 2 cm apart. 8 x 3 segments (+92 tris); the uplight wash
+ *  asks for a finer sx x sy grid so its vertices meet the canton's edges. */
+export function flagFaces(FX, FZ, FH, sx = 8, sy = 3) {
   return [1, -1].map((sd) => {
-    const g = plane(2.3, 1.2, FX - 1.25, FH - 0.75, FZ + sd * 0.01, sd > 0 ? 0 : Math.PI, 3, sd > 0, 8, 3);
+    const g = plane(2.3, 1.2, FX - 1.25, FH - 0.75, FZ + sd * 0.01, sd > 0 ? 0 : Math.PI, 3, sd > 0, sx, sy);
     const pos = g.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const t = (FX - 0.1 - pos.getX(i)) / 2.3, s = (FH - 0.15 - pos.getY(i)) / 1.2;   // t 0 hoist .. 1 fly, s 0 top .. 1 bottom
@@ -1380,10 +1381,17 @@ export function* buildG(b) {
   decals.push(...flagFaces(FX, FZ2, FH));
   b.box({ p, m: 'r_dark', e: false, s: false }, 0.22, 0.14, 0.18, FX - 0.75, PT, FZ2 - 0.2);   // flag uplight in the planter, west of the pole
   // its glow (dark theme only, see the finish below): a warm wash on both flag faces, brightest low at the hoist, and the lens
-  const uplight = flagFaces(FX, FZ2, FH).map((g, i) => {
+  // 10 x 13 so vertex lines fall on the canton's edges (t 0.4, row 7 of 13). Over the canton the wash takes the navy's own hue (CANTON
+  // scales r, g, b; tapered over its outer cell), as lit navy cloth reflects: the plain warm wash turned it violet-grey. Stripes keep it whole
+  const CANTON = [0.4, 0.6, 1.6];
+  const uplight = flagFaces(FX, FZ2, FH, 10, 13).map((g, i) => {
     g.deleteAttribute('uv'); g.translate(0, 0, i ? -0.03 : 0.03);
     const pos = g.attributes.position, c = new Float32Array(pos.count * 3);
-    for (let j = 0; j < pos.count; j++) { const t = (FX - 0.1 - pos.getX(j)) / 2.3, s = (FH - 0.15 - pos.getY(j)) / 1.2; c.fill(0.07 * (0.6 + 0.4 * s) * (1 - 0.45 * t), j * 3, j * 3 + 3); }
+    for (let j = 0; j < pos.count; j++) {
+      const t = (FX - 0.1 - pos.getX(j)) / 2.3, s = (FH - 0.15 - pos.getY(j)) / 1.2, row = Math.floor(j / 11);
+      const e = Math.min(1, Math.max(0, (t - 0.3) / 0.1, row - 6)), v = 0.07 * (0.6 + 0.4 * s) * (1 - 0.45 * t);
+      for (let ch = 0; ch < 3; ch++) c[j * 3 + ch] = v * (CANTON[ch] + (1 - CANTON[ch]) * e);
+    }
     g.setAttribute('color', new THREE.BufferAttribute(c, 3));
     return g;
   });
