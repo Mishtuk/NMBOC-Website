@@ -1,6 +1,6 @@
 // 3D stills for photo slots nmboc.com can't fill (D16): headless Chrome shoots tour-dev.html, sharp writes WebP.
 //   node tools/shoot-models.mjs [baseUrl=http://127.0.0.1:4321] [a-4 b-6 ...]   (needs `npm run serve`)
-// Output: public/media/model-<a|b|c>-<1-7>-{480,960,1600}.webp; e-6 f-6 g-6: the real jobs' own models (as built, no phase; r6 ad-2 item 4), each at most MAX_KB, 4:3, no hotspots, reduced motion (no fly-to).
+// Output: public/media/model-<a|b|c>-<1-7>-{480,768,960,1600}.webp; e-6 f-6 g-6: the real jobs' own models (as built, no phase; r6 ad-2 item 4), each at most MAX_KB, 4:3, no hotspots, reduced motion (no fly-to).
 //   node tools/shoot-models.mjs [baseUrl] tour  -> /tour.html's loading still (r6 T3b): tour-first-{light,dark}-{wide,tall}.webp (+ tall-780), the
 // page's own first 3D frame (Anchor, phase 6) with the UI hidden. wide: the tallest desktop stage (736 px) shot 2800 px wide, cropped
 // to 2.6:1; tall: the tallest 4:5 phone stage (699 px wide). The camera keeps its vertical field and is posed before the stage has a
@@ -16,7 +16,7 @@ import { launch } from './qa/cdp.mjs';
 const DEMO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(DEMO, 'public', 'media');
 const MAX_KB = 120;
-const WIDTHS = [1600, 960, 480];
+const WIDTHS = [1600, 960, 768, 480];
 const ZOOM_OUT = { b: 1 };   // r6 t4b: the Strip center's framing is for a wide stage; on a 4:3 still it showed only roof, so one zoom step back
 
 // The sources the Home hero's drawing (tools/blueprint.mjs) is made from.
