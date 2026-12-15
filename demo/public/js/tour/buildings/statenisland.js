@@ -72,6 +72,7 @@ export const materials = {
   r_stake: plain('#a88a5c', 0.9),
   r_side: plain('#c8c2b2', 0.9), r_side2: plain('#aeb0ac', 0.9), r_side3: plain('#d9d2c0', 0.9),   // houses beyond (RE-M3: muted, no baby blue)
   r_shingle: plain('#55524e', 0.95),
+  r_mulch: plain('#403124', 1),               // Q1 F3: dark-brown town roofs (and G's beds, doors) read near-black at #2a2118; now L ~.21 in sun
 };
 
 export const build = (b) => drain(buildG(b));
@@ -223,7 +224,7 @@ export function* buildG(b) {
   yield* townG(b, p, r, { sides: ['r_side', 'r_side2', 'r_side3', 'r_white'], doors: [o('r_coping', S), o('r_stake', S), o('r_steel', S), o('r_mulch', S)],
     cross: [-80, 80], blocks: [[-166, -85.5], [-74.5, 74.5], [85.5, 166]], eye: [0, -2], far: 160, tall: 0, zs: [-14, 290],
     streets: [[LZ1 + 6.5, 11, [-1], null, true], [LZ1 + 6.5, 11, [1], [0, 2], true], [-13, 8, [-1, 1], [0, 2]], [-80, 8], [113, 8], [-138, 8, [-1]]],
-    roofs: ['r_shingle', 'r_mulch', 'r_trim'] });   // RE-M3: three roof tones from keys G draws anyway, unshadowed like the town (grey, dark brown, charcoal)
+    roofs: ['r_shingle', 'r_mulch', 'r_mull'] });   // RE-M3: three roof tones from keys G draws anyway, unshadowed like the town (grey, dark brown, slate; Q1 F3: r_trim read near-black)
   // r10b (owner: smaller trees, none on a walk or a drive): one small tree in each front yard over the road, between the house's corner and its front walk
   // (they stood in a row at the sidewalk's edge, over walks and drives); the rear line stands back from the service drive
   for (let i = 0; i < 11; i++) b.tree({ p }, -74.5 + (i + 0.5) * (149 / 11) - 1.18 - 2.6, 63.4, 4, r() < 0.3 ? 'evergreen' : 'deciduous');

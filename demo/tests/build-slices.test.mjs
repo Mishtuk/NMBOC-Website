@@ -39,10 +39,10 @@ const EXPECT = {
   'F photo=true fine=false': '9231eab6f9ae43a2',
   'F photo=false fine=true': '805938e4a1c2c02c',
   'F photo=false fine=false': '9231eab6f9ae43a2',
-  'G photo=true fine=true': 'c70cdae5631e533f',
-  'G photo=true fine=false': 'd6d1730d610c1834',
-  'G photo=false fine=true': 'c70cdae5631e533f',
-  'G photo=false fine=false': 'd6d1730d610c1834',
+  'G photo=true fine=true': '65daa7ec7e6efc3d',
+  'G photo=true fine=false': '487a358124a163e1',
+  'G photo=false fine=true': '65daa7ec7e6efc3d',
+  'G photo=false fine=false': '487a358124a163e1',
 };
 
 function hash(res) {
@@ -64,6 +64,7 @@ const mods = { A, B, C, D, E, F, G };   // E-G recorded at HEAD 3a28782 (3D roun
 // O24 re-recorded every realistic build hash once: car paint colours only (the r_car vertex colours; positions, groups and
 // the rng draws unchanged). The drawn builds (A-C photo=false) and the D host and decoration hashes did not move.
 // O27 re-recorded D only: the retail car spec (notchback sedans, blunt noses, rear bumper band); A-C and E-G did not move.
+// Q1 F3 re-recorded G only: the charcoal town roofs moved from the r_trim group to r_mull (same groups, same tris).
 const got = {};
 for (const [id, mod] of Object.entries(mods)) for (const photo of [true, false]) for (const fine of [true, false]) {
   const name = `${id} photo=${photo} fine=${fine}`;
