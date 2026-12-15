@@ -247,6 +247,28 @@ export function flagFaces(FX, FZ, FH) {
   });
 }
 
+/** The access symbol in metres (y up, facing +x), about 0.9 m tall, strokes 0.1 m: a solid head, back, seat, leg and an open wheel. */
+function isa(ctx) {
+  ctx.fillStyle = ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.1; ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.arc(-0.08, 0.36, 0.085, 0, 6.3); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-0.12, 0.24); ctx.lineTo(-0.1, -0.04); ctx.lineTo(0.16, -0.04); ctx.lineTo(0.26, -0.32); ctx.lineTo(0.38, -0.32);
+  ctx.moveTo(-0.11, 0.14); ctx.lineTo(0.12, 0.14); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-0.08, -0.2, 0.25, 1.4, 6.63); ctx.stroke();   // open where the seat meets it
+}
+// The ADA ground pad (C16): w along the aisle (x), h along the 51-degree stall line, the symbol upright for someone in the aisle. Atlas
+// cell 1's left strip, the pad's u down the strip (its length) and v across it.
+const PAD = { w: 1.7, h: 1.4, th: Math.PI / 2 - (51 * Math.PI) / 180, rect: [4, 520, 64, 144] };
+/** A north-row ADA pad centred on (x, z) at height y: v runs from the aisle edge (+z) toward the stall head. */
+function groundPad(x, z, y) {
+  const s = Math.sin(PAD.th) * PAD.h, c = Math.cos(PAD.th) * PAD.h, [X, Y, RW, RH] = PAD.rect, UV = [[0, 0], [1, 0], [0, 1], [1, 1]];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(UV.flatMap(([u, v]) => [x + (u - 0.5) * PAD.w - (v - 0.5) * s, y, z - (v - 0.5) * c]), 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(UV.flatMap(([u, v]) => [(X + RW * v) / 1024, 1 - (Y + RH * u) / 2048]), 2));
+  g.setIndex([0, 1, 3, 0, 3, 2]);
+  return g;
+}
+
 function logoTexture() {
   if (logoTex) return logoTex;
   const c = document.createElement('canvas');
@@ -277,6 +299,19 @@ function logoTexture() {
     ctx.fillStyle = '#1d1f22';
     lines.forEach((w, i) => ctx.fillRect(40 - w / 2, y + 15 + i * 22, w, 11));
   }
+  // accessible-stall plates on one post (cell 0 left strip [4, 240, 72, 108]): the access symbol, RESERVED, the fine plate; text mass only, no amount
+  ctx.fillStyle = '#a9aeb3'; ctx.fillRect(4, 240, 72, 108);
+  for (const [y, h, col, ws] of [[279, 38, '#1e6b3f', [52, 40]], [320, 28, '#b3262d', [50, 36]]]) {
+    ctx.fillStyle = col; ctx.fillRect(4, y, 72, h); ctx.fillStyle = '#f2f2ee'; ctx.fillRect(6, y + 2, 68, h - 4);
+    ctx.fillStyle = col; ws.forEach((w, i) => ctx.fillRect(40 - w / 2, y + 8 + i * 11, w, 6));
+  }
+  ctx.fillStyle = '#3b6aab'; ctx.fillRect(4, 240, 72, 36);
+  ctx.setTransform(30, 0, 0, -30, 40, 258); isa(ctx);
+  // the ADA ground pad: blue to the strip's edges (its mips stay blue), the symbol drawn in metres through the pad's shear (groundPad)
+  const [X, Y, RW, RH] = PAD.rect, t = Math.tan(PAD.th);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#3b6aab'; ctx.fillRect(0, 514, 72, 156);
+  ctx.setTransform(0, RH / PAD.w, RW / (PAD.h * Math.cos(PAD.th)), (RH * t) / PAD.w, X + RW / 2, Y + RH / 2); isa(ctx);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   logoTex = new THREE.CanvasTexture(c);
   logoTex.colorSpace = THREE.SRGBColorSpace;
   logoTex.anisotropy = 8;
@@ -924,52 +959,69 @@ export function* buildG(b) {
   manhole(40, 52.4, 'r_mhC', 'r_mh', 0.6, 0.45, 0);   // front lawn: a lid in a concrete collar
 
   yield;
-  // paint: 60-degree stalls (both rows lean with the westbound aisle), hatched access aisles, arrows, the exit stop bar
+  // paint (hq-geo rows 8-16): 51-degree stalls on a 3.6 m pitch (both rows lean with the westbound aisle), 24 positions north and 21
+  // south. North: one run ADA, hatch, ADA, ADA, hatch, ADA in front of the centre arch, a no-parking hatch at the east courtyard walk,
+  // a painted box at the curb; south: a hatch at the walk head. Every hatch is a parallelogram like its stall. Stripes and hatches are the
+  // baked paint; the ADA pads (blue, white access symbol) are logo-atlas planes 2.5 cm over the asphalt (the paint bake is one colour).
   const paint = { p, m: 'stripe' };
-  const W = 2.75 / Math.sin(Math.PI / 3), TAN = Math.tan(Math.PI / 6), LEN = 6 / Math.cos(Math.PI / 6) - 0.5;
-  const rows = [{ z: (NZ + AZ0) / 2, ry: Math.PI / 6, s: 1, head: NZ, from: -39.5 }, { z: (AZ1 + SZ) / 2, ry: -Math.PI / 6, s: -1, head: SZ, from: -32 }];
-  const slots = [];
-  for (const R of rows) {
-    let i = 0;
-    for (let x = R.from; x + W <= L1 - 0.5; x += W, i++) {
-      b.box(paint, 0.1, 0.01, LEN, x, 0.04, R.z, R.ry);
-      const zc = R.head + (R.s > 0 ? 1 : -1) * 2.6 * Math.cos(Math.PI / 6);   // car centre: nose 0.4 m from the head
-      slots.push({ x: x + W / 2 + (zc - R.z) * TAN * R.s, z: zc, ry: R.ry, mid: x + W / 2, row: R, i });
+  const PITCH = 3.6, RY = PAD.th, TAN = Math.tan(RY);
+  const rows = [{ z: (NZ + AZ0) / 2, ry: RY, s: 1, head: NZ, x0: -41.9, n: 25 }, { z: (AZ1 + SZ) / 2, ry: -RY, s: -1, head: SZ, x0: -29.6, n: 22 }];
+  const xAt = (R, xc, z) => xc + (z - R.z) * TAN * R.s;   // a stripe or stall line given by its x at the row's centre line
+  const line = (R, xc, d0, d1) => {   // a stall line from d0 to d1 metres out from the head, clipped to the lot's ends (end stalls meet the curb)
+    let za = R.head + R.s * d0, zb = R.head + R.s * d1;
+    const zx = (x) => R.z + (x - xc) / (TAN * R.s);
+    for (const lim of [L0 + 0.2, L1 - 0.2]) {
+      const zl = zx(lim), out = (z) => (lim < 0 ? xAt(R, xc, z) < lim : xAt(R, xc, z) > lim);
+      if (out(za)) za = zl; else if (out(zb)) zb = zl;
     }
-    b.box(paint, 0.1, 0.01, LEN, R.from + i * W, 0.04, R.z, R.ry);
+    const len = Math.abs(zb - za) / Math.cos(RY);
+    if (len > 2) b.box(paint, 0.1, 0.01, len, xAt(R, xc, (za + zb) / 2), 0.04, (za + zb) / 2, R.ry);
+  };
+  const across = (R, mid, d, l = PITCH - 0.1) => {   // a line parallel to the aisle, in 3 butt-joined pieces (short rects keep the baked paint's bounds)
+    const z = R.head + R.s * d;
+    for (const f of [-1, 0, 1]) b.box(paint, l / 3, 0.01, 0.1, xAt(R, mid, z) + (f * l) / 3, 0.04, z, 0);
+  };
+  const BOX = [-36, -29];   // the painted 7 x 2.8 m box at the north curb (three lines; the curb closes it)
+  const slots = [];
+  for (const R of rows) for (let k = 0; k < R.n; k++) {
+    const xc = R.x0 + k * PITCH, inBox = R.s > 0 && xAt(R, xc, NZ + 1) > BOX[0] - 0.6 && xAt(R, xc, NZ + 1) < BOX[1] + 0.2;
+    line(R, xc, inBox ? 3 : 0.4, 4.9);
+    if (k === R.n - 1) break;
+    const mid = xc + PITCH / 2, zc = R.head + R.s * 2.6 * Math.cos(RY);   // car centre: nose 0.4 m from the head
+    const hx = xAt(R, mid, R.head + R.s * 0.4);
+    slots.push({ x: xAt(R, mid, zc), z: zc, ry: R.ry, mid, row: R, i: k, taken: hx - PITCH / 2 < L0 || (R.s > 0 && hx > BOX[0] - 2 && hx < BOX[1]) });   // the west end space and the box's stalls stay empty
   }
-  const blue = { p, m: 'r_ada', e: false, s: false };
+  b.box(paint, 0.12, 0.01, 2.8, BOX[0], 0.04, NZ + 1.5).box(paint, 0.12, 0.01, 2.8, BOX[1], 0.04, NZ + 1.5);
+  for (const h of [0, 1]) b.box(paint, 3.5, 0.01, 0.12, BOX[0] + 1.75 + h * 3.5, 0.04, NZ + 2.9);
+  const hatch = (s) => {   // a parallelogram: head and aisle lines across the stall, rungs square to the stripes every 0.6 m (aerial)
+    const R = s.row, l = PITCH * Math.cos(RY) - 0.15;
+    for (const d of [0.4, 4.9]) across(R, s.mid, d, PITCH);
+    for (let d = 1.3; d < 4.1; d += 0.6) { const z = R.head + R.s * d; b.box(paint, l, 0.01, 0.1, xAt(R, s.mid, z), 0.04, z, R.ry); }
+    s.taken = true;
+  };
   const ada = new Set();
   for (const s of slots) {
-    const n = s.row === rows[0] ? [12, 13, 14, 16, 17, 18] : [10, 11, 12];   // nearest the centre entry
-    const kk = n.indexOf(s.i);
-    if (kk < 0) continue;
+    const run = s.row === rows[0] ? [11, 12, 13, 14, 15, 16].indexOf(s.i) : -1;   // in front of the centre arch
+    if (s.row === rows[0] ? s.i === 19 : s.i === 8) { hatch(s); continue; }   // the east courtyard walk; the south walk head
+    if (run < 0) continue;
     ada.add(s);
-    if (kk % 3 === 1) {   // shared access aisle: hatched
-      for (let h = -2; h <= 2; h++) { const z = s.row.z + h * 1.1; b.box(paint, 2.2, 0.01, 0.12, s.mid + (z - s.row.z) * TAN * s.row.s, 0.04, z, 0.5); }
-      s.taken = true;
-    } else {   // access symbol: a blue disc with a white figure
-      b.cyl(blue, 0.55, 0.012, s.x, 0.04, s.z, 'y', 14);
-      b.box(paint, 0.1, 0.01, 0.5, s.x, 0.04, s.z, s.ry); b.box(paint, 0.4, 0.01, 0.1, s.x, 0.04, s.z, s.ry); b.box(paint, 0.1, 0.01, 0.4, s.x, 0.04, s.z + 0.15, s.ry + 0.9);
-    }
+    if (run === 1 || run === 4) { hatch(s); continue; }
+    const z = s.row.head + s.row.s * 4;   // the pad near the stall's aisle end
+    decals.push(groundPad(xAt(s.row, s.mid, z), z, 0.065));
   }
   const arrow = (x, z) => {
     b.box(paint, 3, 0.01, 0.3, x, 0.04, z);
     b.box(paint, 1.4, 0.01, 0.3, x - 1.05, 0.04, z + 0.45, -Math.PI / 4).box(paint, 1.4, 0.01, 0.3, x - 1.05, 0.04, z - 0.45, Math.PI / 4);
   };
-  arrow(6, (AZ0 + AZ1) / 2); arrow(-24, (AZ0 + AZ1) / 2); arrow(60, 33.5);
+  arrow(4.5, (AZ0 + AZ1) / 2); arrow(61.25, 33.5);   // the drive arrow at 61.25, not the aerial's 63, so the baked paint keeps its size
   b.box(paint, XE - L0 - 0.5, 0.01, 0.45, (L0 + XE) / 2, 0.04, RZ0 - 1.4);
 
-  // visitors' and staff cars: fuller nearer the entry; ADA stalls mostly free
+  // visitors' and staff cars: fuller nearer the entry; ADA stalls mostly free; the south row in front of the plaza empty (owner photos, Dec 2026)
   const bodies = [...Array(7).fill('rBlack'), ...Array(5).fill('rGrey'), ...Array(3).fill('rWhite'), ...Array(2).fill('rSilver'), ...Array(2).fill('rRed'), 'rSlate'];   // 35 / 25 / 15 / 10 / 10 / 5 %
-  // front row left to right as in photo 100711: black sedan, dark-grey SUV, red compact SUV, white compact SUV
-  const front = { 6: ['rBlack', 'sedan3'], 7: ['rGrey', 'suv'], 8: ['rRed', 'csuv'], 9: ['rWhite', 'csuv'] };
   const KINDS = ['sedan3', 'sedan3b', 'suv', 'csuv', 'xsuv'];   // two notchback sedans and three crossover shapes (the retail kinds)
   const park = (x, z, ry, paintKey, kind) => b.car({ p, a: 'drop' }, x + (r() - 0.5) * 0.5, z + (r() - 0.5) * 0.5, ry + (r() - 0.5) * 0.087, paintKey, kind);   // yaw +-2.5 deg, offset +-0.25 m
   for (const s of slots) {
-    const f = s.row === rows[1] && front[s.i];
-    if (f) { park(s.x, s.z, s.ry, f[0], f[1]); yield; continue; }
-    if (s.taken || (ada.has(s) && r() < 0.7)) continue;
+    if (s.taken || (s.row === rows[1] && Math.abs(s.x - 0.5) <= 12) || (ada.has(s) && r() < 0.7)) continue;
     if (r() > 0.78 - Math.abs(s.x - 2) / 120) continue;
     park(s.x, s.z, s.ry, bodies[Math.floor(r() * bodies.length)], KINDS[Math.floor(r() * KINDS.length)]);
     yield;   // a step per car
@@ -1034,8 +1086,7 @@ export function* buildG(b) {
   store('r_wood', 3, 3, 9, -34, -61); store('r_wood', 3, 3, 9, -26, -61); store('r_conc', 4, 1.2, 6, -30, -61);
 
   yield;
-  // light poles on the lot's south edge and along the yard fence
-  for (const x of [-20, 14, 42]) lightPole(b, p, x, SZ + 1, 8);
+  // light poles along the yard fence (C17: none on the visitor lot, as in the owner photos)
   for (const x of [-10, 30]) lightPole(b, p, x, FZ - 1, 8);
   // a hydrant on the east lawn (the utility poles are in the context block at the end)
   const HX = 65.5, HZ = -24;   // C22: the north end of the east lawn, by the yard fence
@@ -1239,8 +1290,8 @@ export function* buildG(b) {
   };
   person(-1.4, 26.4, 0.2); person(1.1, 25.9, -0.4, 0.97); person(-26.6, 10.1, 0.3);
 
-  // r9 M33 (Street View 13): clipped shrubs in a mulch bed each side of the three front arches, and a sign post at the head of each
-  // accessible stall (white post, plain blue plate: no lettering)
+  // r9 M33 (Street View 13): clipped shrubs in a mulch bed each side of the three front arches, and a galvanised sign post at the head
+  // of each accessible stall (access symbol, RESERVED and fine plates as text mass)
   const planting = (ax, wz, half) => {   // ax: the arch centre, wz: the wall face, half: how far the bed runs each side
     for (const sd of [-1, 1]) {
       const x0 = ax + sd * (AW / 2 + 0.2), x1 = ax + sd * half;
@@ -1284,12 +1335,7 @@ export function* buildG(b) {
   };
   stems(BX0 + 0.5); stems(BX1 - 0.45);
   planting(ARCH[0][2], bz1 + 0.2, 5.0); planting(ARCH[1][2], bz1 + 0.2, 5.0);
-  for (const s of slots) if (s.row === rows[0] && ada.has(s) && !s.taken) {
-    const sx = s.mid + (NZ - s.row.z) * TAN, post = { p, m: 'r_white', e: false, s: false, fine: true };
-    b.cyl(post, 0.03, 2.1, sx, 0.06, NZ - 0.45, 'y', 6);
-    b.box({ p, m: 'r_ada', e: false, s: false, fine: true }, 0.3, 0.45, 0.02, sx, 1.62, NZ - 0.42);
-    b.box(post, 0.3, 0.15, 0.02, sx, 1.44, NZ - 0.42);
-  }
+  for (const s of slots) if (s.row === rows[0] && ada.has(s) && !s.taken) decals.push(signPost(b, p, xAt(s.row, s.mid, NZ), NZ - 0.45, 0, [4, 240, 72, 108]));
 
   // corner monument sign on the lawn by the entry drive (owner photo 112834): cream face, dark blue frame and posts
   const navy = { p, m: 'r_navy' };

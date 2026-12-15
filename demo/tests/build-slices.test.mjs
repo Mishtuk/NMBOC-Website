@@ -27,10 +27,10 @@ const EXPECT = {
   'C photo=true fine=false': '714408f9097098f6',
   'C photo=false fine=true': 'a711303491a99d7d',
   'C photo=false fine=false': 'f7b82cca0113ef09',
-  'D photo=true fine=true': 'd72cf6d55539bba1',
-  'D photo=true fine=false': '4d4162d596b0aa91',
-  'D photo=false fine=true': 'd72cf6d55539bba1',
-  'D photo=false fine=false': '4d4162d596b0aa91',
+  'D photo=true fine=true': 'ec3c87d436ff2455',
+  'D photo=true fine=false': '73c9bb6d352d8d76',
+  'D photo=false fine=true': 'ec3c87d436ff2455',
+  'D photo=false fine=false': '73c9bb6d352d8d76',
   'E photo=true fine=true': '306a1d737453105a',
   'E photo=true fine=false': 'cb6f3dbe578e7744',
   'E photo=false fine=true': '306a1d737453105a',
@@ -123,6 +123,9 @@ const hashObj = (root) => {
 // O13 re-recorded the four D build hashes only (850f5428 / a9a73bda): the context round the site (the neighbour across the south street,
 // the east and west neighbours, north and west roads, pole lines, the pine cluster moved north-west, the annex trimmed, three lump trees,
 // the far ring hazed). The host and decoration hashes did not move.
+// D103 re-recorded the four D build hashes and both host hashes once (ec3c87d4 / 73c9bb6d, host 93db8a6a, with the decorations 27a2695b):
+// the visitor lot at 51 degrees with the ADA run, its ground pads and plates as logo-atlas planes, no lot poles, the south row in front
+// of the plaza empty. The decorations' own hash did not move.
 const buildD = (season) => {
   globalThis.document ??= { documentElement: { dataset: {} }, createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) };
   globalThis.Image ??= class {};
@@ -140,14 +143,14 @@ test('D finish wrapper, outside the season: logo decals only, an empty Christmas
   assert.equal(slot.visible, false);
   assert.equal(slot.children.length, 0);
   assert.equal(typeof slot.userData.build, 'function');
-  assert.equal(hashObj(host), 'f845f328bbba1b70');
+  assert.equal(hashObj(host), '93db8a6aaa547fc5');
 });
 test('D finish wrapper, loaded in the season: decorations built in the slot, identical to the old christmas()', () => {
   const { host, slot } = buildD('christmas');
   assert.equal(slot.visible, true);
   assert.equal(slot.userData.build ?? null, null);
   assert.equal(hashObj(slot), '166a0eeb6fe33861');
-  assert.equal(hashObj(host), '84036e0f2af4afb3');   // O4: the pole and flag at the plaza; plus the decorations (O10: the light cone; O11: the display)
+  assert.equal(hashObj(host), '27a2695b6e188423');   // O4: the pole and flag at the plaza; plus the decorations (O10: the light cone; O11: the display)
 });
 test('D Christmas hook (Stage.growSeason): the group it returns hashes like the old christmas(), built in several steps', () => {
   const { slot } = buildD('');
