@@ -27,10 +27,10 @@ const EXPECT = {
   'C photo=true fine=false': 'b4c1b188fd9f5873',
   'C photo=false fine=true': 'a711303491a99d7d',
   'C photo=false fine=false': 'f7b82cca0113ef09',
-  'D photo=true fine=true': 'f8d519aeddb2acfa',
-  'D photo=true fine=false': '617567503d6d664a',
-  'D photo=false fine=true': 'f8d519aeddb2acfa',
-  'D photo=false fine=false': '617567503d6d664a',
+  'D photo=true fine=true': '0ed41b385d1b49b7',
+  'D photo=true fine=false': '7affd39666e65a1a',
+  'D photo=false fine=true': '0ed41b385d1b49b7',
+  'D photo=false fine=false': '7affd39666e65a1a',
   'E photo=true fine=true': '306a1d737453105a',
   'E photo=true fine=false': 'cb6f3dbe578e7744',
   'E photo=false fine=true': '306a1d737453105a',
@@ -128,6 +128,8 @@ const hashObj = (root) => {
 // of the plaza empty. The decorations' own hash did not move.
 // D202 re-recorded the four D build hashes only (f8d519ae / 61756750): the staked saplings' grey-brown trunk, leader and two orders of
 // whips, the small crown of 8-10 lumps (their own rng stream). The host and decoration hashes did not move.
+// D203 re-recorded the four D build hashes only (0ed41b38 / 7affd396): three plaza benches (end frames on the receptacle's r_dark
+// group, solid seat and back on the planter cap's r_trim group) and the saplings' stake tie bars dropped. The host and decoration hashes did not move.
 const buildD = (season) => {
   globalThis.document ??= { documentElement: { dataset: {} }, createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) };
   globalThis.Image ??= class {};

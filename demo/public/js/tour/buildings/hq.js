@@ -1208,7 +1208,6 @@ export function* buildG(b) {
     }
     b.cyl({ p, m: 'r_mulchL', e: false, s: false, a: 'fade' }, 0.6, 0.04, x, 0, z, 'y', 8);   // a ring of brown mulch (was near-black and read as a dot from above)
     for (const d of [-0.5, 0.5]) b.cyl({ p, m: 'r_wood', e: false, s: false, fine: true }, 0.03, 1.6, x + d, 0, z, 'y', 4);
-    b.box({ p, m: 'r_white', e: false, s: false, fine: true }, 1.0, 0.04, 0.03, x, 1.3, z);   // the tie between the stakes
   };
   for (const [x, z] of [[4.2, 45.5], [8, 52.8], [15.1, 48.1], [17.6, 53.1], [20.9, 52.8], [24.6, 45.3], [28.1, 50.9], [34.1, 52.9], [36.5, 47.1], [43.3, 45.8], [46.6, 52.9]]) young(x, z);   // the aerial's staked saplings (none west of the walk)
   for (const z of [19.8, 8.4, 0.7, -7.5, -23.4]) young(65, z);
@@ -1374,9 +1373,20 @@ export function* buildG(b) {
     strip(bord, Math.min(xo, xb), FZ2 - 2, Math.max(xo, xb), FZ2 + 2);
     strip(bord, a0, FZ2 - 2, a1, FZ2 - 1.7); strip(bord, a0, FZ2 + 1.7, a1, FZ2 + 2);
   }
-  // plaza furniture (owner photos 1615-1619; benches stay out, open G2 item): a generic black receptacle west of the walk head and two visitor plates facing the lot
-  const blk = { p, m: 'r_dark', e: false, a: 'drop' };
+  // plaza furniture: a generic black receptacle west of the walk head, two visitor plates facing the lot, three plaza benches
+  const blk = { p, m: 'r_dark', e: false, a: 'drop' }, cap = { p, m: 'r_trim', e: false, s: false, a: 'drop' };   // cap: the planter cap's charcoal group, for the bench seats and backs
   b.cyl(blk, 0.225, 0.2, FX - 2.1, 0, SZ + 0.35, 'y', 8, 0.12).cyl(blk, 0.05, 0.62, FX - 2.1, 0.2, SZ + 0.35, 'y', 4).cyl(blk, 0.085, 0.23, FX - 2.1, 0.82, SZ + 0.35, 'y', 6, 0.07);   // receptacle at the walk head, 1.05 m
+  // plaza benches, built for depth safety: solid seat and back (no slats, no arms), two end frames; every face 3 cm or more from any other,
+  // feet sunk 3 cm into the pad (nothing coplanar with it). Profile u across the bench (front +u), v up; length along z
+  const rr = (u0, u1, v0, v1, r) => [[u1 - r, v0 + r], [u1 - r, v1 - r], [u0 + r, v1 - r], [u0 + r, v0 + r]].flatMap(([u, v], k) =>   // rounded rectangle, 4 points a corner
+    [0, 1, 2, 3].map((j) => { const a = ((k - 1 + j / 3) * Math.PI) / 2; return [u + r * Math.cos(a), v + r * Math.sin(a)]; }));
+  const bench = (x, z, ry) => {
+    prism(b, cap, rr(-0.21, 0.21, 0.4, 0.47, 0.025), 1.5, x, 0, z, ry);              // seat slab, 45-47 cm, rounded edges
+    prism(b, cap, rr(-0.26, -0.18, 0.43, 0.86, 0.025), 1.44, x, 0, z, ry);           // back panel rising out of the seat's rear (no see-through slot to shimmer at orbit)
+    for (const s of [-0.63, 0.63]) prism(b, blk, [[0.1, 0.03], [0.16, 0.03], [0.16, 0.44], [-0.15, 0.44], [-0.22, 0.82], [-0.32, 0.82], [-0.32, 0.03], [-0.27, 0.03], [-0.27, 0.3], [0.1, 0.3]], 0.06,
+      x + Math.sin(ry) * s, 0, z + Math.cos(ry) * s, ry);                                // end frame: front leg, apron and the rear post into the back
+  };
+  bench(FX + 3.35, FZ2 - 0.82, Math.PI); bench(FX + 3.35, FZ2 + 0.82, Math.PI); bench(FX - 3.35, FZ2, 0);   // two end to end on the east pad facing west, one on the west facing east
   decals.push(signPost(b, p, FX + 2.4, SZ + 0.5, Math.PI, [4, 8, 72, 108]), signPost(b, p, FX - 7, SZ + 2.5, Math.PI, [4, 124, 72, 108]));
   b.cyl({ p, m: 'r_conc', a: 'drop' }, 1.2, PT - 0.14, FX, 0.08, FZ2, 'y', 16);               // planter: light-grey block face (no grey coursed key on D, so plain concrete; 'drop' shares the yard store's group, no extra draw call), 2.4 m across, 0.6 m tall
   b.cyl({ p, m: 'r_trim', e: false, s: false, a: 'drop' }, 1.26, 0.06, FX, PT - 0.06, FZ2, 'y', 16);   // charcoal cap, 6 cm overhang
