@@ -1185,19 +1185,27 @@ export function* buildG(b) {
   yield; bigTree(-43, 14, 6.5); yield; bigTree(-20.7, 20.5, 6, '#465f31'); yield; bigTree(22, 20.5, 6, '#536a35'); yield;   // r10 owner: smaller trees, at the roof line (were 15 to 17 m), each on its own lawn: one stood in the lot's stalls, one on its kerb, one over the west walk
   trSrc = rng(78);   // saplings on their own stream: the list can change without moving any later tree, figure or car
   const young = (x, z) => {
-    seg([x, 0, z], [x, 2.2, z], 0.05, 0.035, 'r_birch');   // staked sapling: a trunk and four or five tapered whips, each ending in a small tuft of leaves
-    const n = 4 + (tr() < 0.5 ? 1 : 0), a0 = tr() * 6.2832, cen = [x, 3.3, z];
-    for (let i = 0; i < n; i++) {
-      const th = 0.2 + tr() * 0.35, az = a0 + (i * 6.2832) / n + tr() * 0.5, len = 1.7 + tr() * 0.6;
-      let q = [x, 2.1, z], d = vn([Math.sin(th) * Math.cos(az), Math.cos(th), Math.sin(th) * Math.sin(az)]), r = 0.03;
+    // staked sapling: a thin grey-brown trunk, a central leader and 3-4 side whips (all seasons), a second-order whip on each side whip
+    // (bare seasons only: 7-9 whips in two orders), and in leaf a small open crown of 8-10 lumps along them, clear trunk below it
+    seg([x, 0, z], [x, 2.3, z], 0.05, 0.04, 'r_bark');
+    const n = 3 + (tr() < 0.5 ? 1 : 0), a0 = tr() * 6.2832, cen = [x, 2.8, z];
+    const at = (P, f) => { const s = f < 0.5 ? 0 : 1, u = f * 2 - s; return P[s].map((w, k) => w + (P[s + 1][k] - w) * u); };
+    const whip = (o, d, len, r, season) => {   // two bent sub-segments narrowing to r 0.025 (nothing at orbit under 5 cm across); its 3 points
+      const P = [o];
       for (let j = 0; j < 2; j++) {
-        d = vn([d[0] + (tr() - 0.5) * 0.28, d[1] + (tr() - 0.5) * 0.2, d[2] + (tr() - 0.5) * 0.28]);
-        const e = [q[0] + d[0] * len / 2, q[1] + d[1] * len / 2, q[2] + d[2] * len / 2];
-        seg(q, e, r, r * (j ? 0.45 : 0.7), 'r_bark'); q = e; r *= j ? 0.45 : 0.7;
+        d = vn([d[0] + (tr() - 0.5) * 0.3, d[1] + 0.1 + (tr() - 0.5) * 0.15, d[2] + (tr() - 0.5) * 0.3]);   // bends a little, and up
+        P.push(P[j].map((w, k) => w + d[k] * len / 2)); seg(P[j], P[j + 1], r - (r - 0.025) * j / 2, r - (r - 0.025) * (j + 1) / 2, 'r_bark', season);
       }
-      const rh = 0.3 + tr() * 0.14; lump(LEAF, x + (q[0] - x) * 0.7, q[1] - 0.3, z + (q[2] - z) * 0.7, rh, rh * 1.15, cen, 1.3, '#5b7438', true);
+      return P;
+    };
+    const bud = (q) => { const rh = 0.3 + tr() * 0.05; lump(LEAF, x + (q[0] - x) * 0.75, q[1], z + (q[2] - z) * 0.75, rh, rh * 1.15, cen, 1.3, '#5b7438', true); };
+    const L = whip([x, 2.3, z], [0, 1, 0], 1.8, 0.04); bud(L[1]); bud(L[2]);
+    for (let i = 0; i < n; i++) {
+      const th = 0.45 + tr() * 0.2, az = a0 + i * 2.4 + (tr() - 0.5) * 0.4, len = 1.2 - 0.2 * i / (n - 1);
+      const P = whip(at(L, 0.08 + 0.5 * i / (n - 1)), [Math.sin(th) * Math.cos(az), Math.cos(th), Math.sin(th) * Math.sin(az)], len, 0.032); bud(P[1]); bud(P[2]);
+      const az2 = az + (tr() < 0.5 ? -1 : 1) * (0.6 + tr() * 0.4), th2 = th + 0.25;
+      whip(at(P, 0.5), [Math.sin(th2) * Math.cos(az2), Math.cos(th2), Math.sin(th2) * Math.sin(az2)], 0.7 + tr() * 0.2, 0.027, SNOWY);
     }
-    lump(LEAF, x, 3.0, z, 0.48, 0.62, cen, 1.3, '#5b7438', true); lump(LEAF, x, 3.75, z, 0.36, 0.5, cen, 1.3, '#5b7438', true);   // an upright young crown
     b.cyl({ p, m: 'r_mulchL', e: false, s: false, a: 'fade' }, 0.6, 0.04, x, 0, z, 'y', 8);   // a ring of brown mulch (was near-black and read as a dot from above)
     for (const d of [-0.5, 0.5]) b.cyl({ p, m: 'r_wood', e: false, s: false, fine: true }, 0.03, 1.6, x + d, 0, z, 'y', 4);
     b.box({ p, m: 'r_white', e: false, s: false, fine: true }, 1.0, 0.04, 0.03, x, 1.3, z);   // the tie between the stakes
