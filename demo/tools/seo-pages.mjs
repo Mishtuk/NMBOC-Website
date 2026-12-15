@@ -58,7 +58,7 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     const images = list.map((p) => bigVariant(p, root));
     jobModels.push({
       kind: 'job', projectKind: m.kind || '', status: m.status || '', startPost: m.startPost || null, startQuote: m.startQuote || null, id: j.id, coverSlug: j.cover || null, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, client: m.client || null, brandSlug: m.brandSlug || null, town, state: st, storeType: j.storeType,
-      building: j.building, month: m.month, post: m.post, quote: m.quote, title, desc, photos: list, images,
+      building: j.building, model: j.model || null, month: m.month, post: m.post, quote: m.quote, title, desc, photos: list, images,
       ogImage: images[0].path, lastmodFiles: ['data/job-meta.json', 'public/data/jobs.json'],
       trail: [{ name: 'Home', path: '' }, { name: 'Projects', path: 'projects.html' }, { name: name }],
     });
@@ -264,8 +264,9 @@ ${phaseGallery(j.photos, all.tour?.phases || [])}
   const lastPhase = Math.max(...j.photos.map((p) => p.phase), 1);
   const more = relatedJobs(j, all.jobs), svc = serviceFor(j);
   const st = all.states.find((s) => s.abbr === j.state);
-  const mb = `model-${String(j.building).toLowerCase()}-6`;
-  const still = { slug: mb, w: [480, 960, 1600], width: 1600, height: 1200, alt: `3D model of a typical ${String(j.storeType || 'store').toLowerCase()} at opening day` };
+  const own = j.model;   // Sunnyside, Ocean City, Staten Island: the job's own as-built model (no phases), not the typical store
+  const mb = `model-${String(own || j.building).toLowerCase()}-6`;
+  const still = { slug: mb, w: [480, 960, 1600], width: 1600, height: 1200, alt: own ? '3D model of this store as we handed it over' : `3D model of a typical ${String(j.storeType || 'store').toLowerCase()} at opening day` };
   return `${head(j)}${splitHead(`${crumbs(j.trail)}
 <p class="label">${jobLine(j)}</p>
 <h1>${esc(j.name)}</h1>
@@ -276,9 +277,9 @@ ${beforeAfter(j)}${sections}
 <section class="sec" aria-labelledby="sp-3d">
 <div class="wrap sp-3d">
 <h2 id="sp-3d">In 3D<span class="vh"> view of a store like ${esc(j.name)}</span></h2>
-<p class="sec-lede">Walk a 3D store from empty site to opening day.</p>
-<figure class="sp-3d-fig"><div class="frame" style="--ratio:4/3">${pic(still, '(min-width: 820px) 30rem, 100vw', still.alt)}</div><figcaption>A typical retail store in 3D, not this building.</figcaption></figure>
-<p class="sp-3d-go"><a class="arrow-link" href="/tour.html?building=${esc(j.building)}&amp;phase=${lastPhase}">Open the virtual tour</a></p>
+<p class="sec-lede">${own ? 'See this store in 3D.' : 'Walk a 3D store from empty site to opening day.'}</p>
+<figure class="sp-3d-fig"><div class="frame" style="--ratio:4/3">${pic(still, '(min-width: 820px) 30rem, 100vw', still.alt)}</div><figcaption>${own ? 'This job in 3D, modelled from our job photos; sizes are estimates.' : 'A typical retail store in 3D, not this building.'}</figcaption></figure>
+<p class="sp-3d-go"><a class="arrow-link" href="/tour.html?building=${esc(own || j.building)}${own ? '' : `&amp;phase=${lastPhase}`}">Open the virtual tour</a></p>
 </div>
 </section>
 <section class="sec tint" aria-labelledby="sp-more">

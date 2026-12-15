@@ -84,7 +84,7 @@ test('job pages: rail of 7 rows, counts add up to the photo total, each link lan
     });
     assert.equal(sum, total, `${r.path}: counts add up`);
     for (const h of ['Photos', 'In 3D', 'Related work']) assert.match(html, new RegExp(`>${h}<span class="vh">.+?</h2>`), `${r.path}: heading ${h}, unique name for the kit's duplicate-heading check`);
-    assert.ok(html.includes('<figcaption>A typical retail store in 3D, not this building.</figcaption>'));
+    assert.ok(html.includes('<figcaption>A typical retail store in 3D, not this building.</figcaption>') || html.includes('<figcaption>This job in 3D, modelled from our job photos; sizes are estimates.</figcaption>'));
     assert.ok(!/content-visibility/.test(html));
   }
 });

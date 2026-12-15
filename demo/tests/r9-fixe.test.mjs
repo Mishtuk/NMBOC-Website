@@ -60,7 +60,7 @@ test('R8: job rail 21rem, name and count stacked, no hyphen break, "rough-in" ke
 test('R9: "In 3D" sits in the grid (no offset bleed); order heading, sentence, still, caption, link', () => {
   for (const j of models.jobs.slice(0, 4)) {
     const h = read(j.path), sec = h.slice(h.indexOf('aria-labelledby="sp-3d"'), h.indexOf('</section>', h.indexOf('aria-labelledby="sp-3d"')));
-    assert.match(sec, /<div class="wrap sp-3d">\s*<h2 id="sp-3d">In 3D[\s\S]*<p class="sec-lede">[\s\S]*<figure class="sp-3d-fig">[\s\S]*<figcaption>A typical retail store in 3D, not this building.<\/figcaption><\/figure>\s*<p class="sp-3d-go"><a class="arrow-link"/);
+    assert.match(sec, /<div class="wrap sp-3d">\s*<h2 id="sp-3d">In 3D[\s\S]*<p class="sec-lede">[\s\S]*<figure class="sp-3d-fig">[\s\S]*<figcaption>(?:A typical retail store in 3D, not this building\.|This job in 3D, modelled from our job photos; sizes are estimates\.)<\/figcaption><\/figure>\s*<p class="sp-3d-go"><a class="arrow-link"/);
     assert.doesNotMatch(sec, /offset/);
   }
   assert.match(css, /\.sp-3d \{ display: grid;[^}]*grid-template-columns: minmax\(0, 30rem\); \}/);
