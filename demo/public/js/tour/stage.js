@@ -168,10 +168,16 @@ function wordmark(done) {
   return t;
 }   // hero: line strength of the finished-store drawing (drawing -> ghost)
 
+const NEUTRAL_K = 1.4;   // O29: Neutral exposure over the rig's ACES value: 1.4 matches ACES' mean model lightness on A and D, both themes
+
 export class Stage {
   constructor(canvas, { reduced = false, compact = false, shift, onFrame, onFail, antialias = true, photo = false, pixelBudget = window.innerWidth >= DESK.minW && fastGPU() ? DESK.tour : 2.4e6, maxRatio = window.innerWidth < 820 ? 1.5 : 2 } = {}) {
     this.budgetOpts = { budget: pixelBudget, max: maxRatio };   // the pixel ratio is chosen once, at the first size (never flips while the page moves)
     this.photo = photo;       // the tour page asks for the realistic look of A, B and C (config.real); the Home hero keeps the drawn look
+    // O29 scratch switch for the owner's eye (C58): ?tm=neutral[&tmk=k] puts the realistic rig on Neutral with exposure x k (read once,
+    // before the first compile: no extra program). ACES stays the default until the owner says otherwise.
+    const tq = new URLSearchParams(location.search);
+    this.neutral = tq.get('tm') === 'neutral' ? +tq.get('tmk') || NEUTRAL_K : 0;
     this.canvas = canvas;
     this.shift = shift;   // () => share of the width to move the model right (a page panel covers the left)
     this.reduced = reduced;
@@ -980,7 +986,7 @@ export class Stage {
   applyRig() {
     const cf = this.realCfg(this.cur && this.cur.config), real = !!cf, r = this.renderer, p = this.palette;
     if (!p) return;
-    const tm = real ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
+    const tm = real && !this.neutral ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
     const st = real ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // PCFSoft ignores shadow.radius; the HQ's overcast shadows need the wide blur
     if (real) {
       const R = cf.rig, dark = p.dark, key = dark ? 'dark' : 'light';
@@ -995,7 +1001,7 @@ export class Stage {
       this.scene.fog.color.copy(this.sky.horizon);
       this.hemi.color.set(R.hemi[key][0]); this.hemi.groundColor.set(R.hemi[key][1]); this.hemi.intensity = R.hemi[key][2];
       this.sun.color.set(R.sun[key][0]); this.sun.intensity = R.sun[key][1];
-      r.toneMappingExposure = R.exposure[key];
+      r.toneMappingExposure = R.exposure[key] * (this.neutral || 1);
       if (cf.ground) {
         const snow = p.season === 'snow' || p.season === 'christmas', gm = snow ? { map: null } : cf.ground();
         if (this.groundMat.map !== gm.map) { this.groundMat.map = gm.map; this.groundMat.needsUpdate = true; }
