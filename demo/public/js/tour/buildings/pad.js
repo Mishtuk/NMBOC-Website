@@ -273,7 +273,7 @@ export function* buildG(b) {
     roofCap(b, -52, -2, 18, 14, 5.5); roofCap(b, 54, -6, 24, 16, 6.5);
     // D107: the neighbours' front (z 5 / 2, toward the lot and road): a muted glass band on 1.5 m mullions with a dark door, 5 cm proud, and one raised parapet step
     const shopFront = (cx, zf, w, k) => {
-      const n = Math.round(w / 1.5), sp = w / n, x0 = cx - w / 2, o = { p: 0, m: 'r_frame', e: false, s: false };
+      const n = Math.round(w / 1.5), sp = w / n, x0 = cx - w / 2, o = { p: 0, m: 'r_tlineC', e: false, s: false, a: 'fade', tint: '#271f18' };   // F2: frames ride the far tree line's matte tinted group (one draw call fewer than an own r_frame group)
       b.box({ p: 0, m: 'ghostGlass', e: false }, w, 3, 0.1, cx, 0.15, zf);
       for (let i = 0; i <= n; i++) b.box(o, 0.06, 3, 0.1, x0 + sp * i, 0.15, zf + 0.07);
       b.box(o, w, 0.06, 0.1, cx, 2.6, zf + 0.07);   // transom over the door
