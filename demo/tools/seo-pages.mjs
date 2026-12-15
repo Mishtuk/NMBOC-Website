@@ -265,7 +265,7 @@ ${phaseGallery(j.photos, all.tour?.phases || [])}
   const more = relatedJobs(j, all.jobs), svc = serviceFor(j);
   const st = all.states.find((s) => s.abbr === j.state);
   const mb = `model-${String(j.building).toLowerCase()}-6`;
-  const still = { slug: mb, w: [480, 960, 1600], width: 1600, height: 1200, alt: `3D model of a ${String(j.storeType || 'store').toLowerCase()} at opening day` };
+  const still = { slug: mb, w: [480, 960, 1600], width: 1600, height: 1200, alt: `3D model of a typical ${String(j.storeType || 'store').toLowerCase()} at opening day` };
   return `${head(j)}${splitHead(`${crumbs(j.trail)}
 <p class="label">${jobLine(j)}</p>
 <h1>${esc(j.name)}</h1>
@@ -277,7 +277,7 @@ ${beforeAfter(j)}${sections}
 <div class="wrap sp-3d">
 <h2 id="sp-3d">In 3D<span class="vh"> view of a store like ${esc(j.name)}</span></h2>
 <p class="sec-lede">Walk a 3D store from empty site to opening day.</p>
-<figure class="sp-3d-fig"><div class="frame" style="--ratio:4/3">${pic(still, '(min-width: 820px) 30rem, 100vw')}</div><figcaption>A typical retail store in 3D, not this building.</figcaption></figure>
+<figure class="sp-3d-fig"><div class="frame" style="--ratio:4/3">${pic(still, '(min-width: 820px) 30rem, 100vw', still.alt)}</div><figcaption>A typical retail store in 3D, not this building.</figcaption></figure>
 <p class="sp-3d-go"><a class="arrow-link" href="/tour.html?building=${esc(j.building)}&amp;phase=${lastPhase}">Open the virtual tour</a></p>
 </div>
 </section>
