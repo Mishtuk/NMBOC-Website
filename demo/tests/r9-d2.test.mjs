@@ -125,10 +125,10 @@ test('H6: one action band closer per page (A3 markup), no quote or cite; Example
     assert.ok(!/class="examples"/.test(m), `${p}: old examples box gone`);
   }
   for (const p of ['retail-build-outs', 'national-accounts']) {
-    const ex = main(built[p]).replace(/<\/?span[^>]*>/g, '').match(/<section class="rs" aria-labelledby="ex-h"><h2 id="ex-h">(?:Recent store jobs|Examples)<\/h2><ul class="link-row">([\s\S]*?)<\/ul><\/section>/);
+    const ex = main(built[p]).replace(/<\/?span[^>]*>/g, '').match(/<section class="rs" aria-labelledby="ex-h"><h2 id="ex-h">(?:Recent store jobs|Examples)<\/h2><ul class="link-row">([\s\S]*?)<\/ul>(?:<p class="label">Recent work by state<\/p><ul class="link-row">[\s\S]*?<\/ul>)?<\/section>/);
     assert.ok(ex, p);
     const hrefs = [...ex[1].matchAll(/<li><a class="arrow-link" href="\/([^"]+)">/g)].map((x) => x[1]);
-    assert.equal(hrefs.length, 3, p);
+    assert.equal(hrefs.length, 3, p);   // the first list only: 3 jobs; the state row (CQ2-6) is checked below
     for (const h of hrefs) assert.ok(exists(`public/${h}`), h);
   }
 });

@@ -76,13 +76,13 @@ test('G8 no photo twice on Home (every <img> in main, slideshow slides included)
   assert.deepEqual(twice, []);
 });
 
-test('G8 repeats at 1280: phone at most 3 times, "Request service" at most 4 (header, hero, closer, footer list)', () => {
+test('G8 repeats at 1280: phone at most 4 times (the Something-needs-fixing card too, CQ2-6), "Request service" at most 4 (header, hero, closer, footer list)', () => {
   // what shows at 1280: no scripts or JSON-LD, no closed menu dialog, no phone action bar (display: none from 51.25em), no .vh text
   const shown = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<dialog[\s\S]*?<\/dialog>/g, '')
     .replace(/<nav class="actionbar"[\s\S]*?<\/nav>/g, '').replace(/<span class="vh">[^<]*<\/span>/g, '');
   const words = shown.replace(/<[^>]+>/g, ' ');
   assert.ok(/@media \(min-width: 51\.25em\) \{\s*\.actionbar \{ display: none; \}/.test(read('../public/css/site.css')), 'action bar hidden at 1280');
-  assert.ok((words.match(/888-340-6900/g) || []).length <= 3, 'phone');
+  assert.ok((words.match(/888-340-6900/g) || []).length <= 4, 'phone');
   assert.ok((words.match(/Request service(?! for)/g) || []).length <= 4, '"Request service"');
   const links = [...shown.matchAll(/<a\b[^>]*>([^<]*)<\/a>/g)].map((m) => m[1].trim()).filter((t) => /^Request service$/.test(t));
   assert.equal(links.length, 4, 'exactly those words on the four links');
