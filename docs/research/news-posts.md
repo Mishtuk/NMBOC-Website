@@ -1,12 +1,12 @@
 # NMBOC news posts (own Instagram)
 
-Source: https://www.instagram.com/nmboc_/ captions read 2026-12-03 from post pages (no login). Only the 12 most recent profile posts (Nov 7 to Nov 30 2026) were reachable without scrolling; earlier ones are not listed. First names as posted.
+Source: https://www.instagram.com/nmboc_/ captions read 2026-12-03 from post pages (no login). Only the 12 most recent profile posts (Nov 7 to Nov 26 2026) were reachable without scrolling; earlier ones are not listed. First names as posted.
 
 | Date | Type | Summary | Quote | URL |
 |---|---|---|---|---|
-| 2026-11-30 | event | Two weeks to ICSC New York | "Two weeks until ICSC New York!" | https://www.instagram.com/nmboc_/p/DgF7LO3JeL7/ |
 | 2026-11-26 | holiday | Thanksgiving thanks to team, clients, partners | "This Thanksgiving, we are especially grateful for our hardworking team, valued clients, and trusted partners." | https://www.instagram.com/nmboc_/p/DgOYHO-pxA2/ |
 | 2026-11-25 | birthday | Three team birthdays | "Happy Birthday Kyle, Kim, and Kelly!" | https://www.instagram.com/nmboc_/p/DgKscZpo5ZL/ |
+| 2026-11-23 | event | Two weeks to ICSC New York (date checked 2026-12-15: the post page shows November 23, 2026; the post ID decodes to Nov 23 17:32 UTC, same hour as the two Nov 23 ICSC posts) | "Two weeks until ICSC New York!" | https://www.instagram.com/nmboc_/p/DgF7LO3JeL7/ |
 | 2026-11-23 | marketing/event | ICSC New York presence | "Your Big Box Retail Specialist." (two posts) | https://www.instagram.com/nmboc_/p/DgF6pb9pn4i/ ; https://www.instagram.com/nmboc_/p/DgF5r4wo00Z/ |
 | 2026-11-15 | birthday | Team birthday | "Happy Birthday Jetta!" | https://www.instagram.com/nmboc_/p/DfxGDOAJYxo/ |
 | 2026-11-11 | birthday | Team birthday | "Happy Birthday Brian!" | https://www.instagram.com/nmboc_/p/Dfm0zSzJylR/ |

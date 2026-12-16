@@ -191,12 +191,6 @@
     "height": 630,
     "alt": "Sierra, Bridgeville PA: open sales floor with empty shelving runs, bright ceiling lights and a wall sign"
   },
-  "news/two-weeks-to-icsc-new-york.html": {
-    "path": "/media/og/news-two-weeks-to-icsc-new-york.jpg",
-    "width": 1200,
-    "height": 630,
-    "alt": "Large building with a blue roof beyond an open grass field"
-  },
   "news/thanksgiving-thanks.html": {
     "path": "/media/og/news-thanksgiving-thanks.jpg",
     "width": 1200,
@@ -211,6 +205,12 @@
   },
   "news/team-birthdays-nov-2026.html": {
     "path": "/media/og/news-team-birthdays-nov-2026.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
+  "news/two-weeks-to-icsc-new-york.html": {
+    "path": "/media/og/news-two-weeks-to-icsc-new-york.jpg",
     "width": 1200,
     "height": 630,
     "alt": "Large building with a blue roof beyond an open grass field"

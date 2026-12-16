@@ -1,15 +1,5 @@
 [
  {
-  "date": "2026-11-30",
-  "type": "event",
-  "title": "Two weeks to ICSC New York",
-  "text": "NMBOC counted down to ICSC New York, held Dec 9-10, 2026 at the Javits Center in New York.",
-  "url": "https://www.instagram.com/nmboc_/p/DgF7LO3JeL7/",
-  "job": null,
-  "image": "news-dgf7lo3jel7",
-  "graphic": true
- },
- {
   "date": "2026-11-26",
   "type": "holiday",
   "title": "Thanksgiving thanks",
@@ -35,6 +25,16 @@
   "url": "https://www.instagram.com/nmboc_/p/DgKscZpo5ZL/",
   "job": null,
   "image": null
+ },
+ {
+  "date": "2026-11-23",
+  "type": "event",
+  "title": "Two weeks to ICSC New York",
+  "text": "NMBOC counted down to ICSC New York, held Dec 9-10, 2026 at the Javits Center in New York.",
+  "url": "https://www.instagram.com/nmboc_/p/DgF7LO3JeL7/",
+  "job": null,
+  "image": "news-dgf7lo3jel7",
+  "graphic": true
  },
  {
   "date": "2026-11-23",
