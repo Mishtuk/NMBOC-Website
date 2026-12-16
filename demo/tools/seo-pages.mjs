@@ -77,7 +77,7 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     const slug = slugify(s.name);
     stateModels.push({
       kind: 'state', abbr, name: s.name, intro: s.intro, slug, path: `where-we-build/${slug}.html`, jobs: mine,
-      title: `Retail construction jobs in ${s.name} | NMBOC`, desc: s.intro, ogImage: mine[0].ogImage,
+      title: `Retail construction projects in ${s.name} | NMBOC`, desc: s.intro, ogImage: mine[0].ogImage,
       lastmodFiles: ['data/states.json', 'data/job-meta.json'],
       trail: [{ name: 'Home', path: '' }, { name: 'Where we build', path: 'about.html' }, { name: s.name }],
     });
@@ -94,7 +94,7 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     const title = long.length <= 60 ? long : `Our work for ${b.name}: ${jobsWord} | NMBOC`;
     const shown = towns.slice(0, 3), more = towns.length - shown.length;
     const list = townList(shown, more);
-    const desc = `Photos and dates from NMBOC's ${b.name} jobs in ${list}, from our own project posts.`;
+    const desc = `Photos and dates from NMBOC's ${b.name} ${mine.length === 1 ? 'job' : 'jobs'} in ${list}, from our own project posts.`;
     brandModels.push({
       kind: 'brand', slug: b.slug, name: b.name, brand: b, path: `brands/${b.slug}.html`, jobs: mine, extras: brandExtras(photos, b.slug), states, towns, title, desc,
       ogImage: mine[0].ogImage, lastmodFiles: ['data/job-meta.json', 'public/data/brands.json'],
