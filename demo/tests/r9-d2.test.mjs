@@ -112,7 +112,7 @@ test('H4: NA "What\'s included" keeps five multi-site lines and one sentence lin
   assert.match(text(inc), /24\/7/); assert.match(text(inc), /Call 24\/7 ?: 888-340-6900/);
 });
 
-// Build-outs says "Build-out examples": kit check-site fails two pages with the same h2 ("Examples" on Build-outs and National accounts)
+// Build-outs says "Recent store jobs": kit check-site fails two pages with the same h2 ("Examples" on Build-outs and National accounts)
 test('H6: one action band closer per page (A3 markup), no quote or cite; Examples as an .rs link row', () => {
   for (const p of PAGES) {
     const m = main(built[p]);
@@ -125,7 +125,7 @@ test('H6: one action band closer per page (A3 markup), no quote or cite; Example
     assert.ok(!/class="examples"/.test(m), `${p}: old examples box gone`);
   }
   for (const p of ['retail-build-outs', 'national-accounts']) {
-    const ex = main(built[p]).replace(/<\/?span[^>]*>/g, '').match(/<section class="rs" aria-labelledby="ex-h"><h2 id="ex-h">(?:Build-out e|E)xamples<\/h2><ul class="link-row">([\s\S]*?)<\/ul><\/section>/);
+    const ex = main(built[p]).replace(/<\/?span[^>]*>/g, '').match(/<section class="rs" aria-labelledby="ex-h"><h2 id="ex-h">(?:Recent store jobs|Examples)<\/h2><ul class="link-row">([\s\S]*?)<\/ul><\/section>/);
     assert.ok(ex, p);
     const hrefs = [...ex[1].matchAll(/<li><a class="arrow-link" href="\/([^"]+)">/g)].map((x) => x[1]);
     assert.equal(hrefs.length, 3, p);

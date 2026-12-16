@@ -4,7 +4,6 @@
     "pickerOrder": ["D", "A", "B", "C"],
     "modelsOpen": "Open the {type} model",
     "modelsOther": "Other jobs, shown on a typical store",
-    "modelSoon": "Model to come",
     "phaseShort": "Phase {n}",
     "seeStore": "See a store built",
     "phase": "Phase",
@@ -147,9 +146,9 @@
         "2": "The slab is poured and the walls, roof framing and the tower element at the entry are framed and braced.",
         "3": "Rooftop units, the kitchen exhaust, underground plumbing and the grease interceptor go in, with power brought to the building.",
         "4": "Walls are clad and the roof is closed, the lot gets its compacted stone base, and the kitchen, restrooms and dining room are finished.",
-        "5": "Kitchen equipment, counters and seating arrive, the storefront and pickup window are glazed, the lot is paved and curbed, and the drive-thru menu board goes up.",
+        "5": "Counters and seating arrive, the storefront and pickup window are glazed, the lot is paved and curbed, and the drive-thru menu board goes up.",
         "6": "Final inspections and the punch list are done, the lot is striped, the lights are on and the first cars are in the drive-thru lane. The building is ready to open.",
-        "7": "From there we keep it running: heating and cooling, roof, lighting, doors, plumbing and kitchen equipment, with help on the way 24/7."
+        "7": "From there we keep it running: heating and cooling, roof, lighting, doors, plumbing and the kitchen exhaust, with help on the way 24/7."
       },
       "hotspots": [
         { "id": "c-site", "anchor": "site", "phases": [1], "label": "Utilities", "text": "Water, sewer and power are trenched in from the street before the slab is poured." },
@@ -181,7 +180,7 @@
       "name": "Sunnyside, NY store",
       "short": "Sunnyside",
       "asBuilt": true,
-      "note": "A street-front store in a red-brick block in Sunnyside, Queens, shown as we handed it over. Modelled from our own job photos; sizes are estimates.",
+      "note": "A street-front store in a red-brick block in Sunnyside, Queens. Modelled from our own job photos; sizes are estimates.",
       "phases": {},
       "hotspots": []
     },
@@ -199,7 +198,7 @@
       "name": "Staten Island, NY store",
       "short": "Staten Island",
       "asBuilt": true,
-      "note": "An inline store in a new strip center on Staten Island, NY, shown as we handed it over. Modelled from our photo of the storefront from the lot; the other units are plain stand-ins and sizes are estimates.",
+      "note": "An inline store in a new strip center on Staten Island, NY. Modelled from our photo of the storefront from the lot; the other units are plain stand-ins and sizes are estimates.",
       "phases": {},
       "hotspots": []
     }
