@@ -382,7 +382,7 @@ export function jobCard(r, { root, warn = () => {}, by, jobs, sizes = JOB_SIZES,
   const w = e.width > 0 ? e.width : 960, h = e.height > 0 ? e.height : 720;
   const pic = picture(e.slug, variants(root, e), e.alt || '', { w, h, sizes: coverSizes(sizes, { width: w, height: h }, box), first, eager });
   const d = phaseRow(r.phases || ps.map((p) => +p.phase || 0));   // the job page's own photo list (joblog.json), so card and rail agree
-  return `<li class="jobcard${cls}"${attrs}><div class="frame" style="--ratio:4/3${focus(e)}">${pic}</div><div class="jobcard-b"><p class="label"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time>${r.status ? ` &middot; ${esc(r.status)}` : ''}</p><h3><a href="/${esc(r.path)}">${esc(r.client)}, ${esc(r.town)},&nbsp;${esc(r.state)}<span class="vh">: photos</span></a></h3>${d}</div></li>`;
+  return `<li class="jobcard${cls}"${attrs}><div class="frame" style="--ratio:4/3${focus(e)}">${pic}</div><div class="jobcard-b"><p class="label"><time datetime="${esc(r.month)}">${esc(shortMonth(r.month))}</time>${r.status ? ` &middot; ${esc(r.status)}` : ''}</p><h3><a href="/${esc(r.path)}">${esc(String(r.name).replace(/,\s*[A-Z]{2}$/, ''))},&nbsp;${esc(r.state)}<span class="vh">: photos</span></a></h3>${d}</div></li>`;
 }
 
 // [[examples service=retail-build-outs.html]] -> a compact "Examples" row: 3 job pages from joblog.json (that service first, one per brand first), so it never links a missing page.

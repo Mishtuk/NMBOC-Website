@@ -165,7 +165,7 @@ test('[[jobwall]] (r9 H12): every joblog.json row as a job card, the first one t
     { slug: 'a1', category: 'construction', phase: 1, width: 2000, height: 1500, alt: 'Demo' }, { slug: 'a2', category: 'completed', phase: 6, width: 2000, height: 1500, alt: 'Open' },
     { slug: 'b1', category: 'buildout', phase: 3, width: 1500, height: 2000, alt: 'Framing' }]);
   fs.mkdirSync(path.join(root, 'data'));
-  const row = (id, client, status) => ({ id, month: '2026-03', client, town: 'Ivyland', state: 'PA', status, phases: [1, 6], path: `projects/${id}.html`, name: client });
+  const row = (id, client, status) => ({ id, month: '2026-03', client, town: 'Ivyland', state: 'PA', status, phases: [1, 6], path: `projects/${id}.html`, name: `${client}, Ivyland, PA` });
   fs.writeFileSync(path.join(root, 'data', 'joblog.json'), JSON.stringify({ rows: [row('ja', '<img src=x onerror=1>', 'Open'), row('jb', 'Ross', ''), row('none', 'No photos', 'Open')] }));
   fs.writeFileSync(path.join(root, 'data', 'brands.json'), JSON.stringify([{ slug: 'ross-dress-for-less', name: 'Ross' }]));
   const jobs = [{ id: 'ja', town: 'Ivyland, PA', client: 'X', photos: [{ slug: 'a1', phase: 1 }, { slug: 'a2', phase: 6 }] }, { id: 'jb', town: 'Howell, NJ', client: 'Ross', photos: [{ slug: 'b1', phase: 3 }] }];

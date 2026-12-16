@@ -1,7 +1,7 @@
 {
   "_note": "One unique intro per state, written from that state's jobs only (towns and brands named in NMBOC's own posts). The build fails if one is missing, if two match, or if an intro names a town that is not one of the state's jobs. Writer and fact-checker sign off.",
   "nj": { "name": "New Jersey", "intro": "In New Jersey we have posted Ross jobs in Howell, Parsippany and Somers Point, HomeGoods in Brick, a Starbucks in Galloway, and a fit-out in Ocean City." },
-  "ny": { "name": "New York", "intro": "New York jobs on file: Ross in Sunnyside and Lake Grove, Marshalls in Buffalo, where the store stayed open, and Cheektowaga, Five Below in Staten Island." },
-  "md": { "name": "Maryland", "intro": "Burlington in Columbia and Montgomery Village, plus a finished Five Below in Gaithersburg." },
-  "pa": { "name": "Pennsylvania", "intro": "In Pennsylvania: Sierra and HomeGoods in Bridgeville, and a dd's DISCOUNTS under construction in Cheltenham." }
+  "ny": { "name": "New York", "intro": "New York jobs on file: Ross in Sunnyside and Lake Grove, Marshalls in Cheektowaga and in Buffalo (open during the work), and Five Below in Staten Island." },
+  "md": { "name": "Maryland", "intro": "In Maryland: Burlington in Columbia and Montgomery Village, plus a finished Five Below in Gaithersburg." },
+  "pa": { "name": "Pennsylvania", "intro": "In Pennsylvania: Sierra and HomeGoods in Bridgeville, and the future home of a dd's DISCOUNTS in Cheltenham, posted in April 2023." }
 }
