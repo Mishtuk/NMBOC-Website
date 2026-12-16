@@ -164,10 +164,12 @@ test('Q3 S2: a state page shows no photo twice (head slides and cards), and its 
     const bySlug = new Map(loadMedia(PUBLIC).map((e) => [e.slug, e]));
     const size = (slug, need) => { const ws = variants(PUBLIC, bySlug.get(slug)); return fs.statSync(path.join(PUBLIC, 'media', `${slug}-${ws.find((w) => w >= need) || ws.at(-1)}.webp`)).size; };
     const old = OLD_HEAD[s.name].map((x) => (/^(brand|job)-/.test(x) ? x : 'job-anchor-' + x));
-    slides.forEach((slug, k) => { for (const need of [480, 960, 1600]) assert.ok(size(slug, need) <= size(old[k], need), `${s.name} slide ${k + 1} ${slug} heavier than ${old[k]} at ${need}`); });
+    slides.forEach((slug, k) => { for (const need of [480, 960, 1600]) assert.ok(size(slug, need) <= (OLD_BYTES[old[k]]?.[need] ?? size(old[k], need)), `${s.name} slide ${k + 1} ${slug} heavier than ${old[k]} at ${need}`); });
   }
 });
 // The state heads before Q3 (git HEAD, 2026-12-16): the byte ceiling per slide position.
+// R1 cropped two of those photos (lighter files), so their pre-Q3 bytes are pinned here: slug -> need -> bytes at git HEAD 1d665df
+const OLD_BYTES = { 'job-anchor-sunnyside-ny-p5-3': { 480: 30886, 960: 92100, 1600: 92100 }, 'job-anchor-lake-grove-ny-p2-1': { 480: 20312, 960: 69178, 1600: 167506 } };
 const OLD_HEAD = {
   'New York': ['sunnyside-ny-p5-3', 'buffalo-ny-p4-1', 'cheektowaga-ny-p6-3', 'lake-grove-ny-p2-1', 'brand-fivebelow-staten-island-front'],
   'New Jersey': ['howell-nj-p3-1', 'parsippany-nj-p4-1', 'somers-point-nj-p3-1', 'brick-nj-p5-1', 'job-restaurant-ocean-city-nj-p5-3'],

@@ -100,7 +100,7 @@ test('H2: news post pages: "More news" with Newer / Older, same-type links, no f
     }
   }
   const sq = models.newsItems.filter((m) => m.photo?.square);
-  assert.ok(sq.length >= 3, 'square graphics exist to test');
+  assert.ok(sq.length >= 1, 'square graphics exist to test');   // R1: the 9/11 recap and Somers May 27 posts became text-only, 1 square photo post left
   assert.match(fs.readFileSync(path.join(PUBLIC, 'css', 'seo-pages.css'), 'utf8'), /\.offset > \.offset-fig\.ni-sq \{ margin-inline: 0; \}[\s\S]*\.ni-sq \.frame img \{ object-fit: contain; \}/);
 });
 

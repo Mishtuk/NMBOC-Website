@@ -6,7 +6,10 @@ import fs from 'node:fs';
 const MEDIA = 'demo/data/media.json', O = 'demo/public/media/', LADDER = [480, 640, 960, 1600, 2400];
 const raw = fs.readFileSync(MEDIA, 'utf8'), crlf = raw.includes('\r\n');
 const media = JSON.parse(raw);
+// R1: the original already covers the slot and the x4 master painted skin and warped the shirt print: keep the plain resize
+const NATIVE = new Set(['maint-cabinet-repair', 'build-wall-finish']);
 for (const slug of process.argv.slice(2)) {
+  if (NATIVE.has(slug)) { console.log(slug, 'skipped: kept as a plain resize of its original (R1), never the ESRGAN master'); continue; }
   const e = media.find((m) => m.slug === slug), src = `downloads/media/upscaled/${slug}.png`;
   const meta = await sharp(src).metadata();
   const old = fs.readdirSync(O).filter((f) => new RegExp(`^${slug}-\d+\.webp$`).test(f));

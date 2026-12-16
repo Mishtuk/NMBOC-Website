@@ -14,7 +14,7 @@ const bySlug = (s) => media.find((m) => m.slug === s);
 const NO_PICTURE = new Set(['DaN5iXKDlX6', 'DVtm3BHDlON']);   // r9 E3: covers are video stills with a play glyph in the picture (nothing plays): no picture
 // r9 review R2 (photo editor's look at each stored cover): logo or collage graphics, stored as a cut square. A graphic post shows no
 // picture anywhere (seo-lib ownImage): a text head on its own page, a text row on News, never on Home. The image tie is kept as data.
-const GRAPHIC = new Set(['DgF7LO3JeL7', 'DdFGCxtpA7m', 'DVgeTb4jsMz', 'DVeGEbkjoYV', 'DU6BTD3DnYL', 'DUHegthjDeB', 'DUEaFHpDnTY', 'DWW-oBeleDZ']);   // PE3: 203 px source, x4 to 812 and blocky: text-only
+const GRAPHIC = new Set(['DgF7LO3JeL7', 'DdFGCxtpA7m', 'DVgeTb4jsMz', 'DVeGEbkjoYV', 'DU6BTD3DnYL', 'DUHegthjDeB', 'DUEaFHpDnTY', 'DWW-oBeleDZ', 'DY2iStZFht7', 'DdMv3wzo_AC']);   // PE3: 203 px source, x4 to 812 and blocky: text-only. R1: DY2 152 px source (x4, halos); 9/11 recap: the event is only its guests' faces, and a head-free crop leaves a wall and a tree
 const best = (list) => list.find((m) => m.phase === 6) || list.find((m) => m.phase >= 1 && m.phase <= 5) || list[0];
 const rows = [];
 for (const n of news) {
