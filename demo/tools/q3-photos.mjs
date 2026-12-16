@@ -32,7 +32,7 @@ export const ROWS = [
   { slug: 'build-burlington-facade-banner', file: '1752433216761-2.jpeg', category: 'buildout', phase: 2, focal: [.50, .55],
     alt: 'Store facade refaced in white behind a fence with an NMBOC site banner and a now-hiring sign' },
   { slug: 'build-burlington-facade-lift', file: '1752433216609-1.jpeg', category: 'buildout', phase: 2, focal: [.55, .40],
-    alt: 'Crew in two lifts refacing a white store facade, NMBOC banner on the site fence' },
+    alt: 'Two lifts at a storefront being refaced in white, NMBOC banner on the site fence' },
   { slug: 'comp-village-tower', file: 'Completed-Projects-Greene-Turtle.jpg', category: 'completed', phase: 6, focal: [.55, .40],
     alt: 'Brick shopping village with a clock tower, lawn and a curved brick path in evening light' },
   { slug: 'comp-strip-dusk-stone', file: 'Completed-Projects-Middletown-Strip-Mall-5.25.22-2.jpg', category: 'completed', phase: 6, focal: [.40, .55],
@@ -72,7 +72,7 @@ export const ROWS2 = [
   { slug: 'job-restaurant-ocean-city-nj-p5-7', file: 'landmark-cafe-completed.jpg', category: 'buildout', phase: 5, focal: [.40, .55], job: 'restaurant-ocean-city-nj',
     alt: 'Interior fit-out, Ocean City NJ: dining room set with marble-top tables and bentwood chairs, a lounge sofa still in plastic' },
   { slug: 'build-tyvek-lift', dir: 'brands/_candidates', file: 'Property-Management-Portfolios-1.jpg', category: 'buildout', phase: 3, focal: [.55, .35], crop: c(0, 0, 816, 612),
-    alt: 'Crew in a boom lift re-cladding a strip-center facade wrapped in house wrap' },
+    alt: 'Boom lift at a strip-center facade being re-clad over house wrap' },
 ];
 
 export const widthOf = (w, r) => Math.min(w, r.max ?? Infinity);   // widest rung allowed for a row whose picture is w px wide

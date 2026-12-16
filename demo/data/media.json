@@ -130,7 +130,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Crew working on steel framing at the corner of a brick-clad building",
+    "alt": "Steel stud framing at the corner of a brick-clad building, a lift basket beside it",
     "upscaled": true
   },
   {
@@ -189,7 +189,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Two lifts and workers at a storefront being stripped back to the frame",
+    "alt": "Storefront being stripped back to the frame, with two lifts at the facade",
     "upscaled": true
   },
   {
@@ -477,7 +477,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Worker on a scissor lift finishing a ceiling in a store"
+    "alt": "Scissor lift raised to a ceiling being finished in a store"
   },
   {
     "slug": "build-shell-materials",
@@ -534,7 +534,7 @@
       "x": 0.5,
       "y": 0.4
     },
-    "alt": "Worker installing white slatwall panels along a sales floor"
+    "alt": "White slatwall panels being installed along a sales floor"
   },
   {
     "slug": "build-shelving-install",
@@ -553,7 +553,7 @@
       "x": 0.5,
       "y": 0.4
     },
-    "alt": "Worker on a platform installing fixtures above shelves"
+    "alt": "Fixtures being installed above shelves from a work platform in a store"
   },
   {
     "slug": "build-wall-finish",
@@ -573,7 +573,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Worker finishing a sales-floor wall above a checkout counter",
+    "alt": "Sales-floor wall above a checkout counter being finished from a lift platform",
     "upscaled": true
   },
   {
@@ -924,7 +924,7 @@
       "x": 0.5,
       "y": 0.4
     },
-    "alt": "Technician in an NMBOC shirt working under a restroom sink"
+    "alt": "Restroom sink vanity being repaired on a tile floor"
   },
   {
     "slug": "maint-stair-rail",
@@ -943,7 +943,7 @@
       "x": 0.5,
       "y": 0.4
     },
-    "alt": "Technician in a hi-vis NMBOC shirt repairing a stair ramp edge"
+    "alt": "Stair ramp edge and railing being repaired outside a building, a van parked behind"
   },
   {
     "slug": "maint-ceiling-lift",
@@ -962,7 +962,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Worker on a scissor lift servicing the ceiling of a store"
+    "alt": "Scissor lift raised to a store ceiling for servicing"
   },
   {
     "slug": "maint-window-glass",
@@ -981,7 +981,7 @@
       "x": 0.5,
       "y": 0.35
     },
-    "alt": "Worker on a ladder servicing a storefront window"
+    "alt": "Storefront window being serviced from a ladder"
   },
   {
     "slug": "maint-window-service",
@@ -1000,7 +1000,7 @@
       "x": 0.5,
       "y": 0.4
     },
-    "alt": "Worker handling a large storefront window pane in an empty store"
+    "alt": "Large storefront window pane being handled in an empty store"
   },
   {
     "slug": "maint-scaffold-repair",
@@ -1019,7 +1019,7 @@
       "x": 0.5,
       "y": 0.4
     },
-    "alt": "Two workers on scaffolding repairing a wall inside a building"
+    "alt": "Scaffolding set up inside a building for a wall repair"
   },
   {
     "slug": "maint-cabinet-repair",
@@ -1039,7 +1039,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Technician in an NMBOC shirt repairing a cabinet on a tile floor",
+    "alt": "Cabinet on a checkered tile floor being repaired",
     "upscaled": true
   },
   {
@@ -1059,7 +1059,7 @@
       "x": 0.5,
       "y": 0.1
     },
-    "alt": "Field worker in a hard hat and safety harness marking a metal track",
+    "alt": "Metal track being measured and marked for cutting",
     "upscaled": true
   },
   {
@@ -1079,7 +1079,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Burlington, Columbia MD: skid steer and a worker beside scaffolding at a brick storefront being opened up",
+    "alt": "Burlington, Columbia MD: skid steer beside scaffolding at a brick storefront being opened up",
     "job": "anchor-columbia-md"
   },
   {
@@ -1238,7 +1238,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Ross, Howell NJ: wide empty store shell with steel studs, a lift and a worker cutting metal in the distance",
+    "alt": "Ross, Howell NJ: wide empty store shell with steel studs and a lift in the distance",
     "job": "anchor-howell-nj"
   },
   {
@@ -1258,7 +1258,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Ross, Howell NJ: worker cutting steel framing on a stand with sparks flying inside an open shell",
+    "alt": "Ross, Howell NJ: steel framing being cut on a stand, sparks flying inside an open shell",
     "job": "anchor-howell-nj"
   },
   {
@@ -1442,7 +1442,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "HomeGoods, Bridgeville PA: worker on a ladder running cable through a plywood-covered wall opening",
+    "alt": "HomeGoods, Bridgeville PA: ladder at a plywood-covered wall opening where cable is being run",
     "job": "anchor-bridgeville-pa-2"
   },
   {
@@ -1482,7 +1482,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "HomeGoods, Bridgeville PA: workers on a lift at the ceiling with a pallet of drywall boards below",
+    "alt": "HomeGoods, Bridgeville PA: lifts at the ceiling with a pallet of drywall boards below",
     "job": "anchor-bridgeville-pa-2"
   },
   {
@@ -1522,7 +1522,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "HomeGoods, Bridgeville PA: two workers on a scissor lift finishing the wall above a framed opening",
+    "alt": "HomeGoods, Bridgeville PA: scissor lift at a framed opening while the wall above is finished",
     "job": "anchor-bridgeville-pa-2"
   },
   {
@@ -1542,7 +1542,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "HomeGoods, Bridgeville PA: worker seen from behind finishing a drywall wall beside plywood backing",
+    "alt": "HomeGoods, Bridgeville PA: drywalled wall beside plywood backing, being finished",
     "job": "anchor-bridgeville-pa-2"
   },
   {
@@ -1582,7 +1582,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Ross, Sunnyside NY: worker cutting steel at a security gate with a spray of sparks",
+    "alt": "Ross, Sunnyside NY: steel being cut at a security gate with a spray of sparks",
     "job": "anchor-sunnyside-ny"
   },
   {
@@ -1602,7 +1602,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Ross, Sunnyside NY: worker on a scissor lift at the ceiling of an empty store with a large window",
+    "alt": "Ross, Sunnyside NY: scissor lift at the ceiling of an empty store with a large window",
     "job": "anchor-sunnyside-ny"
   },
   {
@@ -1622,7 +1622,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Ross, Sunnyside NY: worker seen from behind on a ladder at an electrical panel with bundled conduit",
+    "alt": "Ross, Sunnyside NY: electrical panel with bundled conduit and a ladder in front",
     "job": "anchor-sunnyside-ny"
   },
   {
@@ -1802,7 +1802,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Ross, Sunnyside NY: glass entry vestibule with a worker finishing the doors",
+    "alt": "Ross, Sunnyside NY: glass entry vestibule with the doors being finished",
     "job": "anchor-sunnyside-ny"
   },
   {
@@ -1822,7 +1822,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Ross, Sunnyside NY: worker on a lift at the facade finishing the arched window above the entrance",
+    "alt": "Ross, Sunnyside NY: lift at the facade for finishing the arched window above the entrance",
     "job": "anchor-sunnyside-ny"
   },
   {
@@ -2002,7 +2002,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Ross, Parsippany NJ: worker on a ladder at the ceiling and a trench in the floor inside a gutted store",
+    "alt": "Ross, Parsippany NJ: ladder at the ceiling and a trench in the floor inside a gutted store",
     "job": "anchor-parsippany-nj"
   },
   {
@@ -2022,7 +2022,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Ross, Parsippany NJ: crew in an open trench cut across a slab with piles of soil and fresh plumbing",
+    "alt": "Ross, Parsippany NJ: open trench cut across a slab, with piles of soil and fresh plumbing",
     "job": "anchor-parsippany-nj"
   },
   {
@@ -2042,7 +2042,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Ross, Parsippany NJ: workers wrapping steel columns inside a large empty store",
+    "alt": "Ross, Parsippany NJ: steel columns being wrapped inside a large empty store",
     "job": "anchor-parsippany-nj"
   },
   {
@@ -2062,7 +2062,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Marshalls, Buffalo NY: worker seen from behind reaching overhead wires above a wall in an operating store",
+    "alt": "Marshalls, Buffalo NY: overhead wires above a wall in an operating store",
     "job": "anchor-buffalo-ny"
   },
   {
@@ -2082,7 +2082,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Marshalls, Buffalo NY: worker on a ladder seen from behind setting a wall panel in a hallway",
+    "alt": "Marshalls, Buffalo NY: wall panel being set in a hallway from a ladder",
     "job": "anchor-buffalo-ny"
   },
   {
@@ -2102,7 +2102,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Marshalls, Buffalo NY: worker on a yellow scaffold finishing a wall seen from behind",
+    "alt": "Marshalls, Buffalo NY: yellow scaffold at a wall being finished",
     "job": "anchor-buffalo-ny"
   },
   {
@@ -2122,7 +2122,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Marshalls, Buffalo NY: worker seen from behind hanging a wall panel on a rolling rack",
+    "alt": "Marshalls, Buffalo NY: wall panel being hung on a rolling rack",
     "job": "anchor-buffalo-ny"
   },
   {
@@ -2142,7 +2142,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Marshalls, Buffalo NY: two workers seen from behind with stacked boxes and packing material on the floor",
+    "alt": "Marshalls, Buffalo NY: stacked boxes and packing material on the store floor",
     "job": "anchor-buffalo-ny"
   },
   {
@@ -2224,7 +2224,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Ross, Somers Point NJ: long stud wall beside an exit door with a worker in an orange vest and a plan table",
+    "alt": "Ross, Somers Point NJ: long stud wall beside an exit door and a plan table",
     "job": "anchor-somers-point-nj"
   },
   {
@@ -2244,7 +2244,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Ross, Somers Point NJ: large open shell with tall columns and a crew working far across the slab",
+    "alt": "Ross, Somers Point NJ: large open shell with tall columns, work under way across the slab",
     "job": "anchor-somers-point-nj"
   },
   {
@@ -2264,7 +2264,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Ross, Somers Point NJ: open shell with new lights and a worker at a table in the distance",
+    "alt": "Ross, Somers Point NJ: open shell with new lights and a table in the distance",
     "job": "anchor-somers-point-nj"
   },
   {
@@ -2324,7 +2324,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "HomeGoods, Brick NJ: worker on a scissor lift opening the ceiling above a sales area",
+    "alt": "HomeGoods, Brick NJ: scissor lift opening the ceiling above a sales area",
     "job": "anchor-brick-nj"
   },
   {
@@ -2344,7 +2344,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "HomeGoods, Brick NJ: worker on a shelf unit with folded linens in a store",
+    "alt": "HomeGoods, Brick NJ: shelf unit with folded linens being worked on in a store",
     "job": "anchor-brick-nj"
   },
   {
@@ -2364,7 +2364,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "HomeGoods, Brick NJ: two workers installing white slatwall shelving along a new wood-look floor",
+    "alt": "HomeGoods, Brick NJ: white slatwall shelving going in along a new wood-look floor",
     "job": "anchor-brick-nj"
   },
   {
@@ -2504,7 +2504,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Restaurant, Ocean City NJ: crew at work tables laying out a dining room under drop cloths",
+    "alt": "Interior fit-out, Ocean City NJ: dining room with work tables and drop cloths as the room is laid out",
     "job": "restaurant-ocean-city-nj"
   },
   {
@@ -2524,7 +2524,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Restaurant, Ocean City NJ: dining room with pendant lights and a table being assembled on a drop cloth",
+    "alt": "Interior fit-out, Ocean City NJ: dining room with pendant lights and a table being assembled on a drop cloth",
     "job": "restaurant-ocean-city-nj"
   },
   {
@@ -2544,7 +2544,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Restaurant, Ocean City NJ: commercial kitchen with a hood, stacked boxes and ceiling vents",
+    "alt": "Interior fit-out, Ocean City NJ: commercial kitchen with a hood, stacked boxes and ceiling vents",
     "job": "restaurant-ocean-city-nj"
   },
   {
@@ -2564,7 +2564,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Restaurant, Ocean City NJ: service counter with a white countertop and ceiling vents in a restaurant",
+    "alt": "Interior fit-out, Ocean City NJ: service counter with a white countertop and ceiling vents in a restaurant",
     "job": "restaurant-ocean-city-nj"
   },
   {
@@ -2584,7 +2584,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Restaurant, Ocean City NJ: tall dining space with rattan pendant lights above a tiled wall",
+    "alt": "Interior fit-out, Ocean City NJ: tall dining space with rattan pendant lights above a tiled wall",
     "job": "restaurant-ocean-city-nj"
   },
   {
@@ -2604,7 +2604,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Restaurant, Ocean City NJ: ladder under a skylight where a light fixture is being hung",
+    "alt": "Interior fit-out, Ocean City NJ: ladder under a skylight where a light fixture is being hung",
     "job": "restaurant-ocean-city-nj"
   },
   {
@@ -2624,7 +2624,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Restaurant, Ocean City NJ: dining room with navy booths, marble-look tables and wooden chairs",
+    "alt": "Interior fit-out, Ocean City NJ: dining room with navy booths, marble-look tables and wooden chairs",
     "job": "restaurant-ocean-city-nj"
   },
   {
@@ -2644,7 +2644,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Restaurant, Ocean City NJ: restroom with patterned wallpaper, dark tile and a ceiling light",
+    "alt": "Interior fit-out, Ocean City NJ: restroom with patterned wallpaper, dark tile and a ceiling light",
     "job": "restaurant-ocean-city-nj"
   },
   {
@@ -2706,7 +2706,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Crowd seated outside a brick building at a 9/11 remembrance event, with a fire engine and uniformed officers behind",
+    "alt": "9/11 remembrance event outside a block building, with a fire engine and uniformed officers behind the seated guests",
     "upscaled": true
   },
   {
@@ -2747,7 +2747,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "alt": "Volunteer in a hat placing small American flags along a grass verge, other people on the path behind (video still)",
+    "alt": "Small American flags set along a grass verge at a remembrance event, people on the path behind (video still)",
     "upscaled": true
   },
   {
@@ -3146,7 +3146,7 @@
       "x": 0.5,
       "y": 0.4
     },
-    "alt": "DDS storefront under construction in Cheltenham, blue weather barrier and plywood over the new entrance canopy",
+    "alt": "dd's DISCOUNTS storefront under construction in Cheltenham, blue weather barrier and plywood over the new entrance canopy",
     "brand": "dds-discounts",
     "finish": "progress",
     "job": "strip-cheltenham-pa"
@@ -3366,7 +3366,7 @@
       "x": 0.55,
       "y": 0.4
     },
-    "alt": "Crew in two lifts refacing a white store facade, NMBOC banner on the site fence"
+    "alt": "Two lifts at a storefront being refaced in white, NMBOC banner on the site fence"
   },
   {
     "slug": "comp-village-tower",
@@ -3690,6 +3690,6 @@
       "x": 0.55,
       "y": 0.35
     },
-    "alt": "Crew in a boom lift re-cladding a strip-center facade wrapped in house wrap"
+    "alt": "Boom lift at a strip-center facade being re-clad over house wrap"
   }
 ]

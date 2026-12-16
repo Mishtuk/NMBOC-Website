@@ -34,7 +34,7 @@ const NEW = [
   ['brand-fivebelow-gaithersburg-floor', 'five-below', 'five-below/CgIR60aM2Y0_4.jpg', 'https://www.instagram.com/nmboc_/p/CgIR60aM2Y0/',
     'Five Below sales floor nearing opening, with New and Now graphics on the red wall and cartons waiting to be unpacked', 'progress', 0.5],
   ['brand-dds-cheltenham-shell', 'dds-discounts', 'dds-discounts/Cq6XG6hLoWR_2.jpg', 'https://www.instagram.com/nmboc_/p/Cq6XG6hLoWR/',
-    'Storefront under construction with blue weather barrier and plywood sheathing over the new entrance canopy, a bare tree and wet pavement in front', 'progress', 0.4],
+    "dd's DISCOUNTS storefront under construction in Cheltenham, blue weather barrier and plywood over the new entrance canopy", 'progress', 0.4],
   ['brand-dds-cheltenham-floor', 'dds-discounts', 'dds-discounts/Cq6XG6hLoWR_1.jpg', 'https://www.instagram.com/nmboc_/p/Cq6XG6hLoWR/',
     'Wide empty sales floor with new flooring down, lifts and material pallets at the far end and an NMBOC trash cart in front', 'progress', 0.5],
   ['brand-starbucks-galloway-demo', 'starbucks', 'starbucks/CscGU-mLaQG_1.jpg', 'https://www.instagram.com/nmboc_/p/CscGU-mLaQG/',
