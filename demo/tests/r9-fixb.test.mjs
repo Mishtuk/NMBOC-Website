@@ -32,7 +32,7 @@ test('R11: the three services chart photos are stills: no loop, no slide list, n
   const ways = sec('id="ways-h"');
   assert.ok(!/data-play|data-slides|slides-ctl|<template>|tabindex/.test(ways));
   const imgs = [...ways.matchAll(/<img src="\/media\/([\w-]+?)-\d+\.webp"[^>]*width="(\d+)" height="(\d+)"/g)].map((m) => m[1]);
-  assert.deepEqual(imgs, ['build-slatwall', 'cons-framing-banner', 'maint-scaffold-repair']);
+  assert.deepEqual(imgs, ['job-anchor-brick-nj-p5-1', 'cons-framing-banner', 'maint-scaffold-repair']);
   const src = read('../src/pages/index.html');
   assert.ok(!src.slice(src.indexOf('id="services"'), src.indexOf('id="job-log"')).includes('[[slides'), 'no slideshow marker in the chart');
 });

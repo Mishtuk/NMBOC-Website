@@ -69,11 +69,6 @@
   "town": null,
   "how": "alt"
  },
- "build-blue-wrap": {
-  "name": "Storefront weather barrier",
-  "town": null,
-  "how": "alt"
- },
  "build-ceiling-conduit": {
   "name": "Store ceiling, conduit and ductwork",
   "town": null,
@@ -119,28 +114,8 @@
   "town": null,
   "how": "alt"
  },
- "build-ceiling-work": {
-  "name": "Store ceiling work",
-  "town": null,
-  "how": "alt"
- },
- "build-shell-materials": {
-  "name": "Retail shell interior",
-  "town": null,
-  "how": "alt"
- },
  "build-ductwork-shell": {
   "name": "Retail shell, ductwork",
-  "town": null,
-  "how": "alt"
- },
- "build-slatwall": {
-  "name": "Slatwall install",
-  "town": null,
-  "how": "alt"
- },
- "build-shelving-install": {
-  "name": "Shelving install",
   "town": null,
   "how": "alt"
  },
@@ -241,11 +216,6 @@
  },
  "maint-stair-rail": {
   "name": "Stair edge repair",
-  "town": null,
-  "how": "alt"
- },
- "maint-ceiling-lift": {
-  "name": "Store ceiling service",
   "town": null,
   "how": "alt"
  },

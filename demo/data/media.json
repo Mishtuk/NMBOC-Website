@@ -270,25 +270,6 @@
     "alt": "Storefront entrance covered in green weather barrier with a lift above"
   },
   {
-    "slug": "build-blue-wrap",
-    "sizes": [
-      480,
-      960,
-      1600
-    ],
-    "width": 1536,
-    "height": 2048,
-    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/481828764_1162015595492459_4036160339660418365_n-1.jpg",
-    "sourcePage": "gallery",
-    "category": "buildout",
-    "phase": 3,
-    "focal": {
-      "x": 0.5,
-      "y": 0.5
-    },
-    "alt": "Building front with blue weather barrier and plywood sheathing"
-  },
-  {
     "slug": "build-ceiling-conduit",
     "sizes": [
       480,
@@ -461,44 +442,6 @@
     "alt": "Interior being closed in with plywood and a scissor lift"
   },
   {
-    "slug": "build-ceiling-work",
-    "sizes": [
-      480,
-      960,
-      1600
-    ],
-    "width": 1536,
-    "height": 2048,
-    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/687721977_1492824499078232_1234003708401975487_n-1.jpg",
-    "sourcePage": "gallery",
-    "category": "buildout",
-    "phase": 4,
-    "focal": {
-      "x": 0.5,
-      "y": 0.5
-    },
-    "alt": "Scissor lift raised to a ceiling being finished in a store"
-  },
-  {
-    "slug": "build-shell-materials",
-    "sizes": [
-      480,
-      960,
-      1600
-    ],
-    "width": 2048,
-    "height": 1033,
-    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/595200294_1374220507605299_2314711574057666718_n-1.jpg",
-    "sourcePage": "gallery",
-    "category": "buildout",
-    "phase": 4,
-    "focal": {
-      "x": 0.5,
-      "y": 0.5
-    },
-    "alt": "Open store with ceiling lighting and stacked framing materials"
-  },
-  {
     "slug": "build-ductwork-shell",
     "sizes": [
       480,
@@ -516,44 +459,6 @@
       "y": 0.5
     },
     "alt": "Large store shell with ductwork waiting to be hung"
-  },
-  {
-    "slug": "build-slatwall",
-    "sizes": [
-      480,
-      960,
-      1600
-    ],
-    "width": 1536,
-    "height": 2048,
-    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/687965787_1492824429078239_4074857373600174136_n-1.jpg",
-    "sourcePage": "gallery",
-    "category": "buildout",
-    "phase": 5,
-    "focal": {
-      "x": 0.5,
-      "y": 0.4
-    },
-    "alt": "White slatwall panels being installed along a sales floor"
-  },
-  {
-    "slug": "build-shelving-install",
-    "sizes": [
-      480,
-      960,
-      1600
-    ],
-    "width": 1536,
-    "height": 2048,
-    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/690737239_1492824549078227_5285457945123196237_n-1.jpg",
-    "sourcePage": "gallery",
-    "category": "buildout",
-    "phase": 5,
-    "focal": {
-      "x": 0.5,
-      "y": 0.4
-    },
-    "alt": "Fixtures being installed above shelves from a work platform in a store"
   },
   {
     "slug": "build-wall-finish",
@@ -945,25 +850,6 @@
       "y": 0.4
     },
     "alt": "Stair ramp edge and railing being repaired outside a building, a van parked behind"
-  },
-  {
-    "slug": "maint-ceiling-lift",
-    "sizes": [
-      480,
-      960,
-      1600
-    ],
-    "width": 2000,
-    "height": 1500,
-    "source": "https://www.nmboc.com/wp-content/uploads/2026/07/IMG_7711.jpeg",
-    "sourcePage": "gallery",
-    "category": "maintenance",
-    "phase": 7,
-    "focal": {
-      "x": 0.5,
-      "y": 0.5
-    },
-    "alt": "Scissor lift raised to a store ceiling for servicing"
   },
   {
     "slug": "maint-window-glass",

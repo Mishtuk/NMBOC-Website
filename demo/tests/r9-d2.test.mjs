@@ -28,13 +28,15 @@ test('G16: one photo band per page, 3 photo slots at 3:2, width and height set, 
   assert.match(css, /@media \(min-width: 820px\) \{ \.pband \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \} \}/);
 });
 
-test('G16: the band sits right after "What\'s included" (or its match); each slot cycles its photos (owner 2026-12-12)', () => {
+test('G16: the band sits right after "What\'s included" (or its match); each slot cycles its photos (owner 2026-12-12; Facility maintenance stills, Q3 R2)', () => {
   const after = { 'retail-build-outs': 'id="inc-h"', 'commercial-construction': 'id="inc-h"', 'facility-maintenance': 'id="look-h"', 'national-accounts': 'id="multi-h"' };
   for (const p of PAGES) {
     const m = main(built[p]);
     const inc = m.indexOf(after[p]), ph = m.indexOf('id="photos"');
     assert.ok(inc > 0 && ph > inc, p);
     assert.equal(m.slice(inc, ph).match(/<h2 /g), null, `${p}: no other h2 between`);
+    // Q3 R2: Facility maintenance has 7 real maintenance photos for its 7 photo slots, so its band shows 3 stills, each photo once on the page
+    if (p === 'facility-maintenance') { assert.equal((band(built[p]).match(/<figure class="fig">/g) || []).length, 3, p); assert.ok(!/data-slides/.test(band(built[p])), p); continue; }
     assert.equal((band(built[p]).match(/<figure class="fig slides slides--loop" data-slides data-play="loop">/g) || []).length, 3, p);
   }
 });
@@ -83,7 +85,7 @@ test('H3: FM still sits under the head row, first slide not lazy (it is the LCP)
   assert.deepEqual(titles, ['a-hvac', 'a-roof', 'a-light', 'a-doors', 'a-plumb']);
   assert.match(look, /Each one opens the service form with the problem chosen\./);
   assert.ok(!/Request service for this/.test(built['facility-maintenance']));
-  assert.ok(!/maint-ceiling-lift/.test(band(built['facility-maintenance'])), 'the lift photo left the band');
+  assert.ok(!/job-anchor-sunnyside-ny-p3-1/.test(band(built['facility-maintenance'])), 'no build-out photo in the band');
   assert.match(css, /main > \.head-call \+ \.sec\.fm-look \{ padding-top: var\(--s-5\); \}/);
   assert.match(css, /\.service \.head-call > \.callblock \{ border: 1px solid var\(--line\); border-top: 3px solid var\(--accent\); \}/);
 });
