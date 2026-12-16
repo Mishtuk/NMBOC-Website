@@ -82,7 +82,7 @@ function jobCards(v, d) {
     const many = photos.length > 1;
     const view = el('button', 'btn btn-2 bv-view', many ? 'View photos' : 'View photo'); view.type = 'button';
     view.setAttribute('aria-label', `${many ? 'View photos' : 'View photo'}: ${j.name}`);
-    view.addEventListener('click', () => openViewer(j.slugs[0], view));
+    view.addEventListener('click', () => openViewer(j.slugs[0], view, j.slugs));
     li.append(frame, h3, line, view);
     ul.append(li);
   }
