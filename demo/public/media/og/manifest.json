@@ -437,6 +437,12 @@
     "height": 630,
     "alt": "Large building with a blue roof beyond an open grass field"
   },
+  "news/barnes-noble-at-noble-town-center.html": {
+    "path": "/media/og/news-barnes-noble-at-noble-town-center.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Large building with a blue roof beyond an open grass field"
+  },
   "news/new-ross-store-opens-in-lake-grove-ny.html": {
     "path": "/media/og/news-new-ross-store-opens-in-lake-grove-ny.jpg",
     "width": 1200,
@@ -509,7 +515,6 @@
     "brands/starbucks.html",
     "news/9-11-flag-raising-recap-and-25-years.html",
     "news/ross-project-in-sunnyside-ny-jun-2026.html",
-    "news/ross-project-in-somers-point-nj-may-27-2026.html",
-    "news/barnes-noble-at-noble-town-center.html"
+    "news/ross-project-in-somers-point-nj-may-27-2026.html"
   ]
 }

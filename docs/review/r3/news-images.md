@@ -54,7 +54,7 @@ Totals: own post 28, job photos 0, stand-in 27 of 55.
 | 2026-04-29 | project | Ocean City, NJ project update | job-restaurant-ocean-city-nj-p4-1 | own post (photo already on the site) |
 | 2026-04-24 | event | Take Your Kid to Work Day, with Federal Realty | build-stud-grid | stand-in (event): post cover not usable (text graphic, cartoon, names or faces) |
 | 2026-04-18 | team | Team birthdays | comp-corner-building | stand-in (team): birthday posts name people, so no post cover |
-| 2026-03-26 | project | Barnes & Noble at Noble Town Center | news-dwwobeledz | own post (public post image downloaded) |
+| 2026-03-26 | project | Barnes & Noble at Noble Town Center | news-dwwobeledz | own post (public post image downloaded), graphic: no picture shown |
 | 2026-03-10 | project | New Ross store opens in Lake Grove, NY | news-dvtm3bhdlon | own post (public post image downloaded) |
 | 2026-03-05 | project | Club Champion project in Springhouse, PA | news-dvgetb4jsmz | own post (public post image downloaded) |
 | 2026-03-04 | project | TJ Maxx remodel in Langhorne, PA | news-dvegebkjoyv | own post (public post image downloaded) |
