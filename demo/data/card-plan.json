@@ -1,0 +1,275 @@
+{
+ "_note": "Q3b solver table (V:/Temp/claude-code/q3b/solve.py, scenario B, bytes cap 10%). related: job page -> 3 job ids. cards: page -> {job id: photo slug}. skip: the 20 photos never used on a changeable card (model.mjs EXCL: noLead, soft, person as subject, same room).",
+ "skip": [
+  "job-anchor-buffalo-ny-p5-1",
+  "job-anchor-buffalo-ny-p5-2",
+  "job-anchor-columbia-md-p1-3",
+  "job-anchor-columbia-md-p1-1",
+  "job-anchor-parsippany-nj-p4-1",
+  "job-anchor-brick-nj-p4-1",
+  "job-anchor-cheektowaga-ny-p6-1",
+  "job-anchor-buffalo-ny-p4-2",
+  "job-restaurant-ocean-city-nj-p4-1",
+  "job-restaurant-ocean-city-nj-p4-2",
+  "job-restaurant-ocean-city-nj-p5-1",
+  "job-restaurant-ocean-city-nj-p5-2",
+  "job-restaurant-ocean-city-nj-p5-4",
+  "job-restaurant-ocean-city-nj-p5-6",
+  "job-anchor-bridgeville-pa-2-p3-4",
+  "job-anchor-bridgeville-pa-2-p4-2",
+  "job-anchor-howell-nj-p2-2",
+  "job-anchor-bridgeville-pa-2-p3-1",
+  "brand-starbucks-galloway-gutted",
+  "job-anchor-sunnyside-ny-p3-2"
+ ],
+ "related": {
+  "projects/burlington-columbia-md.html": [
+   "anchor-montgomery-village-md",
+   "strip-gaithersburg-md",
+   "restaurant-ocean-city-nj"
+  ],
+  "projects/ross-howell-nj.html": [
+   "anchor-sunnyside-ny",
+   "anchor-parsippany-nj",
+   "anchor-somers-point-nj"
+  ],
+  "projects/sierra-bridgeville-pa.html": [
+   "anchor-bridgeville-pa-2",
+   "strip-cheltenham-pa",
+   "anchor-lake-grove-ny"
+  ],
+  "projects/homegoods-bridgeville-pa.html": [
+   "anchor-brick-nj",
+   "anchor-bridgeville-pa",
+   "strip-cheltenham-pa"
+  ],
+  "projects/ross-sunnyside-ny.html": [
+   "anchor-parsippany-nj",
+   "anchor-somers-point-nj",
+   "anchor-lake-grove-ny"
+  ],
+  "projects/burlington-montgomery-village-md.html": [
+   "anchor-columbia-md",
+   "strip-gaithersburg-md",
+   "anchor-cheektowaga-ny"
+  ],
+  "projects/ross-parsippany-nj.html": [
+   "anchor-howell-nj",
+   "anchor-sunnyside-ny",
+   "anchor-somers-point-nj"
+  ],
+  "projects/marshalls-buffalo-ny.html": [
+   "anchor-cheektowaga-ny",
+   "anchor-sunnyside-ny",
+   "strip-staten-island-ny"
+  ],
+  "projects/ross-somers-point-nj.html": [
+   "anchor-howell-nj",
+   "anchor-sunnyside-ny",
+   "anchor-parsippany-nj"
+  ],
+  "projects/homegoods-brick-nj.html": [
+   "anchor-bridgeville-pa-2",
+   "anchor-somers-point-nj",
+   "restaurant-ocean-city-nj"
+  ],
+  "projects/marshalls-cheektowaga-ny.html": [
+   "anchor-buffalo-ny",
+   "anchor-sunnyside-ny",
+   "strip-staten-island-ny"
+  ],
+  "projects/restaurant-ocean-city-nj.html": [
+   "anchor-parsippany-nj",
+   "anchor-somers-point-nj",
+   "pad-galloway-nj"
+  ],
+  "projects/ross-lake-grove-ny.html": [
+   "anchor-sunnyside-ny",
+   "anchor-parsippany-nj",
+   "anchor-somers-point-nj"
+  ],
+  "projects/five-below-staten-island-ny.html": [
+   "strip-gaithersburg-md",
+   "anchor-sunnyside-ny",
+   "anchor-cheektowaga-ny"
+  ],
+  "projects/five-below-gaithersburg-md.html": [
+   "strip-staten-island-ny",
+   "anchor-columbia-md",
+   "anchor-montgomery-village-md"
+  ],
+  "projects/dds-discounts-cheltenham-pa.html": [
+   "anchor-bridgeville-pa",
+   "anchor-bridgeville-pa-2",
+   "restaurant-ocean-city-nj"
+  ],
+  "projects/starbucks-galloway-nj.html": [
+   "anchor-parsippany-nj",
+   "anchor-somers-point-nj",
+   "restaurant-ocean-city-nj"
+  ]
+ },
+ "cards": {
+  "projects/burlington-columbia-md.html": {
+   "anchor-montgomery-village-md": "job-anchor-montgomery-village-md-p6-5",
+   "strip-gaithersburg-md": "brand-fivebelow-gaithersburg-floor",
+   "restaurant-ocean-city-nj": "job-restaurant-ocean-city-nj-p5-5"
+  },
+  "projects/ross-howell-nj.html": {
+   "anchor-sunnyside-ny": "job-anchor-sunnyside-ny-p5-4",
+   "anchor-parsippany-nj": "job-anchor-parsippany-nj-p3-2",
+   "anchor-somers-point-nj": "job-anchor-somers-point-nj-p4-1"
+  },
+  "projects/sierra-bridgeville-pa.html": {
+   "anchor-bridgeville-pa-2": "job-anchor-bridgeville-pa-2-p3-3",
+   "strip-cheltenham-pa": "brand-dds-cheltenham-floor",
+   "anchor-lake-grove-ny": "job-anchor-lake-grove-ny-p2-1"
+  },
+  "projects/homegoods-bridgeville-pa.html": {
+   "anchor-brick-nj": "job-anchor-brick-nj-p4-2",
+   "anchor-bridgeville-pa": "job-anchor-bridgeville-pa-p6-5",
+   "strip-cheltenham-pa": "brand-dds-cheltenham-floor"
+  },
+  "projects/ross-sunnyside-ny.html": {
+   "anchor-parsippany-nj": "job-anchor-parsippany-nj-p3-3",
+   "anchor-somers-point-nj": "job-anchor-somers-point-nj-p3-2",
+   "anchor-lake-grove-ny": "job-anchor-lake-grove-ny-p2-1"
+  },
+  "projects/burlington-montgomery-village-md.html": {
+   "anchor-columbia-md": "job-anchor-columbia-md-p1-4",
+   "strip-gaithersburg-md": "brand-fivebelow-gaithersburg-floor",
+   "anchor-cheektowaga-ny": "job-anchor-cheektowaga-ny-p6-5"
+  },
+  "projects/ross-parsippany-nj.html": {
+   "anchor-howell-nj": "job-anchor-howell-nj-p3-1",
+   "anchor-sunnyside-ny": "job-anchor-sunnyside-ny-p5-9",
+   "anchor-somers-point-nj": "job-anchor-somers-point-nj-p2-2"
+  },
+  "projects/marshalls-buffalo-ny.html": {
+   "anchor-cheektowaga-ny": "job-anchor-cheektowaga-ny-p6-2",
+   "anchor-sunnyside-ny": "job-anchor-sunnyside-ny-p5-2",
+   "strip-staten-island-ny": "brand-fivebelow-staten-island-inside"
+  },
+  "projects/ross-somers-point-nj.html": {
+   "anchor-howell-nj": "job-anchor-howell-nj-p2-1",
+   "anchor-sunnyside-ny": "job-anchor-sunnyside-ny-p2-1",
+   "anchor-parsippany-nj": "job-anchor-parsippany-nj-p4-1"
+  },
+  "projects/homegoods-brick-nj.html": {
+   "anchor-bridgeville-pa-2": "job-anchor-bridgeville-pa-2-p4-1",
+   "anchor-somers-point-nj": "job-anchor-somers-point-nj-p2-5",
+   "restaurant-ocean-city-nj": "job-restaurant-ocean-city-nj-p5-7"
+  },
+  "projects/marshalls-cheektowaga-ny.html": {
+   "anchor-buffalo-ny": "job-anchor-buffalo-ny-p4-3",
+   "anchor-sunnyside-ny": "job-anchor-sunnyside-ny-p5-2",
+   "strip-staten-island-ny": "brand-fivebelow-staten-island-shell"
+  },
+  "projects/restaurant-ocean-city-nj.html": {
+   "anchor-parsippany-nj": "job-anchor-parsippany-nj-p4-1",
+   "anchor-somers-point-nj": "job-anchor-somers-point-nj-p2-6",
+   "pad-galloway-nj": "brand-starbucks-galloway-demo"
+  },
+  "projects/ross-lake-grove-ny.html": {
+   "anchor-sunnyside-ny": "job-anchor-sunnyside-ny-p5-8",
+   "anchor-parsippany-nj": "job-anchor-parsippany-nj-p3-1",
+   "anchor-somers-point-nj": "job-anchor-somers-point-nj-p2-1"
+  },
+  "projects/five-below-staten-island-ny.html": {
+   "strip-gaithersburg-md": "brand-fivebelow-gaithersburg-wall",
+   "anchor-sunnyside-ny": "job-anchor-sunnyside-ny-p5-5",
+   "anchor-cheektowaga-ny": "job-anchor-cheektowaga-ny-p6-4"
+  },
+  "projects/five-below-gaithersburg-md.html": {
+   "strip-staten-island-ny": "brand-fivebelow-staten-island-shell",
+   "anchor-columbia-md": "job-anchor-columbia-md-p1-4",
+   "anchor-montgomery-village-md": "job-anchor-montgomery-village-md-p6-6"
+  },
+  "projects/dds-discounts-cheltenham-pa.html": {
+   "anchor-bridgeville-pa": "job-anchor-bridgeville-pa-p6-5",
+   "anchor-bridgeville-pa-2": "job-anchor-bridgeville-pa-2-p3-3",
+   "restaurant-ocean-city-nj": "job-restaurant-ocean-city-nj-p5-5"
+  },
+  "projects/starbucks-galloway-nj.html": {
+   "anchor-parsippany-nj": "job-anchor-parsippany-nj-p3-3",
+   "anchor-somers-point-nj": "job-anchor-somers-point-nj-p3-2",
+   "restaurant-ocean-city-nj": "job-restaurant-ocean-city-nj-p5-7"
+  },
+  "where-we-build/new-jersey.html": {
+   "anchor-howell-nj": "job-anchor-howell-nj-p3-1",
+   "anchor-parsippany-nj": "job-anchor-parsippany-nj-p3-2",
+   "anchor-somers-point-nj": "job-anchor-somers-point-nj-p4-1",
+   "anchor-brick-nj": "job-anchor-brick-nj-p4-2",
+   "restaurant-ocean-city-nj": "job-restaurant-ocean-city-nj-p5-3",
+   "pad-galloway-nj": "brand-starbucks-galloway-demo"
+  },
+  "where-we-build/new-york.html": {
+   "anchor-sunnyside-ny": "job-anchor-sunnyside-ny-p5-6",
+   "anchor-buffalo-ny": "job-anchor-buffalo-ny-p5-1",
+   "anchor-cheektowaga-ny": "job-anchor-cheektowaga-ny-p6-2",
+   "anchor-lake-grove-ny": "job-anchor-lake-grove-ny-p2-1",
+   "strip-staten-island-ny": "brand-fivebelow-staten-island-front"
+  },
+  "where-we-build/maryland.html": {
+   "anchor-columbia-md": "job-anchor-columbia-md-p2-1",
+   "anchor-montgomery-village-md": "job-anchor-montgomery-village-md-p6-6",
+   "strip-gaithersburg-md": "brand-fivebelow-gaithersburg-wall"
+  },
+  "where-we-build/pennsylvania.html": {
+   "anchor-bridgeville-pa": "job-anchor-bridgeville-pa-p6-4",
+   "anchor-bridgeville-pa-2": "job-anchor-bridgeville-pa-2-p3-2",
+   "strip-cheltenham-pa": "brand-dds-cheltenham-floor"
+  },
+  "news/burlington-project-in-columbia-md.html": {
+   "anchor-columbia-md": "job-anchor-columbia-md-p1-5"
+  },
+  "news/ross-project-in-howell-nj.html": {
+   "anchor-howell-nj": "job-anchor-howell-nj-p3-1"
+  },
+  "news/sierra-in-bridgeville-pa-is-open.html": {
+   "anchor-bridgeville-pa": "job-anchor-bridgeville-pa-p6-3"
+  },
+  "news/sierra-project-in-bridgeville-pa.html": {
+   "anchor-bridgeville-pa": "job-anchor-bridgeville-pa-p6-4"
+  },
+  "news/ross-project-in-sunnyside-ny-sep-2026.html": {
+   "anchor-sunnyside-ny": "job-anchor-sunnyside-ny-p5-1"
+  },
+  "news/homegoods-project-in-bridgeville-pa.html": {
+   "anchor-bridgeville-pa-2": "job-anchor-bridgeville-pa-2-p3-2"
+  },
+  "news/burlington-store-complete-in-montgomery-village-md.html": {
+   "anchor-montgomery-village-md": "job-anchor-montgomery-village-md-p6-5"
+  },
+  "news/ross-project-in-parsippany-nj.html": {
+   "anchor-parsippany-nj": "job-anchor-parsippany-nj-p4-1"
+  },
+  "news/ross-project-in-sunnyside-ny-jun-2026.html": {
+   "anchor-sunnyside-ny": "job-anchor-sunnyside-ny-p5-10"
+  },
+  "news/ross-project-in-somers-point-nj-may-27-2026.html": {
+   "anchor-somers-point-nj": "job-anchor-somers-point-nj-p3-1"
+  },
+  "news/marshalls-project-in-buffalo-ny.html": {
+   "anchor-buffalo-ny": "job-anchor-buffalo-ny-p4-3"
+  },
+  "news/ross-project-in-somers-point-nj-may-8-2026.html": {
+   "anchor-somers-point-nj": "job-anchor-somers-point-nj-p2-3"
+  },
+  "news/homegoods-project-kicks-off-in-brick-nj.html": {
+   "anchor-brick-nj": "job-anchor-brick-nj-p5-1"
+  },
+  "news/finished-marshalls-store-in-cheektowaga-ny.html": {
+   "anchor-cheektowaga-ny": "job-anchor-cheektowaga-ny-p6-4"
+  },
+  "news/ocean-city-nj-project-update.html": {
+   "restaurant-ocean-city-nj": "job-restaurant-ocean-city-nj-p5-3"
+  },
+  "news/new-ross-store-opens-in-lake-grove-ny.html": {
+   "anchor-lake-grove-ny": "job-anchor-lake-grove-ny-p2-1"
+  },
+  "news/ross-project-in-lake-grove-ny.html": {
+   "anchor-lake-grove-ny": "job-anchor-lake-grove-ny-p2-1"
+  }
+ }
+}

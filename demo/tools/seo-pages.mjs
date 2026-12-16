@@ -233,9 +233,12 @@ const GRID = '(min-width: 1100px) 22rem, (min-width: 640px) 33vw, 50vw';
  *  .jobwall layout (seo-pages.css): 3 across at 1100, 2 from 640, compact rows below. */
 const RELATED_SIZES = '(min-width: 1100px) 395px, (min-width: 640px) 46vw, 96px';
 const cardCtx = (all) => all._cardCtx ||= { rows: jobLogData(all).rows, root: all.root || PUBLIC, by: new Map(loadMedia(all.root || PUBLIC).map((e) => [e.slug, e])), jobs: readPublic('jobs.json') };
-export const jobCardList = (list, all, avoid = '') => {   // avoid: a photo the page head already shows (jobCard picks the job's next photo)
+// Q3b: data/card-plan.json (solver table, V:/Temp/claude-code/q3b/solve.py): the 3 related jobs of a job page and the photo of each flexible card, so no photo sits on many pages.
+// A missing or invalid entry falls back to today's rule, so a new job or post never breaks the build.
+export const CARD_PLAN = readData('card-plan.json');
+export const jobCardList = (list, all, avoid = '', page = '') => {   // avoid: photo(s) the page head already shows (jobCard picks the job's next photo)
   const c = cardCtx(all);
-  const lis = list.map((j) => { const r = c.rows.find((x) => x.id === j.id); return r ? jobCard(r, { root: c.root, by: c.by, jobs: c.jobs, sizes: RELATED_SIZES, box: 3 / 2, avoid }) : ''; })
+  const lis = list.map((j) => { const r = c.rows.find((x) => x.id === j.id); return r ? jobCard(r, { root: c.root, by: c.by, jobs: c.jobs, sizes: RELATED_SIZES, box: 3 / 2, avoid, photo: CARD_PLAN.cards?.[page]?.[j.id] }) : ''; })
     .filter(Boolean).map((h) => h.replace('<time ', '<time class="status" ').replace('<span><b>', '<span class="status"><b>'));   // shared values (kit check-site list rule), as on the Projects wall
   return lis.length ? `<ul class="jobcards jobwall">${lis.join('\n')}</ul>` : '';
 };
@@ -250,10 +253,17 @@ export const jobFacts = (j) => {   // r8 G12: Store, Town, Stage. The date is in
 export const serviceFor = (j) => /facility|maint|repair/i.test(j.projectKind || '') ? { path: 'facility-maintenance.html', name: 'Facility maintenance' }
   : /commercial|office|warehouse/i.test(j.projectKind || '') ? { path: 'commercial-construction.html', name: 'Ground-up retail' } : { path: 'retail-build-outs.html', name: 'Retail build-outs' };
 /** Up to 3 other jobs: same brand first, then same state, then same stage, then the rest. Never the job itself, no duplicates. */
-export const relatedJobs = (j, jobs) => {
+const tiered = (j, jobs) => {
   const others = jobs.filter((x) => x.id !== j.id);
   return [...others.filter((x) => j.brand && x.brand === j.brand), ...others.filter((x) => x.state === j.state), ...others.filter((x) => j.status && x.status === j.status), ...others]
-    .filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
+    .filter((x, i, a) => a.indexOf(x) === i);
+};
+export const relatedJobs = (j, jobs) => tiered(j, jobs).slice(0, 3);
+/** Q3b: the card plan's 3 jobs, in relatedJobs' tier order; today's 3 when the entry is missing or not 3 distinct other jobs. */
+export const plannedRelated = (j, jobs) => {
+  const order = tiered(j, jobs), ids = CARD_PLAN.related?.[j.path];
+  const pick = Array.isArray(ids) && new Set(ids).size === 3 ? ids.map((id) => order.find((x) => x.id === id)) : [];
+  return pick.length === 3 && pick.every(Boolean) ? pick.sort((a, b) => order.indexOf(a) - order.indexOf(b)) : relatedJobs(j, jobs);
 };
 
 export function renderJobPage(j, all) {
@@ -265,7 +275,7 @@ ${phaseGallery(j.photos, all.tour?.phases || [])}
 </div>
 </section>`;
   const lastPhase = Math.max(...j.photos.map((p) => p.phase), 1);
-  const more = relatedJobs(j, all.jobs), svc = serviceFor(j);
+  const more = plannedRelated(j, all.jobs), svc = serviceFor(j);
   const st = all.states.find((s) => s.abbr === j.state);
   const own = j.model;   // Sunnyside, Ocean City, Staten Island: the job's own as-built model (no phases), not the typical store
   const posts = (all.newsItems || []).filter((n) => n.job?.id === j.id).sort((a, b) => b.date.localeCompare(a.date));
@@ -293,7 +303,7 @@ ${beforeAfter(j)}${sections}
 <section class="sec tint" aria-labelledby="sp-more">
 <div class="wrap">
 <h2 id="sp-more">Related work<span class="vh"> to ${esc(j.name)}</span></h2>
-${jobCardList(more, all)}
+${jobCardList(more, all, new Set(j.photos.map((p) => p.slug)), j.path)}
 <p class="sp-links"><a class="arrow-link" href="/${esc(svc.path)}">${esc(svc.name)}</a> <a class="arrow-link" href="/projects.html">All projects</a>${st ? ` <a class="arrow-link" href="/${esc(st.path)}">More work in ${esc(st.name)}</a>` : ''}</p>
 </div>
 </section>
@@ -323,7 +333,7 @@ export function renderStatePage(s, all) {
   const sorted = [...s.jobs].sort((a, b) => b.month.localeCompare(a.month));
   const pick = STATE_HEAD[path.basename(s.path, '.html')];
   const hp = sorted.flatMap((j) => j.photos).find((x) => x.slug === pick?.[0]) || cover(sorted[0]);
-  const cards = jobCardList(sorted, all, hp.slug);
+  const cards = jobCardList(sorted, all, new Set([hp.slug, ...(pick || [])]), s.path);
   const onCards = new Set([...cards.matchAll(/<img [^>]*src="\/media\/([a-z0-9-]+)-\d+\.webp"/g)].map((m) => m[1]));
   const towns = new Set(sorted.map((j) => j.town));
   const since = Math.min(...sorted.map((j) => +j.month.slice(0, 4)));
@@ -544,7 +554,7 @@ export function renderNewsItemPage(m, all = null) {
   let job = '';
   if (m.job && all) {
     const row = jobLogData(all).rows.find((r) => r.id === m.job.id);
-    const card = row ? jobCard(row, { root: all.root || PUBLIC, by: new Map(loadMedia(all.root || PUBLIC).map((e) => [e.slug, e])), jobs: readPublic('jobs.json'), avoid: ph?.slug }) : '';   // never the post's own picture twice
+    const card = row ? jobCard(row, { root: all.root || PUBLIC, by: new Map(loadMedia(all.root || PUBLIC).map((e) => [e.slug, e])), jobs: readPublic('jobs.json'), avoid: ph?.slug, photo: CARD_PLAN.cards?.[m.path]?.[m.job.id] }) : '';   // never the post's own picture twice
     if (card) job = `<section class="sec" aria-labelledby="ni-job">
 <div class="wrap">
 <h2 id="ni-job">See this job<span class="vh"> at ${esc(m.job.name)}, from the ${esc(shortDate(m.date))} post</span></h2>
