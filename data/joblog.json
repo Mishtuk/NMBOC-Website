@@ -1,0 +1,421 @@
+{
+ "rows": [
+  {
+   "id": "anchor-columbia-md",
+   "month": "2026-11",
+   "client": "Burlington",
+   "clientPage": "brands/burlington.html",
+   "town": "Columbia",
+   "state": "MD",
+   "phases": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    3
+   ],
+   "status": "In construction",
+   "path": "projects/burlington-columbia-md.html",
+   "name": "Burlington, Columbia, MD",
+   "brand": "Burlington",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "anchor-howell-nj",
+   "month": "2026-10",
+   "client": "Ross",
+   "clientPage": "brands/ross-dress-for-less.html",
+   "town": "Howell",
+   "state": "NJ",
+   "phases": [
+    2,
+    2,
+    3
+   ],
+   "status": "In construction",
+   "path": "projects/ross-howell-nj.html",
+   "name": "Ross, Howell, NJ",
+   "brand": "Ross",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "anchor-bridgeville-pa",
+   "month": "2026-10",
+   "client": "Sierra",
+   "clientPage": "brands/sierra.html",
+   "town": "Bridgeville",
+   "state": "PA",
+   "phases": [
+    5,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "status": "Open",
+   "path": "projects/sierra-bridgeville-pa.html",
+   "name": "Sierra, Bridgeville, PA",
+   "brand": "Sierra",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "anchor-sunnyside-ny",
+   "month": "2026-09",
+   "client": "Ross",
+   "clientPage": "brands/ross-dress-for-less.html",
+   "town": "Sunnyside",
+   "state": "NY",
+   "phases": [
+    1,
+    2,
+    3,
+    3,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "status": "In construction",
+   "path": "projects/ross-sunnyside-ny.html",
+   "name": "Ross, Sunnyside, NY",
+   "brand": "Ross",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "anchor-bridgeville-pa-2",
+   "month": "2026-08",
+   "client": "HomeGoods",
+   "clientPage": "brands/homegoods.html",
+   "town": "Bridgeville",
+   "state": "PA",
+   "phases": [
+    1,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4
+   ],
+   "status": "In construction",
+   "path": "projects/homegoods-bridgeville-pa.html",
+   "name": "HomeGoods, Bridgeville, PA",
+   "brand": "HomeGoods",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "anchor-montgomery-village-md",
+   "month": "2026-06",
+   "client": "Burlington",
+   "clientPage": "brands/burlington.html",
+   "town": "Montgomery Village",
+   "state": "MD",
+   "phases": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "status": "Complete",
+   "path": "projects/burlington-montgomery-village-md.html",
+   "name": "Burlington, Montgomery Village, MD",
+   "brand": "Burlington",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "anchor-parsippany-nj",
+   "month": "2026-06",
+   "client": "Ross",
+   "clientPage": "brands/ross-dress-for-less.html",
+   "town": "Parsippany",
+   "state": "NJ",
+   "phases": [
+    2,
+    3,
+    3,
+    3,
+    4
+   ],
+   "status": "In construction",
+   "path": "projects/ross-parsippany-nj.html",
+   "name": "Ross, Parsippany, NJ",
+   "brand": "Ross",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "anchor-buffalo-ny",
+   "month": "2026-05",
+   "client": "Marshalls",
+   "clientPage": "brands/marshalls.html",
+   "town": "Buffalo",
+   "state": "NY",
+   "phases": [
+    4,
+    4,
+    4,
+    5,
+    5
+   ],
+   "status": "In construction",
+   "path": "projects/marshalls-buffalo-ny.html",
+   "name": "Marshalls, Buffalo, NY",
+   "brand": "Marshalls",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "anchor-somers-point-nj",
+   "month": "2026-05",
+   "client": "Ross",
+   "clientPage": "brands/ross-dress-for-less.html",
+   "town": "Somers Point",
+   "state": "NJ",
+   "phases": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    4
+   ],
+   "status": "In construction",
+   "path": "projects/ross-somers-point-nj.html",
+   "name": "Ross, Somers Point, NJ",
+   "brand": "Ross",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "anchor-brick-nj",
+   "month": "2026-05",
+   "client": "HomeGoods",
+   "clientPage": "brands/homegoods.html",
+   "town": "Brick",
+   "state": "NJ",
+   "phases": [
+    4,
+    4,
+    5
+   ],
+   "status": "Kickoff",
+   "path": "projects/homegoods-brick-nj.html",
+   "name": "HomeGoods, Brick, NJ",
+   "brand": "HomeGoods",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "anchor-cheektowaga-ny",
+   "month": "2026-05",
+   "client": "Marshalls",
+   "clientPage": "brands/marshalls.html",
+   "town": "Cheektowaga",
+   "state": "NY",
+   "phases": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "status": "Complete",
+   "path": "projects/marshalls-cheektowaga-ny.html",
+   "name": "Marshalls, Cheektowaga, NY",
+   "brand": "Marshalls",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "restaurant-ocean-city-nj",
+   "month": "2026-04",
+   "client": "Restaurant",
+   "clientPage": null,
+   "town": "Ocean City",
+   "state": "NJ",
+   "phases": [
+    4,
+    4,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "status": "In construction",
+   "path": "projects/restaurant-ocean-city-nj.html",
+   "name": "Interior fit-out, Ocean City, NJ",
+   "brand": "",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "anchor-lake-grove-ny",
+   "month": "2026-03",
+   "client": "Ross",
+   "clientPage": "brands/ross-dress-for-less.html",
+   "town": "Lake Grove",
+   "state": "NY",
+   "phases": [
+    2
+   ],
+   "status": "Open",
+   "path": "projects/ross-lake-grove-ny.html",
+   "name": "Ross, Lake Grove, NY",
+   "brand": "Ross",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "strip-staten-island-ny",
+   "month": "2023-10",
+   "client": "Five Below",
+   "clientPage": "brands/five-below.html",
+   "town": "Staten Island",
+   "state": "NY",
+   "phases": [
+    3,
+    6,
+    6
+   ],
+   "status": "Complete",
+   "path": "projects/five-below-staten-island-ny.html",
+   "name": "Five Below, Staten Island, NY",
+   "brand": "Five Below",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "pad-galloway-nj",
+   "month": "2023-05",
+   "client": "Starbucks",
+   "clientPage": "brands/starbucks.html",
+   "town": "Galloway",
+   "state": "NJ",
+   "phases": [
+    1,
+    1
+   ],
+   "status": "In construction",
+   "path": "projects/starbucks-galloway-nj.html",
+   "name": "Starbucks, Galloway, NJ",
+   "brand": "Starbucks",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "strip-cheltenham-pa",
+   "month": "2023-04",
+   "client": "dd's DISCOUNTS",
+   "clientPage": "brands/dds-discounts.html",
+   "town": "Cheltenham",
+   "state": "PA",
+   "phases": [
+    3,
+    4
+   ],
+   "status": "In construction",
+   "path": "projects/dds-discounts-cheltenham-pa.html",
+   "name": "dd's DISCOUNTS, Cheltenham, PA",
+   "brand": "dd's DISCOUNTS",
+   "service": "retail-build-outs.html"
+  },
+  {
+   "id": "strip-gaithersburg-md",
+   "month": "2022-07",
+   "client": "Five Below",
+   "clientPage": "brands/five-below.html",
+   "town": "Gaithersburg",
+   "state": "MD",
+   "phases": [
+    4,
+    4,
+    5,
+    5
+   ],
+   "status": "Complete",
+   "path": "projects/five-below-gaithersburg-md.html",
+   "name": "Five Below, Gaithersburg, MD",
+   "brand": "Five Below",
+   "service": "retail-build-outs.html"
+  }
+ ],
+ "areas": [
+  {
+   "abbr": "NJ",
+   "count": 6,
+   "towns": [
+    "Howell",
+    "Parsippany",
+    "Somers Point",
+    "Brick",
+    "Ocean City",
+    "Galloway"
+   ],
+   "name": "New Jersey",
+   "path": "where-we-build/new-jersey.html"
+  },
+  {
+   "abbr": "NY",
+   "count": 5,
+   "towns": [
+    "Sunnyside",
+    "Buffalo",
+    "Cheektowaga",
+    "Lake Grove",
+    "Staten Island"
+   ],
+   "name": "New York",
+   "path": "where-we-build/new-york.html"
+  },
+  {
+   "abbr": "MD",
+   "count": 3,
+   "towns": [
+    "Columbia",
+    "Montgomery Village",
+    "Gaithersburg"
+   ],
+   "name": "Maryland",
+   "path": "where-we-build/maryland.html"
+  },
+  {
+   "abbr": "PA",
+   "count": 3,
+   "towns": [
+    "Bridgeville",
+    "Cheltenham"
+   ],
+   "name": "Pennsylvania",
+   "path": "where-we-build/pennsylvania.html"
+  }
+ ],
+ "pages": {
+  "anchor-columbia-md": "projects/burlington-columbia-md.html",
+  "anchor-howell-nj": "projects/ross-howell-nj.html",
+  "anchor-bridgeville-pa": "projects/sierra-bridgeville-pa.html",
+  "anchor-bridgeville-pa-2": "projects/homegoods-bridgeville-pa.html",
+  "anchor-sunnyside-ny": "projects/ross-sunnyside-ny.html",
+  "anchor-montgomery-village-md": "projects/burlington-montgomery-village-md.html",
+  "anchor-parsippany-nj": "projects/ross-parsippany-nj.html",
+  "anchor-buffalo-ny": "projects/marshalls-buffalo-ny.html",
+  "anchor-somers-point-nj": "projects/ross-somers-point-nj.html",
+  "anchor-brick-nj": "projects/homegoods-brick-nj.html",
+  "anchor-cheektowaga-ny": "projects/marshalls-cheektowaga-ny.html",
+  "restaurant-ocean-city-nj": "projects/restaurant-ocean-city-nj.html",
+  "anchor-lake-grove-ny": "projects/ross-lake-grove-ny.html",
+  "strip-staten-island-ny": "projects/five-below-staten-island-ny.html",
+  "strip-gaithersburg-md": "projects/five-below-gaithersburg-md.html",
+  "strip-cheltenham-pa": "projects/dds-discounts-cheltenham-pa.html",
+  "pad-galloway-nj": "projects/starbucks-galloway-nj.html"
+ }
+}

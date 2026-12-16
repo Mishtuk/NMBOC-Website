@@ -1,0 +1,367 @@
+/* Home hero, round 3: Build-as-you-scroll (docs/design/hero-r3.md). Loaded on Home only, after site.css.
+   Three modes: html.build-scroll (motion allowed, tall enough), html.build-tap (reduced motion or short viewport), neither (no JS).
+   Colours are tokens only (the 3D scene uses the --tour-* set; one light rig for every phase, section 11 owner note). */
+
+.build { --head-h: 56px; --col-l: max(var(--gutter), calc((100% - var(--max)) / 2)); --col-w: min(30rem, calc(100% - 2 * var(--gutter)));
+  --stage-h: max(260px, 38svh); --tl-h: 5.5rem; --frame-h: calc(var(--stage-h) + var(--tl-h)); --phi: 0;
+  position: relative; background: var(--bg); }
+@media (min-width: 1100px) { .build { --head-h: 64px; } }
+
+/* ---------- intro ---------- */
+.build__intro { padding: var(--s-4) var(--gutter) var(--s-5); }
+.build__panel { max-width: 36rem; }
+.build__eyebrow { margin: 0; color: var(--muted); }
+.build__eyebrow::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: .625rem; background: var(--accent); vertical-align: .05em; }
+.build__dim { display: block; width: 4.5rem; height: 12px; margin: var(--s-2) 0 var(--s-3); border-inline: 2px solid var(--accent); background: linear-gradient(var(--accent), var(--accent)) center / 100% 2px no-repeat; transform-origin: left center; }
+.build .build__panel h1 { font: 600 clamp(2.375rem, 1rem + 2.5vw, 3.25rem)/1.02 var(--font-display); font-stretch: 100%; letter-spacing: -.022em; text-wrap: balance; }
+.build__panel .lede { max-width: 44ch; margin-top: var(--s-3); font-size: var(--step-0); line-height: 1.5; color: var(--text); }
+@media (min-width: 1100px) { .build__panel .lede { font-size: 1.125rem; } }
+.build__panel .actions { margin-top: var(--s-4); }
+.build__panel .actions { column-gap: var(--s-4); }
+.build__panel .emergency-line { margin-top: var(--s-3); padding: 0 0 0 var(--s-3); background: none; border-left: 2px solid var(--error); font-size: var(--step--1); color: var(--muted); max-width: 44ch; }   /* r8 G7: no fill, the red rule only, every width */
+.build__panel .emergency-line a { font-weight: 600; }
+.build__foot { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-4); margin-top: var(--s-2); border-top: 1px solid var(--line); }
+.build__strip { display: none; }
+.build__go { display: none; margin: 0; }   /* the tour and skip links' second home, in the stepper box from 1100 (B1 block at the end) */
+.build__skip-link { font-weight: 600; }
+@media (max-width: 639px) { .build__panel .actions .btn:first-child { flex: 1 1 100%; } }
+.build__skip { top: var(--s-2); left: var(--col-l); z-index: 7; }
+.build__skip:not(:focus) { top: -100vh; left: -100vw; }
+
+/* ---------- stage (line drawing, canvas, phone inset) and timeline ---------- */
+.build__frame { position: relative; background: var(--tour-sky); }
+.build__stage { position: relative; overflow: hidden; background: var(--tour-sky); }
+.build__paper, .build__canvas, .build__flip { position: absolute; inset: 0; }
+.build__paper svg { position: absolute; top: 0; left: var(--cx, 50%); height: 100%; width: auto; max-width: none; transform: translateX(-50%); overflow: visible; }
+.bp-l { fill: none; stroke: var(--tour-line); stroke-width: 1; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+/* r8 direction 4.3: three line strengths, the steel frame reads first (the WebGL ghost lines in tour/stage.js use the same values) */
+.bp-grid { stroke-opacity: .09; }
+.bp-0 { stroke-opacity: .5; }
+.bp-1 { stroke-opacity: 1; stroke-width: 1.35; }
+:is(.bp-2, .bp-3) { stroke-opacity: .55; }
+:is(.bp-c, .bp-s) { stroke-opacity: .34; }   /* neighbours, the lot and the ghost storefront (G10): context weight */
+@media (max-width: 639.98px) { .bp-s { display: none; } }   /* r9 kill test: at phone size the storefront closes up into a grey hatch */
+.build__flip img { width: 100%; height: 100%; object-fit: cover; }
+/* the per-phase stills (no-WebGL flipbook only) are daylight renders: in a dark theme they show as a negative, never a white flash */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .build__flip img { filter: invert(.9) hue-rotate(180deg); } }
+:root[data-theme="dark"] .build__flip img { filter: invert(.9) hue-rotate(180deg); }
+.build__canvas { display: block; width: 100%; height: 100%; opacity: 0; }
+.build[data-gl] .build__canvas { opacity: 1; }
+.build[data-deep]:not([data-gl]) :is(.build__paper, .build__flip) { visibility: hidden; }   /* refreshed mid-build: no drawing or still before the 3D */
+.build__flip { pointer-events: none; }
+.build__flip img { position: absolute; inset: 0; opacity: 0; }
+.build__flip img.is-on { opacity: 1; }
+.build__inset { position: absolute; left: 8px; bottom: 8px; z-index: 2; width: 132px; height: 99px; margin: 0; border: 2px solid var(--surface); background: var(--bg2); }
+.build__inset img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.build__inset img.is-on { opacity: 1; }
+
+.build__timeline { container: tl / inline-size; position: relative; background: var(--surface); border-block: 1px solid var(--line); padding: var(--s-1) var(--gutter); }
+/* r7 K14: the how-to line sits in the stepper box (scroll: "Scroll to watch it go up"; tap: "Pick a phase to build it"), wide layouts only */
+.build__cue { display: none; margin: 0; align-items: center; gap: .625rem; font: 600 var(--step--1)/1.3 var(--font-body); color: var(--muted); }
+.build__cue::before { content: ""; flex: none; width: 2px; height: 1rem; background: var(--accent); }
+.build__cue > span { display: none; }
+html.build-scroll .build__cue-s, html.build-tap .build__cue-t { display: inline; }
+@media (min-width: 1100px) { html:is(.build-scroll, .build-tap) .build__cue { display: flex; } }
+.build__rail { position: relative; }
+.build__dots { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.build__dots li { display: flex; justify-content: center; min-width: 0; }
+.build__dot { max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: .375rem; min-width: 48px; min-height: 48px; padding-top: 18px; color: var(--muted); text-decoration: none; border-radius: var(--radius); }
+.build__dot:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.build__pip { display: block; flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--field); background: var(--surface); }
+.build__dot.is-done .build__pip { border-color: var(--accent); background: var(--accent); }
+.build__dot[aria-current] .build__pip { width: 16px; height: 16px; margin-top: -2px; border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent); }
+.build__dot[aria-current] { color: var(--text); }
+.build__dot:hover .build__pip { border-color: var(--accent); }
+.build__lbl { display: none; font: 600 var(--step--1)/1.3 var(--font-body); letter-spacing: 0; text-align: center; }   /* 14 px floor (r7 K25) */
+.build__line { position: absolute; top: calc(18px + 6px - 1px); left: calc(100% / 14); right: calc(100% / 14); height: 2px; background: var(--line); }   /* through the pip centres */
+.build__fill { position: absolute; inset: 0; background: var(--accent); transform-origin: left center; transform: scaleX(clamp(0, calc((var(--phi) - 1) / 6), 1)); }
+/* every label shows only when the longest word fits its column: "demolition" is 72 px at 14 px (16 px root), so 7 columns of
+   4.7rem. A line longer than its column ("Fixtures and" at 1100 px) wraps once more, at a space, and never overlaps the next
+   label. rem follows the text size, so 200% text or a narrow window falls back to the one current label under the dots. */
+@container tl (min-width: 33rem) { .build__lbl { display: block; } .build__now { display: none; } }
+.build__now { margin: 0; min-height: 1.3em; font: 600 var(--step--1)/1.3 var(--font-body); color: var(--text); text-align: center; }
+.build__now b { font-weight: 600; color: var(--accent); }
+.build__steps { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); margin-top: var(--s-2); }
+.build__steps[hidden] { display: none; }
+
+/* ---------- phase 7: care circles (real buttons on the 3D rings) and the popover that grows out of one ---------- */
+.build__hots { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.build__hots[hidden] { display: none; }
+.build__hot { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: calc(var(--tap) / -2) 0 0 calc(var(--tap) / -2); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; pointer-events: auto; }
+.build__hot[hidden] { display: none; }
+.build__hot-ring { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+.build__hot:hover .build__hot-ring, .build__hot[aria-expanded="true"] .build__hot-ring { width: 16px; height: 16px; outline: 2px solid var(--accent); outline-offset: 2px; }   /* same ring as before, no hover box-shadow (r8 G4) */
+.build__hot:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.build__hots:not(.is-list) .build__hot-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* no WebGL: the same buttons as a row of labelled chips over the still (only while shown: [hidden] must still win) */
+.build__hots.is-list:not([hidden]) { inset: var(--s-2) var(--s-2) auto; display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.build__hots.is-list .build__hot { position: static; display: inline-flex; gap: .5rem; width: auto; margin: 0; padding: 0 .875rem 0 .75rem; border: 1px solid var(--field); border-radius: 999px; background: var(--surface); font: 600 var(--step--1)/1.2 var(--font-body); }
+@media (min-width: 1100px) { html.build-scroll .build__hots.is-list { top: var(--s-3); left: calc(var(--col-l) + var(--col-w) + 2.5rem); right: var(--col-l); } }
+.build__hots.is-list .build__hot-ring { flex: none; width: 10px; height: 10px; box-shadow: none; outline: none; }
+.build__hots.is-list .build__hot:hover, .build__hots.is-list .build__hot[aria-expanded="true"] { border-color: var(--accent); }
+.build__pop { position: fixed; top: 0; left: 0; z-index: 8; width: min(19rem, calc(100vw - 16px)); padding: var(--s-3) var(--s-3) var(--s-3); background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-pop); pointer-events: auto; text-align: left; }
+.build__pop[hidden] { display: none; }
+.build__pop-t { margin: 0 2.5rem 0 0; font: 600 var(--step-0)/1.25 var(--font-body); }
+.build__pop-b { margin: var(--s-1) 0 0; font-size: var(--step--1); line-height: 1.45; color: var(--muted); }
+.build__pop-a { margin: var(--s-2) 0 0; }
+.build__pop-a .btn { width: 100%; font-size: var(--step--1); }
+.build__pop-e { margin: var(--s-2) 0 0; font-size: var(--step--1); line-height: 1.45; color: var(--muted); }
+.build__pop-e a { font-weight: 600; }
+.build__pop-x { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted); cursor: pointer; }
+.build__pop-x:hover { color: var(--text); }
+.build__pop-x:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+.build__pop-x svg { width: 20px; height: 20px; }
+/* the tail points back at the circle: a square turned 45 degrees on the side that faces it */
+.build__pop-tail { position: absolute; width: 12px; height: 12px; background: var(--surface); border: 1px solid var(--line); transform: rotate(45deg); }
+.build__pop[data-side="top"] .build__pop-tail { top: 100%; left: var(--tx); margin: -6px 0 0 -6px; border-width: 0 1px 1px 0; }
+.build__pop[data-side="bottom"] .build__pop-tail { bottom: 100%; left: var(--tx); margin: 0 0 -6px -6px; border-width: 1px 0 0 1px; }
+.build__pop[data-side="right"] .build__pop-tail { right: 100%; top: var(--ty); margin: -6px -6px 0 0; border-width: 0 0 1px 1px; }
+.build__pop[data-side="left"] .build__pop-tail { left: 100%; top: var(--ty); margin: -6px 0 0 -6px; border-width: 1px 1px 0 0; }
+
+/* ---------- phase cards ---------- */
+.build__track { padding: 0 var(--gutter) var(--s-5); }
+.build__card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.build__card .frame::before, .build__card .frame::after { content: none; }
+.build__card .fig figcaption { margin: 0; padding: var(--s-1) var(--s-4) 0; }
+.build__body { padding: var(--s-3) var(--s-4) var(--s-4); }
+@media (max-width: 1099px) { html.build-scroll .build__body { padding: var(--s-2) var(--s-3) var(--s-2); } html.build-scroll .build__body > p:not(.label) { font-size: .9375rem; line-height: 1.5; } }
+.build__body > p { max-width: 52ch; }
+.build .build__card h2 { display: flex; align-items: center; text-wrap: balance; gap: var(--s-3); margin: var(--s-1) 0 var(--s-2); font: 600 clamp(1.375rem, 1.1rem + .5vw, 1.625rem)/1.1 var(--font-display); font-stretch: 100%; letter-spacing: -.012em; }
+.build .build__card h2::before { content: none; }
+.build__num { flex: none; font: 600 clamp(2.25rem, 1.6rem + 1.5vw, 3rem)/.9 var(--font-display); font-stretch: 75%; letter-spacing: -.02em; color: var(--accent); font-variant-numeric: tabular-nums lining-nums; }
+.build__care-l { margin-top: var(--s-3); color: var(--muted); }
+.build__care { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
+.build__care a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .875rem; border: 1px solid var(--field); border-radius: var(--radius); color: var(--text); font-weight: 600; font-size: var(--step--1); text-decoration: none; }
+.build__care a:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- static (no JS) and tap: stage box, every card readable ---------- */
+html:not(.build-scroll) .build__stage { aspect-ratio: 4 / 3; max-height: 40rem; }
+html:not(.build-scroll) .build__track { display: grid; gap: var(--s-3); padding-top: var(--s-3); }
+html:not(.build-scroll) .build__step + .build__step { margin-top: 0; }
+@media (min-width: 1100px) {
+  html:not(.build-scroll) .build { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--s-5); padding: var(--s-4) var(--col-l) var(--s-5); }
+  html:not(.build-scroll) .build__intro { grid-column: 1; grid-row: 1; padding: 0; }
+  html:not(.build-scroll) .build__frame { grid-column: 2; grid-row: 1 / 3; align-self: start; position: sticky; top: calc(var(--head-h) + var(--s-3)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  html:not(.build-scroll) .build__stage { aspect-ratio: 16 / 10; }
+  html:not(.build-scroll) .build__track { grid-column: 1; grid-row: 2; padding: var(--s-4) 0 0; }
+}
+/* tap mode: one card at a time (only once hero.js runs, so a failed script still shows every card) */
+html.build-tap .build[data-ready] .build__step:not(.is-current) { display: none; }
+html.build-tap .build__canvas { cursor: grab; touch-action: pan-y; }
+
+/* ---------- scroll mode: the frame pins (native sticky), cards scroll past ---------- */
+html.build-scroll .build { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto var(--frame-h) auto; }
+html.build-scroll .build__intro { grid-row: 1; grid-column: 1; }
+html.build-scroll .build__frame { grid-row: 2 / 4; grid-column: 1; align-self: start; position: sticky; top: var(--head-h); z-index: 3; height: var(--frame-h); }
+html.build-scroll .build__stage { height: var(--stage-h); }
+html.build-scroll .build__canvas { pointer-events: none; }
+html.build-scroll .build__track { grid-row: 3; grid-column: 1; position: relative; z-index: 1; padding-bottom: 0; }
+html.build-scroll .build__step { display: grid; align-items: center; min-height: max(18rem, calc(100svh - var(--head-h) - var(--frame-h) - var(--bar-pad))); scroll-margin-top: calc(var(--head-h) + var(--frame-h)); }
+html.build-scroll .build__step .fig { display: none; }   /* phones: the inset shows the photo; cards are text only */
+html.build-scroll .build__card a { scroll-margin-top: calc(var(--head-h) + var(--frame-h) + var(--s-3)); scroll-margin-bottom: calc(var(--bar-pad) + var(--s-3)); }
+html.build-scroll .build__tail { height: 10svh; }   /* phones: under the pinned frame the tail is blank page, so it only holds the finished store briefly */
+@media (min-width: 1100px) { html.build-scroll .build__tail { height: 14svh; } }   /* r9 H15 (P-home-3): was 30svh, 240 px of blank column */
+html.build-scroll .build__inset:not([hidden]) { display: block; }
+
+/* ---------- phones and tablets (review-3 S3-1): the model leads the first screen, then the h1 and the two buttons; the lede,
+   911 line and tour links follow. 390x844 and 360x740: stage about 32% of the screen, "Request service" above the action bar.
+   Scroll mode (owner 2026-12-05: no text ever passes under the pinned model): the intro comes first and the model teases
+   under the headline, then pins once the intro has scrolled off; tap and no-JS: the frame simply comes first. ---------- */
+@media (max-width: 1099px) {
+  .build { --stage-h: clamp(220px, min(36svh, 100svh - 510px), 360px); }   /* 844 tall: 304 px; 740: 230 px (31%) */
+  html.build-scroll .build { --stage-h: clamp(220px, min(42svh, 100svh - 510px), 360px); }   /* tall phones give the model more: 844: 334 px, 932: 360 px */
+  .build__intro { padding-top: var(--s-3); }
+  .build__panel .actions { margin-top: var(--s-3); }
+  .build__panel { display: flex; flex-direction: column; }
+  .build__panel > :is(.build__strip, .lede, .emergency-line, .build__foot) { order: 1; }
+  .build__eyebrow { margin-bottom: var(--s-1); }
+  .build__dim { display: none; }
+  /* scroll mode (owner 2026-12-05): only the model and its dots pin. The phase text sits in a caption right under them that
+     pins with them and crossfades in place, so no card slides under the model; the run row is empty scroll distance (6.5
+     steps: phase 1 lands as the caption pins, phase 7 holds half a step). A sticky grid item is held by the whole section, not
+     its grid area, so the frame keeps a bottom margin of the caption's height: both let go on the same frame and leave as
+     one block. --cap is the caption's real height (hero.js). */
+  html.build-scroll .build { --tl-h: 4.125rem; --cap-min: calc(100svh - var(--head-h) - var(--frame-h) - var(--bar-pad));
+    grid-template-rows: auto var(--frame-h) calc(6.5 * max(16rem, 46svh)) var(--cap, var(--cap-min)); }
+  html.build-scroll .build__intro { grid-row: 1; padding-block: var(--s-2) var(--s-3); }
+  html.build-scroll .build__panel .lede { font-size: .9375rem; line-height: 1.45; }   /* a tighter intro: more of the model teases on the first screen */
+  /* r7 K14: phones put the model under the intro, so a band of the same line drawing (<use> of the stage's own SVG, same
+     strokes and theme colours) sits between the buttons and the lede, inside the first screen: 200 px at 390 x 844, less on
+     a short screen so it still clears the action bar (its top is about 410 px down) */
+  @media (max-width: 699px) {
+    html.build-scroll .build__strip { display: block; height: clamp(140px, 100svh - 484px, 200px); margin: var(--s-3) calc(-1 * var(--gutter)) 0; background: var(--tour-sky); border-block: 1px solid var(--line); overflow: hidden; }
+    .build__strip svg { display: block; width: 100%; height: 100%; }
+  }
+  html.build-scroll .build__panel .emergency-line { margin-top: var(--s-2); }
+  html.build-scroll .build__foot { margin-top: var(--s-1); }
+  html.build-scroll .build__frame { grid-row: 2 / 4; margin-bottom: var(--cap, var(--cap-min)); }
+  html.build-scroll .build__timeline { height: var(--tl-h); }
+  /* the pinned dots row is one fixed height: under 640 px it is dots only (the caption names the phase); from 640 px the seven
+     two-line 14 px labels show, so the row is that much taller (labels used to run out of it on tablets) */
+  @media (max-width: 639px) { html.build-scroll .build__lbl { display: none; } }
+  @media (min-width: 640px) { html.build-scroll .build { --tl-h: 5.625rem; } }
+  html.build-scroll :is(.build__now, .build__tail) { display: none; }   /* the caption heading names the phase */
+  html.build-scroll .build__track { grid-row: 3 / 5; align-self: start; position: sticky; top: calc(var(--head-h) + var(--frame-h)); display: grid; min-height: var(--cap-min); background: var(--bg); }
+  html.build-scroll .build__step { grid-area: 1 / 1; display: block; min-height: 0; opacity: 0; pointer-events: none; }
+  html.build-scroll .build__step.is-current { opacity: 1; pointer-events: auto; }
+  html.build-scroll .build__card { border: 0; border-radius: 0; background: none; overflow: visible; }
+  html.build-scroll .build__body { max-width: 40rem; padding: var(--s-2) 0 var(--s-1); }
+  html.build-scroll .build .build__card h2 { margin-top: 0; }
+  html:not(.build-scroll) .build { display: flex; flex-direction: column; }
+  html:not(.build-scroll) .build__frame { order: -1; }
+  html:not(.build-scroll) .build__stage { aspect-ratio: auto; height: var(--stage-h); }
+  /* tap: the Previous / Next row also sits in the first screen, so the stage gives up that row and the phase line goes
+     (the dot in aria-current and the one card below already name the phase) */
+  html.build-tap .build { --stage-h: clamp(180px, min(36svh, 100svh - 560px), 360px); }
+  html.build-tap .build__now { display: none; }
+}
+
+@media (min-width: 1100px) {
+  html.build-scroll .build { grid-template-rows: auto auto; }
+  html.build-scroll .build__intro { grid-row: 1; z-index: 4; min-height: calc(100vh - var(--head-h)); min-height: calc(100svh - var(--head-h)); padding: var(--s-5) 0 var(--s-4) var(--col-l); pointer-events: none; }
+  html.build-scroll .build__panel { pointer-events: auto; width: var(--col-w); max-width: none; padding: 1.75rem 2rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  html.build-scroll .build__frame { grid-row: 1 / 3; z-index: 0; height: calc(100vh - var(--head-h)); height: calc(100svh - var(--head-h)); }
+  html.build-scroll .build__stage { position: absolute; inset: 0; height: auto; }
+  /* the scene settles into the page at its foot, so when the frame un-pins the next section reads as the same page */
+  html.build-scroll .build__stage::after { content: ""; position: absolute; inset: auto 0 0; height: min(26svh, 14rem); background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none; }
+  html.build-scroll .build__paper svg { --cx: calc(50% + (var(--col-l) + var(--col-w) + 2.5rem) / 2); }   /* same centre as the model (hero.js shift) */
+  html.build-scroll .build__flip img { left: calc(50% + (var(--col-l) + var(--col-w) + 2.5rem) / 2); right: auto; width: auto; height: 100%; max-width: none; transform: translateX(-50%); }
+  html.build-scroll .build__timeline { position: absolute; z-index: 2; left: calc(var(--col-l) + var(--col-w) + 2.5rem); right: var(--col-l); bottom: var(--s-3); padding: var(--s-2) var(--s-4) var(--s-3); border: 1px solid var(--line); border-radius: var(--radius); }
+  /* 1100-1279: a narrower side padding keeps the seven 14 px labels in (about 76 px a column at 1100, with a scroll bar) */
+  @media (max-width: 1279px) { html.build-scroll .build__timeline { padding-inline: var(--s-3); } }
+  html.build-scroll .build__track { grid-row: 2; z-index: 4; padding: 0 0 0 var(--col-l); pointer-events: none; }
+  html.build-scroll .build__step { min-height: max(72svh, 37.5rem); scroll-margin-top: var(--head-h); }
+  /* first screen: the header still shows its top strip, so the timeline rides higher until that strip has scrolled away */
+  @supports (animation-timeline: scroll()) { html.build-scroll .build__timeline { animation: bp-lift linear both; animation-timeline: scroll(root); animation-range: 0 var(--strip-h, 0px); } }
+  html.build-scroll .build__card { pointer-events: auto; width: var(--col-w); }
+  html.build-scroll .build__card a { scroll-margin-top: calc(var(--head-h) + var(--s-3)); }
+  /* laptop heights (1280x800, 1366x768): the intro card fits the first screen */
+  @media (max-height: 860px) {
+    html.build-scroll .build__intro { padding-top: var(--s-3); }
+    html.build-scroll .build__panel { padding-block: 1.25rem 1rem; }
+    .build__dim { margin: var(--s-1) 0 var(--s-2); }
+    .build__panel .lede { margin-top: var(--s-2); }
+    .build__panel .actions { margin-top: var(--s-3); }
+    .build__panel .emergency-line { margin-top: var(--s-2); }
+  }
+  html.build-scroll .build__step .fig { display: block; }
+  html.build-scroll .build__inset { display: none; }
+}
+
+/* ---------- motion allowed only (r6 T3: nothing draws or moves on load; the canvas fades in over its own identical drawing) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .build__canvas { transition: opacity .6s ease-out; }   /* opaque once in: it simply covers the drawing it matches */
+  .build__flip img, .build__inset img { transition: opacity .6s ease-out; }
+  .build__pip { transition: width .2s, height .2s, margin .2s, background-color .2s, border-color .2s; }
+  /* caption crossfade: the outgoing text clears first, the new one rises 8 px into place (opacity and translate only) */
+  @media (max-width: 1099px) {
+    html.build-scroll .build__step { transition: opacity .18s ease-in, translate .18s ease-in; }
+    html.build-scroll .build__step:not(.is-current) { translate: 0 8px; }
+    html.build-scroll .build__step.is-current { transition: opacity .38s .14s ease-out, translate .5s .14s cubic-bezier(.2, .7, .3, 1); }
+  }
+}
+@keyframes bp-lift { from { translate: 0 calc(-1 * var(--strip-h, 0px)); } to { translate: 0 0; } }
+
+/* B1: 1100 and up */
+/* r8 G7: the panel holds five things (eyebrow and rule, h1, lede, buttons with Apply, emergency line); the tour and skip links
+   move to the right of the how-to line in the stepper box (each link shows once at any width: the foot copy is display: none
+   here, the box copy below 1100). */
+/* r9 P-home-1: from 1280 the h1 is the largest on the site (45 px at 1280, 52 px max; owner 2026-12-12: was 59-64, too big),
+   still three lines in tap and no-JS too: the 404 px text column holds "keep them open." (7.53 em, 7.75 with the fallback font)
+   at 52 px and stays under the 11.55 em a two-line h1 needs at 42 px; the eyebrow fits on one line. B2 takes it down to 1100. */
+@media (min-width: 1280px) {
+  .build { --h1: clamp(2.625rem, 1.75rem + 1.3vw, 3.25rem); --col-w: 29.25rem; }
+  .build .build__panel h1 { font-size: var(--h1); line-height: 1; }
+  html:not(.build-scroll) .build { grid-template-columns: 25.25rem minmax(0, 1fr); }
+}
+@media (min-width: 1100px) {
+  .build__foot { display: none; }
+  .build__panel .emergency-line { margin-top: var(--s-4); }
+  .build__timeline { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-4); align-items: center; }
+  .build__timeline > :not(.build__cue, .build__go) { grid-column: 1 / -1; }
+  .build__go { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--s-4); grid-column: 2; grid-row: 1; }
+}
+
+/* B2: r9 H15 hero part */
+/* the 1280 h1 rule from 1100 too (42 px at 1100, three lines). The stepper box is then about 38rem wide at 1100, over the
+   33rem the seven labels need; below that it shows its own narrow-box state: the current phase name under the dots (the @container rule above). */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .build { --h1: clamp(2.625rem, 1.75rem + 1.3vw, 3.25rem); --col-w: 29.25rem; }
+  .build .build__panel h1 { font-size: var(--h1); line-height: 1; }
+  html:not(.build-scroll) .build { grid-template-columns: 25.25rem minmax(0, 1fr); }   /* tap and no-JS: 5fr was 418 px at 1100, one line short */
+}
+/* "Scroll to watch it go up" shows only while progress is 0 (hero.js sets hidden); the tour and skip links hold that row, so
+   the dots do not move */
+.build__timeline .build__cue[hidden] { display: none; }
+/* P-home-3: the first section after the hero starts closer (with the 14svh tail above) */
+.build + .sec { padding-top: var(--s-5); }
+
+/* B3: Home below the hero (r8 G6, G8; r9 H15 jobs part) */
+/* r8 G6 services chart (#services): each service row gains its phase line (A2 .pl contract; the only place dots mean coverage).
+   From 1100 the three tracks share seven columns under a numbered header row (aria-hidden). No column guides, no motion, no hover. */
+.chart { --pitch: 2.25rem; }
+.chart > .chart-h { display: none; }
+.chart > li > :first-child { grid-row: span 2; }   /* the photo; the phase line sits under the link, beside it */
+.chart .pl-row { grid-column: 2; }
+.chart .pl { --d: 10px; --gap: 14px; }
+@media (min-width: 1100px) {
+  .chart > li { grid-template-columns: 11rem minmax(0, 1fr) calc(7 * var(--pitch)); }
+  .chart > li > :first-child { grid-row: 1; }
+  .chart .pl-row { grid-column: 3; grid-row: 1; display: block; padding-top: .5rem; }
+  .chart .pl { --d: 12px; --gap: calc(var(--pitch) - var(--d)); display: grid; width: max-content; margin-left: calc((var(--pitch) - var(--d)) / 2); }
+  .chart .pl-row > span:last-child { display: block; margin-top: var(--s-1); text-align: center; }
+  .chart > .chart-h { display: grid; padding-block: var(--s-1); font: 600 var(--step--1)/1.3 var(--font-body); color: var(--muted); }
+  .chart-h > :first-child { grid-column: 1 / 3; }
+  .chart-h .chart-n { grid-column: 3; display: grid; grid-template-columns: repeat(7, var(--pitch)); text-align: center; }
+}
+/* r9 H15: Latest jobs, the newest card leads (two columns, 16:9, bigger title); one column under 640 with a 16:10 cover */
+#job-log .jobcard:first-child h3 { font-size: var(--step-1); }
+@media (min-width: 640px) { #job-log .jobcard:first-child { grid-column: span 2; } #job-log .jobcard:first-child .frame { aspect-ratio: 16 / 9; } }
+@media (max-width: 639px) { #job-log .jobcard:first-child .frame { aspect-ratio: 16 / 10; } }
+/* r9 R4: from 640 every card spans two subgrid rows (cover, words), so covers end on one line and captions start on one line. The lead's
+   neighbour drops its 4:3 and stretches to the row (contain: size keeps its photo out of the row height; the img is object-fit: cover). */
+@media (min-width: 640px) { #job-log .jobcard { grid-row: span 2; grid-template-rows: subgrid; } #job-log .jobcard:nth-child(2) .frame { aspect-ratio: auto; contain: size; } }
+/* r8 G8: one facts line under the brand wall (years and as-of filled at build time) */
+.facts-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); margin: var(--s-4) 0 0; padding-top: var(--s-2); border-top: 1px solid var(--line); font-size: var(--step--1); line-height: 1.5; }
+.facts-line > span + span::before { content: "\00B7" / ""; margin-right: var(--s-3); color: var(--muted); }
+.facts-line a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
+@media (max-width: 639px) { .facts-line { flex-direction: column; align-items: flex-start; } .facts-line > span + span::before { content: none; } }   /* phones: one fact a line, no dot at a line start */
+/* C2 swap first -> 000: at 1280 the WebGL frame carried about 1.25x (light) / 1.12x (dark) the ink of the SVG first paint, so the
+   drawing thickened when the canvas took over. From 1100 the other lines match it at 1.3 px; .bp-1 keeps 1.35; phones are already identical. */
+@media (min-width: 1100px) { .bp-l:not(.bp-1) { stroke-width: 1.3; } }
+
+/* B4: Home brand wall and news row (r8 G9) */
+/* Brand wall: the national chains first, then landlords and others on a quieter line (smaller marks, a narrower block from 1100; logos unaltered:
+   tile and border come from site.css --logo-tile). --lw (fill-photos) gives every mark about the same area; --k scales it per line.
+   4 across under 640, 5 from 640, 7 from 1100 (13 + 14 logos: 7+6 and 7+7). */
+.wall .logos { --k: .7; }
+.wall .logos li { flex-basis: calc((100% - 3 * var(--s-2)) / 4); }
+.wall .logo-btn { padding: .5rem .375rem; }
+.wall .logo-btn img { width: calc(var(--lw, 50px) * var(--k)); }
+.wall .logos + .logos { --k: .55; margin-top: var(--s-3); }
+.wall .logos + .logos .logo-name { font-size: var(--step--1); font-weight: 400; }   /* name-only marks (Metro Commercial, Pretium) no louder than the logos */
+@media (min-width: 640px) {
+  .wall .logos { --k: .9; }
+  .wall .logos li { flex-basis: calc((100% - 4 * var(--s-2)) / 5); }
+  .wall .logo-btn { padding: .625rem 1rem; }
+  .wall .logos + .logos { --k: .7; }
+}
+@media (min-width: 1100px) {
+  .wall .logos { --k: 1; }
+  .wall .logos li { flex-basis: calc((100% - 6 * var(--s-2)) / 7); }
+  .wall .logos + .logos { --k: .7; max-width: 80%; margin-inline: auto; }   /* a narrower, centred block: plainly the second line */
+}
+/* News row: one line of whole cards (1 / 2 from 640 / 3 from 1100, the .ncards counts) that scrolls sideways and snaps; reels.js
+   adds the Previous / Next buttons. The 6 px pad keeps a focused card's ring inside the scroll box. */
+.nrow .ncards { --n: 1; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - (var(--n) - 1) * var(--s-4)) / var(--n)); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 6px; padding: 6px; margin: -6px; }
+.nrow .ncard { scroll-snap-align: start; }
+.nrow.is-ready .ncards { scrollbar-width: none; }
+/* r9 R1: project photo posts only, all in the 4:3 card (the News page cards' set); other post types and square graphics stay on News.
+   The arrows sit on the heading line beside "All news", so the row ends on the captions. */
+.nrow .ncard:not([data-type="project"]), .nrow .ncard--sq { display: none; }
+.nrow-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4); }
+@media (min-width: 820px) { .split-head > .nrow-top { justify-self: stretch; } }
+.nrow-ctl { display: flex; gap: var(--s-2); margin: 0; } .nrow-ctl[hidden] { display: none; }   /* no script: no dead buttons (reels.js shows them) */
+.nrow-ctl svg { width: 22px; height: 22px; }
+@media (min-width: 640px) { .nrow .ncards { --n: 2; } }
+@media (min-width: 1100px) { .nrow .ncards { --n: 3; } }

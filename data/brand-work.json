@@ -1,0 +1,324 @@
+{
+ "burlington": {
+  "page": "/NMBOC-Website/brands/burlington.html",
+  "jobs": [
+   {
+    "id": "anchor-columbia-md",
+    "name": "Burlington, Columbia, MD",
+    "path": "/NMBOC-Website/projects/burlington-columbia-md.html",
+    "month": "2026-11",
+    "finished": false,
+    "photos": [
+     "job-anchor-columbia-md-p3-1",
+     "job-anchor-columbia-md-p1-1",
+     "job-anchor-columbia-md-p1-2",
+     "job-anchor-columbia-md-p1-3",
+     "job-anchor-columbia-md-p1-4",
+     "job-anchor-columbia-md-p1-5",
+     "job-anchor-columbia-md-p2-1"
+    ]
+   },
+   {
+    "id": "anchor-montgomery-village-md",
+    "name": "Burlington, Montgomery Village, MD",
+    "path": "/NMBOC-Website/projects/burlington-montgomery-village-md.html",
+    "month": "2026-06",
+    "finished": true,
+    "photos": [
+     "job-anchor-montgomery-village-md-p6-1",
+     "job-anchor-montgomery-village-md-p6-2",
+     "job-anchor-montgomery-village-md-p6-3",
+     "job-anchor-montgomery-village-md-p6-4",
+     "job-anchor-montgomery-village-md-p6-5",
+     "job-anchor-montgomery-village-md-p6-6"
+    ]
+   }
+  ],
+  "extras": [
+   "comp-burlington"
+  ]
+ },
+ "dds-discounts": {
+  "page": "/NMBOC-Website/brands/dds-discounts.html",
+  "jobs": [
+   {
+    "id": "strip-cheltenham-pa",
+    "name": "dd's DISCOUNTS, Cheltenham, PA",
+    "path": "/NMBOC-Website/projects/dds-discounts-cheltenham-pa.html",
+    "month": "2023-04",
+    "finished": false,
+    "photos": [
+     "brand-dds-cheltenham-floor",
+     "brand-dds-cheltenham-shell"
+    ]
+   }
+  ]
+ },
+ "five-below": {
+  "page": "/NMBOC-Website/brands/five-below.html",
+  "jobs": [
+   {
+    "id": "strip-staten-island-ny",
+    "name": "Five Below, Staten Island, NY",
+    "path": "/NMBOC-Website/projects/five-below-staten-island-ny.html",
+    "month": "2023-10",
+    "finished": true,
+    "photos": [
+     "brand-fivebelow-staten-island-front",
+     "brand-fivebelow-staten-island-shell",
+     "brand-fivebelow-staten-island-inside"
+    ]
+   },
+   {
+    "id": "strip-gaithersburg-md",
+    "name": "Five Below, Gaithersburg, MD",
+    "path": "/NMBOC-Website/projects/five-below-gaithersburg-md.html",
+    "month": "2022-07",
+    "finished": true,
+    "photos": [
+     "brand-fivebelow-gaithersburg-wall",
+     "brand-fivebelow-gaithersburg-grind",
+     "brand-fivebelow-gaithersburg-polished",
+     "brand-fivebelow-gaithersburg-floor"
+    ]
+   }
+  ]
+ },
+ "homegoods": {
+  "page": "/NMBOC-Website/brands/homegoods.html",
+  "jobs": [
+   {
+    "id": "anchor-bridgeville-pa-2",
+    "name": "HomeGoods, Bridgeville, PA",
+    "path": "/NMBOC-Website/projects/homegoods-bridgeville-pa.html",
+    "month": "2026-08",
+    "finished": false,
+    "photos": [
+     "job-anchor-bridgeville-pa-2-p4-1",
+     "job-anchor-bridgeville-pa-2-p1-1",
+     "job-anchor-bridgeville-pa-2-p3-1",
+     "job-anchor-bridgeville-pa-2-p3-2",
+     "job-anchor-bridgeville-pa-2-p3-3",
+     "job-anchor-bridgeville-pa-2-p3-4",
+     "job-anchor-bridgeville-pa-2-p4-2"
+    ]
+   },
+   {
+    "id": "anchor-brick-nj",
+    "name": "HomeGoods, Brick, NJ",
+    "path": "/NMBOC-Website/projects/homegoods-brick-nj.html",
+    "month": "2026-05",
+    "finished": false,
+    "photos": [
+     "job-anchor-brick-nj-p5-1",
+     "job-anchor-brick-nj-p4-1",
+     "job-anchor-brick-nj-p4-2"
+    ]
+   }
+  ]
+ },
+ "marshalls": {
+  "page": "/NMBOC-Website/brands/marshalls.html",
+  "jobs": [
+   {
+    "id": "anchor-buffalo-ny",
+    "name": "Marshalls, Buffalo, NY",
+    "path": "/NMBOC-Website/projects/marshalls-buffalo-ny.html",
+    "month": "2026-05",
+    "finished": false,
+    "photos": [
+     "job-anchor-buffalo-ny-p4-1",
+     "job-anchor-buffalo-ny-p4-2",
+     "job-anchor-buffalo-ny-p4-3",
+     "job-anchor-buffalo-ny-p5-1",
+     "job-anchor-buffalo-ny-p5-2"
+    ]
+   },
+   {
+    "id": "anchor-cheektowaga-ny",
+    "name": "Marshalls, Cheektowaga, NY",
+    "path": "/NMBOC-Website/projects/marshalls-cheektowaga-ny.html",
+    "month": "2026-05",
+    "finished": true,
+    "photos": [
+     "job-anchor-cheektowaga-ny-p6-3",
+     "job-anchor-cheektowaga-ny-p6-1",
+     "job-anchor-cheektowaga-ny-p6-2",
+     "job-anchor-cheektowaga-ny-p6-4",
+     "job-anchor-cheektowaga-ny-p6-5",
+     "job-anchor-cheektowaga-ny-p6-6"
+    ]
+   }
+  ]
+ },
+ "ross-dress-for-less": {
+  "page": "/NMBOC-Website/brands/ross-dress-for-less.html",
+  "jobs": [
+   {
+    "id": "anchor-howell-nj",
+    "name": "Ross, Howell, NJ",
+    "path": "/NMBOC-Website/projects/ross-howell-nj.html",
+    "month": "2026-10",
+    "finished": false,
+    "photos": [
+     "job-anchor-howell-nj-p3-1",
+     "job-anchor-howell-nj-p2-1",
+     "job-anchor-howell-nj-p2-2"
+    ]
+   },
+   {
+    "id": "anchor-sunnyside-ny",
+    "name": "Ross, Sunnyside, NY",
+    "path": "/NMBOC-Website/projects/ross-sunnyside-ny.html",
+    "month": "2026-09",
+    "finished": false,
+    "photos": [
+     "job-anchor-sunnyside-ny-p5-3",
+     "job-anchor-sunnyside-ny-p1-1",
+     "job-anchor-sunnyside-ny-p2-1",
+     "job-anchor-sunnyside-ny-p3-1",
+     "job-anchor-sunnyside-ny-p3-2",
+     "job-anchor-sunnyside-ny-p5-1",
+     "job-anchor-sunnyside-ny-p5-2",
+     "job-anchor-sunnyside-ny-p5-4",
+     "job-anchor-sunnyside-ny-p5-5",
+     "job-anchor-sunnyside-ny-p5-6",
+     "job-anchor-sunnyside-ny-p5-7",
+     "job-anchor-sunnyside-ny-p5-8",
+     "job-anchor-sunnyside-ny-p5-9",
+     "job-anchor-sunnyside-ny-p5-10"
+    ]
+   },
+   {
+    "id": "anchor-parsippany-nj",
+    "name": "Ross, Parsippany, NJ",
+    "path": "/NMBOC-Website/projects/ross-parsippany-nj.html",
+    "month": "2026-06",
+    "finished": false,
+    "photos": [
+     "job-anchor-parsippany-nj-p4-1",
+     "job-anchor-parsippany-nj-p2-1",
+     "job-anchor-parsippany-nj-p3-1",
+     "job-anchor-parsippany-nj-p3-2",
+     "job-anchor-parsippany-nj-p3-3"
+    ]
+   },
+   {
+    "id": "anchor-somers-point-nj",
+    "name": "Ross, Somers Point, NJ",
+    "path": "/NMBOC-Website/projects/ross-somers-point-nj.html",
+    "month": "2026-05",
+    "finished": false,
+    "photos": [
+     "job-anchor-somers-point-nj-p3-1",
+     "job-anchor-somers-point-nj-p1-1",
+     "job-anchor-somers-point-nj-p2-1",
+     "job-anchor-somers-point-nj-p2-2",
+     "job-anchor-somers-point-nj-p2-3",
+     "job-anchor-somers-point-nj-p2-4",
+     "job-anchor-somers-point-nj-p2-5",
+     "job-anchor-somers-point-nj-p2-6",
+     "job-anchor-somers-point-nj-p3-2",
+     "job-anchor-somers-point-nj-p4-1"
+    ]
+   },
+   {
+    "id": "anchor-lake-grove-ny",
+    "name": "Ross, Lake Grove, NY",
+    "path": "/NMBOC-Website/projects/ross-lake-grove-ny.html",
+    "month": "2026-03",
+    "finished": true,
+    "photos": [
+     "job-anchor-lake-grove-ny-p2-1"
+    ]
+   }
+  ]
+ },
+ "sierra": {
+  "page": "/NMBOC-Website/brands/sierra.html",
+  "jobs": [
+   {
+    "id": "anchor-bridgeville-pa",
+    "name": "Sierra, Bridgeville, PA",
+    "path": "/NMBOC-Website/projects/sierra-bridgeville-pa.html",
+    "month": "2026-10",
+    "finished": true,
+    "photos": [
+     "job-anchor-bridgeville-pa-p6-1",
+     "job-anchor-bridgeville-pa-p5-1",
+     "job-anchor-bridgeville-pa-p6-2",
+     "job-anchor-bridgeville-pa-p6-3",
+     "job-anchor-bridgeville-pa-p6-4",
+     "job-anchor-bridgeville-pa-p6-5"
+    ]
+   }
+  ]
+ },
+ "starbucks": {
+  "page": "/NMBOC-Website/brands/starbucks.html",
+  "jobs": [
+   {
+    "id": "pad-galloway-nj",
+    "name": "Starbucks, Galloway, NJ",
+    "path": "/NMBOC-Website/projects/starbucks-galloway-nj.html",
+    "month": "2023-05",
+    "finished": false,
+    "photos": [
+     "brand-starbucks-galloway-demo",
+     "brand-starbucks-galloway-gutted"
+    ]
+   }
+  ]
+ },
+ "homesense": {
+  "page": null,
+  "jobs": [],
+  "extras": [
+   "comp-homesense"
+  ]
+ },
+ "ulta-beauty": {
+  "page": null,
+  "jobs": [],
+  "extras": [
+   "comp-ulta",
+   "brand-ulta-storefront"
+  ]
+ },
+ "club-champion": {
+  "page": null,
+  "jobs": [],
+  "extras": [
+   "news-dvgetb4jsmz"
+  ]
+ },
+ "michaels": {
+  "page": null,
+  "jobs": [],
+  "extras": [
+   "brand-michaels-storefront",
+   "brand-michaels-brick"
+  ]
+ },
+ "tj-maxx": {
+  "page": null,
+  "jobs": [],
+  "extras": [
+   "brand-tjmaxx-storefront"
+  ]
+ },
+ "cava": {
+  "page": null,
+  "jobs": [],
+  "extras": [
+   "brand-cava-storefront"
+  ]
+ },
+ "petco": {
+  "page": null,
+  "jobs": [],
+  "extras": [
+   "brand-petco-storefront"
+  ]
+ }
+}

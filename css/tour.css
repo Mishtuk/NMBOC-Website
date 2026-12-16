@@ -1,0 +1,408 @@
+/* 3D build-phase tour. Colours come only from custom properties (with fallbacks) so the page theme drives it.
+   DESIGN section 9: no shadows, no glass blur, no pills, no gradients (crop marks are the one drawn exception, in site.css .frame). */
+/* r9 C4: the stage itself (controls, hotspots, card, stepper band, picker, phase label) lives in still.css, which every page with a
+   3D stage links first (tour, tour-dev, the service pages' still band). This file is the Tour page only: link it after still.css. */
+
+/* determinate loading bar (never loops): 2px along the bottom of the frame */
+.loadbar { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line, #d5dae0); }
+.loadbar i { display: block; height: 100%; width: 0; background: var(--accent, #1e3a64); }
+.loadbar[hidden] { display: none; }
+
+
+/* ---------- refine-2 section 8 (3D): picker, as-built note, full-width tour page, project models ---------- */
+
+/* 8.1 Ivyland HQ is shown as built: the stepper gives way to one line */
+.tour-asbuilt { margin: 0; padding: 12px 16px; background: var(--bg2, var(--surface)); border-left: 2px solid var(--accent); color: var(--text); max-width: 70ch; }
+.tour-panel[data-as-built] .numeral { display: none; }
+
+/* 8.4 / round 3 B9: the canvas runs edge to edge; the phase panel is a card over its right side (cols 9-12), the building picker sits top-left on it. Seven phases and Project models stay in .wrap */
+.tour-wide { width: 100%; padding-inline: 0; position: relative; --stage-h: min(72svh, 760px); }
+.tour-page .tour-stagebox > :not(.tour-stage) { margin-inline: var(--bleed, var(--gutter)); }
+.tour-picker { padding-inline: var(--gutter); }
+.js .tour-wide .tour-panel { margin-inline: var(--gutter); }
+.tour-page .tour-stage::after { display: none; }
+.tour-page .tour-loading.frame::before { inset: 0; }   /* the frame's 6px outset mark ran past the edge of a full-bleed loading frame (6px sideways overflow while the realistic buildings load) */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .js .tour-wide .tour-panel { border-top: 1px solid var(--line); padding-top: var(--s-4); }   /* a full-width band under the canvas: text left, photo right */
+  .tour-page .tour-stage, .tour-page .tour-loading { aspect-ratio: 16 / 10; height: auto; }
+  .js .tour-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-5, 2.25rem); align-items: start; }
+  .tour-panel > * { grid-column: 1; }
+  .tour-panel > .fig { grid-column: 2; grid-row: 1 / span 9; margin-top: 0; }
+}
+@media (min-width: 1100px) { .tour-page .tour-stage, .tour-page .tour-loading { height: var(--stage-h); } }
+
+.model-card {
+  display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; overflow: hidden;
+}
+.model-card:hover { border-color: var(--accent); }
+.model-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.model-frame { position: relative; display: block; aspect-ratio: 4 / 3; background: var(--bg2, var(--surface)); }
+.model-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.tour-panel [data-tp-kicker]:empty { display: none; }
+
+/* 8.2 Home poster before the model is up: the HQ still in the page's theme (no light frame in dark) */
+.stage-poster .poster-dark { display: none; }
+:root[data-theme="dark"] .stage-poster .poster-light { display: none; }
+:root[data-theme="dark"] .stage-poster .poster-dark { display: contents; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .stage-poster .poster-light { display: none; }
+  :root:not([data-theme="light"]) .stage-poster .poster-dark { display: contents; }
+}
+
+/* Home at 1100+: the band's top lines up with the headline panel's */
+@media (min-width: 1100px) { .stage-root .tour-band { top: var(--s-4, 1.5rem); } }
+
+/* #4 HQ on the Tour page: the panel offers the three store types */
+.tp-hq { margin-top: var(--s-4, 1.5rem); }
+.tp-hq .label { color: var(--muted); }
+.tp-hq-btns { display: grid; gap: var(--s-1, 0.5rem); margin-top: var(--s-1, 0.5rem); }
+.tp-hq-btns .btn { width: 100%; }
+
+
+/* #12 */
+[data-tp-text], [data-pp-text], .tour-desc { text-wrap: pretty; }
+
+.tour-page .tour-under, .tour-page .tour-phasebar { margin-inline: var(--bleed, var(--gutter)); }
+
+/* Owner 2026-12-05: the phase control was too small. Panel heading block: kicker at body size, the title a clear step larger */
+.tour-page .tour-panel [data-tp-kicker] { font-size: var(--step-0, 1rem); color: var(--muted); }
+.tour-page .tour-panel h2 { font-size: var(--step-2, 1.75rem); line-height: 1.15; }
+/* docked panel: even padding at every width (it was the page bleed, so at 1920 the text got a sliver); Covered by is a tidy list, photo spans the panel */
+.tour-page .tour-panel [data-tp-cover] { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: center; }   /* round 6 T1: the links run in a row */
+.tour-page .tour-panel [data-tp-cover] .sep { display: none; }
+.tour-page .tour-panel .fig, .tour-page .tour-panel .fig img { width: 100%; }
+
+/* N10 (r9 C4: the stage cell and the plain pad rule are in still.css; this copy outweighs the bleed margin above): Walk mode under 1100px: the pad sits on the bottom-right of the stage (same grid cell), so the view and the pad are on screen
+   together. Under the canvas it was 600 px or more away from the model, and under the bottom action bar on a 360 x 780 phone. */
+@media (max-width: 1099px) {
+  .tour-page .tour-stagebox > .tour-pad { grid-area: 1 / 1; align-self: end; justify-self: end; position: relative; z-index: 4; margin: 0 12px 12px 0; }
+}
+
+
+/* ---------- Round 6 T1: tour layout (spec.md T1 + addendum A). All rules scoped to .tour-page, so service-page stages (still.js) do not move. ---------- */
+/* head: h1 left (cols 1-5), lede right (cols 6-12) on one baseline from 820px */
+.tour-page .head-tour { padding-block: var(--s-4) var(--s-3); }
+.tour-page .head-tour .lede { margin: 0; max-width: 52ch; }
+@media (min-width: 820px) {
+  /* r9 H14 (P-tour-4): one grid row on a shared last baseline; the intro sits against the right edge, at most 40ch */
+  .tour-page .head-tour { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-4); align-items: last baseline; }
+  .tour-page .head-tour h1 { grid-column: 1 / span 5; }
+  .tour-page .head-tour .lede { grid-column: 6 / -1; justify-self: end; max-width: 40ch; }
+}
+@media (min-width: 1100px) { .tour-page .head-tour { padding-block: var(--head-top) var(--s-4); } }
+
+/* buttons: the T7 look (1px --field border, 48px, one hover step). The tour owns these values; O5 reuses them. */
+.tour-page .tour-btn { padding: 0 calc(1.25rem - 1px); border: 1px solid var(--field); transition: background-color .12s, border-color .12s; }
+.tour-page .tour-btn:hover { border-color: var(--text); background: color-mix(in srgb, var(--surface) 93%, var(--text)); }
+.tour-page .tour-icon-btn { padding: 0; width: 48px; }
+.tour-page .tour-phasebar .tour-btn { background: transparent; }
+.tour-page .tour-phasebar .tour-btn:hover { background: color-mix(in srgb, var(--bg) 93%, var(--text)); }
+.tour-page .tour-btn[disabled], .tour-page .tour-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.tour-page .tour-card-x { border-color: transparent; background: transparent; }
+.tour-page .tour-card-a { border-color: var(--accent); background: var(--accent); }
+.tour-page .tour-hint { max-width: none; }
+
+/* stepper: compact, top-left of the stage; the rule is 588px (names) or 448px (numbers) from 700px */
+@media (min-width: 700px) {
+  .tour-page .tour-band { top: 12px; left: 12px; right: auto; width: max-content; background: color-mix(in srgb, var(--surface) 92%, transparent); border-radius: var(--radius); }
+  .tour-page .tour-band .tour-rule { grid-template-columns: repeat(7, 4rem); }
+  .tour-page .tour-band .tour-step { min-height: 76px; }
+}
+/* r7 K10/K25: the step names are 14px (the type floor), in 92px columns so every name still fits in two lines (stage 740px wide at 1100) */
+@container (min-width: 44rem) {
+  .tour-page .tour-band .tour-rule { grid-template-columns: repeat(7, 5.75rem); }
+  .tour-page .tour-band .tour-step { min-height: 76px; }
+  .tour-page .tour-band .tour-step-t { font-size: .875rem; line-height: 1.2; text-align: center; }
+}
+
+/* 700-1099: control row under the stage: hint, then Play all and Previous | Next on one left-aligned line */
+.tour-page .tour-under { margin-block: 0; }
+
+/* panel sections (all widths): Covered by label on its own line, links in a row, each a 48px target (site.css; r9 scan S19: the 44px desktop override is gone) */
+.tour-page .tour-panel [data-tp-kicker] { font-size: .875rem; }
+
+/* r7 K11, phones: every control in 2 rows (it was 4, plus the hint between them). Row 1: Orbit | Walk, zoom, then Reset view and
+   Pause rotation as 48px icon buttons (the names stay for screen readers); row 2: Play all, then Previous | Next joined. The hint goes
+   under both rows. A 320px phone wraps row 2 rather than shrink a target under 48px. */
+@media (max-width: 639px) {
+  .js .tour-page [data-tour-root].tour, .js .tour-page .tour-pre { row-gap: 8px; }
+  .tour-page .tour-tools > * { min-width: 0; }
+  .tour-page .tour-tools > .tour-views { flex: 1 1 0; }
+  .tour-page .tour-tools .tour-views .tour-seg { flex: 1 1 0; min-width: 0; }
+  .tour-page .tour-tools .tour-views .tour-seg span { width: 100%; padding: 0 4px; }
+  .tour-page .tour-tools > .tour-btn { flex: none; position: relative; width: 48px; padding: 0; }
+  .tour-page .tour-tools > .tour-btn > span, .tour-page .tour-more {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .tour-page .tour-prevnext { display: flex; flex-wrap: wrap; width: auto; }
+  .tour-page .tour-prevnext .tour-btn { gap: 6px; padding: 0 10px; flex: 1 1 0; min-width: 0; }
+  .tour-page .tour-prevnext > [data-act="play"] { flex: none; }
+  .tour-page .tour-under { order: 1; }
+}
+
+/* >= 1100, JS on: the stage and the docked panel fill the content width (no empty column). Without JS the figures keep the old single column. */
+@media (min-width: 1100px) {
+  .js .tour-page .tour-layout.tour-wide {
+    --panel-w: clamp(360px, 28vw, 440px); --stage-h: clamp(30rem, calc(100svh - 20rem), 64rem);
+    grid-template-columns: minmax(0, 1fr) var(--panel-w); grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "main pick" "main panel"; column-gap: 0; row-gap: 0; align-items: stretch;
+  }
+  .tour-page .tour-main { grid-area: main; }
+  /* picker: docked above the panel, a 2 x 2 grid */
+  .js .tour-page .tour-picker { grid-area: pick; position: static; padding: var(--s-3) var(--gutter) var(--s-2) var(--s-4); background: var(--surface); border: 0; border-left: 1px solid var(--line); border-radius: 0; }
+  .js .tour-page .tour-picker:empty { display: block; min-height: 9.5rem; }   /* reserved until the script fills it (no jump) */
+  .tour-page .tour-picker .tour-buildings { display: block; }
+  .tour-page .tour-picker .tour-legend { display: block; margin: 0 0 8px; }
+  /* panel: scrolls inside, as tall as stage + control row (contain: size keeps its content out of the grid's sizing) */
+  .js .tour-page .tour-layout.tour-wide .tour-panel {
+    grid-area: panel; align-self: stretch; contain: size; max-height: calc(var(--stage-h) + 4rem); margin: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--s-3) var(--gutter) var(--s-4) var(--s-4); background: var(--surface); border: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 0;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: baseline; align-content: start;
+  }
+  .tour-page .tour-layout.tour-wide .tour-panel > * { grid-column: 1 / -1; }
+  .tour-page .tour-layout.tour-wide .tour-panel > .numeral { grid-column: 1; margin: 0; font-size: 2rem; font-variant-numeric: tabular-nums lining-nums; }
+  .tour-page .tour-layout.tour-wide .tour-panel > h2 { grid-column: 2; margin: 0; font-size: var(--step-1); line-height: 1.2; }
+  .tour-page .tour-layout.tour-wide .tour-panel[data-as-built] > h2 { grid-column: 1 / -1; }
+  .tour-page .tour-layout.tour-wide .tour-panel [data-tp-kicker] { margin: 0 0 8px; }
+  .tour-page .tour-layout.tour-wide .tour-panel [data-tp-text] { margin-top: 12px; }
+  .tour-page .tour-layout.tour-wide .tour-panel .covered { margin-top: var(--s-2); }
+  .tour-page .tour-layout.tour-wide .tour-panel .covered .label { margin-bottom: 0; }
+  .tour-page .tour-layout.tour-wide .tour-panel .fig { margin-top: 16px; }
+  .tour-page .tour-layout.tour-wide .tour-panel .frame { aspect-ratio: 3 / 2; }
+  .tour-page .tp-hq-btns { gap: 8px; }
+  /* tools: bottom-left of the stage, one row, aligned with the head and the stepper; the stepper starts at the same x */
+  .tour-page .tour-band { left: max(12px, var(--bleed)); }
+  .tour-page .tour-stagebox > .tour-tools { margin: 0; top: auto; bottom: 12px; left: max(12px, var(--bleed)); right: auto; width: max-content; }
+  .tour-page .tour-stagebox > .tour-pad { margin: 0; right: 12px; bottom: 12px; }
+  .tour-page .tour-stage .tour-card { bottom: 86px; }
+  /* control row: hint first, Play all and Previous | Next after it. 1100-1279 stacks (hint, then buttons); 1280+ is one line. */
+  .tour-page .tour-under { margin-block: 8px 0; }
+  .tour-page .tour-phasebar { margin-block: 8px; }
+}
+@media (min-width: 1280px) {
+  .js .tour-page [data-tour-root].tour, .js .tour-page .tour-pre { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 0; align-items: center; }
+  .tour-page .tour > .tour-stagebox { grid-column: 1 / -1; }
+  .tour-page .tour-under { margin-block: 8px; }
+  .tour-page .tour-phasebar { margin-inline: 0 24px; }
+}
+
+/* ---------- Round 6 T3b: first load. The loading state is the stage at its final size showing the tour's own first 3D frame
+   (Anchor, phase 6; stills from node tools/shoot-models.mjs <base> tour). The canvas comes up under the same still, which then
+   fades off; reduced motion swaps at 0.2 s with equal pixels. Another scheme, season or a deep link (js/tour/first.js): plain fill.
+   The still is drawn at the stage's height (100cqh; the camera keeps its vertical field). The live frame drops the model by half the
+   phase band (a fixed 50px; 52.5px under 700px, where the band carries the r7 phase caption) while the still was shot at the tallest stage (736px wide, 874px tall), so the
+   still moves down by band/2 * (1 - h/h0): --tf-k = band/2 / h0 in cqh. ---------- */
+.tour-page { --tf-l: url(/NMBOC-Website/media/tour-first-light-wide.webp); --tf-d: url(/NMBOC-Website/media/tour-first-dark-wide.webp); --tf-b: 50px; --tf-k: 6.7935cqh; }
+@media (max-width: 699px) { .tour-page { --tf-l: image-set(url(/NMBOC-Website/media/tour-first-light-tall-780.webp) 2x, url(/NMBOC-Website/media/tour-first-light-tall.webp) 3x); --tf-d: image-set(url(/NMBOC-Website/media/tour-first-dark-tall-780.webp) 2x, url(/NMBOC-Website/media/tour-first-dark-tall.webp) 3x); --tf-b: 52.5px; --tf-k: 6.0069cqh; } }
+.tour-page { --tour-first: var(--tf-l); }
+:root[data-theme="dark"] .tour-page { --tour-first: var(--tf-d); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tour-page { --tour-first: var(--tf-d); } }
+:root[data-scheme] .tour-page, :root:not([data-season="normal"]) .tour-page, :root[data-tour-still="off"] .tour-page { --tour-first: none; }
+.tour-page .tour-loading { width: 100%; container-type: size; }
+.tour-page .tour-stage { container-type: size; }
+.tour-page .tour-loading::before, .tour-page .tour-stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--tour-first) no-repeat 50% calc(var(--tf-b) - var(--tf-k)) / auto 100cqh;
+}
+.tour-page .tour-loading::before { background: var(--tour-first) no-repeat 50% calc(var(--tf-b) - var(--tf-k)) / auto 100cqh, var(--tour-first) no-repeat 50% 0 / auto 100cqh; }   /* the strip the shift leaves at the top: the still's own sky */
+/* O19: while first.js sees the wide preload still loading (data-tour-still-wait) the loading still is not drawn: drawn before the image is in, Chrome never counted it as the LCP and the stage's copy became a ~5 s LCP. Opt-out, so no JS or a failed first.js still paints it */
+:root[data-tour-still-wait] .tour-page .tour-loading::before { background: none; }
+.tour-page .tour-stage::before { z-index: 2; animation: tour-first-out .5s ease .2s both; }
+@keyframes tour-first-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .tour-page .tour-stage::before { animation-duration: 0s; } }
+:root[data-motion="off"] .tour-page .tour-stage::before { animation-duration: 0s; }
+/* r7 K1: under reduced motion site.css sets `animation: none !important`, so the fade above never ran and the Anchor phase 6 still stayed
+   on top of the live canvas: every building or phase change happened underneath it. The still's end no longer rests on the animation:
+   tour-page.js marks the stage frame data-first="done" once the canvas has drawn (reduced motion), or at the viewer's first change. */
+.tour-page [data-stage][data-first="done"] .tour-stage::before { content: none; }
+
+/* ---------- Round 6 ad-1 fixes ---------- */
+/* B2 (r6 t1b): the stepper, tools and Previous/Next are server-rendered (ui.js staticTourUI via [[tourui]]) and sit in the loading state at
+   their final size, so the script only swaps in the live controls: nothing pops in. The static copies are inert; they show the default view
+   (Anchor, phase 6, orbit); first.js sets them for a link to another building or phase. */
+.tour-pre { display: none; }
+.js [data-stage]:not([data-state]) .tour-pre { display: grid; }
+html:not(.js) .tour-picker { display: none; }   /* no script: the picker does nothing, the figures below carry the page */
+@media (prefers-reduced-motion: reduce) { .tour-pre [data-act="play"] { display: none; } }
+:root[data-motion="off"] .tour-pre [data-act="play"], :root[data-tour-as-built] .tour-pre [data-act="play"] { display: none; }
+:root[data-tour-job] .tour-loading .tour-band, :root[data-tour-job] .tour-pre .tour-prevnext { display: none; }
+:root[data-tour-job] .tour-buildings[inert] .tour-jobchip[hidden] { display: flex !important; visibility: hidden; }   /* the chip's room is kept before first.js writes its text */
+.tour-pre > .tour-stagebox { padding-top: 12px; }
+@media (min-width: 1100px) { .tour-pre > .tour-stagebox { padding-top: 0; } }
+/* the server-rendered Anchor phase 6 text stays hidden when a link opens another view, until the script has written the real one */
+/* r7 K12: the default view's photo is in the page ([[tourphoto]], data-ready); a link to another building or phase hides it, like the
+   text, until the script has written that view (data-live). Walk on the default store and phase (#v=walk) keeps them: they are right. */
+:root[data-tour-panel="off"] .tour-panel:has([data-tp-photo]:not([data-live])) > :is(p, h2, figure) { visibility: hidden; }
+
+
+/* the floating theme button sits in the panel's bottom padding, not over its photo */
+@media (min-width: 1100px) { .js .tour-page .tour-layout.tour-wide .tour-panel { padding-bottom: 5rem; } }
+
+/* r6 ad-2 item 2: a real job's own model is open (E, F, G): no stepper or Previous/Next; a selected chip under the picker names it */
+.tour-jobchip { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 48px; margin: 4px 0 0; padding: 0 0.75rem; border: 2px solid var(--accent); border-radius: var(--radius);
+  background: var(--accent); color: var(--accent-ink); font-size: 0.875rem; font-weight: 600; }
+.tour-jobchip[hidden] { display: none; }
+/* r6 ad-2 item 4: a job with its own 3D model shows that model's still, tagged (the old dark-mode invert was for line drawings: photos stay as shot) */
+.model-tag { position: absolute; left: 8px; top: 8px; padding: 2px 8px; background: var(--surface); color: var(--text); border: 1px solid var(--line);
+  font: 600 0.875rem/1.6 var(--font-body); }   /* r9: the 14 px floor (was 12 px uppercase) */
+.model-tag::after { content: "3D model"; }   /* generated, so the repeated label is not three list-item texts (check-site LISTREP); still read in the button's name */
+
+/* ---------- r7 item 1 (K1, K11, K12, K10) ---------- */
+/* K11: under the stepper, wherever it shows numbers only (phones), the chosen phase in words: "06 Opening day" (ui.js bandHTML) */
+.tour-page .tour-band-cap {
+  display: block; position: static; margin: 2px -2px -2px; padding: 6px 12px 7px; border: 0; border-top: 1px solid var(--line); background: none; text-align: center;   /* not the loading line's box (site.css .tour-loading p) */
+  font-size: 1rem; font-weight: 600; line-height: 1.25; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tour-page .tour-band-cap-n { margin-right: .5rem; color: var(--accent); font-variant-numeric: tabular-nums lining-nums; }
+.tour-page .tour-band-cap-n:empty { display: none; }
+@container (min-width: 44rem) { .tour-page .tour-band-cap { display: none; } }
+@media (min-width: 56rem) { .tour-page .tour-band.is-flat .tour-band-cap { display: none; } }   /* no WebGL: the flat stepper has its names */
+/* the on-model "Phase N · name" label says the same as the caption right above it: phones keep the caption only */
+@container (max-width: 43.99rem) { .tour-page .tour-phase-flag { display: none; } }
+/* r9 review R22: at 1100 and up the stepper sits on the picture and already names the phase in bold */
+@media (min-width: 1100px) { .tour-page .tour-phase-flag { display: none; } }
+/* the panel heading takes focus for screen readers after a phase change; a ring only when the change came from the keyboard */
+.tour-page [data-tp-title]:focus:not(:focus-visible) { outline: 0; }
+/* the static control row carries Pause rotation like the live one; nothing rotates under reduced motion, so neither shows it */
+@media (prefers-reduced-motion: reduce) { .tour-pre .tour-pause { display: none; } }
+:root[data-motion="off"] .tour-pre .tour-pause { display: none; }
+/* K12: the panel photo comes right under the phase title, so at 1280 x 800 it sits whole beside the stage; HQ has none */
+.tour-page .tour-panel [data-tp-photo]:empty { display: none; }
+
+/* ---------- r8 G13 (direction 4.6): one control language. Three groups, each one box: the building picker, the tool bar, and Play all |
+   Previous | Next. Each has one outer 1 px --field border (3:1 on surface and page, contrast.mjs) and no borders inside: a 1 px line
+   between cells (the group's own colour showing through a 1 px gap). Selected = accent fill (radios: checked; Rotate: aria-pressed).
+   Every cell 48 px. Focus rings sit inside the cell (the box clips its corners), in accent-ink on a filled cell. No new motion. ---------- */
+.tour-page .tour-buildings .tour-segs, .tour-page .tour-tools, .tour-page .tour-prevnext {
+  display: flex; flex-wrap: nowrap; gap: 1px; width: max-content; max-width: 100%; padding: 0; margin: 0;
+  border: 1px solid var(--field); border-radius: var(--radius); background: var(--field); overflow: hidden; justify-self: start; align-items: stretch;
+}
+.tour-page .tour-tools { background: var(--line); }   /* the tool bar's dividers are the light --line (spec), its outline the 3:1 --field */
+.tour-page .tour-tools .tour-views, .tour-page .tour-tools .btn-group { display: flex; gap: 1px; background: inherit; }
+.tour-page .tour-prevnext .btn-group { display: contents; }
+.tour-page .tour-buildings .tour-seg, .tour-page .tour-views .tour-seg { margin: 0; }
+.tour-page .tour-seg span, .tour-page :is(.tour-tools, .tour-prevnext) .tour-btn {
+  height: 100%; min-height: 48px; border: 0; border-radius: 0; background: var(--surface); color: var(--text); font-weight: 600;
+  transition: background-color var(--t-fast, .12s);
+}
+.tour-page .tour-seg:hover span, .tour-page :is(.tour-tools, .tour-prevnext) .tour-btn:hover { background: color-mix(in srgb, var(--text) 7%, var(--surface)); }
+.tour-page .tour-seg input:checked + span, .tour-page .tour-tools .tour-pause[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.tour-page .tour-seg input:focus-visible + span, .tour-page :is(.tour-tools, .tour-prevnext) .tour-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.tour-page .tour-seg input:checked:focus-visible + span, .tour-page .tour-pause[aria-pressed="true"]:focus-visible { outline-color: var(--accent-ink); }
+.tour-page :is(.tour-tools, .tour-prevnext) .tour-btn:active { transform: none; }
+.tour-page .tour-prevnext .tour-btn[aria-disabled="true"] { opacity: 1; color: var(--muted); }   /* not faded: a faded cell would show the divider colour through it */
+/* the picker: 2 x 2 (phones and the 1100+ side column), one row of 4 from 640 to 1099; the 4 cells share their lines */
+.tour-page .tour-buildings .tour-segs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+.tour-page .tour-buildings .tour-seg span { width: 100%; justify-content: flex-start; padding: 0 12px; }
+@media (min-width: 640px) and (max-width: 1099px) { .tour-page .tour-buildings .tour-segs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 639px) {
+  .tour-page .tour-tools, .tour-page .tour-prevnext { width: auto; justify-self: stretch; }
+  .tour-page .tour-tools .tour-views .tour-seg span { justify-content: center; }
+}
+/* a 320 phone: Play all takes its own row, Previous | Next the row under it (both rows full, so no empty strip shows the line colour) */
+@media (max-width: 379px) { .tour-page .tour-prevnext { flex-wrap: wrap; } .tour-page .tour-prevnext > [data-act="play"] { flex: 1 1 100%; } }
+
+/* r9 H14 (P-tour-2) phones: the model starts at y 430 or less on a 390 x 844 screen (it was about 510). The picker is one row of 4 there
+   (names may take two lines; the glyphs go under 380 px), its "Building" legend is read but not shown, and the stage sits closer. An
+   em query: with 200% text the picker keeps its 2 x 2. */
+@media (max-width: 639px) {
+  .tour-page .head-tour { padding-block: var(--s-3) var(--s-3); }
+  .tour-page .tour-layout { row-gap: var(--s-2); }
+}
+@media (max-width: 639px) and (min-width: 22em) {
+  .tour-page .tour-picker .tour-legend { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tour-page .tour-buildings .tour-segs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tour-page .tour-buildings .tour-seg span { justify-content: center; gap: 4px; padding: 0 4px; white-space: normal; text-align: center; line-height: 1.15; }
+}
+@media (max-width: 379px) { .tour-page .tour-buildings .tour-glyph { display: none; } }
+
+/* r9 H14 (S25): the phone caption under the stepper wraps with 200% text instead of clipping "Ongoing care 24/7" (one line at 100%) */
+.tour-page .tour-band-cap { white-space: normal; text-overflow: clip; text-wrap: balance; }
+
+/* ---------- r8 G13: Seven phases is a plain index. 7 ruled rows, one button each: number (accent, --step-2), name (600), the phase's
+   first sentence (muted; hidden under 640). The current row has aria-current="step" and a 3 px accent rule on its left. ---------- */
+.phase-index .pi-rows { margin: var(--s-3) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.phase-index .pi-rows > li { border-bottom: 1px solid var(--line); }
+.pi-row {
+  display: grid; grid-template-columns: 3.5rem minmax(0, 16rem) minmax(0, 1fr); column-gap: var(--s-3); align-items: baseline;
+  width: 100%; min-height: var(--tap, 48px); padding: var(--s-1) var(--s-2) var(--s-1) calc(var(--s-2) - 3px); margin: 0;
+  border: 0; border-left: 3px solid transparent; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  transition: background-color var(--t-fast, .12s);
+}
+.pi-row:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.pi-row[aria-current="step"] { border-left-color: var(--accent); }
+.pi-row:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.pi-row .pi-n { color: var(--accent); font: 600 var(--step-2)/1.1 var(--font-display, inherit); font-variant-numeric: tabular-nums lining-nums; }
+.pi-row .pi-t { font-weight: 600; }
+.pi-row .pi-d { color: var(--muted); text-wrap: pretty; }
+@media (max-width: 639px) { .pi-row { grid-template-columns: 3rem minmax(0, 1fr); } .pi-row .pi-d { display: none; } }
+
+/* ---------- r9 H14 (P-tour-3): Recent projects, one row of 4 shared job cards at 1100 and up, 2 x 2 below ---------- */
+.tour-page .recent-projects { padding-block: var(--s-4); }
+.tour-page .recent-projects .jobcards { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--s-2); }
+@media (min-width: 1100px) {   /* the section at most 400 px tall at 1280: four photos at 16:9 (same pictures and variants, cropped by their own focus) */
+  .tour-page .recent-projects .jobcards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tour-page .recent-projects .jobcard .frame { aspect-ratio: 16 / 9; }
+}
+/* r9 review R21: below 640 the Projects and News compact rows: 96 px square cover left, date, title and phase line right, one ruled row per job */
+@media (max-width: 639px) {
+  .tour-page .recent-projects .jobcards { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); }
+  .tour-page .recent-projects .jobcard { grid-template-columns: 96px minmax(0, 1fr); align-items: center; column-gap: var(--s-2); padding-block: var(--s-2); border-bottom: 1px solid var(--line); }
+  .tour-page .recent-projects .jobcard .frame { aspect-ratio: 1; }
+  .tour-page .recent-projects .jobcard-b { display: grid; gap: .25rem; min-width: 0; overflow-wrap: anywhere; }
+  .tour-page .recent-projects .jobcard .label { margin: 0; }
+  .tour-page .recent-projects .jobcard h3 { font-size: var(--step-0); font-weight: 600; line-height: 1.3; }
+}
+
+/* ---------- r9 H14 (P-tour-2): Project models. Jobs with their own model: thumbnail cards first. Every other job once, as a link
+   ("brand, town", 48 px rows, two columns) beside one 12rem still of a typical store, then one "Open the ... model" button. ---------- */
+.models { padding-block: var(--s-4); }
+.models .rail { row-gap: var(--s-3); }
+.model-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); margin: 0; }
+.models-own { display: grid; grid-template-columns: repeat(3, minmax(0, 12rem)); gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.models-own .model-town { display: block; padding: .375rem var(--s-2); font-size: var(--step--1); font-weight: 600; line-height: 1.25; }
+.model-group { display: grid; grid-template-columns: 12rem minmax(0, 1fr); column-gap: var(--s-4); align-items: start; }
+.model-group > h3 { grid-column: 1 / -1; margin: 0 0 var(--s-2); }
+.model-group > .model-still { grid-column: 1; grid-row: 2 / span 2; }
+.models-links { grid-column: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.models-links a { display: flex; align-items: center; min-height: var(--tap, 48px); overflow-wrap: anywhere; }   /* r9 Final: "Cheektowaga," at 200% text is wider than its column */
+.model-group > .model-act { grid-column: 2; margin: var(--s-2) 0 0; }
+@media (max-width: 639px) {   /* the section at most about 600 px at 390: the 14 links alone are 7 rows of 48 px */
+  .models { padding-block: var(--s-3); }
+  .model-groups { gap: var(--s-3); }
+  .models-own { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .models-own .model-frame { aspect-ratio: 4 / 3; }   /* r9 review R19: was 16:9 with the tag over half of it */
+  .models-own .model-tag { display: none; }   /* the group already sits under "Project models" */
+  .models-own .model-town { padding: .25rem .5rem .375rem; }
+  .model-group > h3 { font-size: var(--step-0); margin-bottom: var(--s-1); }
+  .models-links { column-gap: var(--s-2); }
+  .models-links a { font-size: var(--step--1); line-height: 1.25; }
+  .model-group { grid-template-columns: minmax(0, 1fr); }
+  .model-group > .model-still { display: none; }
+  .models-links, .model-group > .model-act { grid-column: 1; }
+}
+
+/* r9 device D1: no WebGL at 1100 and up. The root's two columns (hint | Previous, Next) put the note, the photo and the flat stepper in
+   the narrow auto column (a 99 px photo, names cut inside words). One column there, the photo and note at a reading width. Phones keep theirs. */
+@media (min-width: 1100px) {
+  .js .tour-page [data-tour-root][data-tour-mode="fallback"] { grid-template-columns: minmax(0, 1fr); }
+  .tour-page [data-tour-mode="fallback"] :is(.tour-under, .tour-phasebar) { grid-column: 1 / -1; margin-inline: var(--bleed, var(--gutter)); }
+  .tour-page [data-tour-mode="fallback"] :is(.tour-nogl, .tour-fallback) { max-width: 44rem; }
+  .tour-page [data-tour-mode="fallback"] .tour-fallback { max-width: 60rem; grid-template-columns: minmax(0, 1fr); }   /* one phase shows: no 3-column grid */
+  .tour-page [data-tour-mode="fallback"] .tour-fallback figure { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-4); align-items: start; }
+  .tour-page [data-tour-mode="fallback"] .tour-fallback figure[hidden] { display: none; }
+  .tour-page [data-tour-mode="fallback"] .tour-fallback figcaption { margin-top: 0; }
+  .tour-page [data-tour-mode="fallback"] .tour-band.is-flat { position: static; width: auto; max-width: 52rem; padding: 0; border: 0; background: none; }
+  .tour-page [data-tour-mode="fallback"] .tour-band.is-flat .tour-rule { grid-template-columns: repeat(7, minmax(0, 1fr)); }   /* the 64 px columns were for the numbers on the stage */
+}
+
+/* r9 device D9: a phone on its side (844 x 390). The stage was 528 px tall in a 390 px screen: the model and its tools never fit together.
+   The stage takes the screen's height less the control row under it; the tool bar sits on the stage, bottom-left, as at 1100 and up. */
+@media (orientation: landscape) and (max-height: 34em) and (max-width: 1099px) {
+  .tour-page .tour-stage, .tour-page .tour-loading { aspect-ratio: auto; height: calc(100svh - 4.5rem); }
+  .tour-page .tour-stagebox > .tour-tools { position: absolute; z-index: 4; left: 12px; bottom: 12px; margin: 0; }
+  .tour-page .tour-stage .tour-card { bottom: 74px; }
+  .tour-page .tour-under { order: 1; }   /* the hint goes under Previous / Next, so those fit the screen with the stage too */
+}

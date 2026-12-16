@@ -1,0 +1,118 @@
+/* Track D page rules (r8 G17): About, Careers, About this concept. Never added to site.css. */
+
+/* Owner notes: hidden unless the switch on About this concept is on (careers-notes.js) */
+[data-note][hidden] { display: none; }
+.note-tag { color: var(--muted); font: 600 .875rem/1.4 var(--font-body); }
+
+/* About: leadership as names and titles, no tiles */
+.team--text li { grid-template-columns: minmax(0, 1fr); }
+/* About: the head photo is not a full phone screen */
+@media (max-width: 819px) { .about-hero .offset-fig .frame { aspect-ratio: 16 / 10; } }
+
+/* Careers: "Kinds of work" cards share one top line */
+.kinds-grid > .kind:nth-child(2) { margin-top: 0; }
+
+/* Careers: "A day in the field" is 3 + 2, no stagger; the quote (owner note) takes its own row */
+@media (min-width: 640px) {
+  .field-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .field-strip .fs-row > li[class] { grid-column: auto / span 2; grid-row: auto; margin-top: 0; }
+  .field-strip .fs-row > li.fs4, .field-strip .fs-row > li.fs5 { grid-column: auto / span 3; }
+  .field-strip .fs-row > li .frame { aspect-ratio: 4 / 3; }
+  .field-strip .fs-quote { grid-column: 1 / -1; grid-row: auto; }
+}
+
+/* r9 H10 About: "Where we build" table headers never break ("Jobs" stayed "Jo/bs" at 390); the Jobs column at least 3.5rem */
+.areas th, .areas th:nth-child(2) { white-space: nowrap; overflow-wrap: normal; }
+.areas :is(th, td):nth-child(2) { width: 3.5rem; }
+
+/* r9 H11 Careers: roles in a "Field" and an "Office" column from 1100; each row is the title and Apply, no thumbnail */
+.role-cols { display: grid; gap: var(--s-4) var(--s-5); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .role-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.role-col > h3 { margin: 0 0 var(--s-1); }
+.role-cols .role-card { display: flex; align-items: center; gap: var(--s-2); padding-block: .5rem; }
+.role-cols .role-info { flex: 1 1 0; }
+.role-cols .role-go { flex: none; }
+.role-list h4 { margin: 0; font: 600 1.125rem/1.3 var(--font-body); }
+/* at 200% text the table may scroll inside its own box (WCAG 1.4.10 allows it for tables), never the page */
+.where-build .joblog-wrap { overflow-x: auto; }
+/* Careers: with the Apply / Email pair gone, the "Prefer email?" address still breaks at 200% text */
+.hire .sec-lede a { overflow-wrap: anywhere; }
+
+/* r9 D2 service pages (Retail build-outs, Ground-up, Facility maintenance, National accounts) */
+/* r8 G16 photo band: 3 photos at 3:2, one column below 820; a linked photo opens its job page. No marks (not .sig). */
+.pband { list-style: none; margin: var(--s-4) 0; padding: 0; display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 820px) { .pband { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pband > li { margin: 0; padding: 0; }
+/* a job's photos cycle (owner 2026-12-12) beside the link, never inside it: the link's ::after covers the card, the photos let clicks
+   through to it and only the slideshow's Pause / arrows sit above */
+.pb-card { position: relative; }
+.pb-link { display: flex; align-items: center; min-height: var(--tap); font: 600 var(--step--1)/1.35 var(--font-body); color: var(--muted); text-decoration: underline; text-underline-offset: .2em; }
+.pb-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.pb-card .slides-vp { z-index: 2; pointer-events: none; }
+.pb-card .slides-ctl { pointer-events: auto; }
+/* the "Turn on 3D view" button is unhidden by script: hold its row so nothing below shifts (A4 found CLS 0.0134 on Build-outs at 1280) */
+.js [data-still] .still-actions:has(> [data-3d-toggle]) { min-height: var(--tap); }
+/* r9 H3 Facility maintenance: the still and "What we look after" sit right under the head row */
+main > .head-call + .sec.fm-look { padding-top: var(--s-5); }
+.fm-look h2 { margin-top: 0; }
+.care-list h3 a { min-height: var(--tap); }
+.care-say { margin-top: var(--s-3); color: var(--muted); }
+/* r9 H3 call block on service pages only (Request service keeps its own): 1 px line, 3 px accent top rule, both themes */
+.service .head-call > .callblock { border-top: 3px solid var(--accent); }
+@media (min-width: 820px) { .service .head-call > .callblock { border: 1px solid var(--line); border-top: 3px solid var(--accent); } }
+/* r9 H4 National accounts: facts as one sentence under the logo strip */
+.na-facts { margin-top: var(--s-3); max-width: var(--measure); }
+
+/* r9 fix pass, track D (review-1 R5, R6, R13 to R17, R23, R24) */
+/* R5 (H5) Build-outs: one statement between rows, --step-2 at every width, full wrap width, --text */
+.statement.svc-statement { margin: 0; padding-block: var(--s-4) var(--s-5); max-width: none; font-size: var(--step-2); color: var(--text); }
+.svc-phases { margin-top: var(--s-4); }
+/* R13 (H5) Ground-up spine: numerals --step-2 / 600 / --accent / tabular in a 3.5rem column; the phase name is the link */
+.spine li { grid-template-columns: 3.5rem minmax(0, 1fr); }
+.spine li::before { left: .55rem; top: 2.75rem; }
+.spine .numeral { font-size: var(--step-2); font-weight: 600; line-height: 1.2; color: var(--accent); font-variant-numeric: tabular-nums lining-nums; }
+.spine h3 { font: 600 var(--step-1)/1.25 var(--font-body); }
+.spine h3 a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.rail-head > .arrow-link { display: inline-flex; align-items: center; min-height: var(--tap); }
+@media (min-width: 820px) { .rail-body.spine li > div { grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr); } }
+/* R14 National accounts: logos (4 by 2) and the facts sentence in the left column under the button; the photo spans the head */
+@media (min-width: 640px) {
+  .na-brands .logos { justify-content: flex-start; max-width: 34rem; }
+  .na-brands .logos li { flex-basis: calc((100% - 3 * var(--s-2)) / 4); }
+  .na-brands .logos .logos-more { flex-basis: 100%; display: block; height: auto; text-align: left; }
+}
+@media (min-width: 820px) {
+  .na-head { grid-template-rows: auto 1fr; }
+  .na-head > .na-photo { grid-column: 2; grid-row: 1 / span 2; }
+  .na-head > .na-brands { grid-column: 1; grid-row: 2; padding: 0; }
+}
+/* R15 a heading never sits on its own rule */
+.fm-look h2 { padding-bottom: var(--s-2); }
+.bid-aside h2 + .rules { margin-top: var(--s-2); }
+/* R16 (H17) Request a bid: the step legend keeps its words, no trailing rule */
+.bid form fieldset.step { border-top: 0; }
+/* R17 (H18) 404: three buttons and one line of four links, centred in at least 60svh */
+.error-page main { min-height: 60svh; display: flex; flex-direction: column; justify-content: center; padding-bottom: 0; text-align: center; }
+.error-page main > .head-plain { padding-bottom: 0; }
+.error-page .head-404 { justify-content: center; text-align: left; }
+.error-page main .actions, .error-page .next2 .link-row { justify-content: center; }
+.error-page .next2 { border-top: 0; padding-block: var(--s-5) var(--section); }
+.error-page .next2 .link-row { margin-bottom: 0; }
+/* R23 (H18) Privacy: no heavy rules between the form sections (one under the lede, one above "Where to next?") */
+.priv > section + section { border-top: 0; }
+/* R24 Careers: the form-side photo shows from 820 only */
+@media (max-width: 819px) { .apply-aside { display: none; } }
+/* R6 (H18) About this concept: four headed groups of four, number at --step-1 in --accent, two plain sentences each */
+.fgroups { counter-reset: f; display: grid; gap: var(--s-5) var(--s-6); grid-template-columns: minmax(0, 1fr); margin-top: var(--s-4); }
+@media (min-width: 820px) { .fgroups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fgroup > h3 { padding-bottom: var(--s-2); border-bottom: 2px solid var(--text); font: 600 var(--step-1)/1.25 var(--font-display); }
+.feat-list { list-style: none; margin: 0; padding: 0; }
+.feat-list > li { counter-increment: f; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: var(--s-2); padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
+.feat-list > li::before { content: counter(f); grid-row: span 2; font: 600 var(--step-1)/1.3 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums lining-nums; }
+.feat-list h4 { margin: .15em 0 0; font: 600 var(--step-0)/1.4 var(--font-body); }
+.feat-list p { margin: var(--s-1) 0 0; max-width: 52ch; }
+.fgroup-go { margin-top: var(--s-2); }
+/* privacy form names are links in their h2: 48 px targets */
+.priv h2 a { display: inline-flex; align-items: center; min-height: var(--tap); }
+/* R24 the closer email button may break inside the address at 200% text on phones */
+.careers .closer-act .btn { max-width: 100%; overflow-wrap: anywhere; }

@@ -1,0 +1,211 @@
+/* Styles for the generated search pages (jobs, states, news; tools/seo-pages.mjs). Tokens only, no new colours. */
+.sp-head { padding-block: var(--head-top) var(--s-4); }
+.sp-head h1 { margin-block: var(--s-1) var(--s-3); }
+.sp-head .lede { max-width: var(--measure); color: var(--muted); }
+.sp-head .facts { max-width: 40rem; grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr)); gap: var(--s-3); }   /* three facts in one row on a phone (rem: one column at 200% text, so nothing overflows) */
+.sp-head .facts dt { overflow-wrap: anywhere; }
+.sp-head .facts dd:not(.word) { white-space: nowrap; }   /* r9 R7: count numerals never break */
+.sp-head .facts dd.word { font-size: var(--step-0); line-height: 1.3; letter-spacing: 0; color: var(--text); }   /* r9 R7: a date or a span is a word, not a numeral ("Latest post November 2026", "Since 2023") */
+.crumbs { margin-bottom: var(--s-3); }
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin: 0; padding: 0; list-style: none; font: 600 var(--step--1)/1.3 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.crumbs li + li::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: .5rem; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat; }
+.crumbs a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); color: inherit; }
+.crumbs [aria-current] { color: var(--text); }
+.sp-quote { margin: var(--s-3) 0 0; padding: 0 0 0 var(--s-3); border-left: 3px solid var(--accent); max-width: var(--measure); }
+.sp-quote p:first-child { font-size: var(--step-1); }
+.sp-grid { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { .sp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); } }
+@media (min-width: 1100px) { .sp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sp-grid li { position: relative; aspect-ratio: 4 / 3; background: var(--bg2); overflow: hidden; }
+.sp-grid .photo-open picture, .sp-grid .photo-open img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sp-head .label { white-space: normal; }   /* long job lines wrap at the dots (each half is a .nobr), never overflow the card (refine-2 5.3, review fix 1) */
+.sp-links { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); margin-top: var(--s-4); }
+.sp-table-wrap { overflow-x: auto; }
+.sp-table { width: 100%; border-collapse: collapse; text-align: left; }
+.sp-table th, .sp-table td { padding: var(--s-2) var(--s-2) var(--s-2) 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.sp-table td:last-child { white-space: nowrap; }
+.sp-table-wrap { max-width: 52rem; }   /* r9 R7 (H13): four short columns, not a 1,200 px line */
+@media (max-width: 639px) {   /* phones: each job stacks (link, then its values with their column names), no sideways scroll */
+  .sp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sp-table tr { display: block; padding-block: var(--s-1); border-bottom: 1px solid var(--line); }
+  .sp-table th, .sp-table td { display: block; padding: 0; border: 0; }
+  .sp-table td { color: var(--muted); font-size: var(--step--1); line-height: 1.5; }
+  .sp-table td::before { content: attr(data-l) ": "; }
+  .sp-table td:empty { display: none; }
+}
+.sp-table thead th { font: 600 var(--step--1)/1.3 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.sp-table th a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.sp-head h1 { overflow-wrap: anywhere; }
+/* brand program pages (/NMBOC-Website/brands/<slug>.html, refine-2 6.4) */
+.bp-side { display: grid; gap: var(--s-3); justify-items: start; margin-top: var(--s-4); }
+.bp-logo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; width: min(320px, 100%); aspect-ratio: 320 / 120; padding: 8px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--logo-tile); color: #1A1A1A; font: 600 1rem/1.15 var(--font-body); text-align: center; }
+.bp-logo img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; min-height: 0; }
+.bp-logo:has(.logo-name) img { max-height: 55%; }
+.bp-visit { margin: 0; padding-block: var(--s-4); }   /* r9 R7: the brand's own site, a plain link at the end of the page */
+.bp-side .actions { margin: 0; }
+.bp-cap { margin: var(--s-4) 0 var(--s-2); color: var(--muted); white-space: normal; }
+.bp-cap:first-of-type { margin-top: var(--s-3); }
+.bp-quotes .label { margin: var(--s-1) 0 0; color: var(--muted); white-space: normal; }
+.bp-quotes { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+h3.label { white-space: normal; }   /* phase names wrap at 200% text instead of overflowing */
+
+/* round 3 B-R2: head as a P2 pair (text cols 1-7, best photo cols 8-12 bleeding right); galleries four-up with no short last row; named captions */
+.sp-head.sp-hero { padding-block: 0; }
+.sp-hero .offset-text { padding-block: var(--head-top) var(--s-5); }
+.sp-hero .offset-fig .frame { --ratio: 4 / 3; }
+@media (min-width: 820px) { .sp-hero .offset-fig .frame { aspect-ratio: auto; height: 100%; min-height: clamp(26rem, 100svh - 12rem, 40rem); } .sp-hero .offset-fig picture { position: absolute; inset: 0; } .sp-hero .offset-fig { align-self: stretch; } }   /* as the About head: the photo fills the row, never sets its height */
+@media (max-width: 819px) { .sp-hero .offset-fig { margin-top: 0; } }
+.sp-gal li { aspect-ratio: auto; background: none; overflow: visible; }
+.sp-gal .fig { display: flex; flex-direction: column; height: 100%; }
+.sp-gal .photo-open { position: relative; inset: auto; z-index: auto; flex: 0 0 auto; aspect-ratio: 4 / 3; overflow: hidden; background: var(--bg2); }
+.sp-gal figcaption { margin-top: var(--s-1); }
+@media (max-width: 639px) { .sp-gal li:last-child:nth-child(odd) { grid-column: 1 / -1; } .sp-gal li:last-child:nth-child(odd) .photo-open { aspect-ratio: 2 / 1; } }
+@media (min-width: 820px) {
+  .sp-gal { grid-template-columns: repeat(var(--c, 4), minmax(0, 1fr)); }
+  .sp-gal .g-w2 { grid-column: span 2; }
+  .sp-gal .g-2x2 { grid-column: span 2; grid-row: span 2; }
+  .sp-gal .g-w2 .photo-open, .sp-gal .g-2x2 .photo-open { flex: 1 1 0; aspect-ratio: auto; min-height: 0; }
+  .sp-gal .g-w2 picture, .sp-gal .g-2x2 picture { position: absolute; inset: 0; }
+}
+
+/* round 3 N-R1: before / after slider (only on job pages with a phase 1 and a phase 6 photo) */
+.ba { max-width: 60rem; }
+.ba-fig { overflow: hidden; }
+.ba-fig .ba-top { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
+.ba-fig .ba-top picture, .ba-fig .ba-top img { width: 100%; height: 100%; }
+.ba-l { position: absolute; bottom: var(--s-2); padding: 2px var(--s-1); background: var(--surface); color: var(--text); font: 600 var(--step--1)/1.4 var(--font-body); }
+.ba-l1 { left: var(--s-2); } .ba-l2 { right: var(--s-2); }
+.ba-ctl { display: block; margin-top: var(--s-2); }
+.ba-ctl input { display: block; width: 100%; height: 48px; margin: 0; accent-color: var(--accent); cursor: ew-resize; }
+html:not(.js) .ba-ctl { display: none; }
+.sp-head .job-facts { max-width: 40rem; grid-template-columns: repeat(auto-fit, minmax(min(6.5rem, 100%), 1fr)); gap: var(--s-3); margin: var(--s-3) 0 var(--s-4); padding-top: var(--s-3); }
+
+/* r9 H1 News page. Cards are the shared .ncard (site.css); here only the page parts: focal point, Show all, the ruled text list */
+.ncard-img img { object-position: var(--fx, 50%) var(--fy, 50%); }
+.n-sec h2 { margin-bottom: var(--s-4); }
+.ncard[hidden="until-found"] { position: absolute; }   /* a waiting card takes no grid cell (no empty rows of gap); find-in-page still reaches it */
+@media (max-width: 639px) {   /* phones: compact rows (96 px square picture left, words right), the Projects job wall's rows: 12 cards stay inside the 6,300 px page cap */
+  .n-sec .ncards { gap: 0; border-top: 1px solid var(--line); }
+  .n-sec .ncard { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--s-2); align-items: center; padding-block: var(--s-2); border-bottom: 1px solid var(--line); }
+  .n-sec .ncard-img { grid-row: 1 / span 2; aspect-ratio: 1; }
+  .n-sec .ncard-meta { margin: 0; align-self: end; }
+  .n-sec .ncard-t { margin: 0; align-self: start; }
+}
+.n-sec + .n-sec { padding-top: 0; }
+.n-more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); margin-top: var(--s-4); }
+.n-more .fcount { margin: 0; }
+.nl { margin-top: var(--s-4); }
+.n-sec h2 + .nl { margin-top: 0; }
+.nl-month { break-inside: avoid; margin-bottom: var(--s-3); }
+.nl-month[hidden] { display: none; }
+.nl-m { margin: 0 0 var(--s-1); font: 600 var(--step-0)/1.3 var(--font-body); }
+.nlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.nlist li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; column-gap: var(--s-2); border-bottom: 1px solid var(--line); }
+.nlist time, .nl-type { grid-column: 1; color: var(--muted); font-size: var(--step--1); line-height: 1.25; }
+.nlist time { grid-row: 1; align-self: end; }
+.nl-type { grid-row: 2; align-self: start; }
+.nlist a { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; min-height: var(--tap); padding-block: 2px; overflow-wrap: anywhere; }
+@media (min-width: 640px) and (max-width: 1099px) {
+  .nlist li { grid-template-columns: 3.75rem 5.5rem minmax(0, 1fr); }
+  .nlist time, .nl-type { grid-row: 1; align-self: center; }
+  .nl-type { grid-column: 2; }
+  .nlist a { grid-column: 3; grid-row: 1; }
+}
+@media (min-width: 1100px) { .nl { columns: 3; column-gap: var(--s-5); } .nlist li { grid-template-columns: 6.5rem minmax(0, 1fr); } }   /* "Project update" (r9 R18) on one line */   /* date over type, title beside: three short columns keep the page under 4,500 px */
+
+/* r9 H2 news post pages: a square graphic sits whole in a square frame inside the grid (no bleed); More news links */
+.offset > .offset-fig.ni-sq { margin-inline: 0; }
+.ni-sq .frame { background: var(--bg2); }
+@media (min-width: 820px) { .sp-hero .offset-fig.ni-sq { align-self: center; } .sp-hero .ni-sq .frame { aspect-ratio: 1; height: auto; min-height: 0; } }
+.ni-sq .frame img { object-fit: contain; }
+.ni-head .offset-fig { margin-top: var(--s-5); }   /* r9 R2: a post's picture sits in the grid with space above it, never against the header */
+.ni-pn { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.ni-pn li { display: grid; gap: .25rem; min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 640px) { .ni-pn { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ni-same { margin: var(--s-5) 0 var(--s-2); font: 600 var(--step-0)/1.3 var(--font-body); }
+.ni-job { margin-top: 0; }
+@media (min-width: 640px) { .ni-job { grid-template-columns: minmax(0, 24rem); } }
+/* H2: below 640 the current-page crumb and its separator go (news post, job, brand and state pages: three or more crumbs) */
+@media (max-width: 639px) { .crumbs li:nth-child(n+3)[aria-current] { display: none; } }
+
+/* r8 G12 job page: phase index rail beside the photos (dots and rows are the shared .plx component in site.css) */
+.sp-rail > h2 { margin-bottom: var(--s-3); }
+.sp-idx { margin-bottom: var(--s-4); }
+.sp-ph li { scroll-margin-top: 7rem; }
+.sp-ph li:target .photo-open { outline: 2px solid var(--accent); outline-offset: 4px; }
+.sp-ph figcaption { color: var(--muted); font-size: var(--step--1); }
+.sp-ph .ph-first { color: var(--text); font-weight: 600; }
+.sp-ph .ph-first .num { color: var(--accent); font-variant-numeric: tabular-nums lining-nums; }
+@media (min-width: 1100px) {
+  .sp-rail { display: grid; grid-template-columns: 21rem minmax(0, 1fr); column-gap: var(--s-4); align-items: start; }
+  /* r9 R8: name and count stack, so a long phase name has the full width; rows stay 48 px or taller */
+  .sp-idx .plx a, .sp-idx .plx .off { grid-template-columns: 14px 1.5rem minmax(0, 1fr); padding-block: .375rem; }
+  .sp-idx .plx i, .sp-idx .plx .num { grid-row: 1 / span 2; }
+  .sp-idx .plx .nm { hyphens: none; }
+  .sp-idx .plx .ct { grid-column: 3; font-size: .875rem; line-height: 1.3; text-align: left; }
+  .sp-rail > h2 { grid-column: 1 / -1; }
+  .sp-idx { position: sticky; top: 7rem; margin-bottom: 0; }
+}
+/* "In 3D" (r9 R9, H19 layout): no bleed; the still sits in the grid at most 30rem wide with a 1 px rule and says it is a stand-in.
+   Below 820: heading, sentence, still, caption, link. From 820: the still left, heading, sentence and link beside it. */
+.sp-3d { display: grid; gap: 0 var(--s-5); grid-template-columns: minmax(0, 30rem); }
+.sp-3d-fig { margin: 0 0 var(--s-3); }
+.sp-3d-fig .frame { border: 1px solid var(--line); }
+.sp-3d-fig figcaption { margin-top: var(--s-1); color: var(--muted); font-size: var(--step--1); }
+.sp-3d-go { margin: 0; }
+@media (min-width: 820px) {
+  .sp-3d { grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; }
+  .sp-3d-fig { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
+  .sp-3d > :not(.sp-3d-fig) { grid-column: 2; }
+}
+
+/* r8 G15 Projects filters: Show, Brand and State as native selects in one row (48 px), the count under them */
+.pfilt { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--s-1) var(--s-2); max-width: 48rem; }
+.pfilt .pf { display: grid; gap: .25rem; min-width: 0; }
+.pfilt .pf-l { font: 600 var(--step--1)/1.3 var(--font-body); color: var(--muted); }
+.pfilt select { margin: 0; min-width: 0; text-overflow: ellipsis; }
+.pfilt .fcount, .pfilt [data-clear] { grid-column: 1 / -1; justify-self: start; }
+.pfilt [data-clear] { min-height: var(--tap); }
+@media (min-width: 820px) { .pfilt { grid-template-columns: repeat(3, minmax(0, 13rem)) auto; max-width: none; } .pfilt .fcount { grid-column: auto; align-self: center; } }
+
+/* r9 H12 Projects: the job wall first (every job as the shared job card: .jobcards, .jobcard and the .pl dots are site.css), the photo grid second */
+.pj-jobs { padding-top: var(--s-3); }
+.pj-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--s-4); margin-bottom: var(--s-3); }   /* heading left, its link right, the lede on its own line */
+.pj-head > h2 { margin: 0; }
+.pj-head > .sec-lede { grid-column: 1 / -1; margin: 0; }
+.jobwall { margin-top: 0; }
+.jobwall > li[hidden] { display: none; }
+.jobwall .jobcard-b { display: grid; gap: .25rem; min-width: 0; overflow-wrap: anywhere; }
+.jobwall .label { margin: 0; }
+.jobwall h3 { font-size: var(--step-0); font-weight: 600; line-height: 1.3; }
+.jobwall .frame::before { inset: 0; }   /* crop marks inside the photo at every width: a card paints nothing outside its own box */
+/* cards below the first row, and the photo grid, are laid out only when near the screen; neither is an anchor target (#jobs and #photos are the sections) */
+.jobwall > li:nth-child(n+4) { content-visibility: auto; contain-intrinsic-size: auto 21rem; overflow-clip-margin: 8px; }
+@media (min-width: 640px) {
+  .jobwall .frame { aspect-ratio: 3 / 2; }
+  /* r9 R3: the newest job leads as on Home (hero.css #job-log): cover over both columns at 16:9, date, title at --step-1 and the phase line under it; 17 jobs fill 18 cells */
+  .jobwall > .jw-lead { grid-column: span 2; }
+  .jobwall > .jw-lead .frame { aspect-ratio: 16 / 9; }
+  .jobwall > .jw-lead h3 { font-size: var(--step-1); }
+}
+@media (min-width: 1100px) {
+  .jobwall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* r9 R3/R4: the lead and the card beside it share two subgrid rows (cover, words): covers end on one line, captions start on one line */
+  .jobwall > .jw-lead, .jobwall > .jw-lead + li { grid-row: span 2; display: grid; grid-template-rows: subgrid; }
+  .jobwall > .jw-lead + li .frame { aspect-ratio: auto; height: 100%; }
+}
+@media (max-width: 639px) {   /* compact rows: 96 px square cover left, words right; the title link covers the row (h3 a::after) */
+  .jobwall { gap: 0; border-top: 1px solid var(--line); }
+  .jobwall .jobcard { grid-template-columns: 96px minmax(0, 1fr); align-items: center; padding-block: var(--s-2); border-bottom: 1px solid var(--line); }
+  .jobwall .frame { aspect-ratio: 1; }
+  .jobwall > li:nth-child(n+4) { contain-intrinsic-size: auto 7.5rem; }
+}
+/* photo grid: the clip margin keeps the focus rings of edge tiles inside the grid's paint box */
+.pj-photos .gallery { content-visibility: auto; contain-intrinsic-size: auto 57rem; overflow-clip-margin: 10px; }
+@media (min-width: 1100px) { .pj-photos .gallery { contain-intrinsic-size: auto 44rem; } }
+.pj-photos .gallery > li[hidden="until-found"] { position: absolute; }   /* a waiting photo takes no grid cell; find-in-page still reaches it */
+.pj-photos .gallery .cap-name { color: var(--muted); }   /* "Phase N", as under the photos on a job page */
+.pj-photos .gallery-end { padding-bottom: 0; }
+.pj-photos .gallery-end:empty { display: none; }

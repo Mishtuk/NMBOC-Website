@@ -1,0 +1,206 @@
+{
+  "ui": {
+    "building": "Building",
+    "pickerOrder": ["D", "A", "B", "C"],
+    "modelsOpen": "Open the {type} model",
+    "modelsOther": "Other jobs, shown on a typical store",
+    "phaseShort": "Phase {n}",
+    "seeStore": "See a store built",
+    "phase": "Phase",
+    "view": "View",
+    "orbit": "Orbit",
+    "walk": "Walk",
+    "reset": "Reset view",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "prev": "Previous phase",
+    "next": "Next phase",
+    "close": "Close",
+    "rotate": "Rotate",
+    "tools": "Model controls",
+    "phaseNav": "Phase controls",
+    "padLabel": "Walk controls",
+    "forward": "Move forward",
+    "back": "Move back",
+    "turnLeft": "Turn left",
+    "turnRight": "Turn right",
+    "phaseOf": "Phase {n} of {total}",
+    "realJob": "Real job",
+    "canvasLabel": "3D model of the",
+    "hintOrbit": "Drag or swipe to turn. Scroll, pinch or + and − to zoom.",
+    "hintWalk": "Use the arrow keys or W A S D to move.",
+    "hintWalkTouch": "Use the arrows on the picture to move.",
+    "hintCompact": "Drag to turn the model, or pick a phase above.",
+    "walkOn": "Walk view. Move with the on-screen arrows, W A S D or the arrow keys.",
+    "orbitOn": "Orbit view.",
+    "playAll": "Play all phases",
+    "stop": "Stop",
+    "playing": "Playing phase {n} of 7",
+    "playDone": "Done. Showing phase 7.",
+    "requestService": "Request service for this",
+    "view3dOn": "Turn on 3D view",
+    "view3dOff": "Turn off 3D view",
+    "loading": "Loading the 3D model",
+    "noWebgl": "The 3D view needs WebGL, which this browser has turned off, so here are photos of each phase instead."
+  },
+  "phases": [
+    { "n": 1, "short": "Site and demolition", "title": "Site and demolition", "photoCats": ["construction"] },
+    { "n": 2, "short": "Structure and framing", "title": "Structure and framing", "photoCats": ["construction"] },
+    { "n": 3, "short": "MEP rough-in", "title": "Mechanical, electrical and plumbing rough-in" },
+    { "n": 4, "short": "Close-in and finishes", "title": "Close-in and finishes" },
+    { "n": 5, "short": "Fixtures and storefront", "title": "Fixtures and storefront" },
+    { "n": 6, "short": "Opening day", "title": "Opening day" },
+    { "n": 7, "short": "Ongoing care 24/7", "title": "Ongoing care, 24/7" }
+  ],
+  "buildings": [
+    {
+      "id": "A",
+      "name": "Anchor store",
+      "short": "Anchor",
+      "tagline": "A large-format box in a busy shopping center, built while the neighbors stay open.",
+      "cams": {
+        "1": { "tgt": [0, 1, -20], "dist": 96, "az": 30, "el": 36, "phone": { "tgt": [0, 1, -16], "az": 8, "el": 40, "fitW": 36 } },
+        "2": { "tgt": [0, 4, -20], "dist": 94, "az": 26, "el": 30, "phone": { "tgt": [0, 4, -16], "az": 10, "el": 32, "fitW": 34 } },
+        "3": { "tgt": [0, 5, -20], "dist": 96, "az": 22, "el": 36, "phone": { "tgt": [0, 5, -16], "az": 8, "el": 40, "fitW": 34 } },
+        "4": { "tgt": [0, 5, -16], "dist": 98, "az": 8, "el": 40, "phone": { "tgt": [0, 5, -15], "az": 6, "el": 50, "fitW": 33 } },
+        "5": { "tgt": [0, 4, -12], "dist": 88, "az": 28, "el": 20, "phone": { "tgt": [0, 3, -6], "az": 12, "el": 26, "fitW": 33 } },
+        "6": { "tgt": [0, 4.5, -2], "dist": 66, "az": 16, "el": 12, "phone": { "tgt": [0, 3, 0], "az": 8, "el": 20, "fitW": 33 } },
+        "7": { "tgt": [5, 3, 4], "dist": 66, "az": 32, "el": 15, "phone": { "tgt": [4, 3, 8], "az": 14, "el": 22, "fitW": 33 } }
+      },
+      "phases": {
+        "1": "On a remodel we strip out the old interior; on a new pad we clear the site and set footings.",
+        "2": "The slab goes down, then the steel columns, girders and roof joists, and the tall entry parapet that gives the store its presence.",
+        "3": "Rooftop units are set and the ductwork, sprinkler mains, power and plumbing are run while everything is still open and easy to reach.",
+        "4": "The roof deck closes the building in, then the floor is finished and the stockroom, restrooms and offices take shape.",
+        "5": "Glazing and doors go into the storefront, the sign band goes up, and the sales floor fills with shelving, checkouts and lighting.",
+        "6": "Final inspections and the punch list are done, the lights are on, the lot is striped and the doors open. We hand over a store that is ready for its first customers.",
+        "7": "After opening we stay on call around the clock for the systems that keep the store trading: heating and cooling, roof, lighting, doors and plumbing."
+      },
+      "hotspots": [
+        { "id": "a-site", "anchor": "site", "phases": [1], "label": "Demolition and footings", "text": "Old construction comes out and new footings go in, with fencing and traffic control that keep shoppers and neighboring stores unaffected." },
+        { "id": "a-steel", "anchor": "steel", "phases": [2], "label": "Structural steel", "text": "Columns, girders and joists are set to the drawings and checked before anything is hung from them." },
+        { "id": "a-rtu", "anchor": "rtu", "phases": [3], "label": "Rooftop units", "text": "Heating and cooling units are craned onto curbs and tied into the ductwork below." },
+        { "id": "a-int", "anchor": "interior", "phases": [4], "label": "Back of house", "text": "Stockroom, restrooms and offices are walled, finished and inspected before fixtures arrive." },
+        { "id": "a-front5", "anchor": "storefront", "phases": [5], "label": "Storefront and sign band", "text": "Glazing, doors and a blank sign band ready for the brand's own sign, installed and sealed." },
+        { "id": "a-lot", "anchor": "lot", "phases": [6], "label": "Parking and site", "text": "Fresh striping, accessible stalls and lighting so the first day feels finished from the parking lot in." },
+        { "id": "a-hvac", "anchor": "rtu", "phases": [7], "label": "Heating and cooling", "text": "Planned maintenance on every rooftop unit, and a technician on the way when one stops in the middle of a busy day." },
+        { "id": "a-roof", "anchor": "roof", "phases": [7], "label": "Roof", "text": "Inspections, drain clearing and leak repair before water reaches the sales floor." },
+        { "id": "a-light", "anchor": "lighting", "phases": [7], "label": "Lighting", "text": "Lot, storefront and interior lighting kept working, because a dark lot costs sales and feels unsafe." },
+        { "id": "a-doors", "anchor": "storefront", "phases": [7], "label": "Doors and storefront", "text": "Automatic doors, glass and locks repaired fast, day or night, so the store can open and close securely." },
+        { "id": "a-plumb", "anchor": "plumbing", "phases": [7], "label": "Plumbing", "text": "Restrooms, water heaters and drains looked after, with emergency response when something backs up." }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Strip-center store",
+      "short": "Strip center",
+      "tagline": "A tenant build-out inside an existing strip-center shell. Step inside to see it come together.",
+      "cams": {
+        "1": { "tgt": [0, 2, -9], "dist": 50, "az": 22, "el": 42, "phone": { "tgt": [0, 2, -10], "az": 8, "el": 50, "fitW": 14 } },
+        "2": { "tgt": [0, 2.5, -9], "dist": 48, "az": 30, "el": 36, "phone": { "tgt": [0, 2.5, -10], "az": 10, "el": 44, "fitW": 14 } },
+        "3": { "tgt": [0, 3, -9], "dist": 50, "az": 16, "el": 42, "phone": { "tgt": [0, 3, -11], "az": 6, "el": 52, "fitW": 14 } },
+        "4": { "tgt": [0, 2.5, -9], "dist": 52, "az": 6, "el": 46, "phone": { "tgt": [0, 2.5, -9], "az": 4, "el": 58, "fitW": 13 } },
+        "5": { "tgt": [0, 2.5, -1], "dist": 38, "az": 24, "el": 18, "phone": { "tgt": [0, 2.5, -2], "az": 10, "el": 24, "fitW": 13 } },
+        "6": { "tgt": [0, 2.5, 3], "dist": 32, "az": 8, "el": 14, "phone": { "tgt": [0, 2.5, 0], "az": 6, "el": 16, "fitW": 12 } },
+        "7": { "tgt": [1, 1.5, 8], "dist": 40, "az": 30, "el": 16, "phone": { "tgt": [1, 2, 7], "az": 14, "el": 22, "fitW": 13 } }
+      },
+      "phases": {
+        "1": "The previous tenant's fit-out comes out: old walls, ceilings and finishes, down to the shell, with the storefront boarded and the neighbors undisturbed.",
+        "2": "Metal studs lay out the new plan: the sales floor, a stockroom, restrooms and an office, framed to the tenant's drawings.",
+        "3": "A new rooftop unit, ductwork, sprinkler lines, power and plumbing are roughed in and inspected before the walls are closed.",
+        "4": "Drywall, paint, flooring and a suspended ceiling turn the framed space into a finished room, including the brand's feature wall.",
+        "5": "Shelving, the checkout counter, lighting and a new glass storefront go in, along with a blank sign band for the tenant's sign.",
+        "6": "Final inspections and the punch list are done, the lights are on and the doors open, with the shared lot restriped. The tenant gets the keys to a store that looks like the drawings.",
+        "7": "Once open, we look after the space the same way we built it: heating and cooling, roof, lighting, the storefront and plumbing, 24 hours a day."
+      },
+      "hotspots": [
+        { "id": "b-demo", "anchor": "demo", "phases": [1], "label": "Interior demolition", "text": "Selective demolition back to the shell, with dust and noise kept away from the open stores next door." },
+        { "id": "b-frame", "anchor": "framing", "phases": [2], "label": "Metal-stud framing", "text": "Light-gauge steel studs set out the new rooms exactly where the plan puts them." },
+        { "id": "b-rtu", "anchor": "rtu", "phases": [3], "label": "New rooftop unit", "text": "A unit sized for the new layout, with ducts and diffusers run to every zone." },
+        { "id": "b-ceil", "anchor": "ceiling", "phases": [4], "label": "Ceiling grid", "text": "A suspended grid hides the services above and leaves them easy to reach later." },
+        { "id": "b-fix", "anchor": "fixtures", "phases": [5], "label": "Fixtures", "text": "Shelving, counters and displays set to the brand's layout so merchandising can start on day one." },
+        { "id": "b-lot", "anchor": "lot", "phases": [6], "label": "Shared parking", "text": "Restriping and lighting coordinated with the landlord and the other tenants." },
+        { "id": "b-hvac", "anchor": "rtu", "phases": [7], "label": "Heating and cooling", "text": "Scheduled filter changes and service, and fast response when the store gets too hot or too cold." },
+        { "id": "b-roof", "anchor": "roof", "phases": [7], "label": "Roof", "text": "Leaks traced and fixed, working with the landlord where the roof is shared." },
+        { "id": "b-light", "anchor": "lighting", "phases": [7], "label": "Lighting", "text": "Fixtures, ballasts and controls kept working so the sales floor always looks its best." },
+        { "id": "b-front", "anchor": "storefront", "phases": [7], "label": "Doors and storefront", "text": "Broken glass boarded and replaced, doors and locks repaired, around the clock." },
+        { "id": "b-plumb", "anchor": "plumbing", "phases": [7], "label": "Plumbing", "text": "Restrooms, water heaters and drains, with emergency response when it can't wait." }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Pad building",
+      "short": "Pad",
+      "tagline": "A ground-up retail pad building with a drive-thru lane, on its own pad site in a shopping center.",
+      "cams": {
+        "1": { "tgt": [0, 0.5, 0], "dist": 56, "az": 36, "el": 36, "phone": { "tgt": [0, 0.5, 0], "az": 20, "el": 40, "fitW": 20 } },
+        "2": { "tgt": [0, 1.5, 0], "dist": 46, "az": 40, "el": 28, "phone": { "tgt": [0, 1.5, 0], "az": 22, "el": 32, "fitW": 15 } },
+        "3": { "tgt": [0, 2, 0], "dist": 44, "az": 32, "el": 32, "phone": { "tgt": [0, 2, 0], "az": 18, "el": 34, "fitW": 15 } },
+        "4": { "tgt": [0, 2.5, 0], "dist": 46, "az": 24, "el": 44, "phone": { "tgt": [0, 2.5, 0], "az": 12, "el": 48, "fitW": 14 } },
+        "5": { "tgt": [0, 2.5, 2], "dist": 42, "az": 30, "el": 20, "phone": { "tgt": [0, 2, 2], "az": 16, "el": 26, "fitW": 14 } },
+        "6": { "tgt": [0, 2.5, 4], "dist": 40, "az": 30, "el": 11, "phone": { "tgt": [0, 2, 4], "az": 14, "el": 18, "fitW": 14 } },
+        "7": { "tgt": [-2, 1.5, 9], "dist": 40, "az": -14, "el": 16, "phone": { "tgt": [-2, 2, 9], "az": -10, "el": 22, "fitW": 14 } }
+      },
+      "phases": {
+        "1": "We clear and grade the pad, bring in utilities and pour the footings, with erosion control around the site from day one.",
+        "2": "The slab is poured and the walls, roof framing and the tower element at the entry are framed and braced.",
+        "3": "Rooftop units, the kitchen exhaust, underground plumbing and the grease interceptor go in, with power brought to the building.",
+        "4": "Walls are clad and the roof is closed, the lot gets its compacted stone base, and the kitchen, restrooms and dining room are finished.",
+        "5": "Counters and seating arrive, the storefront and pickup window are glazed, the lot is paved and curbed, and the drive-thru menu board goes up.",
+        "6": "Final inspections and the punch list are done, the lot is striped, the lights are on and the first cars are in the drive-thru lane. The building is ready to open.",
+        "7": "From there we keep it running: heating and cooling, roof, lighting, doors, plumbing and the kitchen exhaust, with help on the way 24/7."
+      },
+      "hotspots": [
+        { "id": "c-site", "anchor": "site", "phases": [1], "label": "Utilities", "text": "Water, sewer and power are trenched in from the street before the slab is poured." },
+        { "id": "c-frame", "anchor": "framing", "phases": [2], "label": "Tower framing", "text": "The entry tower is framed and braced to carry the sign band later on." },
+        { "id": "c-rtu", "anchor": "rtu", "phases": [3], "label": "Rooftop units and exhaust", "text": "Heating, cooling and the kitchen exhaust fan are set and tied into the hood below." },
+        { "id": "c-base", "anchor": "paving", "phases": [4], "label": "Stone base", "text": "The lot and drive-thru lane get a compacted crushed-stone base, graded to drain, before any asphalt goes down." },
+        { "id": "c-pave", "anchor": "paving", "phases": [5], "label": "Paving and curbs", "text": "The lot and drive-thru lane are paved and curbed so traffic flows the way the plan intends." },
+        { "id": "c-dt", "anchor": "drivethru", "phases": [5], "label": "Drive-thru window", "text": "The pickup window, canopy and menu board are set to keep the lane moving." },
+        { "id": "c-lot", "anchor": "lot", "phases": [6], "label": "Parking and lane striping", "text": "Stalls, arrows and lane lines striped for opening day." },
+        { "id": "c-hvac", "anchor": "rtu", "phases": [7], "label": "Heating and cooling", "text": "Rooftop units and kitchen make-up air serviced on a schedule, with help on the way when they fail." },
+        { "id": "c-kitchen", "anchor": "kitchen", "phases": [7], "label": "Kitchen", "text": "Kitchen hoods, exhaust and the rooms around them kept in working order, because a down kitchen can keep the store from opening." },
+        { "id": "c-roof", "anchor": "roof", "phases": [7], "label": "Roof", "text": "Inspections and leak repair, including around the exhaust curbs where grease can build up." },
+        { "id": "c-light", "anchor": "lighting", "phases": [7], "label": "Lighting", "text": "Lot, drive-thru and sign lighting kept on for late-night trade." },
+        { "id": "c-doors", "anchor": "storefront", "phases": [7], "label": "Doors and storefront", "text": "Doors, glass, the pickup window and locks repaired day or night." },
+        { "id": "c-plumb", "anchor": "plumbing", "phases": [7], "label": "Plumbing and grease interceptor", "text": "Drains, water heaters and grease interceptors kept flowing to keep the kitchen open." }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Ivyland HQ",
+      "short": "Ivyland HQ",
+      "asBuilt": true,
+      "note": "Our headquarters in Ivyland, PA. Modelled from photos of the building.",
+      "phases": {},
+      "hotspots": []
+    },
+    {
+      "id": "E",
+      "name": "Sunnyside, NY store",
+      "short": "Sunnyside",
+      "asBuilt": true,
+      "note": "A street-front store in a red-brick block in Sunnyside, Queens. Modelled from our own job photos; sizes are estimates.",
+      "phases": {},
+      "hotspots": []
+    },
+    {
+      "id": "F",
+      "name": "Ocean City, NJ restaurant",
+      "short": "Ocean City",
+      "asBuilt": true,
+      "note": "A small restaurant in a row of shops on a downtown block in Ocean City, NJ, with a raised roof over the front of its dining room. Our photos of this job are all inside, so the shop front is a plausible stand-in built round the dining room they show; sizes are estimates.",
+      "phases": {},
+      "hotspots": []
+    },
+    {
+      "id": "G",
+      "name": "Staten Island, NY store",
+      "short": "Staten Island",
+      "asBuilt": true,
+      "note": "An inline store in a new strip center on Staten Island, NY. Modelled from our photo of the storefront from the lot; the other units are plain stand-ins and sizes are estimates.",
+      "phases": {},
+      "hotspots": []
+    }
+  ]
+}
