@@ -3192,5 +3192,300 @@
     "brand": "starbucks",
     "finish": "progress",
     "job": "pad-galloway-nj"
+  },
+  {
+    "slug": "cons-steel-frame-crane",
+    "sizes": [
+      480,
+      768,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/FC-14-scaled.jpg",
+    "sourcePage": "gallery",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.4,
+      "y": 0.45
+    },
+    "alt": "Steel frame of a new retail building going up beside a mobile crane, behind a fenced site"
+  },
+  {
+    "slug": "maint-facade-lift",
+    "sizes": [
+      480,
+      768,
+      960
+    ],
+    "width": 2560,
+    "height": 1826,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Maintenance-1-scaled.jpg",
+    "sourcePage": "gallery",
+    "category": "maintenance",
+    "phase": 7,
+    "focal": {
+      "x": 0.6,
+      "y": 0.35
+    },
+    "alt": "Boom lift at a stone-trimmed shopping-center facade under repair"
+  },
+  {
+    "slug": "build-reface-yellow-band",
+    "sizes": [
+      480,
+      768,
+      960,
+      1600
+    ],
+    "width": 1940,
+    "height": 1455,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/3B86ABA6-7FB7-482C-9531-6D3D1842D137-1-scaled.jpeg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 2,
+    "focal": {
+      "x": 0.45,
+      "y": 0.5
+    },
+    "alt": "Store front being renovated behind a construction fence, a new yellow band over the entrance"
+  },
+  {
+    "slug": "build-facade-wrap",
+    "sizes": [
+      480,
+      768,
+      960,
+      1600
+    ],
+    "width": 1800,
+    "height": 1350,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/18A7A019-B07B-4EA5-8EB2-B06A6F392C18-1-scaled.jpeg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.45
+    },
+    "alt": "Shopping-center store front with its new parapet in house wrap and new dark awnings"
+  },
+  {
+    "slug": "cons-roofline-parapet",
+    "sizes": [
+      480,
+      768,
+      960,
+      1600
+    ],
+    "width": 1920,
+    "height": 1440,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/9e4cb11a-8437-4441-b78b-e85893724087-1.jpg",
+    "sourcePage": "gallery",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.55,
+      "y": 0.45
+    },
+    "alt": "New parapet framing seen from the roof, a lift and the parking lot below"
+  },
+  {
+    "slug": "build-atrium-entry",
+    "sizes": [
+      480,
+      768
+    ],
+    "width": 1500,
+    "height": 2000,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/A5735A7F-FBE5-4C64-B3EC-4B0BE63F767A-1.jpeg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.55
+    },
+    "alt": "Two-story glass entry inside a store under fit-out, saw stand and materials on the slab"
+  },
+  {
+    "slug": "build-entry-doors-framing",
+    "sizes": [
+      480,
+      768,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1536,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/515439780_1257553882605296_53130626280453223_n.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.6
+    },
+    "alt": "Steel stud framing above a new pair of automatic sliding entry doors, seen from inside"
+  },
+  {
+    "slug": "build-burlington-facade-banner",
+    "sizes": [
+      480,
+      768,
+      960
+    ],
+    "width": 1280,
+    "height": 960,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/1752433216761-2.jpeg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 2,
+    "focal": {
+      "x": 0.5,
+      "y": 0.55
+    },
+    "alt": "Store facade refaced in white behind a fence with an NMBOC site banner and a now-hiring sign"
+  },
+  {
+    "slug": "build-burlington-facade-lift",
+    "sizes": [
+      480,
+      768,
+      960
+    ],
+    "width": 1280,
+    "height": 960,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/1752433216609-1.jpeg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 2,
+    "focal": {
+      "x": 0.55,
+      "y": 0.4
+    },
+    "alt": "Crew in two lifts refacing a white store facade, NMBOC banner on the site fence"
+  },
+  {
+    "slug": "comp-village-tower",
+    "sizes": [
+      480,
+      768,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1366,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Greene-Turtle.jpg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.55,
+      "y": 0.4
+    },
+    "alt": "Brick shopping village with a clock tower, lawn and a curved brick path in evening light"
+  },
+  {
+    "slug": "comp-strip-dusk-stone",
+    "sizes": [
+      480,
+      768,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1365,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Middletown-Strip-Mall-5.25.22-2.jpg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.4,
+      "y": 0.55
+    },
+    "alt": "Stone-and-glass anchor store front at dusk over an empty parking lot"
+  },
+  {
+    "slug": "comp-strip-green-market",
+    "sizes": [
+      480,
+      768,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1365,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Middletown-Strip-Mall-5.25.22-3.jpg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.45,
+      "y": 0.5
+    },
+    "alt": "Green and brick strip-center store fronts with awnings and bunting at dusk"
+  },
+  {
+    "slug": "comp-strip-brick-row",
+    "sizes": [
+      480,
+      768,
+      960,
+      1600
+    ],
+    "width": 2048,
+    "height": 1365,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Middletown-Strip-Mall-5.25.22-8.jpg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.5,
+      "y": 0.45
+    },
+    "alt": "New brick strip center with three store fronts and an empty parking lot under a clear sky"
+  },
+  {
+    "slug": "comp-boardwalk-front",
+    "sizes": [
+      480,
+      768,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-IMG_0576-scaled.jpeg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.55,
+      "y": 0.5
+    },
+    "alt": "Wood-and-white restaurant front at the entrance of a boardwalk-style shopping walk"
+  },
+  {
+    "slug": "comp-timber-restaurant",
+    "sizes": [
+      480,
+      768,
+      960,
+      1600
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-IMG_0579-scaled.jpeg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.45,
+      "y": 0.45
+    },
+    "alt": "Restaurant front with a reclaimed-wood sign panel and a timber pergola over the entry"
   }
 ]
