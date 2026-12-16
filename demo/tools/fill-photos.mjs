@@ -143,6 +143,7 @@ export function renderGallery({ root, media, tour, jobs = [], names = loadStoreN
   const by = new Map(media.filter((e) => have(root, e.slug).length).map((e) => [e.slug, e]));
   const noLead = new Set(readJson(path.join(root, '..', 'data', 'photo-flags.json'), {}).noLead || []);
   const at = (j) => { const i = rows.findIndex((r) => r.id === j.id); return i < 0 ? rows.length : i; };
+  const nameOf = new Map(rows.map((r) => [r.id, r.name]));   // the joblog name (Ocean City: "Interior fit-out, ..."), not client + town
   const jobOf = new Map(), groups = [];
   for (const j of [...jobs].sort((a, b) => at(a) - at(b))) {
     const { ps, cover } = jobPhotos(j, by, root);
@@ -161,7 +162,7 @@ export function renderGallery({ root, media, tour, jobs = [], names = loadStoreN
     const sn = Object.hasOwn(names, e.slug) && typeof names[e.slug]?.name === 'string' ? names[e.slug] : null;
     const town = job ? job.town : sn?.town || '';
     // line 1: the job (brand and town, as the post names them), else the named store or work, else the category. Line 2: the phase, as on the job pages.
-    const line1 = job && job.client ? `${job.client}, ${job.town}` : sn ? `${sn.name}${sn.town ? `, ${sn.town}` : ''}` : (CAT_LABEL[e.category] || 'Project');
+    const line1 = job && job.client ? nameOf.get(job.id) || `${job.client}, ${job.town}` : sn ? `${sn.name}${sn.town ? `, ${sn.town}` : ''}` : (CAT_LABEL[e.category] || 'Project');
     const line2 = ph ? `Phase ${ph}` : CAT_STATUS[e.category] && CAT_STATUS[e.category] !== line1 ? CAT_STATUS[e.category] : '';
     const capHtml = `<span class="cap-n">${esc(nbh(line1))}</span><span class="cap-name">${esc(line2)}</span>`;
     const capTitle = ph ? `${line1}, phase ${ph}${name ? `: ${name}` : ''}` : line1;

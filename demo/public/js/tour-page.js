@@ -53,7 +53,7 @@ function renderModels(host, jobs, rows, data, open) {
       frameEl.append(still(job.model, '(min-width: 820px) 12rem, 30vw'), tag);
       const name = document.createElement('span');
       name.className = 'model-town';
-      name.textContent = `${job.client}, ${job.town}`;
+      name.textContent = page.get(job.id)?.name || `${job.client}, ${job.town}`;
       btn.append(frameEl, name);
       btn.addEventListener('click', () => open(job.model));
       li.append(btn);
