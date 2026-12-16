@@ -65,6 +65,7 @@
     "finished": true,
     "photos": [
      "brand-fivebelow-staten-island-front",
+     "brand-fivebelow-staten-island-shell",
      "brand-fivebelow-staten-island-inside"
     ]
    },
@@ -76,6 +77,8 @@
     "finished": true,
     "photos": [
      "brand-fivebelow-gaithersburg-wall",
+     "brand-fivebelow-gaithersburg-grind",
+     "brand-fivebelow-gaithersburg-polished",
      "brand-fivebelow-gaithersburg-floor"
     ]
    }
@@ -214,7 +217,9 @@
      "job-anchor-somers-point-nj-p2-3",
      "job-anchor-somers-point-nj-p2-4",
      "job-anchor-somers-point-nj-p2-5",
-     "job-anchor-somers-point-nj-p3-2"
+     "job-anchor-somers-point-nj-p2-6",
+     "job-anchor-somers-point-nj-p3-2",
+     "job-anchor-somers-point-nj-p4-1"
     ]
    },
    {
@@ -259,7 +264,8 @@
     "month": "2023-05",
     "finished": false,
     "photos": [
-     "brand-starbucks-galloway-demo"
+     "brand-starbucks-galloway-demo",
+     "brand-starbucks-galloway-gutted"
     ]
    }
   ]

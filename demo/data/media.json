@@ -3487,5 +3487,209 @@
       "y": 0.45
     },
     "alt": "Restaurant front with a reclaimed-wood sign panel and a timber pergola over the entry"
+  },
+  {
+    "slug": "job-anchor-somers-point-nj-p4-1",
+    "sizes": [
+      480,
+      768,
+      960,
+      1600
+    ],
+    "width": 2140,
+    "height": 1441,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Front-of-Ross-Somers-Point-NJ-scaled.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.45
+    },
+    "alt": "Ross, Somers Point NJ: repainted store front with the entry boarded, before the storefront goes in",
+    "job": "anchor-somers-point-nj"
+  },
+  {
+    "slug": "job-anchor-somers-point-nj-p2-6",
+    "sizes": [
+      480,
+      768,
+      960,
+      1600
+    ],
+    "width": 2180,
+    "height": 1441,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/20260504_162655-1-scaled.jpg",
+    "sourcePage": "gallery",
+    "category": "construction",
+    "phase": 2,
+    "focal": {
+      "x": 0.45,
+      "y": 0.45
+    },
+    "alt": "Ross, Somers Point NJ: scaffold and lift along the facade while new sheathing goes on",
+    "job": "anchor-somers-point-nj"
+  },
+  {
+    "slug": "brand-fivebelow-gaithersburg-grind",
+    "sizes": [
+      480,
+      768,
+      960
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "https://www.instagram.com/nmboc_/p/CgIR60aM2Y0/",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.6
+    },
+    "alt": "Five Below, Gaithersburg MD: floor grinders and materials on the open sales floor",
+    "brand": "five-below",
+    "finish": "progress",
+    "job": "strip-gaithersburg-md"
+  },
+  {
+    "slug": "brand-fivebelow-gaithersburg-polished",
+    "sizes": [
+      480,
+      768,
+      960
+    ],
+    "width": 1440,
+    "height": 1080,
+    "source": "https://www.instagram.com/nmboc_/p/CgIR60aM2Y0/",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 4,
+    "focal": {
+      "x": 0.5,
+      "y": 0.55
+    },
+    "alt": "Five Below, Gaithersburg MD: polished floor reflecting rows of new lights, sales floor still empty",
+    "brand": "five-below",
+    "finish": "progress",
+    "job": "strip-gaithersburg-md"
+  },
+  {
+    "slug": "brand-fivebelow-staten-island-shell",
+    "sizes": [
+      480,
+      768,
+      960
+    ],
+    "width": 1440,
+    "height": 880,
+    "source": "https://www.instagram.com/nmboc_/p/CyTLsP5Mf8r/",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 3,
+    "focal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "alt": "Five Below, Staten Island NY: empty white shell with an open roof deck and polished floor, before fixtures",
+    "brand": "five-below",
+    "finish": "progress",
+    "job": "strip-staten-island-ny"
+  },
+  {
+    "slug": "brand-starbucks-galloway-gutted",
+    "sizes": [
+      480,
+      768,
+      960
+    ],
+    "width": 1440,
+    "height": 1920,
+    "source": "https://www.instagram.com/nmboc_/p/CscGU-mLaQG/",
+    "sourcePage": "gallery",
+    "category": "brand",
+    "phase": 1,
+    "focal": {
+      "x": 0.45,
+      "y": 0.5
+    },
+    "alt": "Starbucks, Galloway NJ: former bank space stripped to the insulation, ladder and duct overhead",
+    "brand": "starbucks",
+    "finish": "progress",
+    "job": "pad-galloway-nj"
+  },
+  {
+    "slug": "comp-sandwich-shop",
+    "sizes": [
+      480,
+      768,
+      960
+    ],
+    "width": 2560,
+    "height": 1920,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Capriottis-3.25.22-1-scaled.jpg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.45,
+      "y": 0.55
+    },
+    "alt": "Brick-and-panel strip store front with red awnings, light snow on the walk"
+  },
+  {
+    "slug": "comp-corner-tower-stone",
+    "sizes": [
+      480
+    ],
+    "width": 480,
+    "height": 640,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Completed-Projects-Yardbird-5.25.22-1.jpg",
+    "sourcePage": "gallery",
+    "category": "completed",
+    "phase": 6,
+    "focal": {
+      "x": 0.45,
+      "y": 0.45
+    },
+    "alt": "Stone-and-stucco corner restaurant with a tall tower sign block on a curved drive"
+  },
+  {
+    "slug": "job-restaurant-ocean-city-nj-p5-7",
+    "sizes": [
+      480,
+      768,
+      960
+    ],
+    "width": 1024,
+    "height": 768,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/landmark-cafe-completed.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 5,
+    "focal": {
+      "x": 0.4,
+      "y": 0.55
+    },
+    "alt": "Interior fit-out, Ocean City NJ: dining room set with marble-top tables and bentwood chairs, a lounge sofa still in plastic",
+    "job": "restaurant-ocean-city-nj"
+  },
+  {
+    "slug": "build-tyvek-lift",
+    "sizes": [
+      480,
+      768
+    ],
+    "width": 816,
+    "height": 612,
+    "source": "https://www.nmboc.com/wp-content/uploads/2026/06/Property-Management-Portfolios-1.jpg",
+    "sourcePage": "gallery",
+    "category": "buildout",
+    "phase": 3,
+    "focal": {
+      "x": 0.55,
+      "y": 0.35
+    },
+    "alt": "Crew in a boom lift re-cladding a strip-center facade wrapped in house wrap"
   }
 ]

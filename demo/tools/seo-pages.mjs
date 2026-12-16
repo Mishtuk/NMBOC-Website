@@ -55,7 +55,8 @@ export function buildModels({ jobs = readPublic('jobs.json'), photos = readPubli
     const lead = m.brand ? `${m.brand} store project` : (kindName || 'Retail project');
     const title = `${lead}, ${town}, ${st} | NMBOC`;
     const desc = `${name}: ${list.length} ${list.length === 1 ? 'photo' : 'photos'} from our project posts, by NMBOC, a family-owned retail contractor in Ivyland, PA, for national brands.`;
-    const images = list.map((p) => bigVariant(p, root));
+    // og:image and JSON-LD follow jobs.json order, so a photo added later can be listed after the page's existing lead
+    const images = (j.photos || []).map((x) => list.find((p) => p.slug === x.slug)).filter(Boolean).map((p) => bigVariant(p, root));
     jobModels.push({
       kind: 'job', projectKind: m.kind || '', status: m.status || '', startPost: m.startPost || null, startQuote: m.startQuote || null, scope: m.scope || null, id: j.id, coverSlug: j.cover || null, slug, path: `projects/${slug}.html`, name, brand: m.brand || null, client: m.client || null, brandSlug: m.brandSlug || null, town, state: st, storeType: j.storeType,
       building: j.building, model: j.model || null, month: m.month, post: m.post, quote: m.quote, title, desc, photos: list, images,

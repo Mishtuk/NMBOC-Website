@@ -743,5 +743,40 @@
   "name": "Club Champion",
   "town": "Springhouse, PA",
   "how": "alt"
+ },
+ "job-anchor-somers-point-nj-p4-1": {
+  "name": "Ross",
+  "town": "Somers Point, NJ",
+  "how": "post"
+ },
+ "job-anchor-somers-point-nj-p2-6": {
+  "name": "Ross",
+  "town": "Somers Point, NJ",
+  "how": "sight"
+ },
+ "brand-fivebelow-gaithersburg-grind": {
+  "name": "Five Below",
+  "town": "Gaithersburg, MD",
+  "how": "post"
+ },
+ "brand-fivebelow-gaithersburg-polished": {
+  "name": "Five Below",
+  "town": "Gaithersburg, MD",
+  "how": "post"
+ },
+ "brand-fivebelow-staten-island-shell": {
+  "name": "Five Below",
+  "town": "Staten Island, NY",
+  "how": "post"
+ },
+ "brand-starbucks-galloway-gutted": {
+  "name": "Starbucks",
+  "town": "Galloway, NJ",
+  "how": "post"
+ },
+ "job-restaurant-ocean-city-nj-p5-7": {
+  "name": "Restaurant fit-out",
+  "town": "Ocean City, NJ",
+  "how": "sight"
  }
 }

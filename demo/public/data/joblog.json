@@ -187,8 +187,10 @@
     2,
     2,
     2,
+    2,
     3,
-    3
+    3,
+    4
    ],
    "status": "In construction",
    "path": "projects/ross-somers-point-nj.html",
@@ -250,6 +252,7 @@
     5,
     5,
     5,
+    5,
     5
    ],
    "status": "In construction",
@@ -282,6 +285,7 @@
    "town": "Staten Island",
    "state": "NY",
    "phases": [
+    3,
     6,
     6
    ],
@@ -299,6 +303,7 @@
    "town": "Galloway",
    "state": "NJ",
    "phases": [
+    1,
     1
    ],
    "status": "In construction",
@@ -332,6 +337,8 @@
    "town": "Gaithersburg",
    "state": "MD",
    "phases": [
+    4,
+    4,
     5,
     5
    ],

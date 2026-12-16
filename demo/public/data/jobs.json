@@ -289,6 +289,7 @@
   "id": "anchor-somers-point-nj",
   "storeType": "Anchor store",
   "building": "A",
+  "cover": "job-anchor-somers-point-nj-p3-1",
   "town": "Somers Point, NJ",
   "photos": [
    {
@@ -316,12 +317,20 @@
     "phase": 2
    },
    {
+    "slug": "job-anchor-somers-point-nj-p2-6",
+    "phase": 2
+   },
+   {
     "slug": "job-anchor-somers-point-nj-p3-1",
     "phase": 3
    },
    {
     "slug": "job-anchor-somers-point-nj-p3-2",
     "phase": 3
+   },
+   {
+    "slug": "job-anchor-somers-point-nj-p4-1",
+    "phase": 4
    }
   ],
   "client": "Ross"
@@ -385,6 +394,7 @@
   "storeType": "Pad building",
   "building": "C",
   "model": "F",
+  "cover": "job-restaurant-ocean-city-nj-p5-3",
   "town": "Ocean City, NJ",
   "photos": [
    {
@@ -418,6 +428,10 @@
    {
     "slug": "job-restaurant-ocean-city-nj-p5-6",
     "phase": 5
+   },
+   {
+    "slug": "job-restaurant-ocean-city-nj-p5-7",
+    "phase": 5
    }
   ],
   "client": "Restaurant"
@@ -449,6 +463,10 @@
    {
     "slug": "brand-fivebelow-staten-island-inside",
     "phase": 6
+   },
+   {
+    "slug": "brand-fivebelow-staten-island-shell",
+    "phase": 3
    }
   ],
   "client": "Five Below"
@@ -467,6 +485,14 @@
    {
     "slug": "brand-fivebelow-gaithersburg-floor",
     "phase": 5
+   },
+   {
+    "slug": "brand-fivebelow-gaithersburg-grind",
+    "phase": 4
+   },
+   {
+    "slug": "brand-fivebelow-gaithersburg-polished",
+    "phase": 4
    }
   ]
  },
@@ -496,6 +522,10 @@
   "photos": [
    {
     "slug": "brand-starbucks-galloway-demo",
+    "phase": 1
+   },
+   {
+    "slug": "brand-starbucks-galloway-gutted",
     "phase": 1
    }
   ]
