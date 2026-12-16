@@ -140,6 +140,14 @@ Format: number, date, who, question, ruling, why. Newest last. One machine uses 
   **Why:** a public repo let anyone download the whole site in one click; a browser can always save what it shows,
   so the goal is control over who sees it, copies that are hard to reuse, and proof of authorship.
 
+- **D28** (2026-12-16, Desktop: owner brief Q4, jury Q1-Q8 all A, `docs/review/q4/plan.md`): one photo viewer for every
+  photo preview. It shows the clicked photo large and steps (arrows, keys, swipe, wrap at the ends) through a FIXED set
+  with a visible "3 of 7": the photo's whole job in phase order, else the group it was clicked in, a lone photo alone
+  (no arrows, no counter). Heading fixed for the opening ("{Brand}, {Town ST}", else "Photos from NMBOC job sites").
+  Removed: "More from this job", "Related work" and the "{n} photos" line. Job cards stay links (no Enter opening).
+  Supersedes r9 H12 / R20 ("More from this job") and the Related work row of loop-plan-r1.
+  **Why:** owner: "it doesn't switch anything or change. It's just a set amount."
+
 ## Decision rules
 - Check here before asking. A recorded decision answers the question.
 - Hard rules in `CONTEXT.md` are never traded away.
