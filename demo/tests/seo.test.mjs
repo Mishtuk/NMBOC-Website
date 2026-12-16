@@ -12,6 +12,7 @@ import {
 } from '../tools/seo-lib.mjs';
 import { buildModels, newsGroups, renderJobPage, renderNewsPage, renderStatePage, jobFacts, monthName, PUBLIC } from '../tools/seo-pages.mjs';
 import { seoPage } from '../tools/seo.mjs';
+import { loadMedia, variants } from '../tools/fill-photos.mjs';
 
 const demo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const research = fs.readFileSync(path.join(demo, '..', 'docs', 'research', 'recent-work-2.md'), 'utf8');
@@ -147,6 +148,32 @@ test('state pages: only states with 2+ jobs, own intro each, intro names only th
   assert.throws(() => buildModels({ states: { ...states, ny: { ...states.ny, intro: states.nj.intro.replace('Howell', 'Buffalo').replace('Parsippany', 'Sunnyside') } } }), /not one of its jobs|own intro/);
   assert.throws(() => buildModels({ states: { ...states, pa: { ...states.pa, intro: states.md.intro } } }), /not one of its jobs|own intro/);
 });
+
+test('Q3 S2: a state page shows no photo twice (head slides and cards), and its head stays eager with high priority', () => {
+  for (const s of models.states) {
+    const h = renderStatePage(s, models);
+    const head = h.slice(h.indexOf('offset-fig'), h.indexOf('</div></div>', h.indexOf('offset-fig')));
+    const slides = [...head.matchAll(/data-slug="([^"]+)"/g)].map((m) => m[1]);
+    const shown = slides.length ? slides : [head.match(/src="\/media\/([a-z0-9-]+)-\d+\.webp"/)[1]];
+    const cards = [...h.slice(h.indexOf('jobcards jobwall')).matchAll(/<img [^>]*src="\/media\/([a-z0-9-]+)-\d+\.webp"/g)].map((m) => m[1]);
+    const all = [...shown, ...cards];
+    assert.deepEqual(all.filter((x, i) => all.indexOf(x) !== i), [], `${s.name} repeats a photo`);
+    const img = head.match(/<img [^>]*>/)[0];
+    assert.match(img, /fetchpriority="high"/); assert.doesNotMatch(img, /loading="lazy"/);
+    // PS2 speed rule: head slide k is no heavier than the old (pre-Q3) slide k at the file a 480, 960 or 1600 px need picks
+    const bySlug = new Map(loadMedia(PUBLIC).map((e) => [e.slug, e]));
+    const size = (slug, need) => { const ws = variants(PUBLIC, bySlug.get(slug)); return fs.statSync(path.join(PUBLIC, 'media', `${slug}-${ws.find((w) => w >= need) || ws.at(-1)}.webp`)).size; };
+    const old = OLD_HEAD[s.name].map((x) => (/^(brand|job)-/.test(x) ? x : 'job-anchor-' + x));
+    slides.forEach((slug, k) => { for (const need of [480, 960, 1600]) assert.ok(size(slug, need) <= size(old[k], need), `${s.name} slide ${k + 1} ${slug} heavier than ${old[k]} at ${need}`); });
+  }
+});
+// The state heads before Q3 (git HEAD, 2026-12-16): the byte ceiling per slide position.
+const OLD_HEAD = {
+  'New York': ['sunnyside-ny-p5-3', 'buffalo-ny-p4-1', 'cheektowaga-ny-p6-3', 'lake-grove-ny-p2-1', 'brand-fivebelow-staten-island-front'],
+  'New Jersey': ['howell-nj-p3-1', 'parsippany-nj-p4-1', 'somers-point-nj-p3-1', 'brick-nj-p5-1', 'job-restaurant-ocean-city-nj-p5-3'],
+  Maryland: ['columbia-md-p3-1', 'montgomery-village-md-p6-1', 'brand-fivebelow-gaithersburg-wall', 'columbia-md-p2-1', 'columbia-md-p1-1'],
+  Pennsylvania: ['bridgeville-pa-p6-1', 'bridgeville-pa-2-p4-1', 'brand-dds-cheltenham-floor', 'bridgeville-pa-p6-2', 'bridgeville-pa-p6-3'],
+};
 
 test('news: newest first, grouped by month, only social https links, each post is a reel linking to Instagram', () => {
   const items = [

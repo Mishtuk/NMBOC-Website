@@ -174,18 +174,19 @@ const HERO = '(min-width: 1100px) 45vw, (min-width: 820px) 50vw, 100vw';
 // The head photo cycles (owner 2026-12-12): each job's cover first, then the jobs' other photos, latest phase first, up to 5; only these jobs'
 // own photos and never a noLead one (another company's name). Fewer than 2: the one cover, still.
 let headMedia;
-const headSlides = (jobs, label, p) => {
+const headSlides = (jobs, label, p, avoid, pick) => {
   const media = headMedia ||= loadMedia(PUBLIC), known = new Set(media.map((e) => e.slug));
-  const list = [...new Set([...jobs.map(cover), ...jobs.flatMap((j) => [...j.photos].sort((a, b) => b.phase - a.phase))])]
-    .filter((x) => x && !NO_LEAD.has(x.slug) && known.has(x.slug)).slice(0, 5);
-  if (list.length < 2 || list[0] !== p) return '';
-  return renderSlides(`slugs="${list.map((x) => x.slug).join(',')}" bare first ratio=4/3 sizes="${HERO}" label="Photos: ${label.replace(/"/g, '')}"`, { root: PUBLIC, media, tour: null, warn: () => {} });
+  const list = (pick || [...new Set([p, ...jobs.map(cover), ...jobs.flatMap((j) => [...j.photos].sort((a, b) => b.phase - a.phase))])].filter(Boolean).map((x) => x.slug))
+    .filter((x) => !NO_LEAD.has(x) && known.has(x) && !avoid.has(x)).slice(0, 5);
+  if (list.length < 2 || list[0] !== p.slug) return '';
+  return renderSlides(`slugs="${list.join(',')}" bare first ratio=4/3 sizes="${HERO}" label="Photos: ${label.replace(/"/g, '')}"`, { root: PUBLIC, media, tour: null, warn: () => {} });
 };
-const splitHead = (text, jobs, label, vt = '') => { const p = cover(jobs[0]); return `<div class="wrap g12 offset offset--r offset--wide sp-head sp-hero sig">
+// State pages: pick = the head's slugs (STATE_HEAD), avoid = slugs a card on the same page shows, never repeated in the head.
+const splitHead = (text, jobs, label, vt = '', p = cover(jobs[0]), avoid = new Set(), pick = null) => { return `<div class="wrap g12 offset offset--r offset--wide sp-head sp-hero sig">
 <div class="offset-text">
 ${text}
 </div>
-<div class="offset-fig"><div class="frame" style="--ratio:4/3${focus(p) && `;${focus(p)}`}${vt ? `;view-transition-name:p-${esc(vt)}` : ''}">${headSlides(jobs, label, p) || pic(p, HERO, p.alt, { eager: true, big: true })}</div></div>
+<div class="offset-fig"><div class="frame" style="--ratio:4/3${focus(p) && `;${focus(p)}`}${vt ? `;view-transition-name:p-${esc(vt)}` : ''}">${headSlides(jobs, label, p, avoid, pick) || pic(p, HERO, p.alt, { eager: true, big: true })}</div></div>
 </div>`; };
 /** Four-up gallery, no short last row: 5 = first photo 2x2, 6 = photos 1 and 4 two wide, 7 = first two wide, 9 = first 2x2 (n % 4). Fewer than 4 photos fill the row. */
 export const lead = (i, n) => { const c = gridLead(i, n); return c ? ` ${c}` : ''; };
@@ -232,9 +233,9 @@ const GRID = '(min-width: 1100px) 22rem, (min-width: 640px) 33vw, 50vw';
  *  .jobwall layout (seo-pages.css): 3 across at 1100, 2 from 640, compact rows below. */
 const RELATED_SIZES = '(min-width: 1100px) 395px, (min-width: 640px) 46vw, 96px';
 const cardCtx = (all) => all._cardCtx ||= { rows: jobLogData(all).rows, root: all.root || PUBLIC, by: new Map(loadMedia(all.root || PUBLIC).map((e) => [e.slug, e])), jobs: readPublic('jobs.json') };
-export const jobCardList = (list, all) => {
+export const jobCardList = (list, all, avoid = '') => {   // avoid: a photo the page head already shows (jobCard picks the job's next photo)
   const c = cardCtx(all);
-  const lis = list.map((j) => { const r = c.rows.find((x) => x.id === j.id); return r ? jobCard(r, { root: c.root, by: c.by, jobs: c.jobs, sizes: RELATED_SIZES, box: 3 / 2 }) : ''; })
+  const lis = list.map((j) => { const r = c.rows.find((x) => x.id === j.id); return r ? jobCard(r, { root: c.root, by: c.by, jobs: c.jobs, sizes: RELATED_SIZES, box: 3 / 2, avoid }) : ''; })
     .filter(Boolean).map((h) => h.replace('<time ', '<time class="status" ').replace('<span><b>', '<span class="status"><b>'));   // shared values (kit check-site list rule), as on the Projects wall
   return lis.length ? `<ul class="jobcards jobwall">${lis.join('\n')}</ul>` : '';
 };
@@ -307,8 +308,23 @@ const jobsTable = (list, first, link) => `<div class="sp-table-wrap"><table clas
 ${list.map((j) => `<tr><th scope="row"><a href="/${esc(j.path)}">${link(j)}</a></th><td class="status" data-l="Stage when posted">${esc(j.status || '')}</td><td class="status" data-l="Posted">${esc(monthName(j.month))}</td><td data-l="Photos">${j.photos.length}</td></tr>`).join('\n')}
 </tbody></table></div>`;
 
+// Q3 PS2: state head slides, none on the page's cards. Slide 1 (LCP) no heavier than the old head at any rung (960 KB: NY 80.0 vs 92.1,
+// MD 82.6 vs 141.0, NJ 40.2 vs 72.6; PA keeps Sierra p6-1, every other PA photo is heavier). Slides 2+ come from the curated pool
+// (docs/review/q3/curate.md C1) and are no heavier, at every rung the srcset lists, than the old slide in the same place; fewer slides
+// where none fit or the page's head + card bytes would rise (NY: Buffalo p4-3 fits slide 4 but lifts the 1280 total). PA: no curated photo
+// off the cards is as light as old slide 2, so its head is the still p6-1 and Sierra's card shows its next photo. seo.test checks the bytes.
+const STATE_HEAD = {
+  'new-york': ['job-anchor-sunnyside-ny-p5-7', 'job-anchor-cheektowaga-ny-p6-6', 'brand-fivebelow-staten-island-shell'],
+  maryland: ['job-anchor-columbia-md-p1-5', 'brand-fivebelow-gaithersburg-polished', 'brand-fivebelow-gaithersburg-grind', 'job-anchor-montgomery-village-md-p6-4'],
+  'new-jersey': ['job-anchor-somers-point-nj-p2-4', 'job-anchor-somers-point-nj-p1-1'],
+  pennsylvania: ['job-anchor-bridgeville-pa-p6-1'],
+};
 export function renderStatePage(s, all) {
   const sorted = [...s.jobs].sort((a, b) => b.month.localeCompare(a.month));
+  const pick = STATE_HEAD[path.basename(s.path, '.html')];
+  const hp = sorted.flatMap((j) => j.photos).find((x) => x.slug === pick?.[0]) || cover(sorted[0]);
+  const cards = jobCardList(sorted, all, hp.slug);
+  const onCards = new Set([...cards.matchAll(/<img [^>]*src="\/media\/([a-z0-9-]+)-\d+\.webp"/g)].map((m) => m[1]));
   const towns = new Set(sorted.map((j) => j.town));
   const since = Math.min(...sorted.map((j) => +j.month.slice(0, 4)));
   return `${head(s)}${splitHead(`${crumbs(s.trail)}
@@ -319,7 +335,7 @@ export function renderStatePage(s, all) {
 <div><dt>Jobs on this site</dt><dd>${sorted.length}</dd></div>
 <div><dt>Towns</dt><dd>${towns.size}</dd></div>
 <div><dt>Posted</dt><dd class="word">Since ${since}</dd></div>
-</dl>`, sorted, s.name)}
+</dl>`, sorted, s.name, '', hp, onCards, pick)}
 <section class="sec" aria-labelledby="st-log">
 <div class="wrap">
 <h2 id="st-log">Jobs in ${esc(s.name)}</h2>
@@ -330,7 +346,7 @@ ${jobsTable(sorted, 'Job', (j) => esc(j.name))}
 <section class="sec tint" aria-labelledby="st-photos">
 <div class="wrap">
 <h2 id="st-photos">Photos from ${esc(s.name)}</h2>
-${jobCardList(sorted, all)}
+${cards}
 <p class="sp-links"><a class="arrow-link" href="/about.html#where-h">All states</a>${all.states.filter((x) => x !== s).map((x) => ` <a class="arrow-link" href="/${esc(x.path)}">${esc(x.name)}</a>`).join('')}</p>
 </div>
 </section>
