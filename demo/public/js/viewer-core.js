@@ -1,6 +1,5 @@
 // Job photo viewer rules with no DOM, so tests can run them (owner request 2026-12-03, loop-plan-r1 "Queued before loop 1").
 // A "photo" is { slug, phase (0 = none), cat, job (id or ''), alt, w: [sizes], fx, fy, width, height }; a "job" is a jobs.json entry.
-export const MAX_RELATED = 8;
 export const TOTAL_PHASES = 7;
 export const MIN_JOB_HOVER = 1;   // a card whose photo belongs to a job cycles that job's own photos on hover (one photo: it only zooms)
 export const MAX_HOVER_STEPS = 6;
@@ -20,9 +19,6 @@ export const phaseLine = (n, total, name) => `Phase ${n}${name ? ` · ${name}` :
 /** Viewer caption for a photo: its phase, else its category. */
 export const captionOf = (photo, phases = []) =>
   photo.phase >= 1 ? phaseLine(photo.phase, phases.length || TOTAL_PHASES, phases[photo.phase - 1]?.short) : categoryLabel(photo.cat);
-
-/** "1 photo from this job" / "6 photos from this job". */
-export const jobCount = (n) => `${n} ${n === 1 ? 'photo' : 'photos'} from this job`;
 
 /** Photos in phase order (stable: the order within a phase stays as listed). */
 export const byPhase = (list) => list.map((p, i) => ({ p, i })).sort((a, b) => (a.p.phase - b.p.phase) || (a.i - b.i)).map((x) => x.p);
@@ -47,7 +43,7 @@ export function jobOf(index, slug) {
   return (p && p.job && index.jobs.get(p.job)) || null;
 }
 
-/** Take one from each group in turn (groups in first-seen order), so one job cannot fill the whole row. */
+/** Take one from each group in turn (groups in first-seen order), so one job cannot fill the whole list. */
 export function spread(list, keyOf, cap) {
   const groups = new Map();
   for (const x of list) { const k = keyOf(x); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
@@ -59,54 +55,33 @@ export function spread(list, keyOf, cap) {
   return out;
 }
 
-/**
- * Related work for a photo, at most `cap`. Never the same job, never the photo itself.
- * A job photo: same building type + same phase from other jobs first, then the same phase from anything else.
- * A photo with no job: same category + same phase first, then the same phase from anything else.
- * (A photo with no phase uses its category alone.) Within a step the photos are spread across jobs.
- */
-export function relatedWork(index, slug, cap = MAX_RELATED) {
-  const p = index.photos.get(slug);
-  if (!p) return [];
-  const job = jobOf(index, slug);
-  const all = [...index.photos.values()].filter((q) => q.slug !== slug && !(p.job && q.job === p.job));
-  const building = (q) => index.jobs.get(q.job)?.building;
-  const samePhase = (q) => !p.phase || q.phase === p.phase;
-  const steps = [
-    job ? (q) => q.job && building(q) === job.building && samePhase(q) : (q) => q.cat === p.cat && samePhase(q),
-    (q) => p.phase > 0 && q.phase === p.phase,
-  ];
-  const out = [], seen = new Set();
-  for (const ok of steps) {
-    if (out.length >= cap) break;
-    const pool = all.filter((q) => !seen.has(q.slug) && ok(q));
-    for (const q of spread(pool, (x) => x.job || x.slug, cap - out.length)) { out.push(q); seen.add(q.slug); }
-  }
-  return out;
-}
+/** Viewer heading for a photo with no job (Q6): it stays the same while a mixed set steps through. */
+export const LOOSE_HEADING = 'Photos from NMBOC job sites';
 
-/** What the viewer shows for a photo: heading, the job's photos in phase order (or just this photo), the position, related work. */
-export function viewModel(index, slug, phases = []) {
+/**
+ * The fixed set a photo opens with (Q4, Q8): a job photo opens its whole job in phase order, whatever group it was clicked in;
+ * a photo with no job opens with the no-job photos of `group` (the slugs around it where it was clicked), in group order, no repeats.
+ * Not in its group, or no group: the photo alone. Unknown slugs (and model-* stills, which are not in the index): null.
+ */
+export function photoSet(index, slug, group = []) {
   const photo = index.photos.get(slug);
   if (!photo) return null;
   const job = jobOf(index, slug);
-  const items = job ? index.byJob.get(job.id) : [photo];
-  return {
-    heading: job ? jobLine(job) : categoryLabel(photo.cat),
-    sub: job ? jobCount(items.length) : 'From NMBOC job sites',
-    items: items.map((p) => ({ slug: p.slug, caption: captionOf(p, phases), phase: p.phase })),
-    at: Math.max(0, items.findIndex((p) => p.slug === slug)),
-    related: relatedWork(index, slug).map((q) => {
-      const qj = jobOf(index, q.slug);
-      const ph = q.phase >= 1 ? `phase ${q.phase}` : '';
-      const where = qj ? jobLine(qj) : categoryLabel(q.cat);
-      return { slug: q.slug, label: where, phase: q.phase, name: [where, ph].filter(Boolean).join(', ') };
-    }),
-  };
+  const items = job ? index.byJob.get(job.id) : [...new Set(group)].map((s) => index.photos.get(s)).filter((p) => p && !jobOf(index, p.slug));
+  const at = items.indexOf(photo);
+  return at < 0 ? { job, items: [photo], at: 0 } : { job, items, at };
 }
 
-/** "More from this job" (r9 H12, review R20): the job's other photos, phase order, not the one on screen. */
-export const moreFrom = (view, at) => (view ? view.items.filter((_, i) => i !== at) : []);
+/** What the viewer shows for a photo: a heading fixed for the opening, the set with captions, the place of the clicked photo. */
+export function viewModel(index, slug, phases = [], group = []) {
+  const set = photoSet(index, slug, group);
+  if (!set) return null;
+  return {
+    heading: set.job ? jobLine(set.job) : LOOSE_HEADING,
+    items: set.items.map((p) => ({ slug: p.slug, caption: captionOf(p, phases) })),
+    at: set.at,
+  };
+}
 
 /** The job photos for a building type + phase (tour side panel), spread across jobs, at most `cap`. */
 export function tourPhotos(index, building, phase, cap = 8) {

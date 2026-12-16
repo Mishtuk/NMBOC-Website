@@ -270,7 +270,7 @@ apostrophes here stand for the pages' curly ones.)
 - h2 **All photos** · link "Follow along on Instagram" (https://www.instagram.com/nmboc_/, new tab, visually hidden " (opens in a new tab)")
   · caption per photo: {job name or photo label} + "Phase {n}" · button "Show all {N} photos"
 - Empty filter: h3 No photos in this group yet · Try another group. · button "Show all"
-- Photo viewer: Previous · Next · Close · {i} of {n}
+- Photo viewer (one for every photo preview, Q4): heading "{Brand}, {Town ST}" for a job photo, else "Photos from NMBOC job sites" (Q6) · Close · arrows "Previous photo" / "Next photo" · caption row: phase or category caption, visible "{i} of {n}" at its right end (Q2; none for a lone photo, Q5). Removed in Q4: the "{n} photos from this job" line and the "More from this job" and "Related work" rows
 - Closer h2 **Planning a build-out or a new store?** · Request a bid · Open the virtual tour
 - Removed (Q2-10 record): the F6 band and its four Instagram rows (Nov 2026 Retail store, Pennsylvania, Phase 4 · Oct 2026 Retail
   store, Pennsylvania, Phase 6 · May 2026 Retail store, New Jersey, Phase 1 · May 2026 Retail store, New York, Phase 6), its

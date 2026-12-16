@@ -1,13 +1,13 @@
-// Job photo viewer: one shared dialog for every job photo on the site (slideshow slides, Projects cards, tour panel photos).
-// It shows that job's photos in phase order, a "More from this job" row, then a "Related work" row. Built on first use; all text goes in with textContent.
+// Photo viewer: one shared dialog for every photo preview on the site (slideshow slides, photo buttons, Projects tiles, tour panel, brand cards).
+// It steps through a fixed set (photoSet: the job in phase order, or the no-job photos of the group clicked in); only the photo,
+// its caption and the "3 of 7" counter change while stepping (Q4). Built on first use; all text goes in with textContent.
 // Native <dialog>: Esc closes, the page behind is inert, focus stays inside; Tab is also wrapped by hand for older engines.
 import { loadJobData } from './job-data.js';
-import { viewModel, moreFrom, srcsetOf, midSrc } from './viewer-core.js';
+import { viewModel, srcsetOf, midSrc } from './viewer-core.js';
 import { axisOf, commitDrag, dragSpeed, wrapIndex } from './slides-core.js';
 
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const ARROW = { prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7' };
-const SIZES = '(min-width: 1100px) 70vw, 100vw';
+const SIZES = '100vw';
 const ALL = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 let ui = null;        // built on first open
@@ -32,14 +32,11 @@ function build() {
   const dlg = el('dialog', 'lb pv');
   dlg.setAttribute('aria-labelledby', 'pv-title');
   const top = el('div', 'pv-top');
-  const head = el('div', 'pv-head');
   const title = el('h2', 'pv-title');
-  title.id = 'pv-title'; title.tabIndex = -1;
-  const sub = el('p', 'pv-sub');
-  head.append(title, sub);
+  title.id = 'pv-title';
   const close = el('button', 'btn pv-close', 'Close');
   close.type = 'button';
-  top.append(head, close);
+  top.append(title, close);
 
   const stage = el('div', 'pv-stage');
   const img = el('img', 'pv-img');
@@ -51,24 +48,12 @@ function build() {
 
   const cap = el('p', 'pv-cap');
   cap.setAttribute('aria-live', 'polite');
-  const capText = el('span'), count = el('span', 'vh');
+  const capText = el('span'), count = el('span', 'pv-count');
   cap.append(capText, ' ', count);
 
-  const strip = (id, text, cls) => {
-    const sec = el('section', cls);
-    sec.setAttribute('aria-labelledby', id);
-    const h = el('h3', 'pv-rel-h', text);
-    h.id = id;
-    const list = el('ul', 'pv-rel-list');
-    sec.append(h, list);
-    return [sec, list];
-  };
-  const [more, moreList] = strip('pv-more-h', 'More from this job', 'pv-rel pv-more');
-  const [rel, relList] = strip('pv-rel-h', 'Related work', 'pv-rel');
-
-  dlg.append(top, stage, cap, more, rel);
+  dlg.append(top, stage, cap);
   document.body.append(dlg);
-  ui = { dlg, title, sub, close, stage, img, msg, prev, next, capText, count, more, moreList, rel, relList };
+  ui = { dlg, title, close, stage, img, msg, prev, next, capText, count };
 
   close.addEventListener('click', () => dlg.close());
   prev.addEventListener('click', () => go(-1));
@@ -94,54 +79,19 @@ function paintImage(item) {
   img.src = midSrc(photo);
 }
 
-// One thumbnail row: "More from this job" (r.label is the caption, no phase tag) or "Related work". `pick` runs on a click.
-function paintStrip(sec, list, rows, pick) {
-  list.textContent = '';
-  list.scrollLeft = 0;
-  sec.hidden = rows.length === 0;
-  for (const r of rows) {
-    const photo = data.index.photos.get(r.slug);
-    const li = el('li');
-    const b = el('button', 'pv-thumb');
-    b.type = 'button';
-    b.dataset.slug = r.slug;
-    b.setAttribute('aria-label', `${r.name}: ${photo.alt}`.trim());
-    const im = new Image();
-    im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.draggable = false;
-    im.srcset = srcsetOf(photo); im.sizes = '160px'; im.src = `/media/${photo.slug}-${photo.w[0]}.webp`;
-    if (photo.width && photo.height) { im.width = photo.width; im.height = photo.height; }
-    const fx = photo.fx ?? 50, fy = photo.fy ?? 50;
-    im.style.objectPosition = `${fx}% ${fy}%`;
-    const name = el('span', 'pv-thumb-name', r.label);
-    const ph = el('span', 'label', r.phase ? `Phase ${r.phase}` : '');
-    b.append(im, name, ph);
-    b.addEventListener('click', () => { pick(r.slug); ui.title.focus({ preventScroll: true }); });
-    li.append(b);
-    list.append(li);
-  }
-}
-const paintRelated = () => paintStrip(ui.rel, ui.relList, view.related, show);
-const paintMore = () => paintStrip(ui.more, ui.moreList,
-  moreFrom(view, at).map((m) => ({ slug: m.slug, label: m.phase ? `Phase ${m.phase}` : m.caption, phase: 0, name: m.caption })),
-  (slug) => showItem(view.items.findIndex((m) => m.slug === slug)));
-
 function showItem(i) {
   at = wrapIndex(i, view.items.length);
   const item = view.items[at];
   ui.capText.textContent = item.caption;
   ui.count.textContent = view.items.length > 1 ? `${at + 1} of ${view.items.length}` : '';
   paintImage(item);
-  paintMore();
 }
 
-function show(slug) {
-  view = viewModel(data.index, slug, data.phases);
+function show(slug, group) {
+  view = viewModel(data.index, slug, data.phases, group);
   if (!view) return false;
   ui.title.textContent = view.heading;
-  ui.sub.textContent = view.sub;
-  const many = view.items.length > 1;
-  ui.prev.hidden = ui.next.hidden = !many;
-  paintRelated();
+  ui.prev.hidden = ui.next.hidden = ui.count.hidden = view.items.length < 2;   // a lone photo: no arrows, no counter (Q5)
   showItem(view.at);
   return true;
 }
@@ -157,7 +107,6 @@ function onKey(e) {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     return;
   }
-  if (e.target.closest?.('.pv-rel-list')) return;   // arrows scroll the thumbnail row there
   if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
   else if ((e.key === 'Home' || e.key === 'End') && view.items.length > 1) { e.preventDefault(); showItem(e.key === 'Home' ? 0 : view.items.length - 1); }
@@ -208,28 +157,31 @@ function drag(stage) {
 }
 
 // ---- opening ----
-/** Open the viewer on a photo. Resolves false when the photo is not one the site knows (nothing opens). */
-export async function openViewer(slug, from) {
+/** Open the viewer on a photo; `group` = the slugs around it where it was clicked. Resolves false when the site does not know the photo (nothing opens). */
+export async function openViewer(slug, from, group) {
   try { data ||= await loadJobData(); } catch { return false; }
   if (!data.index.photos.has(slug)) return false;
   if (!ui) build();
   opener = from || document.activeElement;
-  if (!show(slug)) return false;
+  if (!show(slug, group)) return false;
   if (!ui.dlg.open) ui.dlg.showModal();
   document.documentElement.classList.add('pv-open');
   ui.close.focus({ preventScroll: true });
   return true;
 }
 
-// ---- what a click (or Enter on a slideshow) opens ----
+// ---- what a click (or Enter on a slideshow) opens, and the group it was clicked in ----
+const slugs = (list) => [...list].map((x) => x.dataset.slug);
+const slideGroup = (vp) => slugs(vp.querySelectorAll('.slide[data-slug]'));
 function targetOf(t) {
   const btn = t.closest('button.photo-open[data-slug]');
-  if (btn) return { slug: btn.dataset.slug, from: btn };
+  if (btn) return { slug: btn.dataset.slug, from: btn, group: slugs((btn.closest('section') || btn.parentNode).querySelectorAll('button.photo-open[data-slug]')) };
   const slide = t.closest('.slide[data-slug]');
-  if (slide && !t.closest('button, .slides-ctl')) return { slug: slide.dataset.slug, from: slide.closest('.slides-vp') || slide };   // the slide images ignore the pointer, so the slide itself is the target
+  const vp = slide?.closest('.slides-vp');
+  if (slide && !t.closest('button, .slides-ctl')) return { slug: slide.dataset.slug, from: vp || slide, group: vp ? slideGroup(vp) : [] };   // the slide images ignore the pointer, so the slide itself is the target
   const card = t.closest('.gallery > li[data-slug]');
   const a = card && t.closest('a.thumb');
-  if (a) return { slug: card.dataset.slug, from: a };
+  if (a) return { slug: card.dataset.shown || card.dataset.slug, from: a, group: slugs(card.parentNode.querySelectorAll(':scope > li[data-slug]:not([hidden])')) };   // the photo on screen (hover cycle) opens
   return null;
 }
 document.addEventListener('click', async (e) => {
@@ -239,15 +191,14 @@ document.addEventListener('click', async (e) => {
   const link = e.target.closest('a.thumb');
   if (!link && !hit.from.matches('button.photo-open') && !(await probe(hit.slug))) return;
   e.preventDefault();
-  if (!(await openViewer(hit.slug, hit.from)) && link) location.assign(link.href);   // viewer data missing: show the plain photo
+  if (!(await openViewer(hit.slug, hit.from, hit.group)) && link) location.assign(link.href);   // viewer data missing: show the plain photo
 });
+// Enter on a slideshow opens the slide on show; a pb-card slideshow is part of a page link, so Enter there does nothing (Q7)
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' || !(e.target instanceof Element) || !e.target.matches('.slides-vp')) return;
+  if (e.key !== 'Enter' || !(e.target instanceof Element) || !e.target.matches('.slides-vp') || e.target.closest('.pb-card')) return;
   const slug = e.target.querySelector('.slide.is-on')?.dataset.slug;
-  if (slug && !e.defaultPrevented) { e.preventDefault(); openViewer(slug, e.target); }
+  if (slug && !e.defaultPrevented) { e.preventDefault(); openViewer(slug, e.target, slideGroup(e.target)); }
 });
 // a slideshow that holds real photos says it opens the viewer (the 3D stills do not count)
-for (const vp of document.querySelectorAll('.slides-vp')) {
-  if ([...vp.querySelectorAll('.slide[data-slug]')].some((s) => !s.dataset.slug.startsWith('model-'))) vp.setAttribute('aria-description', 'Press Enter to open the photo viewer.');
-}
+for (const vp of document.querySelectorAll('.slides-vp:not(.pb-card *)')) if ([...vp.querySelectorAll('.slide[data-slug]')].some((s) => !s.dataset.slug.startsWith('model-'))) vp.setAttribute('aria-description', 'Press Enter to open the photo viewer.');
 async function probe(slug) { try { return (data ||= await loadJobData()).index.photos.has(slug); } catch { return false; } }

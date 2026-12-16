@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { makeIndex, jobOf, jobLine, placeName, captionOf, byPhase, relatedWork, viewModel, tourPhotos, hoverPlan, sample, spread, coverOf, MAX_RELATED, srcsetOf, midSrc } from '../public/js/viewer-core.js';
+import { makeIndex, jobOf, jobLine, placeName, captionOf, byPhase, photoSet, viewModel, LOOSE_HEADING, tourPhotos, hoverPlan, sample, spread, coverOf, srcsetOf, midSrc } from '../public/js/viewer-core.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 const ph = (slug, phase, job = '', cat = 'buildout') => ({ slug, phase, cat, job, alt: slug, w: [480, 960, 1600] });
@@ -42,36 +42,42 @@ test('viewer captions: "Phase N · name", else the category', () => {
   assert.equal(captionOf({ phase: 0, cat: 'team' }), 'Our team');
   const vm = viewModel(index, 'j1-2b', phases);
   assert.equal(vm.heading, 'Anchor store, Bridgeville PA');
-  assert.equal(vm.sub, '4 photos from this job');
+  assert.equal(vm.sub, undefined, 'no sub line (Q4)');
   assert.equal(vm.at, 2);
   assert.deepEqual(vm.items.map((i) => i.slug), ['j1-1', 'j1-2a', 'j1-2b', 'j1-5']);
   assert.equal(viewModel(index, 'missing'), null);
 });
-test('related work: other jobs only, same building type and phase first, spread across jobs, capped at 8', () => {
-  const rel = relatedWork(index, 'j1-5');
-  assert.ok(rel.length <= MAX_RELATED && MAX_RELATED === 8);
-  assert.ok(rel.every((p) => p.job !== 'j1' && p.slug !== 'j1-5'), 'never the same job');
-  assert.deepEqual(slugs(rel).slice(0, 6), ['j2-5a', 'j3-5a', 'j2-5b', 'j3-5b', 'j2-5c', 'j3-5c'], 'building A phase 5 from j2 and j3, one job at a time');
-  assert.deepEqual(slugs(rel).slice(6), ['j4-5', 'o1', 'o2', 'o4'].slice(0, 2), 'then the same phase from anything else, up to the cap');
-  assert.equal(rel.length, 8);
+test('photo set (Q4): a job photo opens its whole job in phase order, whatever group it was clicked in', () => {
+  const set = photoSet(index, 'j1-2b', ['o1', 'j1-2b', 'j2-5a']);
+  assert.equal(set.job.id, 'j1');
+  assert.deepEqual(slugs(set.items), ['j1-1', 'j1-2a', 'j1-2b', 'j1-5']);
+  assert.equal(set.at, 2);
+  assert.deepEqual(photoSet(index, 'j1-2b'), set, 'no group: the same job set');
 });
-test('related work: fewer matches means a shorter row, a different phase never leaks in first', () => {
-  const rel = relatedWork(index, 'j1-1');
-  assert.deepEqual(slugs(rel), [], 'no other photo at phase 1');
-  const two = relatedWork(index, 'j1-2a');
-  assert.deepEqual(slugs(two), []);
-  assert.deepEqual(slugs(relatedWork(index, 'j4-4')), []);
+test('photo set (Q4): a photo with no job opens the no-job photos of its group, in group order, no repeats', () => {
+  const group = ['j1-1', 'o2', 'missing', 'o1', 'model-a-1', 'o2', 'j2-5a', 'o3'];
+  const set = photoSet(index, 'o1', group);
+  assert.equal(set.job, null);
+  assert.deepEqual(slugs(set.items), ['o2', 'o1', 'o3'], 'job photos, unknown slugs and repeats left out');
+  assert.equal(set.at, 1);
+  assert.equal(photoSet(index, 'o3', group).at, 2);
 });
-test('related work for a photo with no job: same category and phase, then the same phase', () => {
-  const rel = relatedWork(index, 'o1');
-  assert.ok(!slugs(rel).includes('o1'));
-  assert.ok(slugs(rel).includes('o4') && slugs(rel).includes('j4-5'), 'same category and phase first');
-  assert.ok(!slugs(rel).includes('o2'), 'the other category only fills a short row');
-  assert.deepEqual(slugs(relatedWork(makeIndex([ph('x', 5, '', 'completed'), ph('y', 5, '', 'buildout')], []), 'x')), ['y'], 'same phase fills a short row');
-  assert.equal(viewModel(index, 'o1').heading, 'Build-out');
+test('photo set (Q4): a no-job photo not in its group, or with no group, opens alone; an unknown slug opens nothing', () => {
+  assert.deepEqual(slugs(photoSet(index, 'o4', ['o1', 'o2']).items), ['o4']);
+  assert.equal(photoSet(index, 'o4', ['o1', 'o2']).at, 0);
+  assert.deepEqual(slugs(photoSet(index, 'o4').items), ['o4']);
+  assert.deepEqual(slugs(photoSet(index, 'o4', []).items), ['o4']);
+  assert.equal(photoSet(index, 'unknown', ['unknown']), null);
+  assert.equal(photoSet(index, 'model-a-1', ['model-a-1']), null, 'a 3D still is not in the index');
+});
+test('viewer heading (Q6): a job names the job; a no-job set keeps one fixed heading whatever the categories', () => {
+  const vm = viewModel(index, 'o1', [], ['o1', 'o2', 'o3']);
+  assert.equal(vm.heading, LOOSE_HEADING);
+  assert.equal(LOOSE_HEADING, 'Photos from NMBOC job sites');
+  assert.deepEqual(vm.items.map((i) => i.caption), ['Phase 5', 'Phase 5', 'Our team'], 'each caption carries its own phase or category');
   assert.equal(viewModel(index, 'o1').items.length, 1);
-  assert.deepEqual(slugs(relatedWork(index, 'o3')), [], 'no phase and no other team photo');
-  assert.deepEqual(relatedWork(index, 'unknown'), []);
+  assert.equal(viewModel(index, 'j4-5', [], ['o1']).heading, 'Strip-center store, Middletown PA');
+  assert.deepEqual(Object.keys(viewModel(index, 'j4-5')).sort(), ['at', 'heading', 'items'], 'no related or sub (Q4)');
 });
 test('spread takes one from each group in turn', () => {
   assert.deepEqual(spread(['a1', 'a2', 'a3', 'b1', 'c1', 'c2'], (x) => x[0], 5), ['a1', 'b1', 'c1', 'a2', 'c2']);
@@ -126,18 +132,11 @@ test('the built data hangs together: every job photo is in photos.json under its
     assert.ok(jobLine(job).startsWith(`${job.client || job.storeType}, `), job.id);
     assert.ok(job.client, `${job.id} has a client`);
   }
-  // every job has a related row or a reason: at least one job photo shows related work
-  assert.ok(j.some((job) => relatedWork(idx, job.photos[0].slug).length > 0));
-  for (const e of idx.photos.values()) assert.ok(relatedWork(idx, e.slug).length <= MAX_RELATED);
+  for (const job of j) assert.equal(photoSet(idx, job.photos[0].slug).items.length, job.photos.length, `${job.id}: the viewer set is the whole job`);
 });
-test('R20: "More from this job" lists the job\'s other photos in phase order, never the one on screen; a loose photo has none', async () => {
-  const { moreFrom } = await import('../public/js/viewer-core.js');
-  const vm = viewModel(index, 'j1-2b');
-  assert.deepEqual(slugs(moreFrom(vm, vm.at)), ['j1-1', 'j1-2a', 'j1-5']);
-  assert.deepEqual(slugs(moreFrom(vm, 0)), ['j1-2a', 'j1-2b', 'j1-5']);
-  assert.deepEqual(moreFrom(viewModel(index, 'o1'), 0), []);
-  assert.deepEqual(moreFrom(null, 0), []);
+test('Q4: the viewer has three rows only and a visible counter; no strips', () => {
   const src = fs.readFileSync(new URL('../public/js/viewer.js', import.meta.url), 'utf8');
-  assert.ok(src.indexOf("'More from this job'") > 0 && src.indexOf("'More from this job'") < src.indexOf("'Related work'"), 'More from this job is built first');
-  assert.match(src, /dlg\.append\(top, stage, cap, more, rel\)/, 'strip order in the dialog: more, then related');
+  assert.match(src, /dlg\.append\(top, stage, cap\)/);
+  assert.match(src, /el\('span', 'pv-count'\)/);
+  assert.ok(!/More from this job|Related work|pv-sub/.test(src));
 });

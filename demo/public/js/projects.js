@@ -96,13 +96,14 @@ function build(c, { index, phases }) {   // first hover: the photos for this car
     layer.style.setProperty('--fy', fx.getPropertyValue('--fy') || '50%');
     layer.append(pic);
     host.append(layer);
-    return { layer, line: phaseLine(b.phase, phases.length || 7, phases[b.phase - 1]?.short) };
+    return { layer, slug: b.slug, line: phaseLine(b.phase, phases.length || 7, phases[b.phase - 1]?.short) };
   });
   c.frame.append(host);
 }
 function settle(c) {   // ease back (the CSS fade) to the card's own photo and caption
   clearTimeout(c.timer);
   c.li.classList.remove('is-hov');
+  delete c.li.dataset.shown;
   for (const l of c.layers || []) l.layer.classList.remove('on');
   c.tag.replaceChildren(...c.saved.map((n) => n.cloneNode(true)));
 }
@@ -123,10 +124,12 @@ function startCycle(li) {
       if (!live() || !c.layers.length) return;   // one photo: zoom only
       if (k < c.layers.length) {
         c.layers[k].layer.classList.add('on');
+        li.dataset.shown = c.layers[k].slug;
         c.tag.textContent = c.layers[k].line;
         k++;
       } else {   // back to the card's own photo, then round again while the pointer stays
         for (const l of c.layers) l.layer.classList.remove('on');
+        delete li.dataset.shown;
         c.tag.replaceChildren(...c.saved.map((n) => n.cloneNode(true)));
         k = 0;
       }

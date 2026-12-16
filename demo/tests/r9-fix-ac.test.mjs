@@ -21,8 +21,10 @@ test('R22: no phase chip at 1100 and up; the panel heading shows no ring unless 
   assert.match(t, /@media \(min-width: 1100px\) \{ \.tour-page \.tour-phase-flag \{ display: none; \} \}/);
   assert.match(t, /\.tour-page \[data-tp-title\]:focus:not\(:focus-visible\) \{ outline: 0; \}/);
 });
-test('R20: viewer strips side by side from 1100, five rows below', () => {
+test('Q4 (supersedes R20): viewer is three rows, no strips, the photo fills a stage that never changes size', () => {
   const s = css('site.css');
-  assert.match(s, /grid-template-rows: auto minmax\(0, 1fr\) auto auto auto;/);
-  assert.match(s, /@media \(min-width: 1100px\) \{ dialog\.lb\.pv\[open\] \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/);
+  assert.match(s, /dialog\.lb\.pv\[open\] \{ display: grid; grid-template-rows: auto minmax\(0, 1fr\) auto;/);
+  assert.match(s, /\.pv-img \{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;/);
+  assert.match(s, /\.pv-cap \{[^}]*white-space: nowrap;/);
+  assert.ok(!/dialog\.lb\.pv\[open\] \{ grid-template-columns|\.pv-(rel|thumb|sub)/.test(s));
 });
