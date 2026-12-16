@@ -2576,27 +2576,6 @@
     "upscaled": true
   },
   {
-    "slug": "news-ddmv3wzo_ac",
-    "sizes": [
-      480,
-      640,
-      960,
-      1100
-    ],
-    "width": 1100,
-    "height": 1100,
-    "source": "instagram",
-    "sourcePage": "DdMv3wzo_AC",
-    "category": "news",
-    "phase": null,
-    "focal": {
-      "x": 0.5,
-      "y": 0.5
-    },
-    "alt": "9/11 remembrance event outside a block building, with a fire engine and uniformed officers behind the seated guests",
-    "upscaled": true
-  },
-  {
     "slug": "news-ddfgcxtpa7m",
     "sizes": [
       480,

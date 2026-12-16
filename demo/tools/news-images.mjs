@@ -11,7 +11,7 @@ let media = JSON.parse(fs.readFileSync(MEDIA, 'utf8'));
 // (rejected: text graphics, cartoon art, birthday and thank-you posts that name people, close-up portraits and crowd faces).
 const KEEP = new Set(['Andorra Shopping Center in Philadelphia, PA', 'TJ Maxx remodel in Nottingham, MD', '2026 Vendor Appreciation Night', 'TJ Maxx remodel in Langhorne, PA', 'Club Champion project in Springhouse, PA', 'New Ross store opens in Lake Grove, NY', 'Barnes & Noble at Noble Town Center', 'Ross project in Somers Point, NJ', 'Flags for veterans with Northampton Township police', '9/11 ceremony and our 25th anniversary', '9/11 flag raising recap and 25 years', 'Two weeks to ICSC New York']);
 const bySlug = (s) => media.find((m) => m.slug === s);
-const NO_PICTURE = new Set(['DaN5iXKDlX6', 'DVtm3BHDlON']);   // r9 E3: covers are video stills with a play glyph in the picture (nothing plays): no picture
+const NO_PICTURE = new Set(['DaN5iXKDlX6', 'DVtm3BHDlON', 'DdMv3wzo_AC']);   // r9 E3: covers are video stills with a play glyph in the picture (nothing plays): no picture. 9/11 recap: its cover shows guests' faces, so no file is kept
 // r9 review R2 (photo editor's look at each stored cover): logo or collage graphics, stored as a cut square. A graphic post shows no
 // picture anywhere (seo-lib ownImage): a text head on its own page, a text row on News, never on Home. The image tie is kept as data.
 const GRAPHIC = new Set(['DgF7LO3JeL7', 'DdFGCxtpA7m', 'DVgeTb4jsMz', 'DVeGEbkjoYV', 'DU6BTD3DnYL', 'DUHegthjDeB', 'DUEaFHpDnTY', 'DWW-oBeleDZ', 'DY2iStZFht7', 'DdMv3wzo_AC']);   // PE3: 203 px source, x4 to 812 and blocky: text-only. R1: DY2 152 px source (x4, halos); 9/11 recap: the event is only its guests' faces, and a head-free crop leaves a wall and a tree

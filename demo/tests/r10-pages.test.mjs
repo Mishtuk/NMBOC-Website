@@ -21,7 +21,7 @@ test('news post page: the "See this job" card cover is not the post picture when
 
 test('news media: every stored width is at least as wide as the widest file (no plain upscales left)', () => {
   const media = JSON.parse(read('data/media.json'));
-  for (const slug of ['news-dy2istzfht7', 'news-ddmv3wzo_ac']) {
+  for (const slug of ['news-dy2istzfht7']) {
     const e = media.find((m) => m.slug === slug);
     assert.ok(e.upscaled && e.width >= Math.max(...e.sizes), slug);
   }

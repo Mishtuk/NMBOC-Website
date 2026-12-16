@@ -27,7 +27,7 @@ Totals: own post 28, job photos 0, stand-in 27 of 55.
 | 2026-09-24 | event | ICSC Retail Forward Philadelphia | build-stud-grid | stand-in (event): post cover not usable (text graphic, cartoon, names or faces) |
 | 2026-09-24 | project | Sierra project in Bridgeville, PA | job-anchor-bridgeville-pa-p5-1 | own post (photo already on the site) |
 | 2026-09-22 | project | Ross project in Sunnyside, NY | job-anchor-sunnyside-ny-p5-1 | own post (photo already on the site) |
-| 2026-09-12 | event | 9/11 flag raising recap and 25 years | news-ddmv3wzo_ac | own post (public post image downloaded), graphic: no picture shown |
+| 2026-09-12 | event | 9/11 flag raising recap and 25 years | null | no own picture (none shown) |
 | 2026-09-11 | event | 9/11 ceremony and our 25th anniversary | news-ddfgcxtpa7m | own post (public post image downloaded) |
 | 2026-08-26 | team | Team birthdays | comp-corner-building | stand-in (team): birthday posts name people, so no post cover |
 | 2026-08-19 | event | Neighbors invited to our 9/11 ceremony | facility-nmboc-building | stand-in (event): post cover not usable (text graphic, cartoon, names or faces) |
