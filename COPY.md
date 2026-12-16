@@ -465,8 +465,8 @@ One page per job with a confirmed source row (month, quote and an NMBOC Instagra
 - Crumbs: Home › Projects › {job name} · label "{Kind · }{Town}, {ST} · {Month YYYY}" · h1 {job name}
 - Facts: Store · {Brand} | Town · {Town}, {ST} | Stage when posted · {Kickoff | In construction | Open | Complete} (a missing value is left out)
 - Scope line (only where job-meta has one, from recent-work-2.md): Buffalo "The store stays open and operating while the work goes on." ·
-  Brick "The kickoff post also showed work under way inside the store." · Ocean City "Interior fit-out: kitchen, countertops, tilework
-  and booth seating." · Galloway "Demolition of a former bank space, the future home of a Starbucks."
+  Brick "Photos in the kickoff post show work already under way inside the store." · Ocean City "Interior fit-out: kitchen, countertops, tilework
+  and booth seating." · Galloway "The post names this former bank space as the future home of a Starbucks."
 - Quote: "“{quote}”" (a quote cut mid-sentence starts with "…") + link "From our post" (visually hidden ": {job name} (opens in a new tab)");
   a quote under 4 words shows only the link. Where a start-of-job post exists: a second quote + "From our start-of-job post".
 - With 2+ news posts about the job: label "Posts about this job" + rows "{Mon D, YYYY} {post title}"
@@ -503,7 +503,7 @@ One page per job with a confirmed source row (month, quote and an NMBOC Instagra
 - Title: "Retail construction projects in {State} | NMBOC" · Description = the state intro
 - Crumbs: Home › Where we build › {State} · label "Where we build" · h1 "Retail construction in {State}" · lede = intro from `data/states.json`:
   - New Jersey: In New Jersey we have posted Ross jobs in Howell, Parsippany and Somers Point, HomeGoods in Brick, a Starbucks in Galloway, and a fit-out in Ocean City.
-  - New York: New York jobs on file: Ross in Sunnyside and Lake Grove, Marshalls in Cheektowaga and in Buffalo (open during the work), and Five Below in Staten Island.
+  - New York: In New York: Ross in Sunnyside and Lake Grove, Marshalls in Cheektowaga and in Buffalo (open during the work), and Five Below in Staten Island.
   - Maryland: In Maryland: Burlington in Columbia and Montgomery Village, plus a finished Five Below in Gaithersburg.
   - Pennsylvania: In Pennsylvania: Sierra and HomeGoods in Bridgeville, and the future home of a dd's DISCOUNTS in Cheltenham, posted in April 2023.
 - Facts: Jobs on this site · {n} | Towns · {n} | Posted · Since {year}
